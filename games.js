@@ -1,62 +1,68 @@
 // Single source of truth for all games in Game Vault!
 // To add a new HTML game made by Antigravity:
 //   1. Put the game's HTML/assets into: games/<slug>/index.html
-//   2. Add one entry object to window.ARCADE_GAMES below.
-// Works identically on GitHub Pages (https://hamtervr.github.io/Games/) and locally (file://).
+//   2. Optional: add a 16:9 cover image at assets/covers/<slug>.svg
+//   3. Add one entry object to window.ARCADE_GAMES below.
 
 window.ARCADE_GAMES = [
   {
     id: "chrono-drift",
-    title: "CHRONO DRIFT: OVERDRIVE",
+    title: "Chrono Drift: Overdrive",
+    tagline: "Graze enemy fire to bend time, fuse 12 Mythic Weapon Evolutions, and survive escalating Siege Bosses.",
     category: "Action Roguelite",
     icon: "⚡",
-    thumbnail: "games/chrono-drift/thumbnail.svg",
+    thumbnail: "assets/covers/chrono-drift.svg?v=4",
     accent: "#38bdf8",
     featured: true,
-    controls: "WASD / Arrows: Move  •  Space / Shift / Right-Click: Dash  •  Q / E: Chrono Overdrive  •  M: Toggle Aim  •  F: Fullscreen",
+    controls: "WASD / Arrows: Move  •  Space / Shift / Right-Click: Dash  •  Q / E: Chrono Overdrive  •  M: Toggle Auto-Aim  •  F: Fullscreen",
     description:
-      "Tactical bullet-heaven roguelite with 6 playable ship frames, active bullet-grazing Chrono Overdrive, 12 Mythic Weapon Evolutions, 8 Boss Relics, and 6 multi-phase Bosses.",
-    tags: ["6 Ships", "12 Evolutions", "Boss Rush", "Synth SFX"],
+      "High-octane bullet-heaven roguelite featuring 6 unique ship frames, active bullet-grazing Chrono Overdrive, 12 Mythic Evolutions, 8 Boss Relics, and 6 multi-phase Bosses.",
+    tags: ["6 Ship Frames", "12 Evolutions", "Boss Rush", "WebAudio Synth"],
     path: "games/chrono-drift/index.html",
   },
   {
     id: "caseforge",
     title: "CASEFORGE",
-    category: "Simulator",
+    tagline: "Crack 24 themed weapon crates, forge Contraband gear, socket 32 Runes, and raid the Shadow Dungeon.",
+    category: "Simulator & RPG",
     icon: "★",
-    thumbnail: "games/caseforge/thumbnail.svg",
+    thumbnail: "assets/covers/caseforge.svg?v=4",
     accent: "#fbbf24",
     featured: true,
-    controls: "Mouse: Open Cases, Craft & Navigate  •  WASD + Mouse Click: Move & Shoot in Shadow Dungeon / Range",
+    controls: "Mouse: Open Cases, Trade-Up & Forge  •  WASD + Left-Click: Move & Fire in Shadow Dungeon / Shooting Range",
     description:
-      "CS-style crate opening simulator featuring 24 themed cases, 12 rarities + hidden Secrets, Forge crafting, 32 exclusive Runes, 4 Skill Trees, Shooting Range, and a top-down shadow Dungeon.",
-    tags: ["24 Cases", "Dungeon", "32 Runes", "Skill Trees"],
+      "Deep crate-opening & loot progression simulator with 24 cases, 12 rarities + hidden Secrets, Forge crafting, 32 Runes, 4 Skill Trees, Shooting Range, and a playable top-down Dungeon.",
+    tags: ["24 Cases", "Shadow Dungeon", "32 Runes", "4 Skill Trees"],
     path: "games/caseforge/index.html",
   },
   {
     id: "chaos",
     title: "CHAOS",
+    tagline: "Survive an unhinged 3D physics arena of meteor storms, tornadoes, TNT chain reactions, and chasers.",
     category: "3D Arcade",
     icon: "🌪️",
-    thumbnail: "games/chaos/thumbnail.svg",
+    thumbnail: "assets/covers/chaos.svg?v=4",
     accent: "#e879f9",
-    controls: "Click Arena: Lock Mouse  •  WASD: Move  •  Mouse: Look  •  Space: Jump  •  Esc: Release Cursor / Pause",
+    featured: true,
+    controls: "Click Screen: Lock Cursor  •  WASD: Sprint  •  Mouse: Look  •  Space: Jump  •  Esc: Release Mouse / Pause",
     description:
-      "First-person 3D physics survival sandbox packed with falling meteors, explosive barrels, tornadoes, wild random events, chasers, and procedural WebAudio explosions.",
-    tags: ["3D WebGL", "First-Person", "Physics", "Random Events"],
+      "First-person 3D WebGL survival sandbox packed with falling meteors, wireframe tornadoes, explosive barrels, googly-eyed chasers, and procedural synth explosions.",
+    tags: ["3D WebGL", "First-Person", "Physics Arena", "Random Events"],
     path: "games/chaos/index.html",
   },
   {
     id: "hash-and-trade",
     title: "HASH & TRADE",
-    category: "Strategy / Tycoon",
+    tagline: "Engineer a cooled 2D GPU mining farm while trading live candlestick swings and market news.",
+    category: "Strategy & Tycoon",
     icon: "📈",
-    thumbnail: "games/hash-and-trade/thumbnail.svg",
-    accent: "#22c55e",
-    controls: "Click Grid Tiles: Place GPUs & Coolers  •  Candlestick Terminal: Buy / Sell Coins  •  Top Bar: 1x / 2x Market Speed",
+    thumbnail: "assets/covers/hash-and-trade.svg?v=4",
+    accent: "#34d399",
+    featured: true,
+    controls: "Click Grid Tiles: Build GPUs, Rigs & Coolers  •  Exchange Panel: Buy / Sell Coins  •  Top Bar: 1x / 2x Speed",
     description:
-      "Build and cool a 2D GPU crypto-mining grid while trading live candlestick price swings, market regimes, and breaking news across a simulated stock & coin exchange.",
-    tags: ["2D Mining Grid", "Candlestick Charts", "Live Market", "Tycoon"],
+      "Dual-screen crypto mining & stock exchange tycoon — balance heat and hash power across a 2D hardware grid while trading live candlestick charts and market regimes.",
+    tags: ["2D Mining Grid", "Candlestick Charts", "Market Wire", "Tycoon"],
     path: "games/hash-and-trade/index.html",
   },
 ];

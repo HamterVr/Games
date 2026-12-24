@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#09070f"/>
+      <stop offset="50%" stop-color="#151125"/>
+      <stop offset="100%" stop-color="#1f1410"/>
+    </linearGradient>
+    <radialGradient id="goldAura" cx="50%" cy="52%" r="54%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.52"/>
+      <stop offset="40%" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="70%" stop-color="#a855f7" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#09070f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="crateBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#fde047"/>
+      <stop offset="80%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#goldAura)"/>
+
+  <!-- God Rays from Open Crate -->
+  <g opacity="0.22">
+    <polygon points="400,255 180,0 265,0" fill="#fde047"/>
+    <polygon points="400,255 345,0 455,0" fill="#fef08a"/>
+    <polygon points="400,255 535,0 620,0" fill="#38bdf8"/>
+    <polygon points="400,255 75,70 130,20" fill="#c084fc"/>
+    <polygon points="400,255 670,20 725,70" fill="#fb7185"/>
+  </g>
+
+  <!-- Background Rarity Spin Strip Cards -->
+  <g opacity="0.34">
+    <rect x="34" y="160" width="112" height="132" rx="14" fill="#111827" stroke="#3b82f6" stroke-width="2.5"/>
+    <line x1="54" y1="266" x2="126" y2="266" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+
+    <rect x="164" y="152" width="118" height="148" rx="14" fill="#111827" stroke="#a855f7" stroke-width="2.5"/>
+    <line x1="186" y1="274" x2="260" y2="274" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/>
+
+    <rect x="518" y="152" width="118" height="148" rx="14" fill="#111827" stroke="#ec4899" stroke-width="2.5"/>
+    <line x1="540" y1="274" x2="614" y2="274" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/>
+
+    <rect x="654" y="160" width="112" height="132" rx="14" fill="#111827" stroke="#ef4444" stroke-width="2.5"/>
+    <line x1="674" y1="266" x2="746" y2="266" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Arcane Rune Circle Behind Crate -->
+  <circle cx="400" cy="220" r="146" fill="none" stroke="#fbbf24" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="12 8"/>
+  <circle cx="400" cy="220" r="176" fill="none" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1.5"/>
+
+  <!-- Floating Rune Stones -->
+  <g>
+    <polygon points="228,118 242,98 256,118 242,138" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+    <polygon points="572,118 586,98 600,118 586,138" fill="#c084fc" stroke="#f3e8ff" stroke-width="2"/>
+    <polygon points="208,318 220,302 232,318 220,334" fill="#34d399" stroke="#d1fae5" stroke-width="1.8"/>
+    <polygon points="592,318 604,302 616,318 604,334" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.8"/>
+  </g>
+
+  <!-- Mythic Weapon Crate -->
+  <g transform="translate(284,218)">
+    <!-- Open Glowing Interior -->
+    <polygon points="18,22 44,-14 188,-14 214,22" fill="#fde047" fill-opacity="0.32" stroke="#fde047" stroke-width="2.5"/>
+    <!-- Main Chest Hull -->
+    <rect x="0" y="22" width="232" height="142" rx="18" fill="url(#crateBody)" stroke="url(#goldTrim)" stroke-width="4"/>
+    <!-- Reinforced Corner Plates -->
+    <path d="M0,44 L24,22 M232,44 L208,22 M0,142 L24,164 M232,142 L208,164" stroke="#fbbf24" stroke-width="4"/>
+    <!-- Center Lock Band -->
+    <rect x="0" y="76" width="232" height="24" fill="#060911" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="92" y="64" width="48" height="48" rx="10" fill="url(#goldTrim)" stroke="#fffbeb" stroke-width="2"/>
+    <circle cx="116" cy="88" r="8" fill="#090d16"/>
+  </g>
+
+  <!-- Ascended Contraband Karambit / Mythic Blade Floating Above Crate -->
+  <g transform="translate(400,136) rotate(-18)">
+    <path d="M-78,18 C-42,-36 28,-46 92,-18 C54,-8 18,8 -16,32 Z" fill="url(#blade)" stroke="#ffffff" stroke-width="2.5"/>
+    <rect x="-98" y="10" width="32" height="16" rx="5" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5"/>
+    <circle cx="-106" cy="18" r="13" fill="none" stroke="url(#goldTrim)" stroke-width="5"/>
+  </g>
+
+  <!-- Sparkles -->
+  <g fill="#fef08a">
+    <circle cx="332" cy="86" r="3"/><circle cx="478" cy="78" r="3.5"/><circle cx="412" cy="52" r="2.5"/>
+    <circle cx="305" cy="176" r="2.8"/><circle cx="496" cy="172" r="3"/>
+  </g>
+</svg>

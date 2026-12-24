@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#040711"/>
+      <stop offset="45%" stop-color="#0a1328"/>
+      <stop offset="100%" stop-color="#1d1138"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="46%" cy="52%" r="52%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.46"/>
+      <stop offset="42%" stop-color="#818cf8" stop-opacity="0.22"/>
+      <stop offset="75%" stop-color="#f472b6" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#040711" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#coreGlow)"/>
+
+  <!-- Tactical Hex/Grid Horizon -->
+  <g stroke="#38bdf8" stroke-opacity="0.1" stroke-width="1">
+    <line x1="0" y1="75" x2="800" y2="75"/><line x1="0" y1="150" x2="800" y2="150"/>
+    <line x1="0" y1="225" x2="800" y2="225"/><line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="375" x2="800" y2="375"/>
+    <line x1="100" y1="0" x2="100" y2="450"/><line x1="200" y1="0" x2="200" y2="450"/>
+    <line x1="300" y1="0" x2="300" y2="450"/><line x1="400" y1="0" x2="400" y2="450"/>
+    <line x1="500" y1="0" x2="500" y2="450"/><line x1="600" y1="0" x2="600" y2="450"/>
+    <line x1="700" y1="0" x2="700" y2="450"/>
+  </g>
+
+  <!-- Starfield -->
+  <g fill="#e2e8f0" opacity="0.65">
+    <circle cx="84" cy="62" r="1.6"/><circle cx="152" cy="338" r="2"/><circle cx="670" cy="72" r="1.8"/>
+    <circle cx="728" cy="296" r="2.2"/><circle cx="612" cy="382" r="1.4"/><circle cx="242" cy="88" r="1.5"/>
+    <circle cx="520" cy="48" r="2"/><circle cx="96" cy="230" r="1.5"/><circle cx="748" cy="172" r="1.7"/>
+  </g>
+
+  <!-- Chrono Time-Dilation Rings -->
+  <g transform="translate(365,232)">
+    <circle r="158" fill="none" stroke="#f472b6" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="4 10"/>
+    <circle r="122" fill="none" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="2" stroke-dasharray="18 9"/>
+    <circle r="86" fill="none" stroke="#5eead4" stroke-opacity="0.45" stroke-width="1.8"/>
+    <circle r="52" fill="#38bdf8" fill-opacity="0.09" stroke="#bae6fd" stroke-opacity="0.35" stroke-width="1.2"/>
+    <!-- Orbiting Mythic Glaives -->
+    <polygon points="122,0 135,-11 148,0 135,11" fill="#5eead4"/>
+    <polygon points="-122,0 -135,-11 -148,0 -135,11" fill="#5eead4"/>
+    <polygon points="0,-122 11,-135 0,-148 -11,-135" fill="#f472b6"/>
+    <polygon points="0,122 11,135 0,148 -11,135" fill="#f472b6"/>
+  </g>
+
+  <!-- Overdrive Railgun Beam -->
+  <g transform="translate(365,232) rotate(-22)">
+    <rect x="28" y="-14" width="430" height="28" rx="14" fill="url(#beam)" opacity="0.25"/>
+    <rect x="28" y="-6" width="420" height="12" rx="6" fill="url(#beam)" opacity="0.72"/>
+    <rect x="28" y="-2.2" width="390" height="4.4" rx="2.2" fill="#ffffff"/>
+  </g>
+
+  <!-- Thruster Wake -->
+  <g transform="translate(365,232) rotate(-22)">
+    <polygon points="-24,-10 -110,-26 -78,0 -110,26 -24,10" fill="#f472b6" opacity="0.38"/>
+    <polygon points="-20,-6 -72,-13 -54,0 -72,13 -20,6" fill="#38bdf8" opacity="0.85"/>
+  </g>
+
+  <!-- Enemy Boss & Swarm Shards -->
+  <g transform="translate(642,122) rotate(18)">
+    <polygon points="0,-46 42,-16 26,38 -26,38 -42,-16" fill="#1e1b4b" stroke="#fb7185" stroke-width="3.5"/>
+    <polygon points="0,-24 22,-8 14,20 -14,20 -22,-8" fill="#be123c" stroke="#fda4af" stroke-width="2"/>
+    <circle cx="0" cy="2" r="9" fill="#fef08a"/>
+  </g>
+  <g fill="#fb7185" stroke="#fda4af" stroke-width="1.5">
+    <polygon points="545,86 566,76 568,98"/>
+    <polygon points="582,226 605,214 610,238"/>
+    <polygon points="184,124 206,112 212,136" fill="#a855f7" stroke="#e9d5ff"/>
+    <polygon points="228,348 250,336 256,358" fill="#fb923c" stroke="#fed7aa"/>
+  </g>
+
+  <!-- Bullet-Hell Projectiles Being Grazed -->
+  <g>
+    <circle cx="445" cy="148" r="6" fill="#fb7185"/><circle cx="445" cy="148" r="3" fill="#fff"/>
+    <circle cx="312" cy="168" r="6" fill="#fb7185"/><circle cx="312" cy="168" r="3" fill="#fff"/>
+    <circle cx="430" cy="292" r="6" fill="#c084fc"/><circle cx="430" cy="292" r="3" fill="#fff"/>
+    <circle cx="290" cy="278" r="5.5" fill="#fb923c"/><circle cx="290" cy="278" r="2.5" fill="#fff"/>
+  </g>
+
+  <!-- Player Interceptor Frame -->
+  <g transform="translate(365,232) rotate(-22)">
+    <polygon points="44,0 -26,-28 -12,-8 -30,0 -12,8 -26,28" fill="url(#hull)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="20,0 -6,-9 -2,0 -6,9" fill="#0f172a"/>
+    <circle cx="6" cy="0" r="5.5" fill="#5eead4"/>
+  </g>
+</svg>

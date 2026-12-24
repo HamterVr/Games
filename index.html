@@ -3,128 +3,159 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Vault — Antigravity HTML Arcade</title>
-  <meta name="description" content="Personal HTML browser game arcade built with Antigravity and hosted on GitHub Pages." />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>GAME VAULT — Antigravity Arcade</title>
+  <meta name="description" content="Personal HTML5 browser game storefront built with Antigravity and hosted on GitHub Pages." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    .hidden { display: none !important; }
+    .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; }
+  </style>
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-aurora aurora-1" aria-hidden="true"></div>
+  <div class="ambient-aurora aurora-2" aria-hidden="true"></div>
 
-  <header class="hub-header">
-    <div class="hub-brand">
-      <div class="brand-icon" aria-hidden="true">★</div>
-      <div>
-        <div class="brand-title">GAME VAULT</div>
-        <div class="brand-sub">ANTIGRAVITY HTML ARCADE</div>
-      </div>
-    </div>
+  <!-- Legacy fallback node so stale cached scripts can never throw -->
+  <span id="gameCountBadge" class="hidden" aria-hidden="true"></span>
 
-    <div class="hub-controls">
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">⌕</span>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand" id="brandHomeLink">
+        <span class="brand-emblem" aria-hidden="true">★</span>
+        <span class="brand-text">
+          <span class="brand-name">GAME VAULT</span>
+          <span class="brand-tag">ANTIGRAVITY ARCADE</span>
+        </span>
+      </a>
+
+      <div class="topbar-search">
+        <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+        </svg>
         <input
           type="search"
           id="searchInput"
-          class="search-box"
-          placeholder="Search games or tags… (/)"
+          class="search-input"
+          placeholder="Search games, genres, tags…"
           aria-label="Search games"
         />
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
       </div>
-      <button class="bar-btn" id="btnRandomGame" type="button" title="Launch a random game">🎲 Surprise Me</button>
-      <button class="bar-btn" id="btnTestLocalHtml" type="button" title="Preview any local .html game file from your device">📂 Test HTML</button>
-      <input type="file" id="localHtmlInput" accept=".html,.htm" class="visually-hidden" />
-      <button class="bar-btn bar-btn-primary" id="btnOpenAddGuide" type="button">+ Add Game</button>
-      <a
-        class="bar-btn"
-        href="https://github.com/HamterVr/Games"
-        target="_blank"
-        rel="noopener"
-        title="Open GitHub Repository"
-      >GitHub ↗</a>
+
+      <div class="topbar-actions">
+        <button class="nav-btn" id="btnRandomGame" type="button" title="Launch a random game">
+          <span>🎲</span><span>Surprise Me</span>
+        </button>
+        <button class="nav-btn" id="btnTestLocalHtml" type="button" title="Play any local .html file right in the browser">
+          <span>📂</span><span>Run .HTML</span>
+        </button>
+        <input type="file" id="localHtmlInput" accept=".html,.htm" class="visually-hidden" />
+        <button class="nav-btn nav-btn-accent" id="btnOpenAddGuide" type="button">
+          <span>＋</span><span>Add Game</span>
+        </button>
+        <a
+          class="nav-btn nav-btn-icon"
+          href="https://github.com/HamterVr/Games"
+          target="_blank"
+          rel="noopener"
+          title="View HamterVr/Games on GitHub"
+          aria-label="GitHub Repository"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+      </div>
     </div>
   </header>
 
-  <main class="hub-main">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          <span>ZERO-INSTALL BROWSER ARCADE • SAVES LOCALLY</span>
-        </div>
-        <h1>All My Antigravity Games, <span class="accent">One Vault.</span></h1>
-        <p>Instant play inline or in a dedicated full tab. Star your favorites, track play sessions, or drop in a local <code>.html</code> build to test-drive new creations.</p>
+  <main class="shell">
+    <!-- Epic / Steam Style Featured Showcase -->
+    <section class="showcase" id="showcaseSection" aria-label="Featured Game Showcase">
+      <div class="showcase-stage" id="showcaseStage"></div>
+      <div class="showcase-rail" id="showcaseRail" role="tablist" aria-label="Featured games selector"></div>
+    </section>
 
-        <div class="stats-row">
-          <div class="stat-chip">
-            <span class="stat-val" id="statTotalGames">0</span>
-            <span class="stat-lbl">Games Hosted</span>
+    <!-- Library Header, Filters & Sort -->
+    <section class="library-section" aria-label="Game Library">
+      <div class="library-header">
+        <div class="library-title-group">
+          <h2 class="section-heading">Game Library</h2>
+          <div class="vault-stats">
+            <span class="vault-pill"><strong id="statTotalGames">4</strong> Hosted</span>
+            <span class="vault-pill"><strong id="statFavorites">0</strong> Starred</span>
+            <span class="vault-pill"><strong id="statSessions">0</strong> Plays</span>
           </div>
-          <div class="stat-chip">
-            <span class="stat-val" id="statFavorites">0</span>
-            <span class="stat-lbl">Favorites</span>
-          </div>
-          <div class="stat-chip">
-            <span class="stat-val" id="statSessions">0</span>
-            <span class="stat-lbl">Sessions Played</span>
-          </div>
+        </div>
+
+        <div class="sort-control">
+          <label for="sortSelect">Sort by</label>
+          <select id="sortSelect" class="sort-select">
+            <option value="featured">Featured</option>
+            <option value="recent">Recently Played</option>
+            <option value="popular">Most Played</option>
+            <option value="az">Alphabetical (A–Z)</option>
+          </select>
         </div>
       </div>
 
-      <!-- Dynamic Continue Playing / Spotlight Card -->
-      <div class="spotlight-card" id="spotlightCard"></div>
+      <div class="filter-bar" id="filterBar" role="tablist" aria-label="Filter by genre"></div>
+
+      <!-- Cards Grid -->
+      <div class="games-grid" id="gamesGrid" aria-live="polite"></div>
     </section>
 
-    <section class="toolbar-row" aria-label="Filters and sorting">
-      <div class="filter-bar" id="filterBar" role="tablist" aria-label="Game categories"></div>
-      <div class="sort-wrap">
-        <label for="sortSelect" class="sort-label">Sort</label>
-        <select id="sortSelect" class="sort-select">
-          <option value="featured">Featured</option>
-          <option value="recent">Recently Played</option>
-          <option value="popular">Most Played</option>
-          <option value="az">Title (A–Z)</option>
-        </select>
+    <!-- Local HTML Sandbox & Quick Publish Strip -->
+    <section class="sandbox-banner" id="sandboxBanner">
+      <div class="sandbox-info">
+        <span class="sandbox-badge">INSTANT SANDBOX</span>
+        <h3>Have a brand-new <code>.html</code> game from Antigravity?</h3>
+        <p>Drop any <code>.html</code> file anywhere on this page to test-play it immediately in fullscreen, or click <strong>+ Add Game</strong> to publish it permanently to GitHub Pages.</p>
+      </div>
+      <div class="sandbox-btns">
+        <button class="btn-secondary" id="btnBannerTestHtml" type="button">📂 Pick Local .HTML File</button>
+        <button class="btn-primary-glow" id="btnBannerAddGuide" type="button">＋ Publish to GitHub</button>
       </div>
     </section>
-
-    <section class="games-grid" id="gamesGrid" aria-live="polite"></section>
   </main>
 
-  <footer class="hub-footer">
-    <span>Hosted on GitHub Pages (<a href="https://github.com/HamterVr/Games" target="_blank" rel="noopener">HamterVr/Games</a>)</span>
-    <span class="footer-dot">•</span>
-    <button class="link-btn" id="btnFooterTestHtml" type="button">Preview a local .html file</button>
-    <span class="footer-dot">•</span>
-    <button class="link-btn" id="btnFooterAddGuide" type="button">How to publish a new HTML game</button>
+  <footer class="footer">
+    <span><strong>GAME VAULT</strong> • Hosted on GitHub Pages (<a href="https://github.com/HamterVr/Games" target="_blank" rel="noopener">HamterVr/Games</a>)</span>
+    <span class="dot">•</span>
+    <span>Saves stored locally in your browser</span>
   </footer>
 
-  <!-- Built-in Embedded Game Player -->
+  <!-- Full-Viewport Embedded Arcade Player -->
   <div class="player-overlay hidden" id="playerOverlay" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
-    <div class="player-bar">
+    <div class="player-bar" id="playerBar">
       <div class="player-left">
-        <button class="bar-btn" id="btnPlayerBack" type="button">← Vault</button>
-        <div class="player-title-wrap">
+        <button class="p-btn p-btn-back" id="btnPlayerBack" type="button">← Back to Vault</button>
+        <div class="player-meta">
           <span class="player-title" id="playerTitle">Game</span>
-          <span class="player-cat-pill" id="playerCategory">Arcade</span>
+          <span class="player-genre" id="playerCategory">Arcade</span>
         </div>
       </div>
-      <div class="player-actions">
-        <button class="bar-btn" id="btnToggleControls" type="button" title="Show keyboard & mouse controls">⌨ Controls</button>
-        <button class="bar-btn" id="btnReloadGame" type="button" title="Restart game">↻ Restart</button>
-        <button class="bar-btn" id="btnCopyShareLink" type="button" title="Copy direct link to this game">🔗 Share</button>
-        <a class="bar-btn" id="btnPlayerNewTab" href="#" target="_blank" rel="noopener">↗ Full Tab</a>
-        <button class="bar-btn bar-btn-primary" id="btnPlayerFullscreen" type="button">⛶ Fullscreen</button>
+      <div class="player-right">
+        <button class="p-btn" id="btnToggleControls" type="button" title="Toggle controls guide">⌨ Controls</button>
+        <button class="p-btn" id="btnReloadGame" type="button" title="Restart game">↻ Restart</button>
+        <button class="p-btn" id="btnCopyShareLink" type="button" title="Copy direct link to this game">🔗 Share</button>
+        <a class="p-btn" id="btnPlayerNewTab" href="#" target="_blank" rel="noopener" title="Open standalone tab">↗ New Tab</a>
+        <button class="p-btn" id="btnCollapseBar" type="button" title="Hide top bar for edge-to-edge view">▴ Hide Bar</button>
+        <button class="p-btn p-btn-accent" id="btnPlayerFullscreen" type="button">⛶ Fullscreen</button>
       </div>
     </div>
 
-    <div class="controls-drawer hidden" id="controlsDrawer">
-      <span class="controls-drawer-tag">CONTROLS</span>
+    <button class="floating-restore-btn hidden" id="btnRestoreBar" type="button" title="Show Game Vault bar">▾ Vault Menu</button>
+
+    <div class="controls-hud hidden" id="controlsDrawer">
+      <span class="controls-hud-badge">CONTROLS</span>
       <span id="controlsDrawerText">WASD / Mouse</span>
     </div>
 
@@ -140,45 +171,40 @@
   <div class="modal-backdrop hidden" id="addModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="addModalTitle">Add a New Antigravity HTML Game</h2>
-        <button class="bar-btn" id="btnCloseAddModal" type="button">✕ Close</button>
+        <h2 id="addModalTitle">Publish a New Antigravity HTML Game</h2>
+        <button class="p-btn" id="btnCloseAddModal" type="button">✕ Close</button>
       </div>
       <div class="modal-body">
-        <div class="guide-block">
-          <div class="guide-label">Instant Local Preview (Zero Upload)</div>
-          <p>Want to test a brand-new <code>.html</code> file before publishing? Click <strong>📂 Test HTML</strong> in the top bar (or drag &amp; drop an <code>.html</code> file anywhere onto this page) to play it inside the Vault immediately.</p>
+        <div class="guide-card">
+          <div class="guide-kicker">OPTION 1 • AUTOMATIC VIA ANTIGRAVITY (RECOMMENDED)</div>
+          <p>Paste this prompt into any Antigravity chat after it builds an HTML game for you:</p>
+          <pre class="prompt-code" id="agyPromptText">Add this HTML game to my Game Vault hub at C:\Users\etayl\.gemini\antigravity\scratch\game-hub\ (place the game in games/&lt;slug&gt;/index.html, create a pure-art 16:9 cover in assets/covers/&lt;slug&gt;.svg without text boxes, add the entry to window.ARCADE_GAMES in games.js, bump the ?v= cache query in index.html/games.js, and publish the updated files to my GitHub Pages repo HamterVr/Games on main).</pre>
+          <button class="btn-primary-glow btn-full" id="btnCopyPrompt" type="button">📋 Copy Prompt for Antigravity</button>
         </div>
 
-        <div class="guide-block">
-          <div class="guide-label">Fastest Way to Publish — Ask Antigravity</div>
-          <p>Paste this prompt into any Antigravity chat where you built an HTML game:</p>
-          <pre class="prompt-box" id="agyPromptText">Add this HTML game to my Game Vault hub at C:\Users\etayl\.gemini\antigravity\scratch\game-hub\ (inside games/&lt;slug&gt;/index.html with a custom thumbnail.svg and an entry in window.ARCADE_GAMES in games.js) and publish the updated files to my GitHub Pages repo HamterVr/Games on main.</pre>
-          <button class="btn-play btn-copy-prompt" id="btnCopyPrompt" type="button">📋 Copy Prompt for Antigravity</button>
-        </div>
-
-        <div class="guide-block">
-          <div class="guide-label">Manual Way — Upload Directly on GitHub</div>
-          <ol class="guide-steps">
-            <li>Open <a href="https://github.com/HamterVr/Games" target="_blank" rel="noopener">github.com/HamterVr/Games</a> → click <strong>Add file → Upload files</strong>.</li>
-            <li>Put your new game at <code>games/your-game/index.html</code> (along with any CSS/JS/images it uses).</li>
-            <li>Edit <code>games.js</code> on GitHub and append a new object to <code>window.ARCADE_GAMES</code> pointing to <code>"games/your-game/index.html"</code>.</li>
-            <li>Commit to <code>main</code> — GitHub Pages updates your live site in ~30 seconds!</li>
+        <div class="guide-card">
+          <div class="guide-kicker">OPTION 2 • UPLOAD ON GITHUB WEB</div>
+          <ol class="guide-list">
+            <li>Go to <a href="https://github.com/HamterVr/Games" target="_blank" rel="noopener">github.com/HamterVr/Games</a> → <strong>Add file → Upload files</strong>.</li>
+            <li>Upload your game to <code>games/your-game/index.html</code>.</li>
+            <li>Edit <code>games.js</code> and add an entry to <code>window.ARCADE_GAMES</code> with <code>path: "games/your-game/index.html"</code>.</li>
+            <li>Commit to <code>main</code> — GitHub Pages deploys automatically in ~20 seconds.</li>
           </ol>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Drag & Drop HTML Overlay -->
+  <!-- Full-Window Drag & Drop HTML Overlay -->
   <div class="drop-overlay hidden" id="dropOverlay" aria-hidden="true">
-    <div class="drop-box">
-      <div class="drop-icon">📂</div>
-      <div class="drop-title">Drop HTML Game File to Play</div>
-      <div class="drop-sub">Runs locally in your browser — nothing is uploaded</div>
+    <div class="drop-card">
+      <div class="drop-emoji">🚀</div>
+      <div class="drop-heading">Drop <code>.html</code> Game to Launch</div>
+      <div class="drop-subtext">Opens instantly inside the Arcade Player (100% local in your browser)</div>
     </div>
   </div>
 
-  <script src="games.js"></script>
-  <script src="hub.js"></script>
+  <script src="games.js?v=4"></script>
+  <script src="hub.js?v=4"></script>
 </body>
 </html>

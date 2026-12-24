@@ -2,13 +2,13 @@
 
 Live site: **https://hamtervr.github.io/Games/**
 
-A zero-build static arcade hub hosting HTML browser games created with Antigravity.
+A zero-build static arcade storefront hosting HTML browser games created with Antigravity.
 
 ## Included Games
-- **CASEFORGE** (`games/caseforge/`) — Crate opening simulator with 24 cases, Forge, 32 Runes, 4 Skill Trees, Shooting Range & Dungeon.
+- **SUNDEW VALLEY** (`games/sundew-valley/`) — 2D top-down farming, ranching, fishing & crafting homestead RPG.
+- **CHAOS: OVERLOAD** (`games/chaos/`) — 3D WebGL first-person physics arena with 3 weapons, air-dash, King Chaser bosses & 25 random events.
 - **CHRONO DRIFT: OVERDRIVE** (`games/chrono-drift/`) — Tactical bullet-heaven roguelite with 6 ship frames, 12 Mythic Evolutions, 8 Boss Relics & 6 multi-phase Bosses.
-- **CHAOS** (`games/chaos/`) — 3D WebGL first-person physics survival sandbox with meteors, tornadoes, chasers & explosive random events.
-- **HASH & TRADE** (`games/hash-and-trade/`) — 2D GPU crypto-mining grid & live candlestick exchange simulator.
+- **CASEFORGE** (`games/caseforge/`) — Crate opening simulator with 24 cases, Forge, 32 Runes, 4 Skill Trees, Shooting Range & Dungeon.
 
 ## How to Add More HTML Games
 See **[ADD_GAME_GUIDE.md](ADD_GAME_GUIDE.md)** or click **+ Add Game** right on the live site to copy a one-line prompt for Antigravity.

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="meadow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2d6a32"/>
+      <stop offset="55%" stop-color="#3a7d3b"/>
+      <stop offset="100%" stop-color="#24582a"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="18%" cy="14%" r="65%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.38"/>
+      <stop offset="48%" stop-color="#fde047" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#24582a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Meadow Base -->
+  <rect width="800" height="450" fill="url(#meadow)"/>
+  <rect width="800" height="450" fill="url(#sunGlow)"/>
+
+  <!-- Subtle Checkerboard Grass Patches -->
+  <g fill="#458b43" opacity="0.35">
+    <rect x="60" y="60" width="70" height="70" rx="8"/><rect x="200" y="60" width="70" height="70" rx="8"/>
+    <rect x="130" y="130" width="70" height="70" rx="8"/><rect x="60" y="270" width="70" height="70" rx="8"/>
+    <rect x="480" y="40" width="70" height="70" rx="8"/><rect x="410" y="310" width="70" height="70" rx="8"/>
+  </g>
+
+  <!-- Dirt Farm Pathways -->
+  <path d="M165,165 L165,375 M165,205 L595,205" stroke="#b0895a" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M165,165 L165,375 M165,205 L595,205" stroke="#967044" stroke-width="26" stroke-dasharray="14 10" stroke-linecap="round" fill="none" opacity="0.45"/>
+
+  <!-- Eastern Crystal Pond & Wooden Fishing Pier -->
+  <ellipse cx="695" cy="245" rx="125" ry="155" fill="#0369a1"/>
+  <ellipse cx="695" cy="242" rx="116" ry="146" fill="url(#pond)"/>
+  <ellipse cx="665" cy="185" rx="28" ry="8" fill="#bae6fd" opacity="0.35"/>
+  <ellipse cx="715" cy="295" rx="34" ry="9" fill="#bae6fd" opacity="0.3"/>
+  <!-- Lilypads -->
+  <circle cx="655" cy="312" r="14" fill="#22c55e"/><circle cx="658" cy="310" r="4" fill="#f472b6"/>
+  <circle cx="725" cy="152" r="12" fill="#16a34a"/>
+  <!-- Pier -->
+  <rect x="556" y="186" width="88" height="38" rx="5" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+  <line x1="576" y1="186" x2="576" y2="224" stroke="#451a03" stroke-width="2.5"/>
+  <line x1="598" y1="186" x2="598" y2="224" stroke="#451a03" stroke-width="2.5"/>
+  <line x1="620" y1="186" x2="620" y2="224" stroke="#451a03" stroke-width="2.5"/>
+
+  <!-- Cozy Red-Roof Farmhouse (Top Left) -->
+  <g transform="translate(72,38)">
+    <rect x="10" y="64" width="166" height="92" rx="6" fill="rgba(0,0,0,0.25)"/>
+    <rect x="6" y="54" width="162" height="92" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+    <!-- Chimney -->
+    <rect x="126" y="6" width="22" height="36" fill="#991b1b" stroke="#450a0a" stroke-width="2"/>
+    <circle cx="140" cy="-6" r="8" fill="#ffffff" opacity="0.45"/>
+    <circle cx="150" cy="-18" r="11" fill="#ffffff" opacity="0.28"/>
+    <!-- Roof -->
+    <polygon points="-8,60 87,4 182,60" fill="#dc2626" stroke="#7f1d1d" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Door & Glowing Windows -->
+    <rect x="70" y="92" width="34" height="54" rx="4" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+    <rect x="24" y="88" width="28" height="26" rx="4" fill="#fde047" stroke="#92400e" stroke-width="2.5"/>
+    <rect x="122" y="88" width="28" height="26" rx="4" fill="#fde047" stroke="#92400e" stroke-width="2.5"/>
+  </g>
+
+  <!-- Northern Pine Trees & Gold Ore Nodes -->
+  <g>
+    <circle cx="318" cy="72" r="28" fill="#14532d"/><circle cx="314" cy="66" r="20" fill="#22c55e"/>
+    <circle cx="378" cy="54" r="32" fill="#14532d"/><circle cx="373" cy="48" r="22" fill="#22c55e"/>
+    <circle cx="525" cy="74" r="28" fill="#14532d"/><circle cx="520" cy="68" r="19" fill="#22c55e"/>
+    <!-- Gold Ore Rock -->
+    <circle cx="448" cy="76" r="21" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+    <rect x="438" y="68" width="7" height="7" rx="1.5" fill="#facc15"/>
+    <rect x="451" y="75" width="8" height="7" rx="1.5" fill="#fde047"/>
+  </g>
+
+  <!-- Rich Irrigated Crop Field (Center) -->
+  <g transform="translate(226,238)">
+    <!-- 4x2 Tilled Soil Plots + Auto-Sprinkler Center -->
+    <rect x="0" y="0" width="284" height="164" rx="18" fill="#5c361c" stroke="#3e2210" stroke-width="3"/>
+    <!-- Individual watered plot beds -->
+    <g fill="#472813">
+      <rect x="14" y="14" width="56" height="58" rx="9"/>
+      <rect x="80" y="14" width="56" height="58" rx="9"/>
+      <rect x="148" y="14" width="56" height="58" rx="9"/>
+      <rect x="214" y="14" width="56" height="58" rx="9"/>
+      <rect x="14" y="90" width="56" height="58" rx="9"/>
+      <rect x="80" y="90" width="56" height="58" rx="9"/>
+      <rect x="148" y="90" width="56" height="58" rx="9"/>
+      <rect x="214" y="90" width="56" height="58" rx="9"/>
+    </g>
+    <!-- Ripe Sunberries -->
+    <circle cx="42" cy="43" r="18" fill="#16a34a"/>
+    <circle cx="35" cy="39" r="5.5" fill="#f43f5e"/><circle cx="49" cy="42" r="5.5" fill="#f43f5e"/><circle cx="42" cy="50" r="5.5" fill="#f43f5e"/>
+
+    <circle cx="108" cy="43" r="18" fill="#16a34a"/>
+    <circle cx="101" cy="39" r="5.5" fill="#f43f5e"/><circle cx="115" cy="42" r="5.5" fill="#f43f5e"/><circle cx="108" cy="50" r="5.5" fill="#f43f5e"/>
+
+    <!-- Shimmering Starfruits -->
+    <circle cx="176" cy="43" r="17" fill="#0d9488"/>
+    <polygon points="176,26 181,37 193,38 184,46 186,58 176,52 166,58 168,46 159,38 171,37" fill="#fde047" stroke="#ffffff" stroke-width="1.2"/>
+
+    <circle cx="242" cy="43" r="17" fill="#0d9488"/>
+    <polygon points="242,26 247,37 259,38 250,46 252,58 242,52 232,58 234,46 225,38 237,37" fill="#fde047" stroke="#ffffff" stroke-width="1.2"/>
+
+    <!-- Prize Pumpkins -->
+    <circle cx="42" cy="119" r="18" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+    <rect x="39" y="96" width="6" height="8" rx="2" fill="#22c55e"/>
+
+    <circle cx="108" cy="119" r="22" fill="#f97316" stroke="#fde047" stroke-width="2.5"/>
+    <rect x="104" y="92" width="8" height="9" rx="2" fill="#4ade80"/>
+
+    <!-- Auto-Sprinkler Spraying Mist -->
+    <circle cx="176" cy="119" r="14" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+    <line x1="158" y1="119" x2="194" y2="119" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="176" y1="101" x2="176" y2="137" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="152" cy="100" r="3" fill="#bae6fd"/><circle cx="200" cy="136" r="3" fill="#bae6fd"/>
+
+    <!-- Turnip -->
+    <circle cx="242" cy="119" r="16" fill="#fb923c"/>
+    <circle cx="242" cy="105" r="9" fill="#4ade80"/>
+  </g>
+
+  <!-- Cute Farmer in Straw Hat -->
+  <g transform="translate(362,176)">
+    <ellipse cx="0" cy="24" rx="18" ry="8" fill="rgba(0,0,0,0.3)"/>
+    <rect x="-13" y="-4" width="26" height="26" rx="8" fill="#2563eb"/>
+    <circle cx="0" cy="-14" r="13" fill="#fed7aa"/>
+    <ellipse cx="0" cy="-24" rx="21" ry="7" fill="#eab308"/>
+    <path d="M-12,-24 A12,10 0 0,1 12,-24 Z" fill="#ca8a04"/>
+  </g>
+
+  <!-- Pasture Fence + Cute Cow & Chicken (Bottom Left) -->
+  <g transform="translate(36,262)">
+    <rect x="0" y="0" width="112" height="142" rx="12" fill="none" stroke="#92400e" stroke-width="5"/>
+    <!-- Chicken -->
+    <circle cx="36" cy="48" r="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <polygon points="48,46 55,49 48,52" fill="#f59e0b"/>
+    <circle cx="36" cy="34" r="4.5" fill="#ef4444"/>
+    <!-- Cow -->
+    <rect x="36" y="88" width="46" height="30" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+    <circle cx="52" cy="99" r="7" fill="#1e293b"/>
+    <circle cx="70" cy="107" r="6" fill="#1e293b"/>
+    <rect x="72" y="82" width="20" height="18" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+    <rect x="76" y="93" width="14" height="8" rx="4" fill="#fbcfe8"/>
+  </g>
+</svg>

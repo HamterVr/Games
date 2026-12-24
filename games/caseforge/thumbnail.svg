@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b2e"/>
+    </linearGradient>
+    <radialGradient id="beam" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#beam)"/>
+  <!-- Rarity Reel Strip Background -->
+  <g opacity="0.28">
+    <rect x="45" y="102" width="90" height="96" rx="10" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+    <rect x="148" y="102" width="90" height="96" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+    <rect x="402" y="102" width="90" height="96" rx="10" fill="#1e293b" stroke="#ec4899" stroke-width="2"/>
+    <rect x="505" y="102" width="90" height="96" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+  </g>
+  <!-- Light Rays -->
+  <polygon points="320,145 225,22 275,22" fill="#fde047" fill-opacity="0.16"/>
+  <polygon points="320,145 365,22 415,22" fill="#38bdf8" fill-opacity="0.16"/>
+  <polygon points="320,145 300,15 340,15" fill="#fde047" fill-opacity="0.24"/>
+  <!-- Center Mythic Crate -->
+  <g transform="translate(242,76)">
+    <rect x="0" y="34" width="156" height="114" rx="14" fill="url(#crate)" stroke="url(#gold)" stroke-width="3"/>
+    <path d="M10,34 L28,8 L128,8 L146,34 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+    <rect x="0" y="76" width="156" height="18" fill="#0b1120" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect x="62" y="68" width="32" height="34" rx="6" fill="url(#gold)"/>
+    <circle cx="78" cy="85" r="6" fill="#0f172a"/>
+    <!-- Floating Mythic Blade Emblem -->
+    <path d="M78,-6 L90,26 L78,44 L66,26 Z" fill="#fde047" stroke="#ffffff" stroke-width="2"/>
+  </g>
+  <!-- Orbiting Rune Diamonds -->
+  <polygon points="188,82 198,70 208,82 198,94" fill="#38bdf8"/>
+  <polygon points="442,82 452,70 462,82 452,94" fill="#c084fc"/>
+  <polygon points="205,212 213,202 221,212 213,222" fill="#34d399"/>
+  <polygon points="427,212 435,202 443,212 435,222" fill="#fb7185"/>
+  <!-- Title Banner -->
+  <rect x="130" y="266" width="380" height="66" rx="12" fill="#080c14" fill-opacity="0.88" stroke="#334155" stroke-width="1.5"/>
+  <text x="320" y="295" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-weight="900" font-size="23" letter-spacing="2">CASEFORGE</text>
+  <text x="320" y="317" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, monospace" font-weight="700" font-size="12" letter-spacing="1">24 CASES | FORGE &amp; RUNES | DUNGEON</text>
+</svg>

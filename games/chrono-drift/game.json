@@ -1,0 +1,13 @@
+{
+  "id": "chrono-drift",
+  "title": "Chrono Drift: Overdrive",
+  "genre": "Action Roguelite / Bullet-Heaven",
+  "tagline": "Graze bullets to bend time, fuse 12 Mythic Weapon Evolutions, and survive escalating Siege Tiers.",
+  "description": "High-octane tactical action roguelite with 6 playable ship frames, 12 weapons + 12 Mythic Evolutions, 8 Boss Relics, 6 multi-phase Bosses, procedural WebAudio synth SFX, and persistent Hangar upgrades.",
+  "entry": "index.html",
+  "thumbnail": "thumbnail.svg",
+  "accentColor": "#38bdf8",
+  "controls": "WASD / Arrows / Touch to Move | Space / Shift / Right-Click to Dash | Q / E for Chrono Overdrive | M to Toggle Aim",
+  "selfContained": true,
+  "externalDependencies": []
+}

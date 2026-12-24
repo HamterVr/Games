@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Vault — Antigravity HTML Arcade</title>
+  <meta name="description" content="Personal HTML browser game arcade built with Antigravity and hosted on GitHub Pages." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+
+  <header class="hub-header">
+    <div class="hub-brand">
+      <div class="brand-icon">★</div>
+      <div>
+        <div class="brand-title">GAME VAULT</div>
+        <div class="brand-sub">ANTIGRAVITY HTML ARCADE</div>
+      </div>
+    </div>
+
+    <div class="hub-controls">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-box"
+        placeholder="Search games… (press /)"
+        aria-label="Search games"
+      />
+      <div class="count-pill" id="gameCountBadge">0 Games</div>
+      <button class="bar-btn bar-btn-primary" id="btnOpenAddGuide" type="button">+ Add Game</button>
+      <a
+        class="bar-btn"
+        href="https://github.com/HamterVr/Games"
+        target="_blank"
+        rel="noopener"
+        title="Open GitHub Repository"
+      >GitHub ↗</a>
+    </div>
+  </header>
+
+  <main class="hub-main">
+    <section class="hero">
+      <h1>All My Antigravity Games, <span class="accent">One Place.</span></h1>
+      <p>Click any game below to play right inside the hub or open it in its own full browser tab. Progress saves automatically in your browser.</p>
+      <div class="filter-bar" id="filterBar" role="tablist" aria-label="Game categories"></div>
+    </section>
+
+    <section class="games-grid" id="gamesGrid" aria-live="polite"></section>
+  </main>
+
+  <footer class="hub-footer">
+    <span>Hosted on GitHub Pages (<a href="https://github.com/HamterVr/Games" target="_blank" rel="noopener">HamterVr/Games</a>)</span>
+    <span class="footer-dot">•</span>
+    <button class="link-btn" id="btnFooterAddGuide" type="button">How to add a new HTML game</button>
+  </footer>
+
+  <!-- Built-in Embedded Game Player -->
+  <div class="player-overlay hidden" id="playerOverlay" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+    <div class="player-bar">
+      <div class="player-left">
+        <button class="bar-btn" id="btnPlayerBack" type="button">← Back to Hub</button>
+        <span class="player-title" id="playerTitle">Game</span>
+      </div>
+      <div class="player-actions">
+        <button class="bar-btn" id="btnCopyShareLink" type="button">🔗 Copy Link</button>
+        <a class="bar-btn" id="btnPlayerNewTab" href="#" target="_blank" rel="noopener">↗ Open Full Tab</a>
+        <button class="bar-btn bar-btn-primary" id="btnPlayerFullscreen" type="button">⛶ Fullscreen</button>
+      </div>
+    </div>
+    <iframe
+      id="playerFrame"
+      class="player-frame"
+      title="Active Game"
+      allow="autoplay; fullscreen; gamepad; pointer-lock"
+    ></iframe>
+  </div>
+
+  <!-- Add Game Modal -->
+  <div class="modal-backdrop hidden" id="addModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="addModalTitle">Add a New Antigravity HTML Game</h2>
+        <button class="bar-btn" id="btnCloseAddModal" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-block">
+          <div class="guide-label">Fastest Way — Ask Antigravity</div>
+          <p>Paste this prompt into any Antigravity chat where you made an HTML game:</p>
+          <pre class="prompt-box" id="agyPromptText">Add this HTML game to my Game Vault hub at C:\Users\etayl\.gemini\antigravity\scratch\game-hub\ (inside games/&lt;slug&gt;/index.html and window.ARCADE_GAMES in games.js) and publish the updated files to my GitHub Pages repo HamterVr/Games on main.</pre>
+          <button class="btn-play btn-copy-prompt" id="btnCopyPrompt" type="button">📋 Copy Prompt for Antigravity</button>
+        </div>
+
+        <div class="guide-block">
+          <div class="guide-label">Manual Way — Upload Directly on GitHub</div>
+          <ol class="guide-steps">
+            <li>Open <a href="https://github.com/HamterVr/Games" target="_blank" rel="noopener">github.com/HamterVr/Games</a> → click <strong>Add file → Upload files</strong>.</li>
+            <li>Put your new game at <code>games/your-game/index.html</code> (along with any CSS/JS/images it uses).</li>
+            <li>Edit <code>games.js</code> on GitHub and append a new object to <code>window.ARCADE_GAMES</code> pointing to <code>"games/your-game/index.html"</code>.</li>
+            <li>Commit to <code>main</code> — GitHub Pages updates your live site in ~30 seconds!</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="games.js"></script>
+  <script src="hub.js"></script>
+</body>
+</html>

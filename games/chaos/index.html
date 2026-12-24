@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CHAOS</title>
+<style>
+  body{margin:0;overflow:hidden;background:#000;font-family:Impact,'Arial Black',sans-serif;user-select:none}
+  #hud{position:fixed;top:10px;left:12px;color:#fff;font-size:20px;text-shadow:2px 2px #000;pointer-events:none;white-space:pre}
+  #event{position:fixed;top:28%;width:100%;text-align:center;color:#ff0;font-size:80px;text-shadow:5px 5px #000;pointer-events:none;opacity:0;transition:opacity .25s}
+  #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.75);color:#fff;font-size:36px;cursor:pointer;z-index:5}
+  #start h1{font-size:140px;margin:0;animation:wob .3s infinite alternate}
+  @keyframes wob{from{transform:rotate(-4deg) scale(1);color:#f0f}to{transform:rotate(4deg) scale(1.1);color:#0ff}}
+  #cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="start"><h1>CHAOS</h1><div id="startTxt">CLICK TO ENTER</div><div style="font-size:20px;margin-top:20px">WASD to move · Mouse to look · Space to jump · Esc to pause</div></div>
+<div id="hud"></div>
+<div id="event"></div>
+<div id="cross"></div>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- helpers ----------
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const randColor = () => new THREE.Color().setHSL(Math.random(), 0.9, 0.55);
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x110022);
+scene.fog = new THREE.Fog(0x110022, 50, 180);
+const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 600);
+camera.rotation.order = 'YXZ';
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x553366, 1.6);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 250 });
+scene.add(sun, sun.target);
+
+const flashes = [];
+for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffaa33, 0, 80, 2); scene.add(l); flashes.push(l); }
+let flashIdx = 0;
+
+// ground
+const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+const cx = cv.getContext('2d');
+for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { cx.fillStyle = (i + j) % 2 ? '#ffffff' : '#bbbbbb'; cx.fillRect(i * 32, j * 32, 32, 32); }
+const tex = new THREE.CanvasTexture(cv);
+tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(250, 250); tex.colorSpace = THREE.SRGBColorSpace;
+const groundMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, color: 0xff55cc });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), groundMat);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// sky decorations
+const decos = [];
+const knotGeo = new THREE.TorusKnotGeometry(6, 1.8, 100, 12);
+for (let i = 0; i < 22; i++) {
+  const m = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({ color: randColor(), emissive: randColor(), emissiveIntensity: 0.6 }));
+  m.position.set(rand(-180, 180), rand(60, 130), rand(-180, 180));
+  m.scale.setScalar(rand(0.5, 2));
+  decos.push({ m, s: new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)) });
+  scene.add(m);
+}
+
+// tornado visual
+const tornadoMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(14, 1.5, 70, 24, 6, true),
+  new THREE.MeshBasicMaterial({ color: 0x888899, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, wireframe: true })
+);
+tornadoMesh.visible = false; scene.add(tornadoMesh);
+const tornadoPos = new THREE.Vector3();
+
+// ---------- audio ----------
+let actx = null, master, noiseBuf, boomTimes = [];
+function initAudio() {
+  if (actx) return;
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  master = actx.createGain(); master.gain.value = 0.35; master.connect(actx.destination);
+  noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  setInterval(musicStep, 120);
+}
+function tone(freq, dur, type = 'square', vol = 0.1, slideTo) {
+  if (!actx) return;
+  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, vol, freqFrom, freqTo) {
+  if (!actx) return;
+  const t = actx.currentTime, s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = noiseBuf; f.type = 'lowpass';
+  f.frequency.setValueAtTime(freqFrom, t); f.frequency.exponentialRampToValueAtTime(freqTo, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur);
+}
+function boom(vol) {
+  if (!actx || vol < 0.03) return;
+  const now = performance.now();
+  boomTimes = boomTimes.filter(t => now - t < 150);
+  if (boomTimes.length > 3) return;
+  boomTimes.push(now);
+  noise(0.9, Math.min(vol, 1), 1500, 50);
+  tone(130, 0.5, 'sine', Math.min(vol, 1) * 0.8, 30);
+}
+const boing = () => tone(140, 0.35, 'sine', 0.3, 900);
+let step = 0;
+const scaleNotes = [0, 3, 5, 7, 10, 12, 15];
+function musicStep() {
+  if (!running) return;
+  step++;
+  let root = 110 * (F.disco ? 1.5 : 1) * (F.slowmo ? 0.5 : 1) * (F.speed ? 1.25 : 1);
+  if (step % 4 === 0) tone(root / 2 * Math.pow(2, pick(scaleNotes) / 12), 0.25, 'sawtooth', 0.07);
+  if (Math.random() < 0.45) tone(root * 2 * Math.pow(2, pick(scaleNotes) / 12), 0.1, 'square', 0.03);
+  if (step % 2 === 0) noise(0.04, 0.08, 9000, 6000);
+  if (step % 8 === 0) tone(90, 0.2, 'sine', 0.35, 40);
+}
+
+// ---------- state ----------
+const player = { pos: new THREE.Vector3(0, 0, 0), vel: new THREE.Vector3(), yaw: 0, pitch: 0, onGround: false };
+const keys = {};
+let running = false, everStarted = false, elapsed = 0, chaos = 0, launches = 0, shake = 0;
+const CEIL = 90;
+let F = {};
+const mods = { g: -25, speed: 1, timeScale: 1, bounce: 1, grow: 1, roll: 0, fov: 75 };
+const objs = [], parts = [];
+const MAX_OBJS = 280, MAX_PARTS = 700;
+
+// geometries + shared materials
+const geoBox = new THREE.BoxGeometry(1, 1, 1);
+const geoBall = new THREE.SphereGeometry(1, 18, 12);
+const geoBarrel = new THREE.CylinderGeometry(0.75, 0.75, 1.7, 14);
+const geoP = new THREE.BoxGeometry(0.4, 0.4, 0.4);
+const geoWave = new THREE.SphereGeometry(1, 20, 14);
+const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+const blackMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+const fireMats = ['#ffee55', '#ff8800', '#ff3300', '#444444'].map(c => new THREE.MeshBasicMaterial({ color: c }));
+const confettiMats = Array.from({ length: 8 }, (_, i) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(i / 8, 1, 0.6) }));
+
+// ---------- objects ----------
+function addObj(mesh, r, type, extra = {}) {
+  mesh.traverse(c => { if (c.isMesh) c.castShadow = true; });
+  scene.add(mesh);
+  const o = Object.assign({
+    mesh, r, baseR: r, baseScale: mesh.scale.clone(), type, age: 0, vel: new THREE.Vector3(),
+    spin: new THREE.Vector3(rand(-4, 4), rand(-4, 4), rand(-4, 4)), bounceMul: 0.4, dead: false
+  }, extra);
+  objs.push(o);
+  if (objs.length > MAX_OBJS) removeObj(0);
+  return o;
+}
+function removeObj(i) {
+  const o = objs[i];
+  scene.remove(o.mesh);
+  if (o.mat) o.mat.dispose();
+  objs.splice(i, 1);
+}
+function aroundPlayer(rad, minRad = 0) {
+  const a = Math.random() * Math.PI * 2, d = minRad + Math.sqrt(Math.random()) * (rad - minRad);
+  return new THREE.Vector3(player.pos.x + Math.cos(a) * d, 0, player.pos.z + Math.sin(a) * d);
+}
+function spawnCube(y) {
+  const s = rand(0.6, 2.6), mat = new THREE.MeshStandardMaterial({ color: randColor(), roughness: 0.4 });
+  const m = new THREE.Mesh(geoBox, mat); m.scale.setScalar(s);
+  const p = aroundPlayer(45); m.position.set(p.x, y ?? rand(30, 60), p.z);
+  const o = addObj(m, s * 0.6, 'cube', { mat });
+  o.vel.set(rand(-3, 3), rand(-5, 0), rand(-3, 3));
+}
+function spawnBall() {
+  const s = rand(0.5, 2), mat = new THREE.MeshStandardMaterial({ color: randColor(), roughness: 0.2, metalness: 0.3 });
+  const m = new THREE.Mesh(geoBall, mat); m.scale.setScalar(s);
+  const p = aroundPlayer(45); m.position.set(p.x, rand(30, 60), p.z);
+  const o = addObj(m, s, 'ball', { mat, bounceMul: 0.92 });
+  o.vel.set(rand(-8, 8), 0, rand(-8, 8));
+}
+function spawnBarrel(pos, fuse) {
+  const mat = new THREE.MeshStandardMaterial({ color: 0xdd1111, emissive: 0x000000, roughness: 0.5 });
+  const m = new THREE.Mesh(geoBarrel, mat);
+  const p = pos || aroundPlayer(40); m.position.set(p.x, pos ? p.y : rand(30, 50), p.z);
+  addObj(m, 0.85, 'barrel', { mat, fuse: fuse ?? rand(4, 15) });
+}
+function spawnChaser() {
+  const s = rand(1, 2.3);
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: randColor(), roughness: 0.3 });
+  g.add(new THREE.Mesh(geoBall, mat));
+  for (const sx of [-0.38, 0.38]) {
+    const eye = new THREE.Mesh(geoBall, whiteMat); eye.scale.setScalar(0.3); eye.position.set(sx, 0.3, 0.82); g.add(eye);
+    const pupil = new THREE.Mesh(geoBall, blackMat); pupil.scale.setScalar(0.14); pupil.position.set(sx, 0.3, 1.08); g.add(pupil);
+  }
+  const mouth = new THREE.Mesh(geoBox, blackMat); mouth.scale.set(0.7, 0.14, 0.1); mouth.position.set(0, -0.35, 0.95); g.add(mouth);
+  g.scale.setScalar(s);
+  const p = aroundPlayer(60, 35); g.position.set(p.x, 20 + s, p.z);
+  addObj(g, s, 'chaser', { mat, bounceMul: 0.5, hitCd: 0 });
+}
+function spawnMeteor() {
+  const mat = new THREE.MeshStandardMaterial({ color: 0x552200, emissive: 0xff5500, emissiveIntensity: 2 });
+  const m = new THREE.Mesh(geoBall, mat); m.scale.setScalar(1.5);
+  const target = aroundPlayer(18);
+  m.position.set(target.x + rand(-50, 50), 100, target.z + rand(-50, 50));
+  const o = addObj(m, 1.5, 'meteor', { mat });
+  o.vel.subVectors(target, m.position).normalize().multiplyScalar(50);
+}
+
+// ---------- particles ----------
+function addPart(mesh, vel, life, type, size = 1) {
+  scene.add(mesh);
+  parts.push({ mesh, vel, life, maxLife: life, type, size });
+  if (parts.length > MAX_PARTS) removePart(0);
+}
+function removePart(i) {
+  const p = parts[i]; scene.remove(p.mesh);
+  if (p.type === 'wave') p.mesh.material.dispose();
+  parts.splice(i, 1);
+}
+function debris(pos, n, speed, mats) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(geoP, pick(mats)); m.position.copy(pos);
+    const s = rand(0.6, 2.5); m.scale.setScalar(s);
+    const v = new THREE.Vector3(rand(-1, 1), rand(-0.2, 1.2), rand(-1, 1)).normalize().multiplyScalar(rand(speed * 0.3, speed));
+    addPart(m, v, rand(0.5, 1.3), 'debris', s);
+  }
+}
+
+// ---------- explosions ----------
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+function explode(pos, radius, power) {
+  const distToPlayer = pos.distanceTo(player.pos);
+  boom(1.2 / (1 + distToPlayer * 0.04));
+  shake = Math.min(2, shake + power * 0.04 / (1 + distToPlayer * 0.05));
+  debris(pos, 28, power * 0.8, fireMats);
+  const wm = new THREE.Mesh(geoWave, new THREE.MeshBasicMaterial({ color: 0xffaa22, transparent: true, opacity: 0.6, depthWrite: false }));
+  wm.position.copy(pos);
+  addPart(wm, new THREE.Vector3(), 0.45, 'wave', radius);
+  const l = flashes[flashIdx++ % flashes.length];
+  l.position.copy(pos).y += 2; l.intensity = power * 200;
+
+  for (const o of objs) {
+    if (o.dead) continue;
+    tmp.subVectors(o.mesh.position, pos); const d = tmp.length();
+    if (d < radius) {
+      tmp.y += 0.5 * d + 0.5; tmp.normalize();
+      o.vel.addScaledVector(tmp, power * (1 - d / radius) * (o.type === 'chaser' ? 0.6 : 1.2));
+      o.spin.set(rand(-15, 15), rand(-15, 15), rand(-15, 15));
+      if (o.type === 'barrel') o.fuse = Math.min(o.fuse, rand(0.1, 0.4));
+    }
+  }
+  tmp.copy(player.pos); tmp.y += 0.9; tmp.sub(pos);
+  const d = tmp.length();
+  if (d < radius) {
+    tmp.y += 0.6 * d + 1; tmp.normalize();
+    const imp = power * (1 - d / radius) * 1.3;
+    player.vel.addScaledVector(tmp, imp);
+    chaos += Math.round(imp * 10);
+    if (imp > 12) launches++;
+  }
+}
+
+// ---------- events ----------
+const EVENTS = [
+  { id: 'meteor', text: '☄ METEOR SHOWER ☄', dur: 10 },
+  { id: 'reverse', text: 'GRAVITY REVERSED', dur: 6 },
+  { id: 'moon', text: 'MOON GRAVITY', dur: 10 },
+  { id: 'disco', text: '🪩 DISCO MODE 🪩', dur: 12 },
+  { id: 'grow', text: 'EVERYTHING IS HUGE', dur: 10 },
+  { id: 'chasers', text: 'THEY ARE COMING', dur: 1, start() { for (let i = 0; i < 12; i++) spawnChaser(); } },
+  { id: 'speed', text: 'SPEED x3', dur: 10 },
+  { id: 'drunk', text: 'YOU FEEL DIZZY', dur: 10 },
+  { id: 'barrels', text: 'BARREL RAIN', dur: 8 },
+  { id: 'tornado', text: '🌪 TORNADO 🌪', dur: 15, start() { const p = aroundPlayer(45, 35); tornadoPos.set(p.x, 0, p.z); } },
+  { id: 'bouncy', text: 'EVERYTHING IS BOUNCY', dur: 12 },
+  { id: 'upside', text: 'UPSIDE DOWN', dur: 7 },
+  { id: 'kaboom', text: 'CHAIN REACTION', dur: 1, start() {
+      for (const o of objs) if (o.type === 'barrel') o.fuse = rand(0.3, 3);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; spawnBarrel(new THREE.Vector3(player.pos.x + Math.cos(a) * 9, 1, player.pos.z + Math.sin(a) * 9), rand(1.5, 3)); }
+  } },
+  { id: 'slowmo', text: 'S L O W   M O', dur: 6 },
+  { id: 'yeet', text: 'YEET', dur: 1, start() { player.vel.set(rand(-25, 25), 38, rand(-25, 25)); boing(); launches++; } },
+  { id: 'fisheye', text: 'FISHEYE', dur: 10 },
+  { id: 'quake', text: 'EARTHQUAKE', dur: 8 },
+  { id: 'cuberain', text: 'IT\'S RAINING CUBES', dur: 8 },
+];
+let active = [], nextEvent = 3, evTimer;
+function showEvent(txt) {
+  const el = document.getElementById('event');
+  el.textContent = txt; el.style.opacity = 1;
+  el.style.transform = `rotate(${rand(-10, 10)}deg) scale(${rand(0.9, 1.3)})`;
+  el.style.color = `hsl(${rand(0, 360)},100%,60%)`;
+  clearTimeout(evTimer); evTimer = setTimeout(() => el.style.opacity = 0, 1800);
+  [0, 1, 2].forEach(i => setTimeout(() => tone(330 * Math.pow(1.26, i), 0.15, 'square', 0.1), i * 90));
+}
+function triggerRandom() {
+  const pool = EVENTS.filter(e => !active.some(a => a.def === e));
+  const e = pick(pool);
+  active.push({ def: e, t: e.dur });
+  if (e.start) e.start();
+  showEvent(e.text);
+  chaos += 100;
+}
+function updateEvents(dt) {
+  nextEvent -= dt;
+  if (nextEvent <= 0) { nextEvent = rand(4, 8) * (elapsed > 60 ? 0.6 : 1); triggerRandom(); }
+  for (let i = active.length - 1; i >= 0; i--) { active[i].t -= dt; if (active[i].t <= 0) active.splice(i, 1); }
+  F = {}; for (const a of active) F[a.def.id] = true;
+}
+
+// ---------- input ----------
+const startEl = document.getElementById('start');
+startEl.addEventListener('click', () => { initAudio(); renderer.domElement.requestPointerLock(); });
+document.addEventListener('pointerlockchange', () => {
+  running = document.pointerLockElement === renderer.domElement;
+  startEl.style.display = running ? 'none' : 'flex';
+  if (running) everStarted = true;
+  else document.getElementById('startTxt').textContent = 'PAUSED — CLICK TO RETURN TO CHAOS';
+});
+document.addEventListener('mousemove', e => {
+  if (!running) return;
+  player.yaw -= e.movementX * 0.0022;
+  player.pitch = Math.max(-1.55, Math.min(1.55, player.pitch - e.movementY * 0.0022));
+});
+addEventListener('keydown', e => { keys[e.code] = true; });
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// ---------- tornado force ----------
+function tornadoForce(p, v, dt, k = 1) {
+  const dx = p.x - tornadoPos.x, dz = p.z - tornadoPos.z, d = Math.hypot(dx, dz), R = 32;
+  if (d > R || d < 0.01) return;
+  const f = (1 - d / R) * k, nx = dx / d, nz = dz / d;
+  v.x += (-nx * 25 + -nz * 45) * f * dt;
+  v.z += (-nz * 25 + nx * 45) * f * dt;
+  v.y += 42 * f * dt;
+}
+
+// ---------- update ----------
+function computeMods(rdt) {
+  mods.g = F.moon ? -4 : -25;
+  if (F.reverse) mods.g = 18;
+  mods.speed = F.speed ? 3 : 1;
+  mods.timeScale = F.slowmo ? 0.3 : 1;
+  mods.bounce = F.bouncy ? 1.15 : 1;
+  mods.grow += ((F.grow ? 2.6 : 1) - mods.grow) * Math.min(1, rdt * 3);
+  let rollT = F.upside ? Math.PI : (F.drunk ? Math.sin(elapsed * 1.7) * 0.45 : 0);
+  mods.roll += (rollT - mods.roll) * Math.min(1, rdt * 4);
+  let fovT = F.fisheye ? 145 : F.drunk ? 75 + Math.sin(elapsed * 2.3) * 20 : F.speed ? 95 : 75;
+  mods.fov += (fovT - mods.fov) * Math.min(1, rdt * 4);
+}
+
+function updatePlayer(dt) {
+  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+  const fwd = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
+  const str = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  let wx = fx * fwd + rx * str, wz = fz * fwd + rz * str;
+  const len = Math.hypot(wx, wz);
+  const spd = 11 * mods.speed;
+  if (len > 0) { wx = wx / len * spd; wz = wz / len * spd; }
+  const v = player.vel;
+  const ctrl = Math.min(1, (player.onGround ? 10 : 1.5) * dt);
+  v.x += (wx - v.x) * ctrl; v.z += (wz - v.z) * ctrl;
+  v.y += mods.g * dt;
+  if (F.tornado) tornadoForce(player.pos, v, dt, 1.1);
+  if (F.quake && player.onGround && Math.random() < dt * 2) v.y += rand(4, 10);
+  if (keys.Space && player.onGround) { v.y = mods.g > 0 ? -10 : 10; tone(300, 0.12, 'square', 0.06, 600); }
+  player.pos.addScaledVector(v, dt);
+  player.onGround = false;
+  if (player.pos.y <= 0) {
+    player.pos.y = 0;
+    if (v.y < 0) v.y = (F.bouncy && v.y < -6) ? -v.y * 0.8 : 0;
+    player.onGround = mods.g < 0;
+  }
+  if (player.pos.y >= CEIL - 2) { player.pos.y = CEIL - 2; if (v.y > 0) v.y = 0; player.onGround = mods.g > 0; }
+}
+
+function spawnStuff(dt) {
+  const r = p => Math.random() < p * dt;
+  if (r(F.cuberain ? 25 : 2.5)) spawnCube();
+  if (r(F.disco ? 4 : 1)) spawnBall();
+  if (r(F.barrels ? 6 : 0.35)) spawnBarrel();
+  if (r(0.08)) spawnChaser();
+  if (F.meteor && r(5)) spawnMeteor();
+  if (F.disco && r(30)) {
+    const m = new THREE.Mesh(geoP, pick(confettiMats)); m.position.set(player.pos.x + rand(-20, 20), 25, player.pos.z + rand(-20, 20));
+    addPart(m, new THREE.Vector3(rand(-2, 2), -3, rand(-2, 2)), 4, 'confetti', 0.6);
+  }
+}
+
+function updateObjects(dt) {
+  const n = objs.length;
+  // object vs object (spheres)
+  for (let i = 0; i < n; i++) {
+    const a = objs[i]; if (a.type === 'meteor') continue;
+    const pa = a.mesh.position;
+    for (let j = i + 1; j < n; j++) {
+      const b = objs[j]; if (b.type === 'meteor') continue;
+      const pb = b.mesh.position;
+      const dx = pb.x - pa.x, dy = pb.y - pa.y, dz = pb.z - pa.z, rr = a.r + b.r;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 >= rr * rr || d2 < 1e-6) continue;
+      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d, ov = (rr - d) / 2;
+      pa.x -= nx * ov; pa.y -= ny * ov; pa.z -= nz * ov;
+      pb.x += nx * ov; pb.y += ny * ov; pb.z += nz * ov;
+      const rel = (b.vel.x - a.vel.x) * nx + (b.vel.y - a.vel.y) * ny + (b.vel.z - a.vel.z) * nz;
+      if (rel < 0) {
+        const k = rel * 1.6 / 2;
+        a.vel.x += nx * k; a.vel.y += ny * k; a.vel.z += nz * k;
+        b.vel.x -= nx * k; b.vel.y -= ny * k; b.vel.z -= nz * k;
+      }
+    }
+  }
+
+  const pp = player.pos;
+  for (let i = objs.length - 1; i >= 0; i--) {
+    const o = objs[i];
+    if (o.dead) { removeObj(i); continue; }
+    o.age += dt;
+    const p = o.mesh.position, v = o.vel;
+    o.r = o.baseR * mods.grow;
+    o.mesh.scale.copy(o.baseScale).multiplyScalar(mods.grow);
+
+    if (o.type === 'meteor') {
+      if (Math.random() < 0.6) {
+        const m = new THREE.Mesh(geoP, pick(fireMats)); m.position.copy(p);
+        addPart(m, new THREE.Vector3(rand(-2, 2), rand(-2, 2), rand(-2, 2)), 0.5, 'trail', 3);
+      }
+    } else {
+      v.y += mods.g * dt;
+    }
+
+    if (o.type === 'chaser') {
+      tmp.set(pp.x - p.x, 0, pp.z - p.z).normalize();
+      v.x += tmp.x * 22 * dt; v.z += tmp.z * 22 * dt;
+      const hs = Math.hypot(v.x, v.z), max = 15 * (F.speed ? 1.6 : 1);
+      if (hs > max) { v.x *= max / hs; v.z *= max / hs; }
+      if (p.y <= o.r + 0.05 && Math.random() < dt * 1.5) v.y = rand(6, 14);
+      tmp2.set(pp.x, p.y, pp.z); o.mesh.lookAt(tmp2);
+      o.hitCd -= dt;
+    }
+    if (F.tornado && o.type !== 'meteor') tornadoForce(p, v, dt);
+    if (F.quake && p.y < o.r + 0.2 && Math.random() < dt * 3) v.add(tmp.set(rand(-4, 4), rand(5, 15), rand(-4, 4)));
+
+    p.addScaledVector(v, dt);
+
+    // floor / ceiling
+    if (p.y < o.r) {
+      const impact = -v.y;
+      p.y = o.r;
+      if (o.type === 'meteor') { explode(p.clone(), 13, 28); o.dead = true; continue; }
+      if (v.y < 0) v.y = Math.min(60, -v.y * Math.min(1.1, o.bounceMul * mods.bounce));
+      const fr = Math.pow(0.15, dt); v.x *= fr; v.z *= fr;
+      o.spin.multiplyScalar(Math.pow(0.3, dt));
+      if (o.type === 'barrel' && impact > 16) o.fuse = Math.min(o.fuse, 0.05);
+    }
+    if (p.y > CEIL - o.r) { p.y = CEIL - o.r; v.y = -Math.abs(v.y) * 0.6; }
+
+    if (o.type !== 'chaser') {
+      o.mesh.rotation.x += o.spin.x * dt; o.mesh.rotation.y += o.spin.y * dt; o.mesh.rotation.z += o.spin.z * dt;
+    }
+    if (F.disco && o.mat && o.type !== 'meteor') o.mat.color.setHSL((elapsed * 2 + i * 0.07) % 1, 1, 0.55);
+
+    if (o.type === 'barrel') {
+      o.fuse -= dt;
+      if (o.fuse < 1.2) o.mat.emissive.setRGB((Math.sin(o.fuse * 40) > 0) ? 1 : 0, 0.2, 0);
+      if (o.fuse <= 0) { explode(p.clone(), 10, 30); o.dead = true; continue; }
+    }
+
+    // player collision
+    const dx = pp.x - p.x, dy = (pp.y + 0.9) - p.y, dz = pp.z - p.z;
+    const d = Math.sqrt(dx * dx + dy * dy + dz * dz), minD = o.r + 0.6;
+    if (d < minD && d > 0.001) {
+      if (o.type === 'meteor') { explode(p.clone(), 13, 28); o.dead = true; continue; }
+      const nx = dx / d, ny = dy / d, nz = dz / d, ov = minD - d;
+      pp.x += nx * ov * 0.6; pp.y = Math.max(0, pp.y + ny * ov * 0.6); pp.z += nz * ov * 0.6;
+      p.x -= nx * ov * 0.4; p.y -= ny * ov * 0.4; p.z -= nz * ov * 0.4;
+      const rel = (player.vel.x - v.x) * nx + (player.vel.y - v.y) * ny + (player.vel.z - v.z) * nz;
+      if (rel < 0) {
+        player.vel.x -= nx * rel * 1.2; player.vel.y -= ny * rel * 1.2; player.vel.z -= nz * rel * 1.2;
+        v.x += nx * rel * 0.5; v.y += ny * rel * 0.5; v.z += nz * rel * 0.5;
+        chaos += Math.round(-rel * 3);
+      }
+      if (o.type === 'chaser' && o.hitCd <= 0) {
+        const h = Math.hypot(nx, nz) || 1;
+        player.vel.x += nx / h * 24; player.vel.z += nz / h * 24; player.vel.y += 14;
+        o.hitCd = 1; boing(); launches++; chaos += 250; shake = Math.min(2, shake + 0.4);
+      }
+    }
+
+    // despawn far stuff
+    if (Math.hypot(dx, dz) > 130) o.dead = true;
+  }
+}
+
+function updateParts(dt) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const q = parts[i];
+    q.life -= dt;
+    if (q.life <= 0) { removePart(i); continue; }
+    const k = q.life / q.maxLife;
+    if (q.type === 'wave') {
+      q.mesh.scale.setScalar(q.size * (1 - k) + 0.1);
+      q.mesh.material.opacity = k * 0.6;
+      continue;
+    }
+    if (q.type === 'debris') q.vel.y += mods.g * 0.6 * dt;
+    q.mesh.position.addScaledVector(q.vel, dt);
+    if (q.mesh.position.y < 0.2) { q.mesh.position.y = 0.2; q.vel.multiplyScalar(0.5); q.vel.y = Math.abs(q.vel.y); }
+    q.mesh.rotation.x += dt * 8; q.mesh.rotation.y += dt * 6;
+    q.mesh.scale.setScalar(Math.max(0.01, q.type === 'confetti' ? q.size : k * q.size));
+  }
+}
+
+function updateWorld(rdt) {
+  // sky / lights
+  if (F.disco) {
+    const c = new THREE.Color().setHSL((elapsed * 3) % 1, 1, 0.3);
+    scene.background.copy(c); scene.fog.color.copy(c);
+    hemi.color.setHSL((elapsed * 4) % 1, 1, 0.6);
+    sun.color.setHSL((elapsed * 5 + 0.5) % 1, 1, 0.6);
+    groundMat.color.setHSL((elapsed * 2) % 1, 1, 0.5);
+  } else {
+    const c = new THREE.Color().setHSL((elapsed * 0.02) % 1, 0.6, 0.18);
+    scene.background.copy(c); scene.fog.color.copy(c);
+    hemi.color.set(0xffffff); sun.color.set(0xffffff);
+    groundMat.color.setHSL((elapsed * 0.02 + 0.5) % 1, 0.7, 0.6);
+  }
+  sun.position.set(player.pos.x + 30, 70, player.pos.z + 20);
+  sun.target.position.copy(player.pos);
+  for (const l of flashes) l.intensity *= Math.pow(0.002, rdt);
+  for (const d of decos) { d.m.rotation.x += d.s.x * rdt; d.m.rotation.y += d.s.y * rdt; d.m.position.y += Math.sin(elapsed + d.s.z * 10) * rdt * 3; }
+
+  tornadoMesh.visible = !!F.tornado;
+  if (F.tornado) {
+    tmp.set(player.pos.x - tornadoPos.x, 0, player.pos.z - tornadoPos.z);
+    if (tmp.length() > 1) tornadoPos.addScaledVector(tmp.normalize(), 6 * rdt * mods.timeScale);
+    tornadoPos.x += Math.sin(elapsed * 2) * rdt * 8;
+    tornadoMesh.position.set(tornadoPos.x, 35, tornadoPos.z);
+    tornadoMesh.rotation.y += rdt * 8;
+    if (Math.random() < 0.3) noise(0.3, 0.05, 600, 300);
+  }
+  if (F.quake) shake = Math.max(shake, 0.35);
+}
+
+function updateCamera(rdt) {
+  shake *= Math.pow(0.03, rdt);
+  camera.position.set(
+    player.pos.x + rand(-1, 1) * shake,
+    player.pos.y + 1.7 + rand(-1, 1) * shake,
+    player.pos.z + rand(-1, 1) * shake
+  );
+  camera.rotation.set(player.pitch, player.yaw, mods.roll);
+  if (Math.abs(camera.fov - mods.fov) > 0.05) { camera.fov = mods.fov; camera.updateProjectionMatrix(); }
+}
+
+const hud = document.getElementById('hud');
+function updateHud() {
+  hud.textContent =
+    `TIME SURVIVED: ${elapsed.toFixed(1)}s\nCHAOS SCORE: ${chaos}\nTIMES LAUNCHED: ${launches}\nOBJECTS: ${objs.length}\n` +
+    (active.length ? '\nACTIVE:\n' + active.map(a => ' » ' + a.def.text).join('\n') : '');
+}
+
+// ---------- initial chaos ----------
+for (let i = 0; i < 40; i++) spawnCube(rand(1, 20));
+for (let i = 0; i < 6; i++) spawnBarrel();
+for (let i = 0; i < 3; i++) spawnChaser();
+
+// ---------- loop ----------
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const rdt = Math.min((now - last) / 1000, 0.05); last = now;
+  if (running) {
+    elapsed += rdt;
+    updateEvents(rdt);
+    computeMods(rdt);
+    const dt = rdt * mods.timeScale;
+    updatePlayer(dt);
+    spawnStuff(dt);
+    updateObjects(dt);
+    updateParts(dt);
+    updateWorld(rdt);
+    updateHud();
+  } else if (!everStarted) {
+    player.yaw += rdt * 0.2;
+  }
+  updateCamera(rdt);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

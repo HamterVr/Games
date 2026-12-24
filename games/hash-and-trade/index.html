@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HASH &amp; TRADE — 2D Crypto Grid &amp; Stock Market</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --background: #0b1120; --content: #111827; --card: #162033; --border: #26334d; --foreground: #f1f5f9; --muted-foreground: #94a3b8; --primary: #3b82f6; --primary-foreground: #ffffff; --success: #22c55e; --error: #ef4444; --warning: #f59e0b; --chart-1: #3b82f6; --chart-2: #8b5cf6; --chart-3: #10b981; --chart-4: #f59e0b; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 14px; }
+    * { box-sizing: border-box; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-soft { animation: pulseSoft 1.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
+
+    <!-- Top Header & KPI Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-base shrink-0">
+          ⚡
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight truncate">HASH &amp; TRADE</h1>
+            <span id="market-status-pill" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] font-medium">LIVE · 2s</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">2D GPU Mining Grid + Live Crypto Stock Exchange</p>
+        </div>
+      </div>
+
+      <!-- KPI Metrics -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+        <div>
+          <div class="text-[var(--muted-foreground)]">Cash</div>
+          <div id="kpi-cash" class="text-sm font-bold font-mono tabular-nums">$500.00</div>
+        </div>
+        <div>
+          <div class="text-[var(--muted-foreground)]">Holdings</div>
+          <div id="kpi-holdings" class="text-sm font-bold font-mono tabular-nums">$0.00</div>
+        </div>
+        <div>
+          <div class="text-[var(--muted-foreground)]">Net Worth</div>
+          <div id="kpi-networth" class="text-sm font-bold font-mono tabular-nums text-[var(--primary)]">$500.00</div>
+        </div>
+        <div>
+          <div class="text-[var(--muted-foreground)]">Mining Power</div>
+          <div id="kpi-hashrate" class="text-sm font-bold font-mono tabular-nums">0.0 H/s</div>
+        </div>
+        <div>
+          <div class="text-[var(--muted-foreground)]">Trading P&amp;L</div>
+          <div id="kpi-pnl" class="text-sm font-bold font-mono tabular-nums">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-speed-pause" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-85 transition" title="Pause / Resume Market">⏸</button>
+        <button id="btn-speed-1x" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition">1x</button>
+        <button id="btn-speed-2x" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-85 transition">2x</button>
+        <button id="btn-sound" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-85 transition" title="Toggle Sound Effects">🔊</button>
+        <button id="btn-reset" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:opacity-85 transition" title="Reset Game Progress">Reset</button>
+      </div>
+    </header>
+
+    <!-- Live Market Ticker Strip (4 Coins) -->
+    <section id="ticker-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></section>
+
+    <!-- Breaking News / Event Banner -->
+    <div id="news-banner" class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3.5 py-2 flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="news-dot" class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0 animate-pulse-soft"></span>
+        <span class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)] shrink-0">Market Wire</span>
+        <span id="news-text" class="truncate font-medium">Markets are open. Place GPUs on the 2D grid to mine crypto or trade live price swings!</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="text-[var(--muted-foreground)] hidden sm:inline">Next tick</span>
+        <div class="w-20 h-1.5 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--border)]">
+          <div id="tick-progress" class="h-full bg-[var(--primary)] transition-none" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Workspace: Stock Exchange (Left) + 2D Mining Grid (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+      <!-- LEFT COLUMN: Live Stock Market Chart + Buy/Sell Terminal -->
+      <section class="lg:col-span-6 space-y-3.5 min-w-0">
+
+        <!-- Live Chart Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="chart-coin-badge" class="px-2.5 py-1 rounded-lg font-mono font-bold text-xs bg-[var(--primary)] text-[var(--primary-foreground)]">BITX</div>
+              <div class="min-w-0">
+                <div class="flex items-baseline gap-2 flex-wrap">
+                  <span id="chart-coin-name" class="font-semibold text-sm">BitCore</span>
+                  <span id="chart-price" class="text-lg font-bold font-mono tabular-nums">$100.00</span>
+                  <span id="chart-change" class="text-xs font-mono font-semibold tabular-nums">+0.00%</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+                  <span id="chart-regime" class="font-semibold">Steady</span>
+                  <span>H: <strong id="chart-high" class="font-mono tabular-nums text-[var(--foreground)]">$100.00</strong></span>
+                  <span>L: <strong id="chart-low" class="font-mono tabular-nums text-[var(--foreground)]">$100.00</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="btn-chart-candles" class="px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">Candles</button>
+              <button id="btn-chart-line" class="px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)]">Area</button>
+            </div>
+          </div>
+
+          <!-- 2D Canvas Stock Chart -->
+          <div class="relative w-full rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--content)]">
+            <canvas id="market-canvas" class="block w-full" style="height: 255px;"></canvas>
+          </div>
+
+          <!-- Coin Position Summary Bar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
+              <div class="text-[var(--muted-foreground)]">You Own</div>
+              <div id="pos-qty" class="font-mono font-bold tabular-nums">0.0000</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
+              <div class="text-[var(--muted-foreground)]">Avg Buy Price</div>
+              <div id="pos-avg" class="font-mono font-bold tabular-nums">—</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
+              <div class="text-[var(--muted-foreground)]">Position Value</div>
+              <div id="pos-val" class="font-mono font-bold tabular-nums">$0.00</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
+              <div class="text-[var(--muted-foreground)]">Unrealized P&amp;L</div>
+              <div id="pos-pnl" class="font-mono font-bold tabular-nums">$0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buy & Sell Trading Terminal -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="tab-buy" class="px-4 py-1.5 text-xs font-bold rounded-lg border border-[var(--success)] bg-[var(--success)] text-white transition">BUY STOCK</button>
+              <button id="tab-sell" class="px-4 py-1.5 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] transition">SELL STOCK</button>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums" id="trade-available-label">
+              Available: $500.00
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-5 space-y-1">
+              <label for="trade-qty" class="block text-xs text-[var(--muted-foreground)]">Quantity (<span id="trade-symbol-label">BITX</span>)</label>
+              <input id="trade-qty" type="number" min="0" step="0.1" value="1" class="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            </div>
+
+            <div class="sm:col-span-7 space-y-1">
+              <div class="text-xs text-[var(--muted-foreground)]">Quick Amount</div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button data-q="1" class="quick-amt px-2 py-2 text-xs font-mono font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">1</button>
+                <button data-q="5" class="quick-amt px-2 py-2 text-xs font-mono font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">5</button>
+                <button data-q="25%" class="quick-amt px-2 py-2 text-xs font-mono font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">25%</button>
+                <button data-q="50%" class="quick-amt px-2 py-2 text-xs font-mono font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">50%</button>
+                <button data-q="MAX" class="quick-amt px-2 py-2 text-xs font-mono font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">MAX</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
+            <div class="text-xs space-y-0.5">
+              <div class="text-[var(--muted-foreground)]">Order Total: <strong id="trade-total" class="text-sm font-mono tabular-nums text-[var(--foreground)]">$100.00</strong></div>
+              <div id="trade-hint" class="text-[var(--muted-foreground)]">Instant market execution · 0% fee</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-sell-all-now" class="px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--error)] text-[var(--error)] transition" title="Sell 100% of currently selected coin immediately">Dump All <span id="dump-sym">BITX</span></button>
+              <button id="btn-execute-trade" class="px-5 py-2 text-xs font-bold rounded-lg bg-[var(--success)] text-white hover:opacity-90 active:scale-[0.98] transition">BUY BITX</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: 2D GPU Mining Grid + Hardware Store -->
+      <section class="lg:col-span-6 space-y-3.5 min-w-0">
+
+        <!-- 2D Grid Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <span>2D GPU Mining Rig Grid</span>
+                <span id="grid-slots-badge" class="text-xs font-mono font-normal px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">0 / 12 active</span>
+              </h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Select hardware below &amp; click a tile to build. Click a placed rig to upgrade or sell.</p>
+            </div>
+
+            <!-- Mining Target Selector -->
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-[var(--muted-foreground)]">Mining:</span>
+              <select id="mining-target-select" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] font-mono font-semibold text-xs focus:outline-none focus:border-[var(--primary)]">
+                <option value="BITX">BITX</option>
+                <option value="ETHR">ETHR</option>
+                <option value="SOLV">SOLV</option>
+                <option value="DOGEZ">DOGEZ</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 2D Interactive Canvas Grid -->
+          <div class="relative w-full rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--content)] select-none">
+            <canvas id="grid-canvas" class="block w-full cursor-pointer" style="height: 292px;"></canvas>
+          </div>
+
+          <!-- Selected Tile Inspector / Placement Bar -->
+          <div id="grid-inspector" class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs min-h-[44px]">
+            <div id="inspector-info" class="text-[var(--muted-foreground)]">
+              Tip: Place <strong class="text-[var(--foreground)]">Cryo Coolers</strong> next to GPUs for a <strong class="text-[var(--primary)]">+45%</strong> adjacency boost!
+            </div>
+            <div id="inspector-actions" class="flex items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Hardware Shop -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">Hardware Shop</h3>
+            <div class="flex items-center gap-2 text-xs">
+              <span id="selected-tool-label" class="text-[var(--muted-foreground)]">Mode: <strong class="text-[var(--primary)]">Place GTX 1060</strong></span>
+              <button id="btn-inspect-mode" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium transition">Inspect / Select</button>
+            </div>
+          </div>
+          <div id="hardware-shop" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Panel: Portfolio & Trade History Tabs -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <div class="flex items-center gap-1.5">
+          <button id="bottom-tab-portfolio" class="px-3 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]">Portfolio</button>
+          <button id="bottom-tab-history" class="px-3 py-1 text-xs font-semibold rounded-md bg-[var(--content)] text-[var(--muted-foreground)]">Trade History</button>
+          <button id="bottom-tab-wire" class="px-3 py-1 text-xs font-semibold rounded-md bg-[var(--content)] text-[var(--muted-foreground)]">Market Events</button>
+        </div>
+        <button id="btn-liquidate-all" class="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--error)] text-[var(--error)] transition">Sell All Crypto</button>
+      </div>
+
+      <!-- Portfolio Table -->
+      <div id="panel-portfolio" class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="text-[var(--muted-foreground)] border-b border-[var(--border)]">
+              <th class="py-1.5 pr-3 font-medium">Asset</th>
+              <th class="py-1.5 px-3 font-medium text-right">Price</th>
+              <th class="py-1.5 px-3 font-medium text-right">Held</th>
+              <th class="py-1.5 px-3 font-medium text-right">Avg Cost</th>
+              <th class="py-1.5 px-3 font-medium text-right">Value</th>
+              <th class="py-1.5 px-3 font-medium text-right">Unrealized P&amp;L</th>
+              <th class="py-1.5 pl-3 font-medium text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="portfolio-tbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+        </table>
+      </div>
+
+      <!-- Trade History -->
+      <div id="panel-history" class="hidden overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="text-[var(--muted-foreground)] border-b border-[var(--border)]">
+              <th class="py-1.5 pr-3 font-medium">Time</th>
+              <th class="py-1.5 px-3 font-medium">Side</th>
+              <th class="py-1.5 px-3 font-medium">Asset</th>
+              <th class="py-1.5 px-3 font-medium text-right">Qty</th>
+              <th class="py-1.5 px-3 font-medium text-right">Price</th>
+              <th class="py-1.5 pl-3 font-medium text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+        </table>
+      </div>
+
+      <!-- Market Events -->
+      <div id="panel-wire" class="hidden space-y-1.5 text-xs"></div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-[var(--card)] border border-[var(--border)] shadow-lg rounded-lg px-3.5 py-2 text-xs font-semibold"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // CONSTANTS & DEFINITIONS
+      // ============================================================
+      const SAVE_KEY = 'hash_and_trade_v1';
+      const GRID_COLS = 6;
+      const GRID_ROWS = 4;
+      const MAX_HISTORY = 44;
+
+      const COINS_CONFIG = [
+        {
+          id: 'BITX',
+          name: 'BitCore',
+          basePrice: 100.0,
+          minPrice: 12.0,
+          normalVol: 0.026,
+          pumpChance: 0.075,
+          crashChance: 0.065,
+          pumpStep: [0.06, 0.13],
+          crashStep: [0.06, 0.12],
+          accentToken: '--chart-1',
+          fallbackColor: '#3b82f6'
+        },
+        {
+          id: 'ETHR',
+          name: 'EtherPulse',
+          basePrice: 45.0,
+          minPrice: 5.0,
+          normalVol: 0.036,
+          pumpChance: 0.085,
+          crashChance: 0.075,
+          pumpStep: [0.08, 0.16],
+          crashStep: [0.07, 0.15],
+          accentToken: '--chart-2',
+          fallbackColor: '#8b5cf6'
+        },
+        {
+          id: 'SOLV',
+          name: 'SolVolt',
+          basePrice: 18.0,
+          minPrice: 1.8,
+          normalVol: 0.048,
+          pumpChance: 0.10,
+          crashChance: 0.09,
+          pumpStep: [0.10, 0.21],
+          crashStep: [0.09, 0.18],
+          accentToken: '--chart-3',
+          fallbackColor: '#10b981'
+        },
+        {
+          id: 'DOGEZ',
+          name: 'MoonPup',
+          basePrice: 2.50,
+          minPrice: 0.20,
+          normalVol: 0.065,
+          pumpChance: 0.125,
+          crashChance: 0.115,
+          pumpStep: [0.14, 0.30],
+          crashStep: [0.12, 0.26],
+          accentToken: '--chart-4',
+          fallbackColor: '#f59e0b'
+        }
+      ];
+
+      const HARDWARE = [
+        {
+          id: 'gtx1060',
+          name: 'GTX 1060',
+          tier: 'Starter GPU',
+          type: 'miner',
+          cost: 100,
+          hashRate: 1.0,
+          fans: 1,
+          color: '#22c55e',
+          desc: 'Mines 1.0 H/s'
+        },
+        {
+          id: 'rtx3080',
+          name: 'RTX 3080',
+          tier: 'Pro GPU',
+          type: 'miner',
+          cost: 350,
+          hashRate: 4.2,
+          fans: 2,
+          color: '#06b6d4',
+          desc: 'Mines 4.2 H/s'
+        },
+        {
+          id: 'rtx5090',
+          name: 'RTX 5090',
+          tier: 'Ultra GPU',
+          type: 'miner',
+          cost: 1200,
+          hashRate: 17.5,
+          fans: 3,
+          color: '#a855f7',
+          desc: 'Mines 17.5 H/s'
+        },
+        {
+          id: 'asic',
+          name: 'AntRig X9',
+          tier: 'ASIC Blade',
+          type: 'miner',
+          cost: 4500,
+          hashRate: 76.0,
+          fans: 2,
+          color: '#f97316',
+          desc: 'Mines 76 H/s'
+        },
+        {
+          id: 'cooler',
+          name: 'Cryo Cooler',
+          tier: 'Adjacency Buff',
+          type: 'booster',
+          range: 'ortho',
+          boost: 0.45,
+          cost: 420,
+          hashRate: 0,
+          fans: 1,
+          color: '#38bdf8',
+          desc: '+45% to 4 neighbor GPUs'
+        },
+        {
+          id: 'overclock',
+          name: 'Overclock Hub',
+          tier: '3x3 Power Buff',
+          type: 'booster',
+          range: 'area',
+          boost: 0.35,
+          cost: 2100,
+          hashRate: 0,
+          fans: 0,
+          color: '#eab308',
+          desc: '+35% to all 8 around'
+        }
+      ];
+
+      const HARDWARE_MAP = Object.fromEntries(HARDWARE.map(h => [h.id, h]));
+
+      const PUMP_HEADLINES = [
+        '🚀 Institutional whales piling into {SYM} — rapid rally!',
+        '📈 Short squeeze triggers explosive breakout on {SYM}!',
+        '🔥 Major exchange listing rumor sends {SYM} soaring!',
+        '⚡ Retail frenzy! {SYM} skyrocketing on heavy volume!'
+      ];
+
+      const CRASH_HEADLINES = [
+        '💥 Flash crash hits {SYM} as whale dumps massive bag!',
+        '📉 Panic selling cascades across {SYM} order books!',
+        '⚠️ Leverage liquidations slam {SYM} sharply lower!',
+        '🧊 Sudden market chill triggers rapid {SYM} sell-off!'
+      ];
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      let state = createDefaultState();
+
+      function isInitiallyUnlocked(col, row) {
+        return col >= 1 && col <= 4 && row >= 0 && row <= 2;
+      }
+
+      function createInitialCandles(cfg) {
+        const candles = [];
+        let p = cfg.basePrice * (0.94 + Math.random() * 0.12);
+        for (let i = 0; i < 28; i++) {
+          const open = p;
+          const delta = (Math.random() - 0.49) * cfg.normalVol * 1.4;
+          const close = Math.max(cfg.minPrice, open * (1 + delta));
+          const spread = Math.abs(close - open) + open * cfg.normalVol * 0.45;
+          const high = Math.max(open, close) + Math.random() * spread * 0.6;
+          const low = Math.max(cfg.minPrice * 0.9, Math.min(open, close) - Math.random() * spread * 0.6);
+          candles.push({ open, high, low, close, regime: 'NORMAL' });
+          p = close;
+        }
+        return candles;
+      }
+
+      function createDefaultState() {
+        const coins = {};
+        for (const cfg of COINS_CONFIG) {
+          const history = createInitialCandles(cfg);
+          const last = history[history.length - 1].close;
+          coins[cfg.id] = {
+            id: cfg.id,
+            price: last,
+            prevPrice: history[history.length - 2].close,
+            regime: 'NORMAL',
+            regimeTicks: 0,
+            history,
+            held: 0,
+            avgBuyPrice: 0,
+            totalCostBasis: 0
+          };
+        }
+
+        const grid = [];
+        for (let r = 0; r < GRID_ROWS; r++) {
+          const row = [];
+          for (let c = 0; c < GRID_COLS; c++) {
+            row.push({
+              unlocked: isInitiallyUnlocked(c, r),
+              item: null // { typeId, level, totalMinedVal }
+            });
+          }
+          grid.push(row);
+        }
+
+        return {
+          cash: 500,
+          realizedPnL: 0,
+          unlockedExtraCount: 0,
+          selectedCoin: 'BITX',
+          miningTarget: 'BITX',
+          tradeSide: 'BUY',
+          chartType: 'candles',
+          selectedTool: 'gtx1060', // hardware id or null (inspect mode)
+          selectedTile: null, // { c, r }
+          speed: 1, // 0 = paused, 1 = 2s, 2 = 1s
+          soundEnabled: true,
+          coins,
+          grid,
+          trades: [],
+          events: [
+            { time: formatClock(), text: 'Markets opened. Place GPUs on the 2D grid or buy dips on the exchange!', type: 'info' }
+          ]
+        };
+      }
+
+      // Ephemeral visual state (not saved)
+      let hoverTile = null;
+      let particles = [];
+      let fanAngle = 0;
+      let tickElapsedMs = 0;
+      let mineAccumulatorMs = 0;
+      let lastFrameTime = performance.now();
+      let activeBottomTab = 'portfolio';
+      let audioCtx = null;
+
+      // ============================================================
+      // PERSISTENCE
+      // ============================================================
+      function saveState() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        } catch (e) { /* ignore storage quota */ }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.cash === 'number' && parsed.coins && parsed.grid && parsed.grid.length === GRID_ROWS) {
+            state = Object.assign(createDefaultState(), parsed);
+            // Ensure all configured coins exist
+            for (const cfg of COINS_CONFIG) {
+              if (!state.coins[cfg.id]) {
+                const def = createDefaultState();
+                state.coins[cfg.id] = def.coins[cfg.id];
+              }
+            }
+          }
+        } catch (e) { /* ignore parse error */ }
+      }
+
+      // ============================================================
+      // AUDIO SYNTH (Subtle Web Audio SFX)
+      // ============================================================
+      function playTone(freq, duration, type = 'sine', gainVal = 0.045, slideTo = null) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) { /* audio optional */ }
+      }
+
+      function sfxBuy() { playTone(440, 0.11, 'triangle', 0.05, 660); }
+      function sfxSell() { playTone(620, 0.13, 'triangle', 0.05, 880); }
+      function sfxPlace() { playTone(320, 0.09, 'square', 0.035, 520); }
+      function sfxPump() { playTone(520, 0.22, 'sine', 0.04, 880); }
+      function sfxCrash() { playTone(300, 0.25, 'sawtooth', 0.03, 130); }
+      function sfxError() { playTone(180, 0.12, 'sawtooth', 0.035, 140); }
+
+      // ============================================================
+      // HELPERS & FORMATTING
+      // ============================================================
+      function formatMoney(v) {
+        const abs = Math.abs(v);
+        const sign = v < 0 ? '-' : '';
+        if (abs >= 1e6) return sign + '$' + (abs / 1e6).toFixed(2) + 'M';
+        if (abs >= 1e4) return sign + '$' + abs.toLocaleString(undefined, { maximumFractionDigits: 0 });
+        return sign + '$' + abs.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatPrice(v) {
+        if (v >= 100) return '$' + v.toFixed(2);
+        if (v >= 10) return '$' + v.toFixed(2);
+        return '$' + v.toFixed(3);
+      }
+
+      function formatQty(v) {
+        if (v >= 1000) return v.toFixed(1);
+        if (v >= 10) return v.toFixed(2);
+        if (v >= 1) return v.toFixed(3);
+        return v.toFixed(4);
+      }
+
+      function formatClock() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function getUnlockSlotCost() {
+        return Math.round(250 * Math.pow(1.38, state.unlockedExtraCount));
+      }
+
+      function getUpgradeCost(item) {
+        const hw = HARDWARE_MAP[item.typeId];
+        return Math.round(hw.cost * 0.85 * Math.pow(1.75, item.level - 1));
+      }
+
+      function getSellRefund(item) {
+        const hw = HARDWARE_MAP[item.typeId];
+        let invested = hw.cost;
+        for (let lv = 1; lv < item.level; lv++) {
+          invested += Math.round(hw.cost * 0.85 * Math.pow(1.75, lv - 1));
+        }
+        return Math.round(invested * 0.75);
+      }
+
+      function getTileBoostMultiplier(c, r) {
+        let bonus = 0;
+        for (let nr = Math.max(0, r - 1); nr <= Math.min(GRID_ROWS - 1, r + 1); nr++) {
+          for (let nc = Math.max(0, c - 1); nc <= Math.min(GRID_COLS - 1, c + 1); nc++) {
+            if (nc === c && nr === r) continue;
+            const neighbor = state.grid[nr][nc].item;
+            if (!neighbor) continue;
+            const hw = HARDWARE_MAP[neighbor.typeId];
+            if (hw.type !== 'booster') continue;
+            const dist = Math.abs(nc - c) + Math.abs(nr - r);
+            if (hw.range === 'ortho' && dist === 1) {
+              bonus += hw.boost * (1 + (neighbor.level - 1) * 0.35);
+            } else if (hw.range === 'area') {
+              bonus += hw.boost * (1 + (neighbor.level - 1) * 0.35);
+            }
+          }
+        }
+        return 1 + bonus;
+      }
+
+      function getTileHashRate(c, r) {
+        const item = state.grid[r][c].item;
+        if (!item) return 0;
+        const hw = HARDWARE_MAP[item.typeId];
+        if (hw.type !== 'miner') return 0;
+        const levelMult = Math.pow(1.75, item.level - 1);
+        return hw.hashRate * levelMult * getTileBoostMultiplier(c, r);
+      }
+
+      function getTotalHashRate() {
+        let total = 0;
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            total += getTileHashRate(c, r);
+          }
+        }
+        return total;
+      }
+
+      function getPortfolioValue() {
+        let sum = 0;
+        for (const cfg of COINS_CONFIG) {
+          const c = state.coins[cfg.id];
+          sum += c.held * c.price;
+        }
+        return sum;
+      }
+
+      function getHardwareValue() {
+        let sum = 0;
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            const item = state.grid[r][c].item;
+            if (item) sum += getSellRefund(item);
+          }
+        }
+        return sum;
+      }
+
+      let toastTimer = null;
+      function showToast(msg, tone = 'info') {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.borderColor = tone === 'success' ? 'var(--success)' : tone === 'error' ? 'var(--error)' : 'var(--primary)';
+        el.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+        }, 2300);
+      }
+
+      function pushEvent(text, type = 'info') {
+        state.events.unshift({ time: formatClock(), text, type });
+        if (state.events.length > 25) state.events.pop();
+        const newsText = document.getElementById('news-text');
+        const newsDot = document.getElementById('news-dot');
+        newsText.textContent = text;
+        newsDot.style.backgroundColor = type === 'pump' ? 'var(--success)' : type === 'crash' ? 'var(--error)' : 'var(--primary)';
+        renderEvents();
+      }
+
+      // ============================================================
+      // THEME COLOR HELPER FOR CANVASES
+      // ============================================================
+      function getThemeColors() {
+        const cs = getComputedStyle(document.documentElement);
+        const read = (name, fallback) => {
+          const v = cs.getPropertyValue(name).trim();
+          return v || fallback;
+        };
+        const isLight = document.documentElement.classList.contains('light');
+        return {
+          isLight,
+          bg: read('--content', isLight ? '#f8fafc' : '#0f172a'),
+          card: read('--card', isLight ? '#ffffff' : '#1e293b'),
+          border: read('--border', isLight ? '#e2e8f0' : '#334155'),
+          fg: read('--foreground', isLight ? '#0f172a' : '#f1f5f9'),
+          muted: read('--muted-foreground', isLight ? '#64748b' : '#94a3b8'),
+          primary: read('--primary', '#3b82f6'),
+          success: read('--success', '#22c55e'),
+          error: read('--error', '#ef4444'),
+          warning: read('--warning', '#f59e0b'),
+          chart1: read('--chart-1', '#3b82f6'),
+          chart2: read('--chart-2', '#8b5cf6'),
+          chart3: read('--chart-3', '#10b981'),
+          chart4: read('--chart-4', '#f59e0b')
+        };
+      }
+
+      // ============================================================
+      // MARKET SIMULATION ENGINE (Every 2 seconds at 1x)
+      // ============================================================
+      function tickMarket() {
+        let dramaticEvent = null;
+
+        for (const cfg of COINS_CONFIG) {
+          const coin = state.coins[cfg.id];
+          const open = coin.price;
+          coin.prevPrice = open;
+
+          // Regime transitions
+          if (coin.regimeTicks > 0) {
+            coin.regimeTicks--;
+            if (coin.regimeTicks === 0) {
+              coin.regime = 'NORMAL';
+            }
+          } else {
+            const roll = Math.random();
+            // Slightly discourage crash if already very low, or pump if super high
+            const ratio = open / cfg.basePrice;
+            const adjPump = ratio < 0.65 ? cfg.pumpChance * 1.45 : ratio > 2.6 ? cfg.pumpChance * 0.55 : cfg.pumpChance;
+            const adjCrash = ratio > 1.75 ? cfg.crashChance * 1.45 : ratio < 0.45 ? cfg.crashChance * 0.45 : cfg.crashChance;
+
+            if (roll < adjPump) {
+              coin.regime = 'PUMP';
+              coin.regimeTicks = 2 + Math.floor(Math.random() * 3); // 2 to 4 rapid ticks
+              const tpl = PUMP_HEADLINES[Math.floor(Math.random() * PUMP_HEADLINES.length)];
+              dramaticEvent = { text: tpl.replace('{SYM}', cfg.id), type: 'pump' };
+              if (cfg.id === state.selectedCoin) sfxPump();
+            } else if (roll < adjPump + adjCrash) {
+              coin.regime = 'CRASH';
+              coin.regimeTicks = 2 + Math.floor(Math.random() * 3);
+              const tpl = CRASH_HEADLINES[Math.floor(Math.random() * CRASH_HEADLINES.length)];
+              dramaticEvent = { text: tpl.replace('{SYM}', cfg.id), type: 'crash' };
+              if (cfg.id === state.selectedCoin) sfxCrash();
+            } else {
+              coin.regime = 'NORMAL';
+            }
+          }
+
+          let pctDelta = 0;
+          if (coin.regime === 'PUMP') {
+            const [lo, hi] = cfg.pumpStep;
+            pctDelta = lo + Math.random() * (hi - lo);
+          } else if (coin.regime === 'CRASH') {
+            const [lo, hi] = cfg.crashStep;
+            pctDelta = -(lo + Math.random() * (hi - lo));
+          } else {
+            // Slight move up or down with gentle mean reversion
+            const meanPull = (cfg.basePrice - open) / cfg.basePrice * 0.025;
+            const noise = (Math.random() * 2 - 1) * cfg.normalVol;
+            pctDelta = noise + meanPull;
+          }
+
+          let close = Math.max(cfg.minPrice, open * (1 + pctDelta));
+          // Cap absurd runaway at 15x base price
+          if (close > cfg.basePrice * 15) {
+            close = cfg.basePrice * 15;
+            coin.regime = 'CRASH';
+            coin.regimeTicks = 2;
+          }
+
+          const wickBase = Math.max(Math.abs(close - open) * 0.4, open * cfg.normalVol * 0.45);
+          const high = Math.max(open, close) + Math.random() * wickBase;
+          const low = Math.max(cfg.minPrice * 0.9, Math.min(open, close) - Math.random() * wickBase);
+
+          coin.price = close;
+          coin.history.push({ open, high, low, close, regime: coin.regime });
+          if (coin.history.length > MAX_HISTORY) coin.history.shift();
+        }
+
+        if (dramaticEvent) {
+          pushEvent(dramaticEvent.text, dramaticEvent.type);
+        }
+
+        renderAllUI();
+        drawMarketChart();
+        saveState();
+      }
+
+      // ============================================================
+      // MINING TICK (Every 0.5 seconds)
+      // ============================================================
+      function tickMining(dtSec) {
+        const targetCfg = COINS_CONFIG.find(c => c.id === state.miningTarget) || COINS_CONFIG[0];
+        const targetCoin = state.coins[targetCfg.id];
+        let totalMinedThisTick = 0;
+
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            const tile = state.grid[r][c];
+            if (!tile.item) continue;
+            const hr = getTileHashRate(c, r);
+            if (hr <= 0) continue;
+
+            // 1.0 H/s yields ~$2.60/sec equivalent at base coin price -> snappy fun progression
+            const dollarEquivAtBase = hr * 2.6 * dtSec;
+            const coinsEarned = dollarEquivAtBase / targetCfg.basePrice;
+
+            targetCoin.held += coinsEarned;
+            tile.item.totalMinedVal = (tile.item.totalMinedVal || 0) + coinsEarned * targetCoin.price;
+            totalMinedThisTick += coinsEarned;
+
+            // Spawn floating particle on the 2D grid canvas
+            if (Math.random() < 0.72) {
+              particles.push({
+                col: c,
+                row: r,
+                text: '+' + (coinsEarned >= 0.1 ? coinsEarned.toFixed(2) : coinsEarned.toFixed(3)) + ' ' + targetCfg.id,
+                yOffset: 0,
+                alpha: 1.0,
+                color: HARDWARE_MAP[tile.item.typeId].color
+              });
+            }
+          }
+        }
+
+        if (totalMinedThisTick > 0) {
+          renderKPIs();
+          renderTickerStrip();
+          renderSelectedPosition();
+          renderPortfolio();
+          updateTradeSummary();
+        }
+      }
+
+      // ============================================================
+      // TRADING LOGIC (BUY & SELL STOCKS)
+      // ============================================================
+      function executeTrade(side, coinId, qty) {
+        const coin = state.coins[coinId];
+        if (!coin || !isFinite(qty) || qty <= 0) {
+          sfxError();
+          showToast('Enter a valid quantity.', 'error');
+          return;
+        }
+
+        if (side === 'BUY') {
+          const totalCost = qty * coin.price;
+          if (totalCost > state.cash + 0.0001) {
+            sfxError();
+            showToast('Not enough cash for this buy order!', 'error');
+            return;
+          }
+          state.cash = Math.max(0, state.cash - totalCost);
+          coin.totalCostBasis += totalCost;
+          coin.held += qty;
+          coin.avgBuyPrice = coin.held > 0 ? coin.totalCostBasis / coin.held : 0;
+
+          state.trades.unshift({
+            time: formatClock(),
+            side: 'BUY',
+            coinId,
+            qty,
+            price: coin.price,
+            total: totalCost
+          });
+          if (state.trades.length > 40) state.trades.pop();
+
+          sfxBuy();
+          showToast(`Bought ${formatQty(qty)} ${coinId} for ${formatMoney(totalCost)}`, 'success');
+        } else {
+          const sellQty = Math.min(qty, coin.held);
+          if (sellQty <= 1e-8) {
+            sfxError();
+            showToast(`You have no ${coinId} to sell!`, 'error');
+            return;
+          }
+          const proceeds = sellQty * coin.price;
+          const costRemoved = coin.held > 0 ? (coin.totalCostBasis * (sellQty / coin.held)) : 0;
+          const tradeProfit = proceeds - costRemoved;
+
+          state.cash += proceeds;
+          state.realizedPnL += tradeProfit;
+          coin.held = Math.max(0, coin.held - sellQty);
+          coin.totalCostBasis = Math.max(0, coin.totalCostBasis - costRemoved);
+          if (coin.held < 1e-7) {
+            coin.held = 0;
+            coin.totalCostBasis = 0;
+            coin.avgBuyPrice = 0;
+          } else {
+            coin.avgBuyPrice = coin.totalCostBasis / coin.held;
+          }
+
+          state.trades.unshift({
+            time: formatClock(),
+            side: 'SELL',
+            coinId,
+            qty: sellQty,
+            price: coin.price,
+            total: proceeds
+          });
+          if (state.trades.length > 40) state.trades.pop();
+
+          sfxSell();
+          const pnlTag = tradeProfit >= 0 ? ` (+${formatMoney(tradeProfit)})` : ` (${formatMoney(tradeProfit)})`;
+          showToast(`Sold ${formatQty(sellQty)} ${coinId} for ${formatMoney(proceeds)}${pnlTag}`, 'success');
+        }
+
+        saveState();
+        renderAllUI();
+        drawMarketChart();
+      }
+
+      function liquidateAllCrypto() {
+        let totalSold = 0;
+        for (const cfg of COINS_CONFIG) {
+          const coin = state.coins[cfg.id];
+          if (coin.held > 1e-7) {
+            totalSold += coin.held * coin.price;
+            executeTrade('SELL', cfg.id, coin.held);
+          }
+        }
+        if (totalSold === 0) {
+          showToast('No crypto holdings to sell.', 'info');
+        }
+      }
+
+      // ============================================================
+      // 2D GRID INTERACTIONS
+      // ============================================================
+      function handleGridClick(c, r, isRightClick = false) {
+        if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return;
+        const tile = state.grid[r][c];
+
+        // Right-click quick sell
+        if (isRightClick) {
+          if (tile.item) {
+            sellGridItem(c, r);
+          }
+          return;
+        }
+
+        // Locked tile -> unlock if affordable
+        if (!tile.unlocked) {
+          const cost = getUnlockSlotCost();
+          if (state.cash >= cost) {
+            state.cash -= cost;
+            tile.unlocked = true;
+            state.unlockedExtraCount++;
+            sfxPlace();
+            showToast(`Unlocked grid slot (${c + 1}, ${r + 1}) for ${formatMoney(cost)}!`, 'success');
+            saveState();
+            renderAllUI();
+          } else {
+            sfxError();
+            showToast(`Need ${formatMoney(cost)} to unlock this grid slot.`, 'error');
+          }
+          return;
+        }
+
+        // Occupied tile -> select/inspect it
+        if (tile.item) {
+          state.selectedTile = { c, r };
+          renderGridInspector();
+          return;
+        }
+
+        // Empty unlocked tile -> place selected hardware if a tool is active
+        if (state.selectedTool) {
+          const hw = HARDWARE_MAP[state.selectedTool];
+          if (!hw) return;
+          if (state.cash < hw.cost) {
+            sfxError();
+            showToast(`Need ${formatMoney(hw.cost)} to place ${hw.name}.`, 'error');
+            return;
+          }
+          state.cash -= hw.cost;
+          tile.item = {
+            typeId: hw.id,
+            level: 1,
+            totalMinedVal: 0
+          };
+          state.selectedTile = { c, r };
+          sfxPlace();
+          showToast(`Placed ${hw.name} on tile (${c + 1}, ${r + 1})!`, 'success');
+          saveState();
+          renderAllUI();
+        } else {
+          state.selectedTile = { c, r };
+          renderGridInspector();
+        }
+      }
+
+      function upgradeGridItem(c, r) {
+        const tile = state.grid[r][c];
+        if (!tile.item) return;
+        if (tile.item.level >= 5) {
+          showToast('Already at max level (Lv. 5)!', 'info');
+          return;
+        }
+        const cost = getUpgradeCost(tile.item);
+        if (state.cash < cost) {
+          sfxError();
+          showToast(`Need ${formatMoney(cost)} to upgrade.`, 'error');
+          return;
+        }
+        state.cash -= cost;
+        tile.item.level++;
+        sfxPlace();
+        showToast(`Upgraded ${HARDWARE_MAP[tile.item.typeId].name} to Lv. ${tile.item.level}!`, 'success');
+        saveState();
+        renderAllUI();
+      }
+
+      function sellGridItem(c, r) {
+        const tile = state.grid[r][c];
+        if (!tile.item) return;
+        const hw = HARDWARE_MAP[tile.item.typeId];
+        const refund = getSellRefund(tile.item);
+        state.cash += refund;
+        tile.item = null;
+        if (state.selectedTile && state.selectedTile.c === c && state.selectedTile.r === r) {
+          state.selectedTile = null;
+        }
+        sfxSell();
+        showToast(`Sold ${hw.name} for ${formatMoney(refund)}`, 'success');
+        saveState();
+        renderAllUI();
+      }
+
+      // ============================================================
+      // CANVAS 1: LIVE STOCK MARKET CHART
+      // ============================================================
+      function drawMarketChart() {
+        const canvas = document.getElementById('market-canvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(260, Math.floor(rect.width));
+        const H = Math.floor(rect.height);
+
+        if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+          canvas.width = Math.floor(W * dpr);
+          canvas.height = Math.floor(H * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const theme = getThemeColors();
+        const coin = state.coins[state.selectedCoin];
+        const cfg = COINS_CONFIG.find(x => x.id === state.selectedCoin);
+        const hist = coin.history;
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        if (!hist || hist.length === 0) return;
+
+        const padL = 12;
+        const padR = 64;
+        const padT = 18;
+        const padB = 22;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        let minP = Infinity;
+        let maxP = -Infinity;
+        for (const bar of hist) {
+          if (bar.low < minP) minP = bar.low;
+          if (bar.high > maxP) maxP = bar.high;
+        }
+        if (coin.held > 0 && coin.avgBuyPrice > 0) {
+          minP = Math.min(minP, coin.avgBuyPrice);
+          maxP = Math.max(maxP, coin.avgBuyPrice);
+        }
+
+        const range = Math.max(maxP - minP, maxP * 0.04, 0.05);
+        minP = Math.max(0.01, minP - range * 0.12);
+        maxP = maxP + range * 0.12;
+
+        const yFor = (price) => padT + (1 - (price - minP) / (maxP - minP)) * plotH;
+
+        // Horizontal grid lines + price labels
+        ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const gridSteps = 4;
+        for (let i = 0; i <= gridSteps; i++) {
+          const frac = i / gridSteps;
+          const y = padT + frac * plotH;
+          const pVal = maxP - frac * (maxP - minP);
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = theme.muted;
+          ctx.fillText(formatPrice(pVal), W - padR + 6, y);
+        }
+
+        const n = hist.length;
+        const stepX = plotW / Math.max(n, 1);
+
+        // Background tint for PUMP / CRASH bars
+        for (let i = 0; i < n; i++) {
+          const bar = hist[i];
+          if (bar.regime === 'PUMP' || bar.regime === 'CRASH') {
+            ctx.fillStyle = bar.regime === 'PUMP' ? theme.success : theme.error;
+            ctx.globalAlpha = 0.08;
+            ctx.fillRect(padL + i * stepX, padT, stepX, plotH);
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // Draw Avg Buy Price Line if user holds shares
+        if (coin.held > 0 && coin.avgBuyPrice > 0) {
+          const avgY = yFor(coin.avgBuyPrice);
+          ctx.save();
+          ctx.strokeStyle = theme.warning;
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padL, avgY);
+          ctx.lineTo(W - padR, avgY);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = theme.warning;
+          ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillText('AVG ' + formatPrice(coin.avgBuyPrice), padL + 6, Math.max(padT + 10, avgY - 9));
+        }
+
+        if (state.chartType === 'candles') {
+          const candleW = Math.max(3, Math.min(13, stepX * 0.64));
+          for (let i = 0; i < n; i++) {
+            const bar = hist[i];
+            const cx = padL + i * stepX + stepX * 0.5;
+            const isUp = bar.close >= bar.open;
+            const col = isUp ? theme.success : theme.error;
+
+            const yHigh = yFor(bar.high);
+            const yLow = yFor(bar.low);
+            const yOpen = yFor(bar.open);
+            const yClose = yFor(bar.close);
+
+            // Wick
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, yHigh);
+            ctx.lineTo(cx, yLow);
+            ctx.stroke();
+
+            // Body
+            const bodyTop = Math.min(yOpen, yClose);
+            const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+            ctx.fillStyle = col;
+            ctx.fillRect(cx - candleW / 2, bodyTop, candleW, bodyH);
+          }
+        } else {
+          // Area / Line mode
+          const isOverallUp = hist[n - 1].close >= hist[0].open;
+          const lineCol = isOverallUp ? theme.success : theme.error;
+
+          ctx.beginPath();
+          for (let i = 0; i < n; i++) {
+            const cx = padL + i * stepX + stepX * 0.5;
+            const cy = yFor(hist[i].close);
+            if (i === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          }
+          ctx.strokeStyle = lineCol;
+          ctx.lineWidth = 2.25;
+          ctx.stroke();
+
+          // Area fill (CSS-color-format safe using globalAlpha)
+          const lastX = padL + (n - 1) * stepX + stepX * 0.5;
+          const firstX = padL + stepX * 0.5;
+          ctx.lineTo(lastX, padT + plotH);
+          ctx.lineTo(firstX, padT + plotH);
+          ctx.closePath();
+
+          ctx.save();
+          ctx.globalAlpha = 0.18;
+          ctx.fillStyle = lineCol;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Current price horizontal dashed line + live tag
+        const lastPrice = coin.price;
+        const lastY = yFor(lastPrice);
+        const lastUp = coin.price >= coin.prevPrice;
+        const liveCol = lastUp ? theme.success : theme.error;
+
+        ctx.save();
+        ctx.strokeStyle = liveCol;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, lastY);
+        ctx.lineTo(W - padR, lastY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Price pill on right axis
+        const pillH = 20;
+        const pillY = Math.max(2, Math.min(H - pillH - 2, lastY - pillH / 2));
+        ctx.fillStyle = liveCol;
+        roundRect(ctx, W - padR + 2, pillY, padR - 4, pillH, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(formatPrice(lastPrice), W - padR / 2, pillY + pillH / 2);
+
+        // Regime overlay badge inside chart if pumping or crashing
+        if (coin.regime === 'PUMP' || coin.regime === 'CRASH') {
+          const label = coin.regime === 'PUMP' ? '▲▲ RAPID PUMP' : '▼▼ FLASH CRASH';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          const tw = ctx.measureText(label).width + 18;
+          ctx.fillStyle = coin.regime === 'PUMP' ? theme.success : theme.error;
+          roundRect(ctx, padL + 6, padT - 6, tw, 22, 6);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, padL + 15, padT + 5);
+        }
+      }
+
+      // ============================================================
+      // CANVAS 2: INTERACTIVE 2D GPU MINING GRID
+      // ============================================================
+      function getGridMetrics(W, H) {
+        const pad = 12;
+        const gap = 8;
+        const cellW = (W - pad * 2 - gap * (GRID_COLS - 1)) / GRID_COLS;
+        const cellH = (H - pad * 2 - gap * (GRID_ROWS - 1)) / GRID_ROWS;
+        return { pad, gap, cellW, cellH };
+      }
+
+      function drawMiningGrid(dtSec) {
+        const canvas = document.getElementById('grid-canvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(260, Math.floor(rect.width));
+        const H = Math.floor(rect.height);
+
+        if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+          canvas.width = Math.floor(W * dpr);
+          canvas.height = Math.floor(H * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const theme = getThemeColors();
+        const { pad, gap, cellW, cellH } = getGridMetrics(W, H);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle circuit trace background lines
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.25;
+        for (let c = 0; c < GRID_COLS; c++) {
+          const cx = pad + c * (cellW + gap) + cellW / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, 0);
+          ctx.lineTo(cx, H);
+          ctx.stroke();
+        }
+        for (let r = 0; r < GRID_ROWS; r++) {
+          const cy = pad + r * (cellH + gap) + cellH / 2;
+          ctx.beginPath();
+          ctx.moveTo(0, cy);
+          ctx.lineTo(W, cy);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Draw synergy beams from boosters to boosted neighbor GPUs
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            const item = state.grid[r][c].item;
+            if (!item) continue;
+            const hw = HARDWARE_MAP[item.typeId];
+            if (hw.type !== 'booster') continue;
+
+            const x1 = pad + c * (cellW + gap) + cellW / 2;
+            const y1 = pad + r * (cellH + gap) + cellH / 2;
+
+            for (let nr = Math.max(0, r - 1); nr <= Math.min(GRID_ROWS - 1, r + 1); nr++) {
+              for (let nc = Math.max(0, c - 1); nc <= Math.min(GRID_COLS - 1, c + 1); nc++) {
+                if (nc === c && nr === r) continue;
+                const dist = Math.abs(nc - c) + Math.abs(nr - r);
+                if (hw.range === 'ortho' && dist !== 1) continue;
+                const target = state.grid[nr][nc].item;
+                if (target && HARDWARE_MAP[target.typeId].type === 'miner') {
+                  const x2 = pad + nc * (cellW + gap) + cellW / 2;
+                  const y2 = pad + nr * (cellH + gap) + cellH / 2;
+                  ctx.save();
+                  ctx.strokeStyle = hw.color;
+                  ctx.lineWidth = 2.5;
+                  ctx.globalAlpha = 0.55;
+                  ctx.beginPath();
+                  ctx.moveTo(x1, y1);
+                  ctx.lineTo(x2, y2);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
+            }
+          }
+        }
+
+        // Draw each tile
+        const unlockCost = getUnlockSlotCost();
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            const x = pad + c * (cellW + gap);
+            const y = pad + r * (cellH + gap);
+            const tile = state.grid[r][c];
+            const isHovered = hoverTile && hoverTile.c === c && hoverTile.r === r;
+            const isSelected = state.selectedTile && state.selectedTile.c === c && state.selectedTile.r === r;
+
+            // Check if hovered booster preview affects this tile
+            let isPreviewBoosted = false;
+            if (hoverTile && state.selectedTool && state.grid[hoverTile.r][hoverTile.c].unlocked && !state.grid[hoverTile.r][hoverTile.c].item) {
+              const previewHw = HARDWARE_MAP[state.selectedTool];
+              if (previewHw && previewHw.type === 'booster') {
+                const dist = Math.abs(hoverTile.c - c) + Math.abs(hoverTile.r - r);
+                const cheb = Math.max(Math.abs(hoverTile.c - c), Math.abs(hoverTile.r - r));
+                if ((previewHw.range === 'ortho' && dist === 1) || (previewHw.range === 'area' && cheb === 1)) {
+                  isPreviewBoosted = true;
+                }
+              }
+            }
+
+            if (!tile.unlocked) {
+              // Locked slot
+              ctx.fillStyle = theme.card;
+              ctx.globalAlpha = isHovered ? 0.65 : 0.35;
+              roundRect(ctx, x, y, cellW, cellH, 8);
+              ctx.fill();
+              ctx.globalAlpha = 1;
+
+              ctx.strokeStyle = isHovered ? theme.primary : theme.border;
+              ctx.lineWidth = isHovered ? 1.8 : 1;
+              ctx.setLineDash([4, 3]);
+              roundRect(ctx, x, y, cellW, cellH, 8);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.fillStyle = isHovered && state.cash >= unlockCost ? theme.success : theme.muted;
+              ctx.font = 'bold 12px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('🔒', x + cellW / 2, y + cellH * 0.38);
+              ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+              ctx.fillText(formatMoney(unlockCost), x + cellW / 2, y + cellH * 0.7);
+              continue;
+            }
+
+            // Unlocked tile base
+            ctx.fillStyle = theme.card;
+            roundRect(ctx, x, y, cellW, cellH, 8);
+            ctx.fill();
+
+            let strokeCol = theme.border;
+            let lineW = 1.25;
+            if (isSelected) {
+              strokeCol = theme.primary;
+              lineW = 2.4;
+            } else if (isPreviewBoosted) {
+              strokeCol = '#38bdf8';
+              lineW = 2;
+            } else if (isHovered) {
+              if (!tile.item && state.selectedTool) {
+                const hw = HARDWARE_MAP[state.selectedTool];
+                strokeCol = state.cash >= hw.cost ? theme.success : theme.error;
+                lineW = 2;
+              } else {
+                strokeCol = theme.primary;
+                lineW = 1.8;
+              }
+            }
+
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = lineW;
+            roundRect(ctx, x, y, cellW, cellH, 8);
+            ctx.stroke();
+
+            if (!tile.item) {
+              // Empty slot subtle + or placement hint
+              ctx.fillStyle = theme.muted;
+              ctx.globalAlpha = isHovered ? 0.85 : 0.3;
+              ctx.font = 'bold 16px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('+', x + cellW / 2, y + cellH / 2);
+              ctx.globalAlpha = 1;
+              continue;
+            }
+
+            // Draw placed GPU / Booster hardware
+            const hw = HARDWARE_MAP[tile.item.typeId];
+            const boostMult = getTileBoostMultiplier(c, r);
+            const hasBoost = hw.type === 'miner' && boostMult > 1.01;
+
+            // Colored top LED bar
+            ctx.fillStyle = hw.color;
+            roundRect(ctx, x + 5, y + 4, cellW - 10, 4, 2);
+            ctx.fill();
+
+            // Hardware graphics (spinning fans or power core)
+            const centerY = y + cellH * 0.48;
+            if (hw.type === 'miner') {
+              const fanCount = hw.fans;
+              const fanR = Math.min(cellH * 0.21, (cellW - 16) / (fanCount * 2.25));
+              const spacing = (cellW - 16) / fanCount;
+              const speedMult = (state.speed === 0 ? 0 : 1) * (1 + (tile.item.level - 1) * 0.25) * boostMult;
+
+              for (let f = 0; f < fanCount; f++) {
+                const fx = x + 8 + spacing * (f + 0.5);
+                drawFan(ctx, fx, centerY, fanR, fanAngle * speedMult + f, hw.color, theme.bg, theme.border);
+              }
+            } else if (hw.id === 'cooler') {
+              const fanR = Math.min(cellH * 0.25, cellW * 0.24);
+              drawFan(ctx, x + cellW / 2, centerY, fanR, -fanAngle * 1.4, hw.color, theme.bg, hw.color);
+            } else {
+              // Overclock Hub glowing core
+              const coreR = Math.min(cellH * 0.22, cellW * 0.2);
+              const pulse = 1 + Math.sin(fanAngle * 0.8) * 0.12;
+              ctx.save();
+              ctx.fillStyle = hw.color;
+              ctx.globalAlpha = 0.22;
+              ctx.beginPath();
+              ctx.arc(x + cellW / 2, centerY, coreR * 1.35 * pulse, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 1;
+              ctx.strokeStyle = hw.color;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(x + cellW / 2, centerY, coreR, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.fillStyle = hw.color;
+              ctx.font = 'bold 13px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('⚡', x + cellW / 2, centerY + 1);
+              ctx.restore();
+            }
+
+            // Bottom label: Short name & Level
+            ctx.fillStyle = theme.fg;
+            ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            const shortLabel = hw.id === 'gtx1060' ? '1060' : hw.id === 'rtx3080' ? '3080' : hw.id === 'rtx5090' ? '5090' : hw.id === 'asic' ? 'ASIC' : hw.id === 'cooler' ? 'COOL' : 'HUB';
+            ctx.fillText(shortLabel, x + 6, y + cellH - 4);
+
+            ctx.fillStyle = hasBoost ? '#38bdf8' : theme.muted;
+            ctx.textAlign = 'right';
+            ctx.fillText('L' + tile.item.level + (hasBoost ? '★' : ''), x + cellW - 6, y + cellH - 4);
+          }
+        }
+
+        // Update and draw floating mined-coin particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.yOffset += dtSec * 28;
+          p.alpha -= dtSec * 0.95;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          const px = pad + p.col * (cellW + gap) + cellW / 2;
+          const py = pad + p.row * (cellH + gap) + cellH * 0.32 - p.yOffset;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, px, py);
+          ctx.restore();
+        }
+      }
+
+      function drawFan(ctx, cx, cy, r, angle, bladeColor, hubBg, ringColor) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        // Housing ring
+        ctx.fillStyle = hubBg;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Blades
+        ctx.rotate(angle);
+        ctx.strokeStyle = bladeColor;
+        ctx.lineWidth = Math.max(1.8, r * 0.22);
+        ctx.lineCap = 'round';
+        for (let b = 0; b < 4; b++) {
+          const a = (b * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * (r * 0.72), Math.sin(a) * (r * 0.72));
+          ctx.stroke();
+        }
+        // Center hub
+        ctx.fillStyle = bladeColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(2, r * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // ============================================================
+      // DOM RENDERING FUNCTIONS
+      // ============================================================
+      function renderKPIs() {
+        const holdingsVal = getPortfolioValue();
+        const hwVal = getHardwareValue();
+        const netWorth = state.cash + holdingsVal + hwVal;
+        const hashRate = getTotalHashRate();
+
+        document.getElementById('kpi-cash').textContent = formatMoney(state.cash);
+        document.getElementById('kpi-holdings').textContent = formatMoney(holdingsVal);
+        document.getElementById('kpi-networth').textContent = formatMoney(netWorth);
+        document.getElementById('kpi-hashrate').textContent = hashRate.toFixed(1) + ' H/s';
+
+        const pnlEl = document.getElementById('kpi-pnl');
+        pnlEl.textContent = (state.realizedPnL >= 0 ? '+' : '') + formatMoney(state.realizedPnL);
+        pnlEl.style.color = state.realizedPnL > 0 ? 'var(--success)' : state.realizedPnL < 0 ? 'var(--error)' : 'var(--foreground)';
+      }
+
+      function renderTickerStrip() {
+        const container = document.getElementById('ticker-strip');
+        container.innerHTML = COINS_CONFIG.map(cfg => {
+          const c = state.coins[cfg.id];
+          const pct = c.prevPrice > 0 ? ((c.price - c.prevPrice) / c.prevPrice) * 100 : 0;
+          const isUp = pct >= 0;
+          const isSelected = state.selectedCoin === cfg.id;
+          const isMining = state.miningTarget === cfg.id;
+
+          let badge = '';
+          if (c.regime === 'PUMP') {
+            badge = `<span class="text-xs px-1.5 py-0.5 rounded font-bold bg-[var(--success)] text-white">PUMP ▲</span>`;
+          } else if (c.regime === 'CRASH') {
+            badge = `<span class="text-xs px-1.5 py-0.5 rounded font-bold bg-[var(--error)] text-white">CRASH ▼</span>`;
+          } else if (isMining) {
+            badge = `<span class="text-xs px-1.5 py-0.5 rounded font-medium bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">⛏ Mining</span>`;
+          }
+
+          return `
+            <button data-coin="${cfg.id}" class="ticker-card text-left bg-[var(--card)] border ${isSelected ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'border-[var(--border)]'} rounded-xl px-3 py-2.5 hover:border-[var(--primary)] transition space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-mono font-bold text-xs">${cfg.id}</span>
+                  <span class="text-xs text-[var(--muted-foreground)] truncate">${cfg.name}</span>
+                </div>
+                ${badge}
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-mono font-bold text-base tabular-nums">${formatPrice(c.price)}</span>
+                <span class="font-mono font-semibold text-xs tabular-nums" style="color:${isUp ? 'var(--success)' : 'var(--error)'}">
+                  ${isUp ? '+' : ''}${pct.toFixed(2)}%
+                </span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums flex items-center justify-between">
+                <span>Held: ${formatQty(c.held)}</span>
+                <span>${formatMoney(c.held * c.price)}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.ticker-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedCoin = btn.dataset.coin;
+            renderAllUI();
+            drawMarketChart();
+          });
+        });
+      }
+
+      function renderChartHeader() {
+        const cfg = COINS_CONFIG.find(x => x.id === state.selectedCoin);
+        const c = state.coins[state.selectedCoin];
+        const pct = c.prevPrice > 0 ? ((c.price - c.prevPrice) / c.prevPrice) * 100 : 0;
+        const isUp = pct >= 0;
+
+        let hi = -Infinity, lo = Infinity;
+        for (const bar of c.history) {
+          if (bar.high > hi) hi = bar.high;
+          if (bar.low < lo) lo = bar.low;
+        }
+
+        document.getElementById('chart-coin-badge').textContent = cfg.id;
+        document.getElementById('chart-coin-name').textContent = cfg.name;
+        document.getElementById('chart-price').textContent = formatPrice(c.price);
+        const chEl = document.getElementById('chart-change');
+        chEl.textContent = (isUp ? '+' : '') + pct.toFixed(2) + '%';
+        chEl.style.color = isUp ? 'var(--success)' : 'var(--error)';
+
+        const regEl = document.getElementById('chart-regime');
+        if (c.regime === 'PUMP') {
+          regEl.textContent = '🚀 Surging Rapidly';
+          regEl.style.color = 'var(--success)';
+        } else if (c.regime === 'CRASH') {
+          regEl.textContent = '💥 Rapidly Dropping';
+          regEl.style.color = 'var(--error)';
+        } else {
+          regEl.textContent = isUp ? '↗ Drifting Up' : '↘ Drifting Down';
+          regEl.style.color = 'var(--muted-foreground)';
+        }
+
+        document.getElementById('chart-high').textContent = formatPrice(hi);
+        document.getElementById('chart-low').textContent = formatPrice(lo);
+      }
+
+      function renderSelectedPosition() {
+        const c = state.coins[state.selectedCoin];
+        const val = c.held * c.price;
+        const unreal = c.held > 0 ? val - c.totalCostBasis : 0;
+
+        document.getElementById('pos-qty').textContent = formatQty(c.held) + ' ' + c.id;
+        document.getElementById('pos-avg').textContent = c.held > 0 && c.avgBuyPrice > 0 ? formatPrice(c.avgBuyPrice) : (c.held > 0 ? '$0.00 (Mined)' : '—');
+        document.getElementById('pos-val').textContent = formatMoney(val);
+
+        const pnlEl = document.getElementById('pos-pnl');
+        pnlEl.textContent = (unreal >= 0 ? '+' : '') + formatMoney(unreal);
+        pnlEl.style.color = unreal > 0 ? 'var(--success)' : unreal < 0 ? 'var(--error)' : 'var(--foreground)';
+      }
+
+      function updateTradeSummary() {
+        const c = state.coins[state.selectedCoin];
+        const isBuy = state.tradeSide === 'BUY';
+        const qtyInput = document.getElementById('trade-qty');
+        const qty = Math.max(0, parseFloat(qtyInput.value) || 0);
+        const total = qty * c.price;
+
+        document.getElementById('trade-symbol-label').textContent = c.id;
+        document.getElementById('dump-sym').textContent = c.id;
+        document.getElementById('trade-total').textContent = formatMoney(total);
+        document.getElementById('trade-available-label').textContent = isBuy
+          ? `Cash Available: ${formatMoney(state.cash)}`
+          : `Owned: ${formatQty(c.held)} ${c.id} (${formatMoney(c.held * c.price)})`;
+
+        const execBtn = document.getElementById('btn-execute-trade');
+        execBtn.textContent = `${isBuy ? 'BUY' : 'SELL'} ${c.id}`;
+        execBtn.style.backgroundColor = isBuy ? 'var(--success)' : 'var(--error)';
+
+        const tabBuy = document.getElementById('tab-buy');
+        const tabSell = document.getElementById('tab-sell');
+        if (isBuy) {
+          tabBuy.style.backgroundColor = 'var(--success)';
+          tabBuy.style.borderColor = 'var(--success)';
+          tabBuy.style.color = '#ffffff';
+          tabSell.style.backgroundColor = 'var(--content)';
+          tabSell.style.borderColor = 'var(--border)';
+          tabSell.style.color = 'var(--foreground)';
+        } else {
+          tabSell.style.backgroundColor = 'var(--error)';
+          tabSell.style.borderColor = 'var(--error)';
+          tabSell.style.color = '#ffffff';
+          tabBuy.style.backgroundColor = 'var(--content)';
+          tabBuy.style.borderColor = 'var(--border)';
+          tabBuy.style.color = 'var(--foreground)';
+        }
+      }
+
+      function renderHardwareShop() {
+        const container = document.getElementById('hardware-shop');
+        container.innerHTML = HARDWARE.map(hw => {
+          const isSelected = state.selectedTool === hw.id;
+          const canAfford = state.cash >= hw.cost;
+          return `
+            <button data-hw="${hw.id}" class="hw-btn text-left p-2.5 rounded-lg border ${isSelected ? 'border-[var(--primary)] ring-1 ring-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] bg-[var(--content)]'} hover:border-[var(--primary)] transition flex flex-col justify-between gap-1 ${canAfford ? '' : 'opacity-65'}">
+              <div class="flex items-center justify-between gap-1 w-full">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${hw.color}"></span>
+                  <span class="font-bold text-xs truncate">${hw.name}</span>
+                </div>
+                <span class="font-mono font-bold text-xs tabular-nums" style="color:${canAfford ? 'var(--success)' : 'var(--error)'}">${formatMoney(hw.cost)}</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">${hw.desc}</div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.hw-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedTool = btn.dataset.hw;
+            renderHardwareShop();
+          });
+        });
+
+        const toolLabel = document.getElementById('selected-tool-label');
+        if (state.selectedTool && HARDWARE_MAP[state.selectedTool]) {
+          toolLabel.innerHTML = `Mode: <strong class="text-[var(--primary)]">Place ${HARDWARE_MAP[state.selectedTool].name}</strong>`;
+        } else {
+          toolLabel.innerHTML = `Mode: <strong class="text-[var(--foreground)]">Inspect / Upgrade</strong>`;
+        }
+      }
+
+      function renderGridInspector() {
+        let activeCount = 0;
+        let unlockedCount = 0;
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            if (state.grid[r][c].unlocked) unlockedCount++;
+            if (state.grid[r][c].item) activeCount++;
+          }
+        }
+        document.getElementById('grid-slots-badge').textContent = `${activeCount} / ${unlockedCount} slots`;
+
+        const infoEl = document.getElementById('inspector-info');
+        const actionsEl = document.getElementById('inspector-actions');
+        actionsEl.innerHTML = '';
+
+        if (!state.selectedTile) {
+          infoEl.innerHTML = `Tip: Click an unlocked slot to place hardware, right-click any card to quick-sell, or click 🔒 slots to expand!`;
+          return;
+        }
+
+        const { c, r } = state.selectedTile;
+        const tile = state.grid[r][c];
+        if (!tile || !tile.item) {
+          infoEl.innerHTML = `Tile (${c + 1}, ${r + 1}) is empty. Choose a GPU or Cooler below and click to install.`;
+          return;
+        }
+
+        const item = tile.item;
+        const hw = HARDWARE_MAP[item.typeId];
+        const upgCost = getUpgradeCost(item);
+        const refund = getSellRefund(item);
+
+        if (hw.type === 'miner') {
+          const hr = getTileHashRate(c, r);
+          const mult = getTileBoostMultiplier(c, r);
+          const boostTxt = mult > 1.01 ? ` · <span style="color:#38bdf8">+${Math.round((mult - 1) * 100)}% boosted</span>` : '';
+          infoEl.innerHTML = `<strong>${hw.name}</strong> Lv.${item.level} (${c + 1},${r + 1}) · <strong class="font-mono">${hr.toFixed(1)} H/s</strong>${boostTxt}`;
+        } else {
+          const eff = Math.round(hw.boost * (1 + (item.level - 1) * 0.35) * 100);
+          infoEl.innerHTML = `<strong>${hw.name}</strong> Lv.${item.level} (${c + 1},${r + 1}) · <strong style="color:#38bdf8">+${eff}% boost</strong> (${hw.range === 'ortho' ? '4 neighbors' : '3×3 area'})`;
+        }
+
+        if (item.level < 5) {
+          const upBtn = document.createElement('button');
+          upBtn.className = 'px-2.5 py-1 rounded-md font-semibold text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition';
+          upBtn.textContent = `Upgrade (${formatMoney(upgCost)})`;
+          upBtn.addEventListener('click', () => upgradeGridItem(c, r));
+          actionsEl.appendChild(upBtn);
+        } else {
+          const maxTag = document.createElement('span');
+          maxTag.className = 'px-2 py-1 rounded-md text-xs font-semibold text-[var(--success)] border border-[var(--border)]';
+          maxTag.textContent = 'MAX LV';
+          actionsEl.appendChild(maxTag);
+        }
+
+        const sellBtn = document.createElement('button');
+        sellBtn.className = 'px-2.5 py-1 rounded-md font-semibold text-xs border border-[var(--border)] text-[var(--error)] hover:border-[var(--error)] transition';
+        sellBtn.textContent = `Sell (${formatMoney(refund)})`;
+        sellBtn.addEventListener('click', () => sellGridItem(c, r));
+        actionsEl.appendChild(sellBtn);
+      }
+
+      function renderPortfolio() {
+        const tbody = document.getElementById('portfolio-tbody');
+        tbody.innerHTML = COINS_CONFIG.map(cfg => {
+          const c = state.coins[cfg.id];
+          const val = c.held * c.price;
+          const unreal = c.held > 0 ? val - c.totalCostBasis : 0;
+          const pnlColor = unreal > 0 ? 'var(--success)' : unreal < 0 ? 'var(--error)' : 'var(--muted-foreground)';
+          return `
+            <tr>
+              <td class="py-2 pr-3 font-sans font-semibold">${cfg.id} <span class="text-[var(--muted-foreground)] font-normal">${cfg.name}</span></td>
+              <td class="py-2 px-3 text-right">${formatPrice(c.price)}</td>
+              <td class="py-2 px-3 text-right">${formatQty(c.held)}</td>
+              <td class="py-2 px-3 text-right text-[var(--muted-foreground)]">${c.held > 0 ? formatPrice(c.avgBuyPrice) : '—'}</td>
+              <td class="py-2 px-3 text-right font-semibold">${formatMoney(val)}</td>
+              <td class="py-2 px-3 text-right font-semibold" style="color:${pnlColor}">${unreal >= 0 ? '+' : ''}${formatMoney(unreal)}</td>
+              <td class="py-2 pl-3 text-right">
+                <button data-quick-sell="${cfg.id}" class="quick-sell-row px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--error)] text-[var(--error)] text-xs font-sans font-semibold ${c.held <= 1e-7 ? 'opacity-40 pointer-events-none' : ''}">Sell All</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.quick-sell-row').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.quickSell;
+            executeTrade('SELL', id, state.coins[id].held);
+          });
+        });
+      }
+
+      function renderHistory() {
+        const tbody = document.getElementById('history-tbody');
+        if (state.trades.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center font-sans text-[var(--muted-foreground)]">No trades yet. Buy low and sell high!</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = state.trades.slice(0, 15).map(t => `
+          <tr>
+            <td class="py-1.5 pr-3 text-[var(--muted-foreground)]">${t.time}</td>
+            <td class="py-1.5 px-3 font-bold" style="color:${t.side === 'BUY' ? 'var(--success)' : 'var(--error)'}">${t.side}</td>
+            <td class="py-1.5 px-3 font-semibold">${t.coinId}</td>
+            <td class="py-1.5 px-3 text-right">${formatQty(t.qty)}</td>
+            <td class="py-1.5 px-3 text-right">${formatPrice(t.price)}</td>
+            <td class="py-1.5 pl-3 text-right font-semibold">${formatMoney(t.total)}</td>
+          </tr>
+        `).join('');
+      }
+
+      function renderEvents() {
+        const panel = document.getElementById('panel-wire');
+        panel.innerHTML = state.events.slice(0, 12).map(ev => {
+          const col = ev.type === 'pump' ? 'var(--success)' : ev.type === 'crash' ? 'var(--error)' : 'var(--muted-foreground)';
+          return `
+            <div class="flex items-center gap-2 py-1 border-b border-[var(--border)] last:border-b-0">
+              <span class="font-mono text-[var(--muted-foreground)] shrink-0">${ev.time}</span>
+              <span class="font-medium" style="color:${col}">${ev.text}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderSpeedControls() {
+        const pauseBtn = document.getElementById('btn-speed-pause');
+        const b1 = document.getElementById('btn-speed-1x');
+        const b2 = document.getElementById('btn-speed-2x');
+        const pill = document.getElementById('market-status-pill');
+
+        const setActive = (btn, active) => {
+          if (active) {
+            btn.style.backgroundColor = 'var(--primary)';
+            btn.style.borderColor = 'var(--primary)';
+            btn.style.color = 'var(--primary-foreground)';
+          } else {
+            btn.style.backgroundColor = 'var(--content)';
+            btn.style.borderColor = 'var(--border)';
+            btn.style.color = 'var(--foreground)';
+          }
+        };
+
+        setActive(pauseBtn, state.speed === 0);
+        setActive(b1, state.speed === 1);
+        setActive(b2, state.speed === 2);
+
+        pauseBtn.textContent = state.speed === 0 ? '▶' : '⏸';
+        pill.textContent = state.speed === 0 ? 'PAUSED' : state.speed === 2 ? 'LIVE · 1s (2x)' : 'LIVE · 2s';
+        document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('mining-target-select').value = state.miningTarget;
+      }
+
+      function renderAllUI() {
+        renderKPIs();
+        renderTickerStrip();
+        renderChartHeader();
+        renderSelectedPosition();
+        updateTradeSummary();
+        renderHardwareShop();
+        renderGridInspector();
+        renderPortfolio();
+        renderHistory();
+        renderEvents();
+        renderSpeedControls();
+      }
+
+      // ============================================================
+      // EVENT WIRING
+      // ============================================================
+      function bindEvents() {
+        // Speed & audio controls
+        document.getElementById('btn-speed-pause').addEventListener('click', () => {
+          state.speed = state.speed === 0 ? 1 : 0;
+          renderSpeedControls();
+          saveState();
+        });
+        document.getElementById('btn-speed-1x').addEventListener('click', () => {
+          state.speed = 1;
+          renderSpeedControls();
+          saveState();
+        });
+        document.getElementById('btn-speed-2x').addEventListener('click', () => {
+          state.speed = 2;
+          renderSpeedControls();
+          saveState();
+        });
+        document.getElementById('btn-sound').addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          renderSpeedControls();
+          saveState();
+        });
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          if (!confirm('Reset your cash, 2D mining grid, and portfolio back to $500?')) return;
+          localStorage.removeItem(SAVE_KEY);
+          state = createDefaultState();
+          particles = [];
+          tickElapsedMs = 0;
+          renderAllUI();
+          drawMarketChart();
+          showToast('Fresh game started with $500!', 'info');
+        });
+
+        // Chart style toggle
+        const setChartBtns = () => {
+          const cBtn = document.getElementById('btn-chart-candles');
+          const lBtn = document.getElementById('btn-chart-line');
+          const isC = state.chartType === 'candles';
+          cBtn.style.backgroundColor = isC ? 'var(--primary)' : 'var(--content)';
+          cBtn.style.borderColor = isC ? 'var(--primary)' : 'var(--border)';
+          cBtn.style.color = isC ? 'var(--primary-foreground)' : 'var(--foreground)';
+          lBtn.style.backgroundColor = !isC ? 'var(--primary)' : 'var(--content)';
+          lBtn.style.borderColor = !isC ? 'var(--primary)' : 'var(--border)';
+          lBtn.style.color = !isC ? 'var(--primary-foreground)' : 'var(--foreground)';
+        };
+        document.getElementById('btn-chart-candles').addEventListener('click', () => {
+          state.chartType = 'candles';
+          setChartBtns();
+          drawMarketChart();
+        });
+        document.getElementById('btn-chart-line').addEventListener('click', () => {
+          state.chartType = 'line';
+          setChartBtns();
+          drawMarketChart();
+        });
+
+        // Trade side tabs
+        document.getElementById('tab-buy').addEventListener('click', () => {
+          state.tradeSide = 'BUY';
+          updateTradeSummary();
+        });
+        document.getElementById('tab-sell').addEventListener('click', () => {
+          state.tradeSide = 'SELL';
+          updateTradeSummary();
+        });
+
+        // Trade quantity input & quick buttons
+        const qtyInput = document.getElementById('trade-qty');
+        qtyInput.addEventListener('input', updateTradeSummary);
+
+        document.querySelectorAll('.quick-amt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const c = state.coins[state.selectedCoin];
+            const q = btn.dataset.q;
+            let val = 1;
+            if (q === '1' || q === '5') {
+              val = parseFloat(q);
+            } else {
+              const frac = q === '25%' ? 0.25 : q === '50%' ? 0.5 : 1.0;
+              if (state.tradeSide === 'BUY') {
+                val = Math.floor(((state.cash * frac) / c.price) * 10000) / 10000;
+              } else {
+                val = Math.floor((c.held * frac) * 10000) / 10000;
+              }
+            }
+            qtyInput.value = Math.max(0, val);
+            updateTradeSummary();
+          });
+        });
+
+        document.getElementById('btn-execute-trade').addEventListener('click', () => {
+          const qty = parseFloat(qtyInput.value) || 0;
+          executeTrade(state.tradeSide, state.selectedCoin, qty);
+        });
+
+        document.getElementById('btn-sell-all-now').addEventListener('click', () => {
+          const c = state.coins[state.selectedCoin];
+          executeTrade('SELL', c.id, c.held);
+        });
+
+        document.getElementById('btn-liquidate-all').addEventListener('click', liquidateAllCrypto);
+
+        // Mining target selector
+        document.getElementById('mining-target-select').addEventListener('change', (e) => {
+          state.miningTarget = e.target.value;
+          renderTickerStrip();
+          saveState();
+          showToast(`Mining rig retargeted to ${state.miningTarget}!`, 'info');
+        });
+
+        // Inspect mode button
+        document.getElementById('btn-inspect-mode').addEventListener('click', () => {
+          state.selectedTool = null;
+          renderHardwareShop();
+        });
+
+        // 2D Grid Canvas mouse events
+        const gridCanvas = document.getElementById('grid-canvas');
+        const coordsToTile = (ev) => {
+          const rect = gridCanvas.getBoundingClientRect();
+          const mx = ev.clientX - rect.left;
+          const my = ev.clientY - rect.top;
+          const { pad, gap, cellW, cellH } = getGridMetrics(rect.width, rect.height);
+          for (let r = 0; r < GRID_ROWS; r++) {
+            for (let c = 0; c < GRID_COLS; c++) {
+              const x = pad + c * (cellW + gap);
+              const y = pad + r * (cellH + gap);
+              if (mx >= x && mx <= x + cellW && my >= y && my <= y + cellH) {
+                return { c, r };
+              }
+            }
+          }
+          return null;
+        };
+
+        gridCanvas.addEventListener('mousemove', (ev) => {
+          hoverTile = coordsToTile(ev);
+        });
+        gridCanvas.addEventListener('mouseleave', () => {
+          hoverTile = null;
+        });
+        gridCanvas.addEventListener('click', (ev) => {
+          const t = coordsToTile(ev);
+          if (t) handleGridClick(t.c, t.r, false);
+        });
+        gridCanvas.addEventListener('contextmenu', (ev) => {
+          ev.preventDefault();
+          const t = coordsToTile(ev);
+          if (t) handleGridClick(t.c, t.r, true);
+        });
+
+        // Bottom tabs
+        const setBottomTab = (tab) => {
+          activeBottomTab = tab;
+          const tabs = [
+            ['portfolio', 'bottom-tab-portfolio', 'panel-portfolio'],
+            ['history', 'bottom-tab-history', 'panel-history'],
+            ['wire', 'bottom-tab-wire', 'panel-wire']
+          ];
+          for (const [id, btnId, panelId] of tabs) {
+            const btn = document.getElementById(btnId);
+            const panel = document.getElementById(panelId);
+            const active = id === tab;
+            panel.classList.toggle('hidden', !active);
+            btn.style.backgroundColor = active ? 'var(--primary)' : 'var(--content)';
+            btn.style.color = active ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+          }
+        };
+        document.getElementById('bottom-tab-portfolio').addEventListener('click', () => setBottomTab('portfolio'));
+        document.getElementById('bottom-tab-history').addEventListener('click', () => setBottomTab('history'));
+        document.getElementById('bottom-tab-wire').addEventListener('click', () => setBottomTab('wire'));
+
+        // Live themechange & resize redraws
+        window.addEventListener('themechange', () => {
+          drawMarketChart();
+          drawMiningGrid(0);
+        });
+        window.addEventListener('resize', () => {
+          drawMarketChart();
+          drawMiningGrid(0);
+        });
+      }
+
+      // ============================================================
+      // MAIN ANIMATION & SIMULATION LOOP
+      // ============================================================
+      function loop(now) {
+        const dtMs = Math.min(100, now - lastFrameTime);
+        const dtSec = dtMs / 1000;
+        lastFrameTime = now;
+
+        if (state.speed > 0) {
+          const tickIntervalMs = state.speed === 2 ? 1000 : 2000;
+          tickElapsedMs += dtMs;
+          mineAccumulatorMs += dtMs * (state.speed === 2 ? 1.5 : 1);
+          fanAngle += dtSec * 5.2;
+
+          // Update progress bar
+          const pct = Math.min(100, (tickElapsedMs / tickIntervalMs) * 100);
+          document.getElementById('tick-progress').style.width = pct.toFixed(1) + '%';
+
+          if (mineAccumulatorMs >= 500) {
+            const mineSec = mineAccumulatorMs / 1000;
+            mineAccumulatorMs = 0;
+            tickMining(mineSec);
+          }
+
+          if (tickElapsedMs >= tickIntervalMs) {
+            tickElapsedMs = 0;
+            tickMarket();
+          }
+        }
+
+        drawMiningGrid(dtSec);
+        requestAnimationFrame(loop);
+      }
+
+      // ============================================================
+      // INIT
+      // ============================================================
+      loadState();
+      bindEvents();
+      renderAllUI();
+      drawMarketChart();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
+

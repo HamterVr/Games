@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CASEFORGE — Tactical Crate Opening Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background atmospheric glow + confetti canvas -->
+  <div class="ambient-glow" id="ambientGlow"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- ONE-TIME ACCOUNT SIGN-IN GATE (Only shown on first visit!) -->
+  <div class="auth-overlay hidden" id="authOverlay" aria-modal="true" role="dialog">
+    <div class="auth-card">
+      <div class="brand-mark" style="margin:0 auto 12px; width:48px; height:48px; font-size:26px;">★</div>
+      <h1 class="auth-title">Welcome to CASEFORGE</h1>
+      <p class="muted-text" style="margin-bottom:18px;">Create your player profile once to track your Dungeon depth, wealth &amp; leaderboard rank. You won't be asked again on this device.</p>
+      <form id="authForm" class="auth-form">
+        <label class="auth-label" for="authUsername">PLAYER NAME</label>
+        <input type="text" id="authUsername" class="search-input" placeholder="e.g. SniperKing" maxlength="18" required autocomplete="off" style="width:100%; font-size:15px; padding:11px 14px;" />
+        <label class="auth-label" style="margin-top:8px;">AVATAR COLOR</label>
+        <div class="avatar-colors" id="avatarColorPicker">
+          <button type="button" class="av-swatch active" data-color="#38bdf8" style="background:#38bdf8;"></button>
+          <button type="button" class="av-swatch" data-color="#22c55e" style="background:#22c55e;"></button>
+          <button type="button" class="av-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
+          <button type="button" class="av-swatch" data-color="#ffd700" style="background:#ffd700;"></button>
+          <button type="button" class="av-swatch" data-color="#ff5722" style="background:#ff5722;"></button>
+          <button type="button" class="av-swatch" data-color="#ff2e97" style="background:#ff2e97;"></button>
+        </div>
+        <button type="submit" class="open-btn" style="width:100%; margin-top:14px;">CREATE PROFILE &amp; PLAY</button>
+      </form>
+      <p class="auth-foot">Saved locally in your browser. Share your Score Code in the Ranks tab to compete with friends!</p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header (Organized 2-Row Tactical Bar) -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-mark">★</div>
+        <div class="brand-text">
+          <span class="brand-name">CASEFORGE</span>
+          <span class="brand-sub">VIRTUAL CRATE SIM</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="player-chip" id="playerChip" title="Your Account">
+          <span class="player-dot" id="playerDot"></span>
+          <span id="playerNameTop">Player</span>
+        </div>
+        <button class="icon-btn" id="btnGuide" title="How the Game Works">? Guide</button>
+        <button class="icon-btn" id="btnOdds" title="Drop Odds">Odds</button>
+        <button class="icon-btn" id="btnSound" title="Toggle Sound" aria-label="Toggle Sound">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <div class="balance-box">
+          <div class="balance-stack">
+            <span class="balance-value" id="balanceValue">$0.00</span>
+            <span class="balance-rate" id="balanceRate">+$0.00/s</span>
+          </div>
+          <button class="free-pill-btn hidden" id="btnClaimFreeTop" title="Jump to Free Starter Crate">FREE 1× CRATE</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="subnav" aria-label="Primary Navigation">
+      <div class="nav-group">
+        <span class="nav-group-label">PLAY</span>
+        <button class="nav-pill active" data-tab="open" id="tabBtnOpen">Cases</button>
+        <button class="nav-pill" data-tab="dungeon" id="tabBtnDungeon">Dungeon</button>
+        <button class="nav-pill" data-tab="range" id="tabBtnRange">Range</button>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-group">
+        <span class="nav-group-label">POWER</span>
+        <button class="nav-pill" data-tab="forge" id="tabBtnForge">Forge</button>
+        <button class="nav-pill" data-tab="runes" id="tabBtnRunes">Runes</button>
+        <button class="nav-pill" data-tab="tradeup" id="tabBtnTradeUp">
+          Trade-Up <span class="tab-dot hidden" id="dotTradeUp"></span>
+        </button>
+        <button class="nav-pill" data-tab="skills" id="tabBtnSkills">
+          Skills <span class="tab-dot hidden" id="dotSkills"></span>
+        </button>
+        <button class="nav-pill" data-tab="upgrades" id="tabBtnUpgrades">Upgrades</button>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-group">
+        <span class="nav-group-label">HUB</span>
+        <button class="nav-pill" data-tab="inventory" id="tabBtnInventory">
+          Inventory <span class="badge-count" id="invCountBadge">0</span>
+        </button>
+        <button class="nav-pill" data-tab="ranks" id="tabBtnRanks">Ranks</button>
+        <button class="nav-pill" data-tab="server" id="tabBtnServer">
+          Server <span class="tab-dot server-dot" id="dotServerStatus"></span>
+        </button>
+        <button class="nav-pill" data-tab="stats" id="tabBtnStats">
+          Stats <span class="badge-count hidden" id="achClaimBadge" style="background:#f59e0b; color:#1c1917;">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Live Recent Drops Ticker -->
+  <section class="drops-ticker" aria-label="Recent Drops">
+    <div class="ticker-label">RECENT DROPS</div>
+    <div class="ticker-track" id="recentDropsTrack">
+      <span class="ticker-empty">Open your free 1× starter crate to start your drop feed…</span>
+    </div>
+  </section>
+
+  <!-- Guided Progression / Next Goal Bar (Keeps the entire game focused!) -->
+  <section class="goal-strip" id="goalStrip" aria-label="Current Objective">
+    <div class="goal-left">
+      <span class="goal-badge" id="goalStepBadge">STEP 1/10</span>
+      <span class="goal-text" id="goalText">Open your FREE 1× Sidearm Supply crate to get your first gun!</span>
+    </div>
+    <div class="goal-right">
+      <div class="goal-progress-track"><div class="goal-progress-fill" id="goalProgressFill" style="width:0%;"></div></div>
+      <button class="goal-go-btn" id="btnGoalGo">GO →</button>
+      <button class="goal-dismiss" id="btnGoalDismiss" title="Hide Guide Bar">×</button>
+    </div>
+  </section>
+
+  <!-- Main App Container -->
+  <main class="container">
+    <!-- TAB 1: OPEN CASES -->
+    <section class="tab-panel active" id="panelOpen">
+      <!-- Tiered Crate Sections -->
+      <div class="section-tabs" id="sectionTabs" role="tablist" aria-label="Crate Sections"></div>
+
+      <!-- Crate Selector Strip -->
+      <div class="crate-selector" id="crateSelector"></div>
+
+      <!-- Active Crate Stage & Spinner -->
+      <div class="stage-card" id="stageCard">
+        <div class="stage-header">
+          <div class="active-crate-info">
+            <span class="crate-tag" id="activeCrateTag">CLASSIC</span>
+            <h1 class="active-crate-title" id="activeCrateTitle">Neon Syndicate Case</h1>
+            <p class="active-crate-desc" id="activeCrateDesc"></p>
+          </div>
+
+          <div class="stage-controls">
+            <div class="segmented" role="group" aria-label="Case Quantity">
+              <button class="seg-btn active" data-qty="1">1×</button>
+              <button class="seg-btn" data-qty="3">3×</button>
+              <button class="seg-btn" data-qty="5" id="segBtn5">5× 🔒</button>
+              <button class="seg-btn" data-qty="10" id="segBtn10">10× 🔒</button>
+            </div>
+            <label class="toggle-chip" title="Extra speed boost on top of Spin Speed upgrade">
+              <input type="checkbox" id="fastSpinToggle" />
+              <span>Fast Spin</span>
+            </label>
+            <label class="toggle-chip autoroll-chip" title="FREE continuous auto-roll! Keeps items in your inventory (respects Auto-Sell checkboxes).">
+              <input type="checkbox" id="autoRollToggle" />
+              <span>Auto-Roll</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Horizontal Roulette Reels Wrapper -->
+        <div class="reels-wrapper" id="reelsWrapper"></div>
+
+        <!-- Action Bar -->
+        <div class="stage-actions">
+          <div class="cost-readout">
+            <span class="cost-label">TOTAL COST</span>
+            <span class="cost-value" id="totalCostValue">$2.50</span>
+          </div>
+          <button class="open-btn" id="btnOpenCrate">
+            <span class="open-btn-icon">⚷</span>
+            <span id="openBtnLabel">UNLOCK CASE</span>
+            <span class="key-hint">SPACE</span>
+          </button>
+          <button class="accent-btn hidden" id="btnCoopOpenCrate" title="Trigger a synchronized crate spin for everyone in your Live Co-Op lobby!">
+            🤝 OPEN WITH SQUAD
+          </button>
+          <div class="inline-notice" id="stageNotice"></div>
+        </div>
+
+        <!-- Live Co-Op Squad Pulls Feed (shown when opening together!) -->
+        <div class="squad-pulls-wrap hidden" id="squadPullsWrap">
+          <div class="squad-pulls-head">
+            <span>🤝 LIVE SQUAD PULLS</span>
+            <button class="goal-dismiss" id="btnClearSquadPulls" title="Clear Feed">×</button>
+          </div>
+          <div class="squad-pulls-grid" id="squadPullsGrid"></div>
+        </div>
+
+        <!-- Auto-Sell Strip -->
+        <div class="autosell-bar" id="autoSellBar">
+          <span class="autosell-label">AUTO-SELL:</span>
+          <label class="autosell-chip" style="--chip-c:#9ca3af;"><input type="checkbox" data-autosell="common" /> Common</label>
+          <label class="autosell-chip" style="--chip-c:#22c55e;"><input type="checkbox" data-autosell="uncommon" /> Uncommon</label>
+          <label class="autosell-chip" style="--chip-c:#3b82f6;"><input type="checkbox" data-autosell="rare" /> Rare</label>
+          <label class="autosell-chip" style="--chip-c:#a855f7;"><input type="checkbox" data-autosell="epic" /> Epic</label>
+          <label class="autosell-chip" style="--chip-c:#ffd700;"><input type="checkbox" data-autosell="legendary" /> Gold ★</label>
+          <span class="autosell-sep"></span>
+          <label class="autosell-chip keep"><input type="checkbox" id="autoSellKeepFinish" checked /> Keep Finishes</label>
+          <label class="autosell-chip keep"><input type="checkbox" id="autoSellKeepST" checked /> Keep ST™</label>
+        </div>
+      </div>
+
+      <!-- Active Case Contents Preview -->
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Case Contents</h2>
+          <span class="section-meta" id="caseContentsMeta"></span>
+        </div>
+        <div class="contents-grid" id="caseContentsGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB: DUNGEON (Free Monster Clearing Arena!) -->
+    <section class="tab-panel" id="panelDungeon">
+      <div class="range-hero">
+        <div>
+          <h2 class="upgrades-title">Free Dungeon Crawl</h2>
+          <p class="muted-text">Bring your best gun for <strong>FREE</strong>! Better rarity, finishes, StatTrak™ &amp; durability deal <strong>MASSIVE damage</strong>. Clear waves &amp; Bosses every 5th floor to earn cash!</p>
+        </div>
+        <div class="range-hero-stats">
+          <div class="mini-stat">
+            <span class="mini-label">CURRENT FLOOR</span>
+            <span class="mini-val accent-gold" id="dungeonFloorVal">B1</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">DEEPEST RECORD</span>
+            <span class="mini-val accent-green" id="dungeonBestVal">B1</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">WAVE</span>
+            <span class="mini-val" id="dungeonWaveVal">1 / 3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dungeon-card">
+        <div class="dungeon-topbar">
+          <div class="dungeon-weapon-info" id="dungeonWeaponInfo"></div>
+          <div class="dungeon-controls">
+            <button class="accent-btn" id="btnOpenCoopLobby" style="padding:8px 12px; font-size:12px;">Live Co-Op</button>
+            <button class="secondary-btn" id="btnDungeonPickWeapon">Change Weapon</button>
+            <button class="secondary-btn" id="btnDungeonFloorReset" title="Go back to B1">Reset to B1</button>
+            <button class="open-btn compact" id="btnDungeonToggle">ENTER DUNGEON</button>
+          </div>
+        </div>
+
+        <div class="dungeon-hud-row">
+          <div class="hp-bar-wrap" style="width:200px;">
+            <span class="hp-label" id="dungeonPlayerHpText">HP 110 / 110</span>
+            <div class="hp-track"><div class="hp-fill player" id="dungeonPlayerHpBar" style="width:100%;"></div></div>
+          </div>
+          <div class="hp-bar-wrap" style="width:140px;">
+            <span class="hp-label" id="dungeonDashText">DASH (SHIFT)</span>
+            <div class="hp-track"><div class="hp-fill dash" id="dungeonDashBar" style="width:100%;"></div></div>
+          </div>
+          <span class="lane-pill" id="dungeonEnemiesLeft">HOSTILES: 0</span>
+          <span class="lane-pill" id="dungeonBiomePill" style="color:#38bdf8;">Slate Crypt</span>
+          <span class="lane-pill good hidden" id="dungeonOverchargePill">⚡ OVERCHARGE</span>
+        </div>
+
+        <div class="dungeon-canvas-wrap">
+          <canvas id="dungeonCanvas" width="960" height="540"></canvas>
+          <div class="dungeon-start-overlay" id="dungeonStartOverlay">
+            <div class="dungeon-overlay-box">
+              <div style="font-size:32px; margin-bottom:6px;">🏰</div>
+              <h3 id="dungeonOverlayTitle" style="margin:0 0 6px; font-family:var(--font-display);">Top-Down Shadow Dungeon</h3>
+              <p class="muted-text" style="margin:0 0 14px;"><strong>WASD</strong> Move · <strong>Mouse</strong> Aim · <strong>Hold Click / Space</strong> Shoot or Slash · <strong>Shift</strong> Dash</p>
+              <button class="open-btn" id="btnDungeonOverlayPlay">START RUN</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dungeon-footer">
+          <div class="lane-stat-pills" id="dungeonStatsPills"></div>
+          <span class="muted-text" style="font-size:12px;">Use pillars for cover! Monsters hide in shadows &amp; fire lasers.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: LEADERBOARD (RANKS) -->
+    <section class="tab-panel" id="panelRanks">
+      <div class="range-hero">
+        <div>
+          <h2 class="upgrades-title">Leaderboards &amp; Friends</h2>
+          <p class="muted-text">Track the <strong>Deepest Dungeon Floor</strong> and <strong>Most Money</strong>! Saved locally with <strong>Share Codes</strong> so you &amp; your friends can compete directly.</p>
+        </div>
+        <div class="range-hero-actions">
+          <span class="net-status-pill" id="cloudStatusPill">Offline / Local</span>
+          <button class="secondary-btn" id="btnRefreshCloudLb">Sync Cloud</button>
+          <button class="accent-btn" id="btnCopyScoreCode">Copy My Score Code</button>
+          <button class="secondary-btn" id="btnImportScoreCode">+ Add Friend Code</button>
+        </div>
+      </div>
+
+      <div class="leaderboard-tabs">
+        <button class="seg-btn active" id="lbTabFloor" data-lb="floor">🏰 Deepest Dungeon Floor</button>
+        <button class="seg-btn" id="lbTabMoney" data-lb="money">💰 Most Money</button>
+      </div>
+
+      <div class="stats-card">
+        <table class="odds-table lb-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">Rank</th>
+              <th>Player</th>
+              <th>Deepest Floor</th>
+              <th>Peak Balance</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: DEDICATED SERVER & CROSS-PLAY HUB -->
+    <section class="tab-panel" id="panelServer">
+      <div class="range-hero">
+        <div>
+          <h2 class="upgrades-title">🌐 Cross-Play Server Hub</h2>
+          <p class="muted-text">Enter any custom IP, LAN address, Cloudflare Tunnel, ngrok URL, or hosted server domain to play live Co-Op &amp; share cloud leaderboards across different internets!</p>
+        </div>
+        <div class="range-hero-stats">
+          <div class="mini-stat">
+            <span class="mini-label">STATUS</span>
+            <span class="mini-val" id="srvStatusVal" style="color:#f87171;">Offline</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">PING</span>
+            <span class="mini-val" id="srvPingVal">-- ms</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">ONLINE</span>
+            <span class="mini-val accent-gold" id="srvOnlineVal">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Server IP / URL Connector -->
+      <div class="stats-card" style="margin-bottom:16px;">
+        <div class="section-head">
+          <h2>Connect to Custom Server IP / URL</h2>
+          <span class="section-meta" id="srvActiveEndpoint">Not connected</span>
+        </div>
+        <div class="srv-connect-row">
+          <input type="text" class="search-input" id="srvCustomIpInput" placeholder="e.g. 192.168.1.42:3000  or  abc.trycloudflare.com  or  https://myserver.onrender.com" style="flex:1; min-width:240px;" />
+          <input type="text" class="search-input" id="srvCustomNameInput" placeholder="Label (optional)" maxlength="24" style="width:160px;" />
+          <button class="open-btn compact" id="btnSrvConnect">Connect</button>
+          <button class="danger-btn" id="btnSrvDisconnect">Disconnect</button>
+          <button class="secondary-btn" id="btnSrvBookmark">★ Save</button>
+          <button class="accent-btn" id="btnSrvCopyInvite">Copy Invite Link</button>
+        </div>
+        <div class="srv-diag-strip">
+          <span class="lane-pill" id="srvDiagRooms">Rooms: 0</span>
+          <span class="lane-pill" id="srvDiagPlayers">Cloud LB Entries: 0</span>
+          <span class="lane-pill" id="srvDiagUptime">Uptime: --</span>
+          <span class="lane-pill" id="srvDiagLan">LAN IP: --</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <!-- Public Live Lobbies Browser -->
+        <div class="stats-card">
+          <div class="section-head">
+            <h2>Live Co-Op Lobbies</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="secondary-btn" id="btnSrvRefreshRooms" style="padding:5px 10px; font-size:12px;">↻ Refresh</button>
+              <button class="open-btn compact" id="btnSrvCreateLobby" style="padding:5px 12px; font-size:12px;">+ Create Lobby</button>
+            </div>
+          </div>
+          <div id="srvPublicRoomsList" class="party-list"></div>
+          <div id="srvRoomJoinBar" style="display:flex; gap:8px; margin-top:12px;">
+            <input type="text" class="search-input" id="srvJoinCodeInput" placeholder="Room Code (e.g. K7P2)" maxlength="4" style="flex:1; text-transform:uppercase; font-family:var(--font-mono);" />
+            <button class="accent-btn" id="btnSrvJoinCode">Join by Code</button>
+          </div>
+        </div>
+
+        <!-- Saved Custom Server Bookmarks -->
+        <div class="stats-card">
+          <div class="section-head">
+            <h2>Saved Servers</h2>
+            <span class="section-meta">Click to switch fast</span>
+          </div>
+          <div id="srvSavedList" class="party-list"></div>
+        </div>
+      </div>
+
+      <!-- Cross-Network Hosting Guide -->
+      <div class="stats-card" style="margin-top:16px;">
+        <div class="section-head">
+          <h2>How to Play Across Different Internets</h2>
+          <span class="section-meta">Zero port forwarding required</span>
+        </div>
+        <div class="guide-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="guide-step">
+            <strong>1. 1-Click Host on Windows</strong>
+            <span>Double-click <code>host-internet.bat</code> (opens BOTH the server &amp; free tunnel!) or <code>start-server.bat</code> for LAN only.</span>
+          </div>
+          <div class="guide-step">
+            <strong>2. Quick Copy Commands</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              <button class="secondary-btn" id="btnCopyTunnelCmd" style="padding:4px 8px; font-size:11px;">Copy Tunnel Cmd</button>
+              <button class="secondary-btn" id="btnCopyLanUrl" style="padding:4px 8px; font-size:11px;">Copy LAN URL</button>
+            </div>
+          </div>
+          <div class="guide-step">
+            <strong>3. Friend Troubleshooting</strong>
+            <span>If a friend sees <em>"unable to load server.js"</em>, make sure they open your <strong>exact <code>https://...</code> link in a browser</strong> — never a local <code>192.168.x.x</code> IP or <code>/server.js</code>!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SHOOTING RANGE (Passive Income) -->
+    <section class="tab-panel" id="panelRange">
+      <div class="range-hero">
+        <div>
+          <h2 class="upgrades-title">Shooting Range Squad</h2>
+          <p class="muted-text">Equip guns from your inventory — Rifles &amp; SMGs shred targets super fast while Snipers &amp; Shotguns land massive hits. Passive cash runs even while you open crates!</p>
+        </div>
+        <div class="range-hero-stats">
+          <div class="mini-stat">
+            <span class="mini-label">PASSIVE INCOME</span>
+            <span class="mini-val accent-green" id="rangeTotalRate">$0.00/s</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">RANGE EARNED</span>
+            <span class="mini-val accent-gold" id="rangeTotalEarned">$0.00</span>
+          </div>
+          <div class="range-hero-actions">
+            <label class="toggle-chip" title="Play subtle gunshot ticks while on the Range">
+              <input type="checkbox" id="rangeSoundToggle" />
+              <span>Range SFX</span>
+            </label>
+            <button class="accent-btn" id="btnAutoEquipBest">Auto-Equip Best</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="range-lanes" id="rangeLanes"></div>
+    </section>
+
+    <!-- TAB: TRADE-UP CONTRACT -->
+    <section class="tab-panel" id="panelTradeUp">
+      <div class="range-hero">
+        <div>
+          <h2 class="upgrades-title">Trade-Up Contract</h2>
+          <p class="muted-text">Combine <strong>10 weapons of the same rarity</strong> to forge <strong>1 guaranteed weapon of the next tier up!</strong> Locked &amp; Range-equipped guns are safely protected.</p>
+        </div>
+        <div class="range-hero-actions">
+          <select class="select-input" id="tradeUpTierSelect">
+            <option value="common">Common → Uncommon</option>
+            <option value="uncommon">Uncommon → Rare</option>
+            <option value="rare">Rare → Epic</option>
+            <option value="epic">Epic → Legendary ★</option>
+            <option value="legendary">Legendary → Mythic ✦</option>
+            <option value="mythic">Mythic → Celestial ✧</option>
+            <option value="celestial">Celestial → Primordial ❖</option>
+            <option value="primordial">Primordial → Transcendent ✺</option>
+            <option value="transcendent">Transcendent → Omnipotent ❂</option>
+            <option value="omnipotent">Omnipotent → Eternal ♾</option>
+            <option value="eternal">Eternal → Absolute ✴</option>
+          </select>
+          <button class="secondary-btn" id="btnTradeUpAuto">Auto-Fill 10</button>
+          <button class="secondary-btn" id="btnTradeUpClear">Clear</button>
+        </div>
+      </div>
+
+      <div class="tradeup-stage">
+        <div class="tradeup-slots" id="tradeUpSlots"></div>
+        <div class="tradeup-action-bar">
+          <div class="mini-stat">
+            <span class="mini-label">SELECTED</span>
+            <span class="mini-val" id="tradeUpCount">0 / 10</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">INPUT VALUE</span>
+            <span class="mini-val accent-green" id="tradeUpInputVal">$0.00</span>
+          </div>
+          <button class="open-btn compact" id="btnCraftTradeUp" disabled>⚒️ FORGE CONTRACT</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Available Weapons</h2>
+          <span class="section-meta" id="tradeUpPoolMeta">Unlocked &amp; unequipped items only</span>
+        </div>
+        <div class="inventory-grid" id="tradeUpPoolGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB: FORGE (1 Stronger Modifier per Weapon — Upgrade-Only Rolling!) -->
+    <section class="tab-panel" id="panelForge">
+      <div class="range-hero">
+        <div>
+          <h2 class="upgrades-title">⚒️ The Forge — Single-Slot Weapon Modifier</h2>
+          <p class="muted-text">Each weapon holds <strong>1 massive modifier</strong> (up to <strong>+1,500% Omnipotent!</strong>). Rolling Forge is <strong>upgrade-safe</strong>: it only replaces your modifier if you roll a <strong>HIGHER</strong> multiplier!</p>
+        </div>
+        <div class="mini-stat" style="text-align:right;">
+          <span class="mini-label">AVAILABLE CASH</span>
+          <span class="mini-val accent-green" id="forgeBalance">$0.00</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stats-card" id="forgeAnvilCard"></div>
+        <div class="stats-card">
+          <div class="section-head">
+            <h2>Pick a Weapon to Forge</h2>
+            <span class="section-meta" id="forgeInvMeta">0 weapons</span>
+          </div>
+          <div class="picker-grid" id="forgeInvGrid"></div>
+        </div>
+      </div>
+
+      <div class="stats-card" style="margin-top:16px;">
+        <div class="section-head">
+          <h2>Choose Specific Modifier</h2>
+          <span class="section-meta">Guaranteed apply (100% weapon value) or roll Random Forge cheaper!</span>
+        </div>
+        <div class="mods-catalog" id="forgeModsCatalog"></div>
+      </div>
+    </section>
+
+    <!-- TAB: RUNES (Roll Multi-Stat Runes from Altars + Auto-Roll!) -->
+    <section class="tab-panel" id="panelRunes">
+      <div class="range-hero">
+        <div>
+          <h2 class="upgrades-title">🔮 Rune Rolling Altar</h2>
+          <p class="muted-text">Each altar rolls <strong>its own 8 exclusive multi-stat runes</strong> (32 total!) across <strong>20 unique buffs</strong>. Maxed duplicates refund <strong>60% cash</strong>.</p>
+        </div>
+        <div class="range-hero-stats">
+          <div class="mini-stat">
+            <span class="mini-label">RUNES OWNED</span>
+            <span class="mini-val accent-gold" id="runesTotalOwned">0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">CASH MULT</span>
+            <span class="mini-val accent-green" id="runesCashBonus">×1.00</span>
+          </div>
+          <label class="toggle-chip" title="Automatically roll the selected Rune Altar whenever you can afford it">
+            <input type="checkbox" id="runesAutoBuyAll" />
+            <span>Auto-Roll Runes</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Altar Selector + Roll Buttons -->
+      <div class="stats-card" style="margin-bottom:16px;">
+        <div class="crate-selector" id="runeAltarSelector" style="margin-bottom:14px;"></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div class="lane-stat-pills" id="runeTotalMultsStrip"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="open-btn compact" id="btnRollRune1">🎲 ROLL 1× RUNE</button>
+            <button class="accent-btn" id="btnRollRune5">✨ ROLL 5× RUNES</button>
+          </div>
+        </div>
+        <div class="squad-pulls-wrap hidden" id="lastRunePullsWrap">
+          <div class="squad-pulls-head"><span>LAST RUNE ROLLS</span></div>
+          <div class="squad-pulls-grid" id="lastRunePullsGrid"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+        <span class="section-meta" id="runePoolHeader" style="font-size:13px;">Stone Altar Runes (8 exclusive)</span>
+        <label class="toggle-chip" style="padding:6px 10px;">
+          <input type="checkbox" id="runesShowAll" />
+          <span>Show All 32</span>
+        </label>
+      </div>
+      <div class="upgrades-grid" id="runesGrid"></div>
+    </section>
+
+    <!-- TAB: SKILL TREE (Cash-Powered Branching Tree) -->
+    <section class="tab-panel" id="panelSkills">
+      <div class="range-hero">
+        <div>
+          <h2 class="upgrades-title">Caseforge Skill Trees</h2>
+          <p class="muted-text">4 specialized branching trees! Invest cash into permanent perks across <strong>Fortune</strong>, <strong>Empire</strong>, <strong>Warfare</strong>, and <strong>Alchemy</strong>.</p>
+        </div>
+        <div class="range-hero-stats">
+          <div class="mini-stat">
+            <span class="mini-label">NODES UNLOCKED</span>
+            <span class="mini-val accent-gold" id="skillsUnlockedCount">1 / 57</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">AVAILABLE CASH</span>
+            <span class="mini-val accent-green" id="skillsBalance">$0.00</span>
+          </div>
+          <button class="secondary-btn" id="btnBuyAllTree" title="Unlock every affordable node in the active tree">⚡ Buy Tree</button>
+          <button class="open-btn compact" id="btnBuyAllSkills" title="Unlock every affordable node across ALL 4 trees">✨ Buy All Trees</button>
+        </div>
+      </div>
+
+      <div class="skilltree-tabs" id="skillTreeTabs" role="tablist"></div>
+
+      <div class="skilltree-layout">
+        <div class="skilltree-canvas-wrap">
+          <div class="skilltree-branch-labels" id="skillTreeHeader"></div>
+          <div class="skilltree-board" id="skillTreeBoard">
+            <svg class="skilltree-lines" id="skillTreeLines" viewBox="0 0 900 580" preserveAspectRatio="none"></svg>
+            <div class="skilltree-nodes" id="skillTreeNodes"></div>
+          </div>
+        </div>
+
+        <aside class="skilltree-detail" id="skillDetailPanel"></aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: UPGRADES -->
+    <section class="tab-panel" id="panelUpgrades">
+      <div class="upgrades-hero">
+        <div>
+          <h2 class="upgrades-title">Caseforge Upgrades</h2>
+          <p class="muted-text">Every upgrade you buy triggers a <strong>Synergy Discount</strong> that makes all other upgrades cheaper!</p>
+        </div>
+        <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+          <div class="discount-pill" id="upgradeDiscountPill">
+            <span>SYNERGY DISCOUNT</span>
+            <strong id="upgradeDiscountVal">-0% OFF</strong>
+          </div>
+          <div class="mini-stat" style="text-align:right;">
+            <span class="mini-label">AVAILABLE BALANCE</span>
+            <span class="mini-val accent-green" id="upgradesBalance">$0.00</span>
+          </div>
+        </div>
+      </div>
+      <div id="upgradesContainer"></div>
+    </section>
+
+    <!-- TAB 3: INVENTORY -->
+    <section class="tab-panel" id="panelInventory">
+      <div class="inv-toolbar">
+        <div class="inv-summary">
+          <div class="mini-stat">
+            <span class="mini-label">ITEMS</span>
+            <span class="mini-val" id="invTotalItems">0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">EST. VALUE</span>
+            <span class="mini-val accent-green" id="invTotalValue">$0.00</span>
+          </div>
+        </div>
+
+        <div class="inv-filters">
+          <input type="text" class="search-input" id="invSearch" placeholder="Search weapon or skin…" />
+          <select class="select-input" id="invRarityFilter">
+            <option value="all">All Rarities</option>
+            <option value="astral">✴ Absolute (Prismatic)</option>
+            <option value="eternal">♾ Eternal (Sapphire)</option>
+            <option value="omnipotent">❂ Omnipotent (Solar Gold)</option>
+            <option value="transcendent">✺ Transcendent (Magenta)</option>
+            <option value="primordial">❖ Primordial (Emerald)</option>
+            <option value="celestial">✧ Celestial (Cyan)</option>
+            <option value="mythic">✦ Mythic (Orange)</option>
+            <option value="legendary">★ Legendary (Gold)</option>
+            <option value="epic">Epic (Purple)</option>
+            <option value="rare">Rare (Blue)</option>
+            <option value="uncommon">Uncommon (Green)</option>
+            <option value="common">Common (Gray)</option>
+          </select>
+          <select class="select-input" id="invSort">
+            <option value="newest">Newest First</option>
+            <option value="value_desc">Value: High → Low</option>
+            <option value="value_asc">Value: Low → High</option>
+            <option value="float_asc">Lowest Float</option>
+            <option value="rarity_desc">Highest Rarity</option>
+          </select>
+        </div>
+
+        <div class="inv-actions">
+          <button class="secondary-btn" id="btnSellBlues">Sell Commons</button>
+          <button class="danger-btn" id="btnSellAll">Sell Unlocked</button>
+        </div>
+      </div>
+
+      <div class="inventory-grid" id="inventoryGrid"></div>
+    </section>
+
+    <!-- TAB 3: STATS & HISTORY -->
+    <section class="tab-panel" id="panelStats">
+      <div class="stats-kpis" id="statsKpis"></div>
+
+      <div class="stats-grid">
+        <div class="stats-card">
+          <div class="section-head">
+            <h2>Rarity Distribution</h2>
+            <span class="section-meta">Actual vs Expected Odds</span>
+          </div>
+          <div class="dist-list" id="rarityDistList"></div>
+        </div>
+
+        <div class="stats-card">
+          <div class="section-head">
+            <h2>Best Unbox</h2>
+            <span class="section-meta">All-time highest value</span>
+          </div>
+          <div id="bestUnboxCard" class="best-unbox-wrap"></div>
+        </div>
+      </div>
+
+      <div class="stats-card" style="margin-top: 20px;">
+        <div class="section-head">
+          <h2>Achievements &amp; Milestones</h2>
+          <span class="section-meta" id="achSummaryMeta">0 / 14 unlocked</span>
+        </div>
+        <div class="ach-grid" id="achGrid"></div>
+      </div>
+
+      <div class="stats-card" style="margin-top: 20px;">
+        <div class="section-head">
+          <h2>Account &amp; Save Management</h2>
+          <span class="section-meta">Stored locally in your browser</span>
+        </div>
+        <div class="save-row">
+          <p class="muted-text">Signed in as <strong id="statsAccountName">Player</strong>. All progress auto-saves to <code>localStorage</code>.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="secondary-btn" id="btnSwitchAccount">Change Name</button>
+            <button class="danger-btn" id="btnResetProgress">Reset All Progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- REVEAL MODAL (after spin completes) -->
+  <div class="modal-backdrop" id="revealModal" aria-hidden="true">
+    <div class="modal-card reveal-modal-card" id="revealModalCard">
+      <button class="modal-close" id="btnCloseReveal" aria-label="Close">✕</button>
+      <div class="reveal-header" id="revealHeader">YOU UNBOXED</div>
+      <div class="reveal-items-grid" id="revealItemsGrid"></div>
+      <div class="reveal-actions">
+        <button class="secondary-btn" id="btnRevealSellAll">Sell Pull ($0.00)</button>
+        <button class="open-btn compact" id="btnRevealContinue">Keep &amp; Continue</button>
+        <button class="accent-btn" id="btnRevealOpenAgain">Open Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSPECT ITEM MODAL -->
+  <div class="modal-backdrop" id="inspectModal" aria-hidden="true">
+    <div class="modal-card inspect-modal-card" id="inspectModalCard">
+      <button class="modal-close" id="btnCloseInspect" aria-label="Close">✕</button>
+      <div id="inspectBody"></div>
+    </div>
+  </div>
+
+  <!-- RANGE WEAPON PICKER MODAL -->
+  <div class="modal-backdrop" id="pickerModal" aria-hidden="true">
+    <div class="modal-card picker-modal-card">
+      <button class="modal-close" id="btnClosePicker" aria-label="Close">✕</button>
+      <h2 class="modal-title" id="pickerModalTitle">Equip Weapon for Lane 1</h2>
+      <p class="muted-text" style="margin-bottom: 14px;">Sorted by passive <strong>$/sec</strong>. Equipped weapons stay safely in your inventory.</p>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- CO-OP PARTY PICKER MODAL -->
+  <div class="modal-backdrop" id="partyModal" aria-hidden="true">
+    <div class="modal-card" style="max-width:560px;">
+      <button class="modal-close" id="btnCloseParty" aria-label="Close">✕</button>
+      <h2 class="modal-title">Co-Op Dungeon Squad (Max 2)</h2>
+      <p class="muted-text" style="margin-bottom:14px;">Bring up to <strong>2 friends' avatars</strong> (or rival bots) to fight beside you in the Dungeon! Friends added via Score Codes in <strong>Ranks</strong> appear here automatically. Monsters scale +38% HP per teammate.</p>
+      <div class="party-list" id="partyList"></div>
+    </div>
+  </div>
+
+  <!-- LIVE ONLINE CO-OP LOBBY MODAL -->
+  <div class="modal-backdrop" id="coopModal" aria-hidden="true">
+    <div class="modal-card" style="max-width:540px;">
+      <button class="modal-close" id="btnCloseCoop" aria-label="Close">✕</button>
+      <h2 class="modal-title">🌐 Live Online Co-Op Lobby</h2>
+      <p class="muted-text" style="margin-bottom:12px;">Friends just open your shared <strong><code>https://...</code> Invite Link</strong> in their browser (they do <strong>not</strong> need to download or run <code>server.js</code>!).</p>
+
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" class="search-input" id="coopServerUrl" placeholder="http://localhost:3000" style="flex:1;" />
+        <button class="secondary-btn" id="btnCoopSaveUrl">Connect</button>
+      </div>
+
+      <div id="coopLobbyStatus" class="detail-tile" style="margin-bottom:14px; font-size:12px;">
+        Status: <strong id="coopConnText">Not connected</strong>
+      </div>
+
+      <div id="coopJoinControls" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="open-btn compact" id="btnCreateLobby">Create Lobby</button>
+        <input type="text" class="search-input" id="joinRoomCodeInput" placeholder="CODE (e.g. K7P2)" maxlength="4" style="width:140px; text-transform:uppercase; font-family:var(--font-mono);" />
+        <button class="accent-btn" id="btnJoinLobby">Join</button>
+      </div>
+
+      <div id="coopActiveLobby" class="hidden">
+        <div class="detail-tile" style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div class="detail-k">ROOM CODE</div>
+            <div class="detail-v accent-gold" id="coopRoomCodeText" style="font-size:22px; letter-spacing:0.18em;">----</div>
+          </div>
+          <button class="danger-btn" id="btnLeaveLobby">Leave</button>
+        </div>
+        <div class="party-list" id="coopMembersList" style="margin-bottom:12px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="open-btn compact" id="btnStartCoopRun" style="flex:1;">🚀 LAUNCH CO-OP DUNGEON</button>
+          <button class="accent-btn" id="btnCoopOpenFromLobby" style="flex:1;">📦 Open Case Together</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME LOOP GUIDE MODAL -->
+  <div class="modal-backdrop" id="guideModal" aria-hidden="true">
+    <div class="modal-card" style="max-width:620px;">
+      <button class="modal-close" id="btnCloseGuide" aria-label="Close">✕</button>
+      <h2 class="modal-title">How Caseforge Fits Together</h2>
+      <p class="muted-text" style="margin-bottom:16px;">Every system feeds the next — here's the core loop so you always know your best next move:</p>
+      <div class="guide-grid">
+        <div class="guide-step"><strong>1. Open Cases (Start FREE)</strong><span><code>Sidearm Supply 1×</code> is always free! Pull better rarities, Durability, Finishes &amp; secret weapons.</span></div>
+        <div class="guide-step"><strong>2. Free Top-Down Dungeon</strong><span>Bring your strongest gun for free. Dodge lasers behind cover, kill Bosses every 5 floors, and earn big cash!</span></div>
+        <div class="guide-step"><strong>3. Upgrades &amp; Skill Tree</strong><span>Spend cash on Upgrades (with Synergy Discounts!) &amp; Skill Tree branches for Luck, Wealth, and Combat power.</span></div>
+        <div class="guide-step"><strong>4. Trade-Up Contracts</strong><span>Fuse 10 spare guns of the same tier into 1 guaranteed higher-tier weapon — great for pushing past hard crates!</span></div>
+        <div class="guide-step"><strong>5. Paid Shooting Range</strong><span>Once you reach \$500+, unlock Range lanes so extra guns generate passive cash around the clock (melee stands next to the dummy!).</span></div>
+        <div class="guide-step"><strong>6. Ranks &amp; Live Co-Op</strong><span>Climb the Deepest Floor &amp; Most Money leaderboards, share Score Codes, or host live Co-Op lobbies via <code>node server.js</code>!</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ODDS MODAL -->
+  <div class="modal-backdrop" id="oddsModal" aria-hidden="true">
+    <div class="modal-card odds-modal-card">
+      <button class="modal-close" id="btnCloseOdds" aria-label="Close">✕</button>
+      <h2 class="modal-title" id="oddsModalTitle">Transparent Drop Odds</h2>
+      <p class="muted-text" style="margin-bottom: 16px;">Each crate section only drops rarities scoped to that tier. Below are the exact odds for your selected crate plus all 5 sections.</p>
+      <div id="oddsTableBody"></div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div class="toast-msg" id="toastMsg" aria-live="polite"></div>
+
+  <!-- Scripts (no ES module CORS issues on file://) -->
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="artwork.js"></script>
+  <script src="multiplayer.js"></script>
+  <script src="dungeon.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

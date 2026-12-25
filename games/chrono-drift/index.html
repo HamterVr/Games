@@ -751,6 +751,18 @@
         starter: 'rail', icon: 'rail', color: '#fb7185',
         desc: 'Starts with Railgun Lance (+15% Crit). Dashing grants 2.2s of Shadow Cloak: +35% Speed and 100% Guaranteed Critical Hits!',
         stats: { hp: 90, speed: 274, dmg: 1.12, crit: 0.22, cd: 0.95, area: 1.05, shieldCd: 0 }
+      },
+      {
+        id: 'reaper', name: 'Abyssal Reaper', tag: 'Melee Cleave | Siphon Nova',
+        starter: 'scythe', icon: 'scythe', color: '#c084fc',
+        desc: 'Starts with Void Scythe (+18% Area & +12% Damage). Dashing unleashes a 360-degree Dimensional Cleave that deletes enemy fire & heals Hull!',
+        stats: { hp: 115, speed: 272, dmg: 1.12, crit: 0.14, cd: 0.94, area: 1.18, shieldCd: 0 }
+      },
+      {
+        id: 'seraph', name: 'Seraphim Carrier', tag: 'Drone Fleet | Overdrive Surge',
+        starter: 'drone', icon: 'drone', color: '#38bdf8',
+        desc: 'Starts with Combat Drone & 10s Aegis Shield (-14% Cooldowns). Dashing grants +22% Overdrive Charge and pulses a drone shockwave!',
+        stats: { hp: 110, speed: 264, dmg: 1.06, crit: 0.12, cd: 0.86, area: 1.08, shieldCd: 10 }
       }
     ];
 
@@ -1287,6 +1299,21 @@
         p.cloakTimer = 2.2;
         computeStats();
         G.floats.push({ x: p.x, y: p.y - 18, text: 'CLOAK 100% CRIT!', color: '#fb7185', big: true, life: 0.7 });
+      } else if (G.cls.id === 'reaper') {
+        G.slashes.push({ kind: 'ring', x: startX, y: startY, r: 16, maxR: 165 * p.areaMult, color: '#c084fc', life: 0.28, maxLife: 0.28 });
+        G.eBullets = G.eBullets.filter(b => Math.hypot(b.x - startX, b.y - startY) > 175 * p.areaMult);
+        let hits = 0;
+        for (const e of G.enemies) {
+          if (Math.hypot(e.x - startX, e.y - startY) < 165 * p.areaMult + e.r) {
+            damageEnemy(e, 52 * p.dmgMult, 'scythe', true);
+            hits++;
+          }
+        }
+        if (hits > 0) p.hp = Math.min(p.maxHp, p.hp + Math.min(6, hits * 2));
+      } else if (G.cls.id === 'seraph') {
+        G.overdriveCharge = Math.min(100, G.overdriveCharge + 22);
+        G.slashes.push({ kind: 'ring', x: startX, y: startY, r: 12, maxR: 135 * p.areaMult, color: '#7dd3fc', life: 0.24, maxLife: 0.24 });
+        G.floats.push({ x: p.x, y: p.y - 18, text: '+22% OVERDRIVE!', color: '#38bdf8', big: true, life: 0.7 });
       }
     }
 

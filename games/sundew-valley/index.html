@@ -120,11 +120,12 @@
       <div class="badge badge-gold">🪙 $<span id="uiGold">100</span></div>
       <div class="badge">🪵 Wood: <span id="uiWood">0</span></div>
       <div class="badge">🪨 Stone: <span id="uiStone">0</span></div>
-      <div class="badge">📈 Crop Bonus: <span id="uiMult">1.0×</span></div>
+      <div class="badge" style="background:#f0fdf4;border-color:#86efac;color:#166534" id="orderBadge">📦 Order: 4× 🥕 (+$90)</div>
     </div>
 
     <div class="top-btns">
-      <button class="btn btn-shop" id="btnOpenShop" type="button">🐄 Animals &amp; Upgrades Shop</button>
+      <button class="btn" id="btnChar" type="button" title="Click to switch Farmer Character & Perk!">🧑‍🌾 Farmer ▾</button>
+      <button class="btn btn-shop" id="btnOpenShop" type="button">🐄 Animals &amp; Upgrades</button>
       <button class="btn btn-rain" id="btnRain" type="button" title="Waters entire farm for 2.5x growth speed!">🌧️ Summon Rain ($40)</button>
       <button class="btn" id="btnHarvestAll" type="button">🧺 Collect All Ripe</button>
       <button class="btn" id="btnReset" type="button" title="Start a fresh farm">↺ Reset</button>
@@ -199,7 +200,15 @@
     { id: "soilLv", name: "Rich Fertilizer", icon: "🌱", baseCost: 150, max: 8, desc: "+30% Crop & Animal Sell Value per level!" },
     { id: "growLv", name: "Greenhouse Sunlamps", icon: "☀️", baseCost: 200, max: 8, desc: "+22% Faster Crop Growth per level!" },
     { id: "dogLv", name: "Shepherd Dog", icon: "🐕", baseCost: 300, max: 1, desc: "Automatically collects all Animal eggs, milk & wool!" },
-    { id: "expansionLv", name: "Expand Farm Meadow", icon: "🚜", baseCost: 500, max: 2, desc: "Clears extra fertile meadow space & more ore rocks!" },
+    { id: "expansionLv", name: "Golden Wishing Fountain", icon: "⛲", baseCost: 500, max: 3, desc: "Mints passive Gold every 4s & boosts town orders!" },
+  ];
+
+  const FARMERS = [
+    { id: "farmer", icon: "🧑‍🌾", name: " Farmer", perk: "+25% Crop Value" },
+    { id: "witch", icon: "🧙‍♀️", name: "Sun Witch", perk: "+35% Growth Speed" },
+    { id: "rancher", icon: "🤠", name: "Rancher", perk: "+45% Animal Income" },
+    { id: "angler", icon: "🎣", name: "Angler", perk: "2× Fishing Cash" },
+    { id: "fairy", icon: "🧚", name: "Meadow Fairy", perk: "3×3 Walk-Harvest Aura" },
   ];
 
   let actx = null, soundOn = true;
@@ -261,6 +270,8 @@
       wood: 0,
       stone: 0,
       rainTimer: 0,
+      charIdx: 0,
+      order: { cropId: "carrot", need: 4, done: 0, reward: 95 },
       upgrades: { soilLv: 0, growLv: 0, dogLv: 0, expansionLv: 0 },
       animals: [
         { id: "chicken", x: 5 * TILE, y: 13.5 * TILE, vx: 18, vy: 0, timer: 4, dropReady: true }
@@ -280,15 +291,26 @@
   function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
 
   let state = loadState();
+  if (typeof state.charIdx !== "number") state.charIdx = 0;
+  if (!state.order) state.order = { cropId: "carrot", need: 4, done: 0, reward: 95 };
   let selectedId = "carrot";
   const floaters = [];
   const raindrops = [];
 
+  function curFarmer() { return FARMERS[state.charIdx % FARMERS.length]; }
+  function rollNextOrder() {
+    const crops = ITEMS.filter((i) => i.kind === "crop" && i.cost <= Math.max(35, state.gold * 0.45));
+    const pick = crops[(Math.random() * crops.length) | 0] || ITEMS[0];
+    const need = 3 + ((Math.random() * 3) | 0);
+    const fBonus = 1 + (state.upgrades.expansionLv || 0) * 0.35;
+    state.order = { cropId: pick.id, need, done: 0, reward: Math.round(pick.sell * need * 1.15 * fBonus) };
+  }
+
   function getValueMult() {
-    return 1 + (state.upgrades.soilLv || 0) * 0.30;
+    return (1 + (state.upgrades.soilLv || 0) * 0.30) * (curFarmer().id === "farmer" ? 1.25 : 1.0);
   }
   function getGrowMult(tx, ty) {
-    let m = 1 + (state.upgrades.growLv || 0) * 0.22;
+    let m = (1 + (state.upgrades.growLv || 0) * 0.22) * (curFarmer().id === "witch" ? 1.35 : 1.0);
     if (state.rainTimer > 0) m *= 2.4;
     // Check 3x3 sprinkler
     for (let dy = -1; dy <= 1; dy++) {
@@ -344,6 +366,17 @@
     } else {
       t.crop = null;
     }
+    // Check Town Order Contract!
+    if (state.order && state.order.cropId === def.id) {
+      state.order.done++;
+      if (state.order.done >= state.order.need) {
+        const bonus = state.order.reward;
+        state.gold += bonus;
+        floaters.push({ x: (tx + 0.5) * TILE, y: (ty - 0.2) * TILE, text: `📦 ORDER COMPLETE +$${bonus}!`, col: "#854d0e", bg: "#fde047", life: 1.4 });
+        sfx(660, 0.14, "triangle", 0.1, 1120);
+        rollNextOrder();
+      }
+    }
     sfx(580, 0.08, "triangle", 0.07, 880);
     updateUI();
     return true;
@@ -354,7 +387,8 @@
     const def = ANIMAL_TYPES.find((a) => a.id === an.id);
     if (!def) return false;
     an.dropReady = false;
-    const earn = Math.round(def.income * getValueMult());
+    const ranchM = curFarmer().id === "rancher" ? 1.45 : 1.0;
+    const earn = Math.round(def.income * getValueMult() * ranchM);
     state.gold += earn;
     floaters.push({ x: an.x, y: an.y - 16, text: `${def.prod} +$${earn}`, col: "#854d0e", bg: "#fef08a", life: 1.0 });
     sfx(640, 0.07, "sine", 0.06, 920);
@@ -399,6 +433,15 @@
     localStorage.removeItem(SAVE_KEY);
     state = createFreshState();
     updateUI();
+  });
+
+  document.getElementById("btnChar").addEventListener("click", () => {
+    ensureAudio();
+    state.charIdx = (state.charIdx + 1) % FARMERS.length;
+    const f = curFarmer();
+    floaters.push({ x: state.player.x, y: state.player.y - 24, text: `${f.icon} ${f.name.trim()}: ${f.perk}`, col: "#1e293b", bg: "#fef08a", life: 1.3 });
+    sfx(520, 0.09, "triangle", 0.08, 780);
+    saveState(); updateUI();
   });
 
   document.getElementById("btnSound").addEventListener("click", () => {
@@ -480,7 +523,12 @@
     document.getElementById("uiGold").textContent = Math.floor(state.gold).toLocaleString();
     document.getElementById("uiWood").textContent = String(state.wood);
     document.getElementById("uiStone").textContent = String(state.stone);
-    document.getElementById("uiMult").textContent = `${getValueMult().toFixed(1)}×`;
+    const f = curFarmer();
+    document.getElementById("btnChar").textContent = `${f.icon} ${f.name.trim()} (${f.perk})`;
+    if (state.order) {
+      const cDef = ITEMS.find((i) => i.id === state.order.cropId) || ITEMS[0];
+      document.getElementById("orderBadge").textContent = `📦 Order: ${state.order.done}/${state.order.need} ${cDef.icon} (+$${state.order.reward})`;
+    }
 
     const rBtn = document.getElementById("btnRain");
     if (state.rainTimer > 0) {
@@ -541,14 +589,15 @@
     // 3. Click Pond = Instant Easy 1-Click Fishing!
     if (!isDrag && t.ground === "water") {
       if (fishCd <= 0) {
-        fishCd = 1.2;
+        const anglerM = curFarmer().id === "angler" ? 2.0 : 1.0;
+        fishCd = curFarmer().id === "angler" ? 0.55 : 1.2;
         const catches = [
           { name: "Sun Trout", icon: "🐟", pay: 28 },
           { name: "River Bass", icon: "🐠", pay: 48 },
           { name: "Golden Koi", icon: "🐡", pay: 110 },
         ];
         const pick = catches[Math.random() < 0.16 ? 2 : Math.random() < 0.5 ? 1 : 0];
-        const earn = Math.round(pick.pay * getValueMult());
+        const earn = Math.round(pick.pay * getValueMult() * anglerM);
         state.gold += earn;
         floaters.push({ x: wx, y: wy - 12, text: `🎣 ${pick.icon} +$${earn}!`, col: "#0369a1", bg: "#e0f2fe", life: 1.1 });
         sfx(520, 0.1, "sine", 0.08, 840);
@@ -657,7 +706,11 @@
       state.player.y = Math.max(TILE * 1.5, Math.min((MAP_H - 1.5) * TILE, state.player.y + (my / len) * sp));
       const ptx = Math.floor(state.player.x / TILE);
       const pty = Math.floor(state.player.y / TILE);
-      harvestTile(ptx, pty);
+      if (curFarmer().id === "fairy") {
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) harvestTile(ptx + dx, pty + dy);
+      } else {
+        harvestTile(ptx, pty);
+      }
     }
 
     cam.x += (state.player.x - cam.x) * Math.min(1, dt * 8);
@@ -875,13 +928,22 @@
       ctx.strokeRect(hover.tx * TILE + 2, hover.ty * TILE + 2, TILE - 4, TILE - 4);
     }
 
-    // Farmer Character
+    // Farmer Character + Companion Shepherd Dog!
+    if (state.upgrades.dogLv > 0) {
+      const dx = 5.4 * TILE + Math.cos(tSec * 1.4) * 75;
+      const dy = 13.6 * TILE + Math.sin(tSec * 1.9) * 55;
+      ctx.font = "24px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("🐕", dx, dy);
+    }
+    if ((state.upgrades.expansionLv || 0) > 0) {
+      ctx.font = "30px system-ui"; ctx.fillText("⛲", 9.5 * TILE, 3.5 * TILE);
+    }
     {
       const px = state.player.x, py = state.player.y;
       ctx.fillStyle = "rgba(0,0,0,0.22)";
       ctx.beginPath(); ctx.ellipse(px, py + 14, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.font = "30px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("🧑‍🌾", px, py);
+      ctx.fillText(curFarmer().icon, px, py);
     }
 
     // Floating +$ Pills

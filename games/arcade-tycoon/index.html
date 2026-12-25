@@ -105,6 +105,8 @@
     </div>
 
     <div class="action-row">
+      <button class="act-btn" id="btnBoss" type="button" title="Switch Arcade Boss Character!">🕶️ Mogul ▾</button>
+      <button class="act-btn" id="btnWheel" type="button" style="border-color:#facc15;color:#fef08a">🎡 Prize Spin</button>
       <button class="act-btn" id="btnHireTech" type="button">🔧 Tech ($350) [0]</button>
       <button class="act-btn" id="btnHireJanitor" type="button">🧹 Janitor ($280) [0]</button>
       <button class="act-btn" id="btnHireMascot" type="button">📣 Mascot ($400) [0]</button>
@@ -147,10 +149,12 @@
     { id: "blaster", name: "Retro Blaster", icon: "🕹️", cost: 120, earn: 16, hype: 0.12, color: "#38bdf8", playDur: 2.9 },
     { id: "claw", name: "Prize Claw", icon: "🧸", cost: 240, earn: 32, hype: 0.22, color: "#f472b6", playDur: 3.3 },
     { id: "brawler", name: "Street Brawler", icon: "🥊", cost: 380, earn: 48, hype: 0.32, color: "#fb923c", playDur: 3.5 },
+    { id: "airhockey", name: "Neon Air Hockey", icon: "🏒", cost: 450, earn: 56, hype: 0.38, color: "#22d3ee", playDur: 3.0 },
     { id: "boba", name: "Boba & Energy Bar", icon: "🧋", cost: 520, earn: 62, hype: 0.42, color: "#34d399", playDur: 2.8 },
     { id: "racer", name: "Turbo Cockpit", icon: "🏎️", cost: 680, earn: 82, hype: 0.5, color: "#ef4444", playDur: 3.9 },
     { id: "pizza", name: "Neon Pizza Lounge", icon: "🍕", cost: 820, earn: 94, hype: 0.58, color: "#facc15", playDur: 3.4 },
     { id: "pusher", name: "Jackpot Pusher", icon: "🎰", cost: 1050, earn: 118, hype: 0.72, color: "#fbbf24", playDur: 3.6, jackpot: true },
+    { id: "guitar", name: "Guitar Shred Stage", icon: "🎸", cost: 1200, earn: 140, hype: 0.82, color: "#fb7185", playDur: 3.7 },
     { id: "dance", name: "Neon Dance Stage", icon: "💃", cost: 1350, earn: 158, hype: 0.9, color: "#e879f9", playDur: 4.0 },
     { id: "bowling", name: "Cosmic Bowling", icon: "🎳", cost: 1850, earn: 225, hype: 1.15, color: "#60a5fa", playDur: 4.1 },
     { id: "vr", name: "Holo-VR Arena", icon: "🥽", cost: 2600, earn: 320, hype: 1.5, color: "#a855f7", playDur: 4.3 },
@@ -212,7 +216,17 @@
   }
   function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
 
+  const BOSSES = [
+    { id: "mogul", icon: "🕶️", name: "Retro Mogul", perk: "+30% Payouts" },
+    { id: "star", icon: "🌟", name: "Influencer", perk: "+0.8 Hype & VIPs" },
+    { id: "tech", icon: "🤖", name: "Cyber Tech", perk: "50% Less Wear" },
+    { id: "shark", icon: "🎰", name: "Jackpot King", perk: "2× Jackpot Odds" },
+  ];
+
   const state = loadState();
+  if (typeof state.bossIdx !== "number") state.bossIdx = 0;
+  function curBoss() { return BOSSES[state.bossIdx % BOSSES.length]; }
+  let wheelCd = 0;
   let selectedTool = "blaster";
   let inspectedKey = null;
 
@@ -245,11 +259,12 @@
     const def = getDef(m.id);
     if (!def || def.isDecor) return 0;
     const rushMult = state.rushTimer > 0 ? 1.5 : 1.0;
-    return Math.round(def.earn * (1 + (m.level - 1) * 0.55) * rushMult);
+    const bossMult = curBoss().id === "mogul" ? 1.30 : 1.0;
+    return Math.round(def.earn * (1 + (m.level - 1) * 0.55) * rushMult * bossMult);
   }
 
   function calcHype() {
-    let h = 1.0 + state.mascots * 0.35 - spills.length * 0.12;
+    let h = 1.0 + state.mascots * 0.35 - spills.length * 0.12 + (curBoss().id === "star" ? 0.8 : 0);
     for (const m of Object.values(state.machines)) {
       const def = getDef(m.id);
       if (def) h += def.hype * (1 + (m.level - 1) * 0.22) * (m.hp > 0 ? 1 : 0.2);
@@ -329,6 +344,34 @@
       tone(440, 0.1, "sawtooth", 0.08, 880); updateUI();
     }
   });
+  document.getElementById("btnBoss").addEventListener("click", () => {
+    ensureAudio();
+    state.bossIdx = (state.bossIdx + 1) % BOSSES.length;
+    const b = curBoss();
+    floaters.push({ gx: 7.5, gy: 5, text: `${b.icon} ${b.name}: ${b.perk}`, color: "#fde047", life: 1.2 });
+    tone(540, 0.09, "triangle", 0.08, 820);
+    saveState(); updateUI();
+  });
+
+  document.getElementById("btnWheel").addEventListener("click", () => {
+    ensureAudio();
+    if (wheelCd > 0) return;
+    wheelCd = 22;
+    const roll = Math.random();
+    if (roll < 0.35) {
+      state.rushTimer = Math.max(state.rushTimer, 16);
+      spawnConfetti(7.5, 5);
+      floaters.push({ gx: 7.5, gy: 4.5, text: "🎡 WHEEL: FREE 16s VIP RUSH!", color: "#f472b6", life: 1.5 });
+    } else {
+      const prize = 180 + Object.keys(state.machines).length * 45;
+      state.cash += prize;
+      spawnConfetti(7.5, 5);
+      floaters.push({ gx: 7.5, gy: 4.5, text: `🎡 WHEEL JACKPOT +$${prize}!`, color: "#fde047", life: 1.5 });
+    }
+    tone(520, 0.14, "triangle", 0.1, 1040);
+    saveState(); updateUI();
+  });
+
   document.getElementById("btnSound").addEventListener("click", () => {
     soundOn = !soundOn;
     document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
@@ -414,6 +457,11 @@
     document.getElementById("uiRate").textContent = perMin.toLocaleString();
     document.getElementById("uiHype").textContent = hype.toFixed(2);
     document.getElementById("uiGuests").textContent = String(guests.length);
+    const bs = curBoss();
+    document.getElementById("btnBoss").textContent = `${bs.icon} ${bs.name} (${bs.perk})`;
+    const wBtn = document.getElementById("btnWheel");
+    wBtn.textContent = wheelCd > 0 ? `🎡 Spin (${Math.ceil(wheelCd)}s)` : "🎡 Free Spin!";
+    wBtn.disabled = wheelCd > 0;
 
     const techCost = 350 + state.techs * 250;
     const btnTech = document.getElementById("btnHireTech");
@@ -524,6 +572,7 @@
   }
 
   function updateSim(dt) {
+    if (wheelCd > 0) wheelCd = Math.max(0, wheelCd - dt);
     if (state.rushTimer > 0) state.rushTimer = Math.max(0, state.rushTimer - dt);
     const hype = calcHype();
     const playableKeys = getPlayableMachineKeys();
@@ -578,14 +627,15 @@
           const def = getDef(m.id);
           let pay = getMachinePayout(m) * (g.vip ? 2.5 : 1);
           let isJackpot = false;
-          if (def.jackpot && Math.random() < 0.22) {
+          if (def.jackpot && Math.random() < (curBoss().id === "shark" ? 0.44 : 0.22)) {
             pay *= 3; isJackpot = true;
             spawnConfetti(g.gx, g.gy);
           }
           pay = Math.round(pay);
           state.cash += pay;
           recentEarnings.push({ t: performance.now() * 0.001, amt: pay });
-          m.hp = Math.max(0, m.hp - 4.2 / (1 + (m.level - 1) * 0.25));
+          const wearMul = curBoss().id === "tech" ? 0.5 : 1.0;
+          m.hp = Math.max(0, m.hp - (4.2 * wearMul) / (1 + (m.level - 1) * 0.25));
 
           if (m.id === "pizza" || m.id === "boba") {
             g.playsLeft += 1;

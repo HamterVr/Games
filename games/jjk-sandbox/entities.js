@@ -113,6 +113,114 @@
         { key: "E", name: "Thunder Blink", color: [140, 245, 255], cost: 10, cd: 1.4 },
       ],
     },
+    {
+      id: "toji",
+      fkey: "F7",
+      name: "Toji Fushiguro",
+      title: "Sorcerer Killer • Zero CE",
+      theme_rgb: [195, 105, 245],
+      sleeve_col: [0.09, 0.09, 0.12, 1.0],
+      hand_col: [0.92, 0.78, 0.70, 1.0],
+      aura_col: [0.78, 0.32, 0.95, 0.88],
+      moves: [
+        { key: "1", name: "Inverted Spear", color: [205, 145, 255], cost: 10, cd: 1.3 },
+        { key: "2", name: "Playful Cloud", color: [245, 68, 95], cost: 18, cd: 2.6 },
+        { key: "3", name: "1000-Mile Chain", color: [185, 195, 225], cost: 26, cd: 3.8 },
+        { key: "4", name: "Zero-CE Instinct", color: [165, 240, 195], cost: 0, cd: 0.4 },
+        { key: "5", name: "Heavenly Blitz", color: [225, 95, 255], cost: 40, cd: 10.5 },
+        { key: "E", name: "Assassin Step", color: [195, 165, 245], cost: 8, cd: 1.1 },
+      ],
+    },
+    {
+      id: "todo",
+      fkey: "F8",
+      name: "Aoi Todo",
+      title: "Boogie Woogie • 530K IQ",
+      theme_rgb: [95, 185, 255],
+      sleeve_col: [0.22, 0.18, 0.32, 1.0],
+      hand_col: [0.92, 0.76, 0.68, 1.0],
+      aura_col: [0.35, 0.75, 1.0, 0.90],
+      moves: [
+        { key: "1", name: "Boogie Woogie!", color: [85, 195, 255], cost: 12, cd: 1.4 },
+        { key: "2", name: "Black Flash Kick", color: [245, 42, 75], cost: 22, cd: 3.0 },
+        { key: "3", name: "Clap & Rock Combo", color: [125, 215, 255], cost: 28, cd: 4.0 },
+        { key: "4", name: "Takada Idol Zone", color: [255, 125, 215], cost: 0, cd: 0.4 },
+        { key: "5", name: "Boogie Encore", color: [115, 225, 255], cost: 45, cd: 11.5 },
+        { key: "E", name: "Clap Swap Dash", color: [95, 200, 255], cost: 10, cd: 1.4 },
+      ],
+    },
+    {
+      id: "choso",
+      fkey: "F9",
+      name: "Choso",
+      title: "Death Painting • Blood",
+      theme_rgb: [235, 42, 68],
+      sleeve_col: [0.24, 0.08, 0.14, 1.0],
+      hand_col: [0.92, 0.80, 0.76, 1.0],
+      aura_col: [0.95, 0.10, 0.22, 0.92],
+      moves: [
+        { key: "1", name: "Supernova Orbs", color: [245, 48, 75], cost: 16, cd: 2.2 },
+        { key: "2", name: "Slicing Exorcism", color: [255, 75, 98], cost: 20, cd: 2.8 },
+        { key: "3", name: "Piercing Blood", color: [220, 22, 48], cost: 28, cd: 4.2 },
+        { key: "4", name: "Red Scale: Stack", color: [255, 62, 85], cost: 0, cd: 0.4 },
+        { key: "5", name: "Wing King Storm", color: [255, 28, 62], cost: 46, cd: 11.5 },
+        { key: "E", name: "Crimson Jet", color: [245, 85, 105], cost: 10, cd: 1.5 },
+      ],
+    },
+    {
+      id: "nanami",
+      fkey: "F10",
+      name: "Kento Nanami",
+      title: "7:3 Ratio • Overtime",
+      theme_rgb: [245, 198, 78],
+      sleeve_col: [0.76, 0.68, 0.52, 1.0],
+      hand_col: [0.93, 0.80, 0.72, 1.0],
+      aura_col: [1.0, 0.82, 0.28, 0.90],
+      moves: [
+        { key: "1", name: "7:3 Ratio Strike", color: [250, 204, 65], cost: 14, cd: 1.7 },
+        { key: "2", name: "Collapse!", color: [245, 158, 45], cost: 24, cd: 3.4 },
+        { key: "3", name: "4x Black Flash", color: [245, 42, 72], cost: 32, cd: 4.8 },
+        { key: "4", name: "Overtime Vow", color: [255, 215, 95], cost: 0, cd: 0.4 },
+        { key: "5", name: "Ratio Cataclysm", color: [255, 190, 55], cost: 46, cd: 12.0 },
+        { key: "E", name: "Tactical Lunge", color: [245, 210, 115], cost: 10, cd: 1.5 },
+      ],
+    },
+    {
+      id: "jogo_p",
+      fkey: "F11",
+      name: "Jogō (Disaster)",
+      title: "Maximum Meteor & Volcano",
+      theme_rgb: [255, 125, 35],
+      sleeve_col: [0.58, 0.48, 0.34, 1.0],
+      hand_col: [0.42, 0.36, 0.34, 1.0],
+      aura_col: [1.0, 0.45, 0.08, 0.92],
+      moves: [
+        { key: "1", name: "Ember Insects", color: [255, 145, 45], cost: 16, cd: 2.2 },
+        { key: "2", name: "Volcano Geysers", color: [255, 98, 28], cost: 22, cd: 3.0 },
+        { key: "3", name: "Maximum: Meteor", color: [255, 68, 18], cost: 40, cd: 6.2 },
+        { key: "4", name: "Volcanic Flight", color: [255, 165, 55], cost: 0, cd: 0.4 },
+        { key: "5", name: "Iron Mountain", color: [255, 82, 24], cost: 50, cd: 13.5 },
+        { key: "E", name: "Magma Surge", color: [255, 135, 48], cost: 10, cd: 1.5 },
+      ],
+    },
+    {
+      id: "hakari",
+      fkey: "F12",
+      name: "Kinji Hakari",
+      title: "Idle Death Gamble • 777",
+      theme_rgb: [52, 235, 155],
+      sleeve_col: [0.22, 0.12, 0.28, 1.0],
+      hand_col: [0.93, 0.79, 0.71, 1.0],
+      aura_col: [0.20, 0.96, 0.58, 0.92],
+      moves: [
+        { key: "1", name: "Pachinko Volley", color: [75, 245, 165], cost: 14, cd: 1.8 },
+        { key: "2", name: "Shutter Doors", color: [52, 225, 145], cost: 22, cd: 3.0 },
+        { key: "3", name: "Fever Dropkick", color: [250, 215, 75], cost: 28, cd: 4.0 },
+        { key: "4", name: "Rough CE Trait", color: [85, 250, 175], cost: 0, cd: 0.4 },
+        { key: "5", name: "777 JACKPOT!", color: [55, 255, 165], cost: 50, cd: 13.0 },
+        { key: "E", name: "Fever Vault", color: [115, 250, 185], cost: 10, cd: 1.4 },
+      ],
+    },
   ];
 
   const SPECIAL_NPC_TYPES = ["mahoraga", "jogo", "mahito", "hanami", "toji", "kenjaku"];
@@ -250,6 +358,17 @@
       const sB = camPt(rf + 0.55, rr - 0.08, ru + 0.22);
       append3DBeam(opaqueCubes, sA[0], sA[1], sA[2], sB[0], sB[1], sB[2], 0.034, 0.034, 0, [0.36, 0.22, 0.16, 1], 0);
       append3DBeam(additiveCubes, sA[0], sA[1], sA[2], sB[0], sB[1], sB[2], 0.068, 0.068, performance.now() * 0.01, [0.22, 0.92, 1.0, 0.45], 1);
+    } else if (charMeta.id === "toji") {
+      // Inverted Spear of Heaven (Right) + Playful Cloud (Left)
+      const tipR = camPt(rf + 0.46, rr - 0.10, ru + 0.24);
+      append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], tipR[0], tipR[1], tipR[2], 0.028, 0.055, 0.25, [0.88, 0.90, 0.96, 1], 0.6);
+      const tipL = camPt(lf + 0.42, lr + 0.08, lu + 0.20);
+      append3DBeam(opaqueCubes, hL[0], hL[1], hL[2], tipL[0], tipL[1], tipL[2], 0.042, 0.042, -0.2, [0.78, 0.14, 0.22, 1], 0.3);
+    } else if (charMeta.id === "nanami") {
+      // Cloth-wrapped 7:3 Ratio Cleaver
+      const tip = camPt(rf + 0.48, rr - 0.12, ru + 0.24);
+      append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.028, 0.072, 0.2, [0.92, 0.90, 0.84, 1], 0.4);
+      append3DBeam(additiveCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.048, 0.095, 0.2, [1.0, 0.82, 0.25, 0.38], 1);
     }
 
     if (toggleActive || animMode) {
@@ -1406,6 +1525,85 @@
     }
   }
 
+  class SupernovaOrb {
+    constructor(x, y, z, vx, vy, vz, delay = 0.52) {
+      this.x = x; this.y = y; this.z = z;
+      this.vx = vx; this.vy = vy; this.vz = vz;
+      this.timer = delay;
+      this.age = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      this.timer -= dt;
+      this.vx *= Math.pow(0.08, dt);
+      this.vy *= Math.pow(0.08, dt);
+      this.vz *= Math.pow(0.08, dt);
+      this.x += this.vx * dt;
+      this.y = Math.max(g.world.getFloorHeight(this.x, this.z) + 0.8, this.y + this.vy * dt);
+      this.z += this.vz * dt;
+      if (this.timer <= 0) {
+        g.sounds.play("red_blast", 0.72, 0.05);
+        g.addShake(0.32);
+        g.spheres.push(new ShockwaveSphere(this.x, this.y, this.z, 0.4, 5.8, [0.95, 0.08, 0.22], 0.24));
+        g.rings.push(new RingWave3D(this.x, this.y, this.z, 0, 1, 0, 0.3, 6.4, 0.16, [1.0, 0.16, 0.28], 0.26));
+        g.world.carveFloor(this.x, this.z, 4.2, 1.3, [0.32, 0.04, 0.08], true, 9);
+        g.world.damageHousesSphere(this.x, this.y, this.z, 5.2, 165, "repel");
+        g.damageEnemiesRadius(this.x, this.y, this.z, 6.0, 195, 22, "red");
+        return false;
+      }
+      return true;
+    }
+    append(opaqueSpheres, additiveSpheres, additiveCubes, glowLights) {
+      const pulse = 0.52 + 0.15 * Math.sin(this.age * 36);
+      pushInst(opaqueSpheres, this.x, this.y, this.z, pulse, pulse, pulse, STATIC_YAW, 0, 0, 0.95, 0.12, 0.22, 1, 1.0);
+      pushInst(additiveSpheres, this.x, this.y, this.z, pulse * 2.4, pulse * 2.4, pulse * 2.4, STATIC_YAW, 0, 0, 1.0, 0.08, 0.20, 0.85, 2.0);
+      append3DRing(additiveCubes, this.x, this.y, this.z, 0, 1, 0, pulse * 1.6, 0.06, [1.0, 0.25, 0.38, 0.85], 10, this.age * 16);
+      glowLights.push([[this.x, this.y, this.z], [1.0, 0.12, 0.24], 36]);
+    }
+  }
+
+  class MaximumMeteor {
+    constructor(tx, tz, floorY) {
+      this.tx = tx; this.tz = tz;
+      this.x = tx + rand(-8, 8);
+      this.z = tz + rand(-8, 8);
+      this.y = floorY + 38.0;
+      const dist = Math.hypot(this.tx - this.x, floorY - this.y, this.tz - this.z);
+      const spd = 34.0;
+      this.vx = ((this.tx - this.x) / dist) * spd;
+      this.vy = ((floorY - this.y) / dist) * spd;
+      this.vz = ((this.tz - this.z) / dist) * spd;
+      this.age = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.z += this.vz * dt;
+      g.world.damageHousesSphere(this.x, this.y, this.z, 6.2, 420, "repel");
+      const fl = g.world.getFloorHeight(this.x, this.z);
+      if (this.y <= fl + 2.2) {
+        g.sounds.play("flame_boom", 1.15);
+        g.sounds.play("structure_break", 1.0);
+        g.addShake(1.0);
+        g.world.carveFloor(this.x, this.z, 14.5, 3.1, [0.48, 0.16, 0.04], true, 18);
+        g.world.damageHousesSphere(this.x, fl + 2.5, this.z, 15.0, 650, "repel");
+        g.damageEnemiesRadius(this.x, fl + 2.0, this.z, 16.5, 620, 42, "flame");
+        g.pillars.push(new FirePillar(this.x, fl, this.z));
+        g.spheres.push(new ShockwaveSphere(this.x, fl + 1.0, this.z, 2.5, 19.0, [1.0, 0.38, 0.06], 0.5));
+        g.rings.push(new RingWave3D(this.x, fl + 0.4, this.z, 0, 1, 0, 2.0, 21.0, 0.36, [1.0, 0.55, 0.12], 0.52, 20));
+        return false;
+      }
+      return true;
+    }
+    append(opaqueSpheres, additiveSpheres, additiveCubes, glowLights) {
+      pushInst(opaqueSpheres, this.x, this.y, this.z, 7.6, 7.6, 7.6, this.age * 3, this.age * 2, 0, 0.24, 0.12, 0.08, 1, 0.4);
+      pushInst(additiveSpheres, this.x, this.y, this.z, 9.8, 9.8, 9.8, STATIC_YAW, 0, 0, 1.0, 0.38, 0.06, 0.88, 2.0);
+      append3DRing(additiveCubes, this.x, this.y, this.z, 0.2, 0.9, 0.1, 6.4, 0.22, [1.0, 0.65, 0.15, 0.9], 16, this.age * 10);
+      glowLights.push([[this.x, this.y, this.z], [1.0, 0.45, 0.08], 220]);
+    }
+  }
+
   // ---------- Domain Expansions ----------
   class ActiveDomain {
     constructor(kind, cx, cy, cz) {
@@ -1435,6 +1633,8 @@
       if (this.kind === "shadow_garden") return [0.65, 0.48, 1.25];
       if (this.kind === "mutual_love") return [1.28, 0.72, 1.12];
       if (this.kind === "thunder_arena") return [0.52, 1.15, 1.35];
+      if (this.kind === "iron_mountain") return [1.45, 0.62, 0.25];
+      if (this.kind === "jackpot_fever") return [0.48, 1.35, 0.88];
       return [0.82, 0.80, 1.30];
     }
     update(dt, g) {
@@ -1526,6 +1726,29 @@
           g.damageEnemiesRadius(tx, gy + 1.0, tz, 5.0, 95, 16, "teal");
           g.sounds.play("thunder", 0.65, 0.1);
         }
+      } else if (this.kind === "iron_mountain") {
+        // Coffin of the Iron Mountain: Volcanic magma geysers!
+        this.tendrilAcc += dt;
+        if (this.tendrilAcc >= 0.26) {
+          this.tendrilAcc = 0;
+          const a = rand(0, TAU), dist = rand(3, Math.max(4, r - 3));
+          const tx = this.cx + Math.cos(a) * dist, tz = this.cz + Math.sin(a) * dist;
+          const gy = g.world.getFloorHeight(tx, tz);
+          g.pillars.push(new FirePillar(tx, gy, tz));
+          g.world.carveFloor(tx, tz, 3.8, 1.2, [0.45, 0.14, 0.04], true, 9);
+          g.damageEnemiesRadius(tx, gy + 1.2, tz, 5.8, 115, 18, "flame");
+          g.sounds.play("flame_boom", 0.55, 0.15);
+        }
+      } else if (this.kind === "jackpot_fever") {
+        // Idle Death Gamble 777 Fever: Follows player & pulses emerald jackpot shockwaves!
+        this.cx = g.camX; this.cy = g.world.getFloorHeight(g.camX, g.camZ); this.cz = g.camZ;
+        this.tendrilAcc += dt;
+        if (this.tendrilAcc >= 0.30) {
+          this.tendrilAcc = 0;
+          g.rings.push(new RingWave3D(this.cx, this.cy + 0.3, this.cz, 0, 1, 0, 0.6, 11.5, 0.2, [0.22, 0.98, 0.62], 0.3, 18));
+          g.damageEnemiesRadius(this.cx, this.cy + 1.0, this.cz, 11.5, 85, 18, "teal");
+          g.sounds.play("infinity_toggle", 0.5, 0.2);
+        }
       }
       return true;
     }
@@ -1605,6 +1828,14 @@
         pushInst(additiveSpheres, this.cx, sy, this.cz, 8.5, 3.2, 8.5, STATIC_YAW, 0, 0, 0.15, 0.75, 1.0, 0.65, 2.0);
         append3DRing(additiveCubes, this.cx, sy, this.cz, 0, 1, 0, 8.2, 0.18, [0.45, 0.95, 1.0, 0.82], 20, -this.age * 4);
         glowLights.push([[this.cx, sy - 4, this.cz], [0.22, 0.90, 1.0], 185]);
+      } else if (this.kind === "iron_mountain") {
+        append3DRing(additiveCubes, this.cx, this.cy + 0.22, this.cz, 0, 1, 0, r * 0.95, 0.24, [1.0, 0.38, 0.08, 0.88], 24, this.age * 1.5);
+        append3DRing(additiveCubes, this.cx, this.cy + 0.25, this.cz, 0, 1, 0, r * 0.55, 0.2, [1.0, 0.72, 0.18, 0.8], 18, -this.age * 2);
+        glowLights.push([[this.cx, this.cy + 5, this.cz], [1.0, 0.42, 0.08], 195]);
+      } else if (this.kind === "jackpot_fever") {
+        append3DRing(additiveCubes, this.cx, this.cy + 0.22, this.cz, 0, 1, 0, 10.5, 0.22, [0.22, 0.98, 0.62, 0.9], 22, this.age * 5);
+        append3DRing(additiveCubes, this.cx, this.cy + 1.8, this.cz, 0.2, 0.95, 0.1, 2.4, 0.12, [1.0, 0.88, 0.28, 0.9], 16, -this.age * 7);
+        glowLights.push([[this.cx, this.cy + 2.5, this.cz], [0.22, 0.98, 0.62], 160]);
       }
     }
   }
@@ -1635,6 +1866,8 @@
     MaxElephantShikigami,
     RikaShikigami,
     EMWaveProjectile,
+    SupernovaOrb,
+    MaximumMeteor,
     ActiveDomain,
   };
 })();

@@ -120,6 +120,8 @@
         <option value="terrarium">🌿 Termite &amp; Vine Terrarium</option>
         <option value="desert">⚡ Lightning Glass Desert</option>
       </select>
+      <button class="ctrl-btn" id="btnWalker" type="button" title="Spawn a playable character (WASD to walk/jump, F for superpower!)">🏃 Spawn Hero</button>
+      <button class="ctrl-btn" id="btnWalkerSkin" type="button" title="Switch Sandbox Hero Character!">🤖 Pyro-Bot ▾</button>
       <button class="ctrl-btn" id="btnStep" type="button" title="Step 1 frame">⏭ Step</button>
       <button class="ctrl-btn" id="btnPause" type="button">⏸ Pause [Space]</button>
       <button class="ctrl-btn" id="btnGrav" type="button">⬇ Gravity</button>
@@ -282,6 +284,17 @@
   let gravDir = 1;
   let cursorGrid = [-1, -1];
 
+  // Playable Falling-Sand Hero Characters (WASD + F Superpower!)
+  const HEROES = [
+    { id: "pyro", name: "Pyro-Bot", icon: "🤖", col: "#fb923c", head: "#fef08a", powerEl: E.PLASMA, fireproof: true },
+    { id: "cryo", name: "Cryo-Diver", icon: "🧑‍🚀", col: "#38bdf8", head: "#e0f2fe", powerEl: E.CRYO, fireproof: false },
+    { id: "alch", name: "Alchemist", icon: "🧙", col: "#c084fc", head: "#fae8ff", powerEl: E.FIREWORK, fireproof: true },
+    { id: "vine", name: "Druid", icon: "🧚", col: "#4ade80", head: "#dcfce7", powerEl: E.PLANT, fireproof: false },
+  ];
+  let heroIdx = 0;
+  let walker = null; // { x, y, vx, vy, dir }
+  const wKeys = {};
+
   // Category & Palette UI
   const catBar = document.getElementById("catBar");
   const paletteBar = document.getElementById("paletteBar");
@@ -328,6 +341,26 @@
   brushSlider.addEventListener("input", () => {
     brushSize = Number(brushSlider.value) || 5;
     brushVal.textContent = String(brushSize);
+  });
+
+  document.getElementById("btnWalker").addEventListener("click", (e) => {
+    ensureAudio();
+    if (walker) {
+      walker = null;
+      e.target.textContent = "🏃 Spawn Hero";
+      e.target.classList.remove("active");
+    } else {
+      walker = { x: W * 0.5, y: 18, vx: 0, vy: 0, dir: 1 };
+      e.target.textContent = "🏃 Hero ON (WASD+F)";
+      e.target.classList.add("active");
+      document.getElementById("inspectPill").textContent = `${HEROES[heroIdx].icon} ${HEROES[heroIdx].name} Spawned! Use WASD / Arrows to walk & jump, press F to shoot ${HEROES[heroIdx].name} power!`;
+    }
+  });
+  document.getElementById("btnWalkerSkin").addEventListener("click", (e) => {
+    ensureAudio();
+    heroIdx = (heroIdx + 1) % HEROES.length;
+    const h = HEROES[heroIdx];
+    e.target.textContent = `${h.icon} ${h.name} ▾`;
   });
 
   document.getElementById("btnStep").addEventListener("click", () => {
@@ -910,8 +943,21 @@
       document.getElementById("statsBadge").textContent = `${activeCount.toLocaleString()} particles`;
     }
 
-    // Brush Cursor Ring Preview
+    // Brush Cursor Ring Preview + Playable Sandbox Hero Overlay!
     uiCtx.clearRect(0, 0, uiCanvas.width, uiCanvas.height);
+    if (walker) {
+      const hDef = HEROES[heroIdx];
+      const sx = (walker.x / W) * uiCanvas.width;
+      const sy = (walker.y / H) * uiCanvas.height;
+      const pw = Math.max(8, (3.2 / W) * uiCanvas.width);
+      const ph = Math.max(14, (6.5 / H) * uiCanvas.height);
+      uiCtx.fillStyle = hDef.col;
+      uiCtx.fillRect(sx - pw * 0.5, sy - ph * 0.6, pw, ph * 0.65);
+      uiCtx.fillStyle = hDef.head;
+      uiCtx.beginPath();
+      uiCtx.arc(sx, sy - ph * 0.82, pw * 0.48, 0, Math.PI * 2);
+      uiCtx.fill();
+    }
     if (cursorGrid[0] >= 0) {
       const sx = ((cursorGrid[0] + 0.5) / W) * uiCanvas.width;
       const sy = ((cursorGrid[1] + 0.5) / H) * uiCanvas.height;
@@ -973,12 +1019,71 @@
     brushVal.textContent = String(brushSize);
   });
 
+  function isSolidAt(gx, gy) {
+    if (gx < 0 || gx >= W || gy < 0 || gy >= H) return true;
+    const c = grid[gy * W + gx];
+    return c === E.STONE || c === E.WOOD || c === E.GLASS || c === E.OBSIDIAN || c === E.ICE || c === E.C4 || c === E.CLONE || c === E.SAND || c === E.GUNPOWDER || c === E.PLANT;
+  }
+
+  function updateWalker() {
+    if (!walker) return;
+    const hDef = HEROES[heroIdx];
+    const move = (wKeys.KeyD || wKeys.ArrowRight ? 1 : 0) - (wKeys.KeyA || wKeys.ArrowLeft ? 1 : 0);
+    if (move !== 0) walker.dir = move;
+    walker.vx = move * 0.95;
+    walker.vy = Math.max(-2.4, Math.min(2.4, walker.vy + 0.16 * gravDir));
+
+    // Horizontal move + 2-cell slope step-up
+    const nx = walker.x + walker.vx;
+    const gx = Math.round(nx), gy = Math.round(walker.y);
+    if (!isSolidAt(gx, gy) && !isSolidAt(gx, gy - 2)) {
+      walker.x = nx;
+    } else if (!isSolidAt(gx, gy - 1) && !isSolidAt(gx, gy - 3)) {
+      walker.x = nx;
+      walker.y -= 1;
+    } else if (!isSolidAt(gx, gy - 2) && !isSolidAt(gx, gy - 4)) {
+      walker.x = nx;
+      walker.y -= 2;
+    }
+
+    // Vertical move & ground check
+    const ny = walker.y + walker.vy;
+    const footY = Math.round(ny + (gravDir > 0 ? 1 : -4));
+    const grounded = isSolidAt(Math.round(walker.x), footY);
+    if (grounded && walker.vy * gravDir > 0) {
+      walker.vy = 0;
+      if (wKeys.KeyW || wKeys.ArrowUp) {
+        walker.vy = -1.95 * gravDir;
+      }
+    } else {
+      walker.y = Math.max(4, Math.min(H - 3, ny));
+    }
+
+    // Swim in water or burn in lava if not fireproof!
+    const curCell = grid[Math.max(0, Math.min(H - 1, Math.round(walker.y - 1))) * W + Math.max(0, Math.min(W - 1, Math.round(walker.x)))];
+    if (curCell === E.WATER && (wKeys.KeyW || wKeys.ArrowUp)) walker.vy = -1.1 * gravDir;
+    if ((curCell === E.LAVA || curCell === E.ACID) && !hDef.fireproof) {
+      walker.y = 14; walker.vy = 0; // Respawn safely at top!
+    }
+  }
+
   window.addEventListener("keydown", (e) => {
+    wKeys[e.code] = true;
+    if (e.code === "KeyF" && walker) {
+      const hDef = HEROES[heroIdx];
+      for (let d = 2; d <= 9; d++) {
+        const px = Math.round(walker.x + walker.dir * d);
+        const py = Math.round(walker.y - 2);
+        paintCircle(px, py, 1, hDef.powerEl);
+      }
+      playZap();
+    }
     if (e.code === "Space") {
       e.preventDefault();
       document.getElementById("btnPause").click();
     }
   });
+  window.addEventListener("keyup", (e) => { wKeys[e.code] = false; });
 
   window.addEventListener("resize", initGrid);
   initGrid();
@@ -991,6 +1096,7 @@
       }
       stepSimulation();
       stepSimulation();
+      updateWalker();
     }
     renderGrid();
   }

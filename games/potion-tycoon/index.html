@@ -111,8 +111,10 @@
     </div>
 
     <div class="stats">
+      <button class="btn" id="btnMaster" type="button" title="Switch Master Alchemist Character!">🧙‍♀️ Witch ▾</button>
+      <button class="btn" id="btnBrewAll" type="button" style="border-color:#4ade80;color:#86efac">✨ Brew All Ready</button>
       <button class="btn" id="btnUpgradeTier" type="button">⬆ Upgrade Emporium (350g)</button>
-      <button class="btn" id="btnFeast" type="button">🍺 Bard Festival Rush (90g)</button>
+      <button class="btn" id="btnFeast" type="button">🍺 Bard Festival (90g)</button>
       <button class="btn" id="btnSound" type="button">🔊</button>
     </div>
   </header>
@@ -175,6 +177,13 @@
     { name: "Grand Royal Emporium", nextCost: 0, priceMult: 2.0 },
   ];
 
+  const MASTERS = [
+    { id: "witch", icon: "🧙‍♀️", name: "Forest Witch", perk: "+45% Herb Growth" },
+    { id: "alch", icon: "⚗️", name: "Royal Alchemist", perk: "+45% Brew Speed" },
+    { id: "dragon", icon: "🐉", name: "Dragon Brewer", perk: "+35% Potion Prices" },
+    { id: "bard", icon: "🎵", name: "Tavern Bard", perk: "+60% Mead & Crowd" },
+  ];
+
   let actx = null, soundOn = true;
   function ensureAudio() {
     if (!actx) {
@@ -220,6 +229,8 @@
   function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
 
   const state = loadState();
+  if (typeof state.masterIdx !== "number") state.masterIdx = 0;
+  function curMaster() { return MASTERS[state.masterIdx % MASTERS.length]; }
   const patrons = [];
   const floaters = [];
 
@@ -346,6 +357,19 @@
       refreshNumbers();
     }
   });
+  document.getElementById("btnMaster").addEventListener("click", () => {
+    ensureAudio();
+    state.masterIdx = (state.masterIdx + 1) % MASTERS.length;
+    const m = curMaster();
+    addFeed(`${m.icon} Switched shopkeeper to ${m.name} (${m.perk})!`);
+    chime(560, 0.09, "triangle", 0.08, 840);
+    saveState(); refreshNumbers();
+  });
+  document.getElementById("btnBrewAll").addEventListener("click", () => {
+    ensureAudio();
+    for (const p of POTIONS) startBrew(p.id);
+  });
+
   document.getElementById("btnSound").addEventListener("click", () => {
     soundOn = !soundOn;
     document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
@@ -354,13 +378,16 @@
   function getPotionPrice(p) {
     const tMult = TIERS[state.tier].priceMult;
     const fMult = state.festivalTimer > 0 ? 1.4 : 1.0;
-    return Math.round(p.price * tMult * fMult);
+    const mMult = curMaster().id === "dragon" ? 1.35 : 1.0;
+    return Math.round(p.price * tMult * fMult * mMult);
   }
 
   function refreshNumbers() {
     document.getElementById("uiGold").textContent = Math.floor(state.gold).toLocaleString();
     document.getElementById("uiRep").textContent = state.rep.toFixed(1);
     document.getElementById("uiTierName").textContent = TIERS[state.tier].name;
+    const ms = curMaster();
+    document.getElementById("btnMaster").textContent = `${ms.icon} ${ms.name} (${ms.perk})`;
 
     const pixCost = 120 + state.pixies * 140;
     const btnPix = document.getElementById("btnHirePixie");
@@ -439,7 +466,7 @@
     if (state.festivalTimer > 0) state.festivalTimer = Math.max(0, state.festivalTimer - dt);
 
     // 1. Greenhouse Growth (+ Pixie acceleration)
-    const growSpeed = 1 + state.pixies * 0.55;
+    const growSpeed = (1 + state.pixies * 0.55) * (curMaster().id === "witch" ? 1.45 : 1.0);
     for (const h of HERBS) {
       if (state.tier < h.unlockTier) continue;
       state.herbProg[h.id] = (state.herbProg[h.id] || 0) + dt * growSpeed;
@@ -451,7 +478,7 @@
     }
 
     // 2. Apprentice Auto-Start & Brew Speed
-    const brewSpeed = 1 + state.apprentices * 0.45;
+    const brewSpeed = (1 + state.apprentices * 0.45) * (curMaster().id === "alch" ? 1.45 : 1.0);
     if (state.apprentices > 0) {
       for (const p of POTIONS) {
         if (state.tier >= p.unlockTier && !state.brewActive[p.id] && (state.herbs[p.herb] || 0) >= p.need) {
@@ -471,16 +498,17 @@
     }
 
     // 3. Passive Mead Table Income
-    meadTimer += dt * (state.festivalTimer > 0 ? 2.0 : 1.0);
+    const bardM = curMaster().id === "bard" ? 1.6 : 1.0;
+    meadTimer += dt * (state.festivalTimer > 0 ? 2.0 : 1.0) * bardM;
     if (meadTimer >= 2.8) {
       meadTimer = 0;
-      const tip = state.tables * (6 + state.tier * 5);
+      const tip = Math.round(state.tables * (6 + state.tier * 5) * bardM);
       state.gold += tip;
       floaters.push({ x: 0.72, y: 0.55, text: `🍺 +${tip}g Mead`, col: "#fde047", life: 0.9 });
     }
 
     // 4. Adventurer Patrons arrive & buy stocked Potions!
-    patronTimer -= dt * (state.festivalTimer > 0 ? 2.2 : 1.0 + state.rep * 0.15);
+    patronTimer -= dt * (state.festivalTimer > 0 ? 2.2 : 1.0 + state.rep * 0.15) * (curMaster().id === "bard" ? 1.35 : 1.0);
     if (patronTimer <= 0) {
       patronTimer = 2.0;
       const inStock = POTIONS.filter((p) => (state.stock[p.id] || 0) > 0);
@@ -542,6 +570,8 @@
     ctx.beginPath(); ctx.roundRect(w * 0.34, h * 0.16, 48, h * 0.68, 10); ctx.fill();
     ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 2; ctx.stroke();
     ctx.font = "22px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(curMaster().icon, w * 0.28, h * 0.5);
+    ctx.fillText("🐈‍⬛", w * 0.28, h * 0.76);
     ctx.fillText("🧪", w * 0.34 + 24, h * 0.36);
     ctx.fillText("✨", w * 0.34 + 24, h * 0.64);
 

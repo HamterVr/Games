@@ -84,6 +84,8 @@
         <option value="collision">💥 Planetary Collision Course</option>
         <option value="threebody">🌀 Three-Body Chaos</option>
       </select>
+      <button class="btn" id="btnPilot" type="button" title="Spawn & fly a gravity-affected Spacecraft with WASD + F!">🚀 Pilot Ship: OFF</button>
+      <button class="btn" id="btnShipSkin" type="button" title="Switch Spacecraft / Captain!">👨‍🚀 Shuttle ▾</button>
       <button class="btn" id="btnAutoOrbit" type="button" title="Automatically launch bodies at circular orbital velocity!">🎯 Auto-Orbit: OFF</button>
       <button class="btn active" id="btnTrails" type="button">〰️ Trails</button>
       <button class="btn active" id="btnHabZone" type="button">🌿 Habitable Zone</button>
@@ -112,6 +114,7 @@
     { id: "giant", name: "Ringed Gas Giant", icon: "🪐", mass: 85, radius: 17, col: "#eab308", kind: "giant", rings: true, sub: "Captures moons easily" },
     { id: "sun", name: "Yellow Star", icon: "☀️", mass: 1800, radius: 28, col: "#fde047", kind: "star", lum: 1.0, sub: "Main-sequence star" },
     { id: "bluestar", name: "Blue Supergiant", icon: "💙", mass: 4200, radius: 36, col: "#60a5fa", kind: "star", lum: 2.3, sub: "Blazing high-gravity star" },
+    { id: "pulsar", name: "Pulsar Neutron Star", icon: "🌟", mass: 6400, radius: 14, col: "#22d3ee", kind: "pulsar", lum: 1.9, sub: "Twin spinning radiation beams!" },
     { id: "bh", name: "Black Hole", icon: "🕳️", mass: 11000, radius: 22, col: "#000000", kind: "bh", sub: "Devours stars & bends orbits!" },
     { id: "belt", name: "Asteroid Ring (×24)", icon: "🪨", mass: 0.4, radius: 3, col: "#a8a29e", kind: "belt_tool", sub: "Spawns 24 orbiting asteroids" },
     { id: "nova", name: "💥 Supernova Trigger", icon: "💥", mass: 0, radius: 0, col: "#f43f5e", kind: "nova_tool", sub: "Click any star or planet to detonate it!" },
@@ -134,6 +137,15 @@
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
   }
+
+  const SHIPS = [
+    { name: "Shuttle", icon: "🚀", col: "#38bdf8", thrust: 135 },
+    { name: "UFO Saucer", icon: "🛸", col: "#a855f7", thrust: 175 },
+    { name: "Starfighter", icon: "✈️", col: "#f43f5e", thrust: 195 },
+    { name: "Solar Probe", icon: "🛰️", col: "#facc15", thrust: 115 },
+  ];
+  let shipSkinIdx = 0;
+  let ship = null; // { x, y, vx, vy, ang, trail: [] }
 
   let selectedId = "terra";
   let bodies = [];
@@ -285,6 +297,27 @@
   document.getElementById("presetSelect").addEventListener("change", (e) => {
     if (e.target.value) { loadSystem(e.target.value); e.target.value = ""; }
   });
+  document.getElementById("btnPilot").addEventListener("click", (e) => {
+    ensureAudio();
+    if (ship) {
+      ship = null;
+      e.target.textContent = "🚀 Pilot Ship: OFF";
+      e.target.classList.remove("active");
+    } else {
+      ship = { x: camX, y: camY - 120, vx: 28, vy: 0, ang: 0, trail: [] };
+      e.target.textContent = "🚀 Piloting! (WASD)";
+      e.target.classList.add("active");
+      sfx(420, 0.14, "triangle", 0.09, 780);
+    }
+  });
+  document.getElementById("btnShipSkin").addEventListener("click", (e) => {
+    ensureAudio();
+    shipSkinIdx = (shipSkinIdx + 1) % SHIPS.length;
+    const sk = SHIPS[shipSkinIdx];
+    e.target.textContent = `${sk.icon} ${sk.name} ▾`;
+    sfx(520, 0.08, "sine", 0.07, 740);
+  });
+
   document.getElementById("btnAutoOrbit").addEventListener("click", (e) => {
     autoOrbit = !autoOrbit;
     e.target.textContent = autoOrbit ? "🎯 Auto-Orbit: ON" : "🎯 Auto-Orbit: OFF";
@@ -381,8 +414,33 @@
       }
     }
 
+    // Pilotable Spacecraft N-body gravity + WASD thrusters!
+    if (ship) {
+      const sk = SHIPS[shipSkinIdx];
+      for (const b of bodies) {
+        const dx = b.x - ship.x, dy = b.y - ship.y;
+        const d2 = dx * dx + dy * dy + 64;
+        const d = Math.sqrt(d2);
+        const f = (G * b.mass) / (d2 * d);
+        ship.vx += dx * f * dt;
+        ship.vy += dy * f * dt;
+      }
+      if (keys.KeyA || keys.ArrowLeft) ship.ang -= 1.6 * dt;
+      if (keys.KeyD || keys.ArrowRight) ship.ang += 1.6 * dt;
+      if (keys.KeyW || keys.ArrowUp) {
+        ship.vx += Math.cos(ship.ang) * sk.thrust * dt;
+        ship.vy += Math.sin(ship.ang) * sk.thrust * dt;
+        if (Math.random() < 0.45) {
+          sparks.push({ x: ship.x - Math.cos(ship.ang) * 10, y: ship.y - Math.sin(ship.ang) * 10, vx: ship.vx - Math.cos(ship.ang) * 55, vy: ship.vy - Math.sin(ship.ang) * 55, col: sk.col, r: 2.2, life: 0.35 });
+        }
+      }
+      if (keys.KeyS || keys.ArrowDown) { ship.vx *= Math.pow(0.25, dt); ship.vy *= Math.pow(0.25, dt); }
+      ship.x += ship.vx * dt;
+      ship.y += ship.vy * dt;
+    }
+
     // Habitability temperature update for Terra planets
-    const stars = bodies.filter((b) => b.kind === "star");
+    const stars = bodies.filter((b) => b.kind === "star" || b.kind === "pulsar");
     for (const b of bodies) {
       if (b.kind !== "terra") continue;
       if (!stars.length) { b.tempState = "frozen"; continue; }
@@ -551,10 +609,15 @@
   // ---------- Render ----------
   function draw(dt) {
     const panSpd = (420 / zoom) * dt;
-    if (keys.KeyW || keys.ArrowUp) { camY -= panSpd; followBody = null; }
-    if (keys.KeyS || keys.ArrowDown) { camY += panSpd; followBody = null; }
-    if (keys.KeyA || keys.ArrowLeft) { camX -= panSpd; followBody = null; }
-    if (keys.KeyD || keys.ArrowRight) { camX += panSpd; followBody = null; }
+    if (!ship) {
+      if (keys.KeyW || keys.ArrowUp) { camY -= panSpd; followBody = null; }
+      if (keys.KeyS || keys.ArrowDown) { camY += panSpd; followBody = null; }
+      if (keys.KeyA || keys.ArrowLeft) { camX -= panSpd; followBody = null; }
+      if (keys.KeyD || keys.ArrowRight) { camX += panSpd; followBody = null; }
+    } else {
+      camX += (ship.x - camX) * Math.min(1, dt * 6);
+      camY += (ship.y - camY) * Math.min(1, dt * 6);
+    }
     if (followBody && bodies.includes(followBody)) { camX = followBody.x; camY = followBody.y; }
 
     ctx.fillStyle = "#03050c";
@@ -643,6 +706,21 @@
         ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * 3.4, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * 0.85, 0, Math.PI * 2); ctx.fill();
+      } else if (b.kind === "pulsar") {
+        const spin = performance.now() * 0.005;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(spin);
+        const jb = ctx.createLinearGradient(-160, 0, 160, 0);
+        jb.addColorStop(0, "rgba(34,211,238,0)");
+        jb.addColorStop(0.5, "rgba(103,232,249,0.55)");
+        jb.addColorStop(1, "rgba(34,211,238,0)");
+        ctx.strokeStyle = jb;
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(-160, 0); ctx.lineTo(160, 0); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#ecfeff";
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
       } else if (b.kind === "bh") {
         const g = ctx.createRadialGradient(b.x, b.y, b.radius * 0.9, b.x, b.y, b.radius * 3.2);
         g.addColorStop(0, "#f97316");
@@ -720,6 +798,20 @@
       ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    if (ship) {
+      const sk = SHIPS[shipSkinIdx];
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.rotate(ship.ang);
+      ctx.fillStyle = sk.col;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2 / zoom;
+      ctx.beginPath();
+      ctx.moveTo(14, 0); ctx.lineTo(-10, -8); ctx.lineTo(-6, 0); ctx.lineTo(-10, 8);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.restore();
   }

@@ -31,20 +31,29 @@
   #hitmark::before,#hitmark::after{content:"";position:absolute;inset:0;margin:auto;background:#fde047}
   #hitmark::before{width:22px;height:3px;transform:rotate(45deg)}
   #hitmark::after{width:22px;height:3px;transform:rotate(-45deg)}
+  #webReticle{position:fixed;width:22px;height:22px;margin:-11px;border:2px dashed rgba(255,255,255,.85);border-radius:50%;pointer-events:none;opacity:0;z-index:3;box-shadow:0 0 10px rgba(56,189,248,.8);transition:opacity .1s}
+  #webReticle::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#38bdf8}
+  #charBar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:780px;margin-top:14px;font-family:system-ui,sans-serif}
+  .c-btn{padding:8px 13px;border-radius:10px;background:rgba(15,23,42,.82);border:2px solid rgba(255,255,255,.18);color:#e2e8f0;font-size:13px;font-weight:800;cursor:pointer;transition:all .14s;text-align:left}
+  .c-btn:hover{border-color:#38bdf8;transform:translateY(-2px)}
+  .c-btn.active{border-color:#fde047;background:rgba(250,204,21,.18);color:#fff;box-shadow:0 0 16px rgba(250,204,21,.35)}
+  .c-btn small{display:block;font-size:10.5px;color:#94a3b8;font-weight:700;margin-top:2px}
+  .c-btn.active small{color:#fde047}
+  #runnerPill{position:fixed;top:84px;right:16px;padding:5px 11px;border-radius:999px;background:rgba(10,4,22,.78);border:1.5px solid rgba(250,204,21,.55);color:#fef08a;font-family:system-ui,sans-serif;font-size:12px;font-weight:800;pointer-events:none;text-shadow:1px 1px 0 #000}
 </style>
 </head>
 <body>
 <div id="start">
-  <div class="sub-badge">MEGA OVERLOAD v2.0 • 6 WEAPONS + SKY ISLANDS + UFO BOSS + 35 EVENTS</div>
+  <div class="sub-badge">SPIDER-SWING &amp; SKY NOODLES UPDATE • 5 CHARACTERS + 6 WEAPONS + 35 EVENTS</div>
   <h1>CHAOS</h1>
-  <div id="startTxt" style="margin-top:6px">CLICK TO ENTER THE ARENA</div>
+  <div id="startTxt" style="margin-top:6px">CLICK ARENA TO PLAY — PICK YOUR RUNNER:</div>
+  <div id="charBar"></div>
   <div class="ctrl-grid">
-    <div class="ctrl-chip"><b>WASD</b> Move &amp; <b>Space</b> Jump / Jetpack</div>
+    <div class="ctrl-chip"><b>Hold F</b> Spider-Man Web Swing (<b>Space</b> Web-Vault!)</div>
+    <div class="ctrl-chip"><b>Sky Noodles</b> Walk, Jump &amp; Grab/Yeet with <b>[2] Magnet</b>!</div>
     <div class="ctrl-chip"><b>1–6 / Scroll</b> Pulse • Magnet • TNT • Vortex • Tesla • Hammer</div>
-    <div class="ctrl-chip"><b>F</b> Grapple Hook (Sky Islands &amp; Bosses!)</div>
-    <div class="ctrl-chip"><b>Shift / Right-Click</b> Air-Dash</div>
-    <div class="ctrl-chip"><b>C / Ctrl (Midair)</b> Meteor Ground-Slam</div>
-    <div class="ctrl-chip"><b>E</b> Trigger Instant Chaos Event!</div>
+    <div class="ctrl-chip"><b>Tab</b> Switch Runner • <b>Shift / RMB</b> Air-Dash</div>
+    <div class="ctrl-chip"><b>C / Ctrl (Midair)</b> Meteor Ground-Slam • <b>E</b> Instant Event</div>
   </div>
 </div>
 <div id="hud"></div>
@@ -52,9 +61,10 @@
   <div id="comboVal"></div>
   <div id="bestVal">BEST: 0</div>
 </div>
+<div id="runnerPill">🕷️ WEB-SLINGER [TAB]</div>
 <div id="abilityBar">
   <span class="ab-pill ab-ready" id="dashPill">⚡ DASH READY [SHIFT]</span>
-  <span class="ab-pill ab-ready" id="grapplePill">🪝 GRAPPLE READY [F]</span>
+  <span class="ab-pill ab-ready" id="grapplePill">🕸️ HOLD [F] SPIDER-SWING</span>
   <span class="ab-pill ab-ready" id="chaosBtnPill">🎲 INSTANT EVENT [E]</span>
 </div>
 <div id="loadout">
@@ -69,6 +79,7 @@
 <div id="feed"></div>
 <div id="cross"></div>
 <div id="hitmark"></div>
+<div id="webReticle"></div>
 
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -139,16 +150,60 @@ const lavaPlane = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), lavaMat);
 lavaPlane.rotation.x = -Math.PI / 2; lavaPlane.position.y = 0.08;
 scene.add(lavaPlane);
 
-// sky decorations
+// Physical, Walkable, Jumpable & Magnet-Grabbable SKY NOODLES!
+const NOODLE_SAMPLES = 56;
+const NOODLE_LOCAL_CURVE = [];
+for (let i = 0; i < NOODLE_SAMPLES; i++) {
+  // Exact Three.js TorusKnotGeometry(6, 1.8, ..., p=2, q=3) centerline curve
+  const u = (i / NOODLE_SAMPLES) * (2 * Math.PI * 2);
+  const quOverP = 1.5 * u;
+  const cs = Math.cos(quOverP);
+  NOODLE_LOCAL_CURVE.push(new THREE.Vector3(
+    6 * (2 + cs) * 0.5 * Math.cos(u),
+    6 * (2 + cs) * 0.5 * Math.sin(u),
+    6 * Math.sin(quOverP) * 0.5
+  ));
+}
+
 const decos = [];
-const knotGeo = new THREE.TorusKnotGeometry(6, 1.8, 90, 12);
-for (let i = 0; i < 22; i++) {
-  const m = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({ color: randColor(), emissive: randColor(), emissiveIntensity: 0.6 }));
-  m.position.set(rand(-180, 180), rand(60, 135), rand(-180, 180));
-  m.scale.setScalar(rand(0.5, 2));
-  decos.push({ m, s: new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)) });
+const knotGeo = new THREE.TorusKnotGeometry(6, 1.8, 96, 14);
+for (let i = 0; i < 24; i++) {
+  const c1 = randColor(), c2 = randColor();
+  const mat = new THREE.MeshStandardMaterial({ color: c1, emissive: c2, emissiveIntensity: 0.55, roughness: 0.3 });
+  const m = new THREE.Mesh(knotGeo, mat);
+  const ang = (i / 24) * Math.PI * 2 + rand(-0.2, 0.2);
+  const dist = i < 6 ? rand(10, 28) : rand(26, 96);
+  const ny = 14 + (i % 6) * 10 + rand(-2, 3);
+  m.position.set(Math.cos(ang) * dist, ny, Math.sin(ang) * dist);
+  m.rotation.set(rand(0, 3.14), rand(0, 3.14), rand(0, 3.14));
+  const sc = rand(0.85, 1.65);
+  m.scale.setScalar(sc);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  decos.push({
+    id: i,
+    m,
+    mat,
+    scale: sc,
+    homeY: ny,
+    vel: new THREE.Vector3(),
+    s: new THREE.Vector3(rand(-0.32, 0.32), rand(-0.32, 0.32), rand(-0.32, 0.32)),
+    grabbed: false,
+    thrownTimer: 0,
+    riderOn: false,
+    worldPts: Array.from({ length: NOODLE_SAMPLES }, () => new THREE.Vector3())
+  });
   scene.add(m);
 }
+
+function refreshNoodleWorldCurve(d) {
+  d.m.updateMatrixWorld();
+  const mw = d.m.matrixWorld;
+  for (let i = 0; i < NOODLE_SAMPLES; i++) {
+    d.worldPts[i].copy(NOODLE_LOCAL_CURVE[i]).applyMatrix4(mw);
+  }
+}
+for (const d of decos) refreshNoodleWorldCurve(d);
 
 // tornado visual
 const tornadoMesh = new THREE.Mesh(
@@ -221,10 +276,22 @@ function addElectricArc(points, colorHex = 0x38bdf8, life = 0.18) {
   boltLines.push({ line, geom, mat, life });
 }
 const grappleGeom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-const grappleMat = new THREE.LineBasicMaterial({ color: 0x22d3ee });
+const grappleMat = new THREE.LineBasicMaterial({ color: 0xffffff });
 const grappleLine = new THREE.Line(grappleGeom, grappleMat);
 grappleLine.visible = false;
 scene.add(grappleLine);
+
+const webAnchorRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.85, 0.14, 8, 18),
+  new THREE.MeshBasicMaterial({ color: 0xffffff })
+);
+webAnchorRing.visible = false;
+scene.add(webAnchorRing);
+
+const magnetBeamGeom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const magnetBeamLine = new THREE.Line(magnetBeamGeom, new THREE.LineBasicMaterial({ color: 0xe879f9 }));
+magnetBeamLine.visible = false;
+scene.add(magnetBeamLine);
 
 // ---------- audio ----------
 let actx = null, master, noiseBuf, boomTimes = [];
@@ -275,24 +342,65 @@ function musicStep() {
 }
 
 // ---------- state ----------
+// ---------- Playable Chaos Runners ----------
+const RUNNERS = [
+  { id: 'spidey', icon: '🕷️', name: 'Web-Slinger', perk: '+28% Swing Speed & Super Web-Vault', color: 0x38bdf8 },
+  { id: 'noodle', icon: '🍜', name: 'Noodlemancer', perk: '2x Sky Noodle Magnet & Mega Noodle Bowling', color: 0xf472b6 },
+  { id: 'volt', icon: '⚡', name: 'Volt Striker', perk: '+2 Tesla Chains & Rapid Air-Dash', color: 0x22d3ee },
+  { id: 'demo', icon: '🧨', name: 'Demo King', perk: '+35% Blast Radius & Bonus TNT Spread', color: 0xf97316 },
+  { id: 'astro', icon: '🪽', name: 'Astro Glider', perk: 'Feather Gravity & High-Speed Air Control', color: 0xa855f7 },
+];
+
 const player = {
   pos: new THREE.Vector3(0, 0, 0),
   vel: new THREE.Vector3(),
   yaw: 0,
   pitch: 0,
   onGround: false,
+  standingNoodleId: -1,
+  runnerIdx: 0,
   weapon: 0,
   fireCd: 0,
   dashCd: 0,
-  grappleCd: 0,
-  grappleTimer: 0,
-  grappleTarget: new THREE.Vector3(),
+  webActive: false,
+  webAnchor: new THREE.Vector3(),
+  webLen: 24,
+  webNoodle: null,
+  webNoodleLocal: new THREE.Vector3(),
+  swingRoll: 0,
+  swingTime: 0,
+  grabbedNoodle: null,
   buffType: '',
   buffTimer: 0,
   manualEvCd: 0,
   slamming: false,
   magnetHeld: false
 };
+
+const charBarEl = document.getElementById('charBar');
+const runnerPillEl = document.getElementById('runnerPill');
+function currentRunner() { return RUNNERS[player.runnerIdx]; }
+function selectRunner(idx) {
+  player.runnerIdx = (idx + RUNNERS.length) % RUNNERS.length;
+  const r = currentRunner();
+  vmBodyMat.color.setHex(r.color).multiplyScalar(0.35);
+  runnerPillEl.textContent = `${r.icon} ${r.name.toUpperCase()} [TAB]`;
+  renderRunnerBar();
+  if (running) addChaos(25, `${r.icon} ${r.name.toUpperCase()}`);
+  tone(480 + player.runnerIdx * 65, 0.09, 'triangle', 0.09);
+}
+function renderRunnerBar() {
+  charBarEl.innerHTML = RUNNERS.map((r, i) =>
+    `<button type="button" class="c-btn ${i === player.runnerIdx ? 'active' : ''}" data-r="${i}">${r.icon} ${r.name}<small>${r.perk}</small></button>`
+  ).join('');
+  charBarEl.querySelectorAll('[data-r]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      selectRunner(Number(btn.dataset.r));
+    });
+  });
+}
+renderRunnerBar();
 const WEAPON_COLORS = [0x22d3ee, 0xc084fc, 0xf97316, 0xa855f7, 0x38bdf8, 0xfacc15];
 const keys = {};
 let running = false, everStarted = false, elapsed = 0, chaos = 0, launches = 0, kos = 0, starsCollected = 0, shake = 0;
@@ -582,6 +690,7 @@ function damageChaser(o, dmg, blastPos) {
 }
 
 function explode(pos, radius, power, colorHex = 0xffaa22) {
+  if (currentRunner().id === 'demo') { radius *= 1.35; power *= 1.18; }
   const distToPlayer = pos.distanceTo(player.pos);
   boom(1.2 / (1 + distToPlayer * 0.04));
   shake = Math.min(2.2, shake + power * 0.04 / (1 + distToPlayer * 0.05));
@@ -663,7 +772,7 @@ function fireTeslaRay(muzzle, dir) {
   const hitSet = new Set();
   let curPos = muzzle.clone();
   let curTarget = best;
-  const maxChains = F.overdrive || player.buffType === 'triple' ? 6 : 4;
+  const maxChains = (F.overdrive || player.buffType === 'triple' ? 6 : 4) + (currentRunner().id === 'volt' ? 2 : 0);
 
   for (let c = 0; c < maxChains && curTarget; c++) {
     hitSet.add(curTarget);
@@ -715,7 +824,7 @@ function fireWeapon() {
   const dir = getAimDir();
   const muzzle = camera.position.clone().addScaledVector(dir, 1.2);
   const cdMul = F.overdrive ? 0.38 : 1;
-  const isTriple = F.triple || player.buffType === 'triple' || F.overdrive;
+  const isTriple = F.triple || player.buffType === 'triple' || F.overdrive || (player.weapon === 2 && currentRunner().id === 'demo');
 
   const spreadDirs = isTriple
     ? [-0.14, 0, 0.14].map(ang => {
@@ -766,59 +875,143 @@ function fireWeapon() {
   }
 }
 
-function triggerGrapple() {
-  if (!running || player.grappleCd > 0) return;
+// ---------- Spider-Man Pendulum Web-Swinging ----------
+const candVec = new THREE.Vector3();
+function findBestWebTarget() {
   const dir = getAimDir();
-  const origin = camera.position.clone();
-  let bestPt = null, bestScore = 999;
+  const origin = camera.position;
+  let bestPt = null, bestNoodle = null, bestScore = 1e9;
 
-  // Check Sky Islands
+  // 1. Check all Sky Noodles curve points (primary swing anchors!)
+  for (const d of decos) {
+    if (d.m.position.distanceTo(origin) > 115) continue;
+    for (let k = 0; k < NOODLE_SAMPLES; k += 2) {
+      const pt = d.worldPts[k];
+      if (pt.y < player.pos.y + 2.5) continue;
+      candVec.subVectors(pt, origin);
+      const dist = candVec.length();
+      if (dist < 7 || dist > 95) continue;
+      const dot = candVec.dot(dir) / dist;
+      if (dot < 0.25) continue;
+      const anglePenalty = (1 - dot) * 75;
+      const score = anglePenalty + Math.abs(dist - 34) * 0.45;
+      if (score < bestScore) {
+        bestScore = score;
+        bestPt = pt;
+        bestNoodle = d;
+      }
+    }
+  }
+
+  // 2. Check Floating Sky Islands & UFO Bosses
   for (const isl of skyIslands) {
-    const pt = new THREE.Vector3(isl.x, isl.y + 0.5, isl.z);
-    tmp.subVectors(pt, origin);
-    const along = tmp.dot(dir);
-    if (along < 4 || along > 95) continue;
-    const perp = Math.sqrt(Math.max(0, tmp.lengthSq() - along * along));
-    if (perp < isl.r + 5 && perp * 1.6 + along * 0.1 < bestScore) {
-      bestScore = perp * 1.6 + along * 0.1;
+    if (isl.y < player.pos.y + 2) continue;
+    const pt = new THREE.Vector3(isl.x, isl.y, isl.z);
+    candVec.subVectors(pt, origin);
+    const dist = candVec.length();
+    if (dist < 7 || dist > 95) continue;
+    const dot = candVec.dot(dir) / dist;
+    if (dot < 0.28) continue;
+    const score = (1 - dot) * 78 + Math.abs(dist - 34) * 0.45;
+    if (score < bestScore) {
+      bestScore = score;
       bestPt = pt;
+      bestNoodle = null;
     }
   }
-  // Check Sky Decos & Bosses/Objects
   for (const o of objs) {
-    if (o.dead || o.type === 'bolt') continue;
-    tmp.subVectors(o.mesh.position, origin);
-    const along = tmp.dot(dir);
-    if (along < 5 || along > 85) continue;
-    const perp = Math.sqrt(Math.max(0, tmp.lengthSq() - along * along));
-    if (perp < o.r + 4.2 && perp * 1.8 + along * 0.12 < bestScore) {
-      bestScore = perp * 1.8 + along * 0.12;
-      bestPt = o.mesh.position.clone();
+    if (o.dead || o.type !== 'ufo') continue;
+    candVec.subVectors(o.mesh.position, origin);
+    const dist = candVec.length();
+    if (dist < 6 || dist > 90) continue;
+    const dot = candVec.dot(dir) / dist;
+    if (dot > 0.3 && (1 - dot) * 70 < bestScore) {
+      bestScore = (1 - dot) * 70;
+      bestPt = o.mesh.position;
+      bestNoodle = null;
     }
-  }
-  if (!bestPt) {
-    bestPt = origin.clone().addScaledVector(dir, 36);
-    bestPt.y = Math.max(2.5, bestPt.y);
   }
 
-  player.grappleTarget.copy(bestPt);
-  player.grappleTimer = 0.42;
-  player.grappleCd = F.overdrive ? 0.8 : 2.1;
+  return bestPt ? { pt: bestPt.clone(), noodle: bestNoodle } : null;
+}
+
+function startWebSwing() {
+  if (!running || player.webActive) return;
+  const hit = findBestWebTarget();
+  if (hit) {
+    player.webAnchor.copy(hit.pt);
+    player.webNoodle = hit.noodle;
+    if (hit.noodle) {
+      const inv = hit.noodle.m.matrixWorld.clone().invert();
+      player.webNoodleLocal.copy(hit.pt).applyMatrix4(inv);
+    }
+  } else {
+    // Fallback Spider-Man overhead sky-line ahead of player
+    const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+    player.webAnchor.set(
+      player.pos.x + fx * 24,
+      Math.min(CEIL - 3, Math.max(player.pos.y + 24, 34)),
+      player.pos.z + fz * 24
+    );
+    player.webNoodle = null;
+  }
+
+  const dist = player.pos.distanceTo(player.webAnchor);
+  player.webLen = Math.max(8.5, Math.min(62, dist * 0.92));
+  player.webActive = true;
+  player.standingNoodleId = -1;
   player.onGround = false;
-  launches++;
-  tone(360, 0.18, 'triangle', 0.14, 1080);
-  addChaos(65, '🪝 GRAPPLE ZIP!');
+  player.swingTime = 0;
+  // Give a snappy initial forward/upward thwip tug if starting from ground
+  if (player.pos.y < 1.5) player.vel.y = Math.max(player.vel.y, 9.5);
+  tone(780, 0.09, 'sine', 0.12, 1380);
+  noise(0.08, 0.08, 5000, 1800);
+}
+
+function stopWebSwing(vaultJump = false) {
+  if (!player.webActive) return;
+  player.webActive = false;
+  player.webNoodle = null;
+  grappleLine.visible = false;
+  webAnchorRing.visible = false;
+  const isSpidey = currentRunner().id === 'spidey';
+  if (vaultJump) {
+    const boost = isSpidey ? 1.24 : 1.14;
+    player.vel.x *= boost;
+    player.vel.z *= boost;
+    player.vel.y = Math.max(player.vel.y + (isSpidey ? 14 : 10.5), isSpidey ? 21 : 17);
+    launches++;
+    tone(420, 0.15, 'triangle', 0.14, 1120);
+    addChaos(120, '🕸️ SPIDER WEB-VAULT!');
+  } else if (player.swingTime > 0.35 && player.vel.length() > 16) {
+    player.vel.y += 3.5;
+    addChaos(65, '🕷️ WEB RELEASE!');
+  }
 }
 
 function releaseMagnetLaunch() {
   if (!player.magnetHeld) return;
   player.magnetHeld = false;
+  magnetBeamLine.visible = false;
   const dir = getAimDir();
   const holdPos = camera.position.clone().addScaledVector(dir, 4.5);
   let launchedCount = 0;
+
+  if (player.grabbedNoodle) {
+    const nd = player.grabbedNoodle;
+    nd.grabbed = false;
+    const throwSpd = currentRunner().id === 'noodle' ? 66 : 52;
+    nd.vel.copy(dir).multiplyScalar(throwSpd);
+    nd.thrownTimer = 3.6;
+    player.grabbedNoodle = null;
+    vmKick = 0.32;
+    tone(180, 0.22, 'sawtooth', 0.16, 740);
+    addChaos(220, '🍜 GIANT SKY NOODLE YEET!');
+  }
+
   for (const o of objs) {
     if (o.dead || o.type === 'meteor' || o.type === 'bumper') continue;
-    if (o.mesh.position.distanceTo(holdPos) < 9.5) {
+    if (o.mesh.position.distanceTo(holdPos) < 10.5) {
       o.vel.copy(dir).multiplyScalar(48);
       o.vel.y += 5;
       if (o.type === 'barrel') o.fuse = Math.min(o.fuse, 1.1);
@@ -834,11 +1027,13 @@ function releaseMagnetLaunch() {
 
 function triggerDash() {
   if (!running || player.dashCd > 0) return;
+  if (player.webActive) stopWebSwing(false);
   const dir = getAimDir();
-  player.vel.x = dir.x * 34;
-  player.vel.z = dir.z * 34;
+  player.vel.x = dir.x * 35;
+  player.vel.z = dir.z * 35;
   player.vel.y = Math.max(player.vel.y, dir.y * 22 + 7);
-  player.dashCd = F.overdrive ? 0.7 : 1.7;
+  const voltMul = currentRunner().id === 'volt' ? 0.65 : 1;
+  player.dashCd = (F.overdrive ? 0.7 : 1.7) * voltMul;
   shake = Math.min(1.5, shake + 0.22);
   tone(320, 0.15, 'triangle', 0.14, 880);
   addChaos(40);
@@ -927,7 +1122,10 @@ document.addEventListener('pointerlockchange', () => {
   if (running) everStarted = true;
   else {
     player.magnetHeld = false;
-    document.getElementById('startTxt').textContent = 'PAUSED — CLICK TO JUMP BACK IN';
+    if (player.grabbedNoodle) { player.grabbedNoodle.grabbed = false; player.grabbedNoodle = null; }
+    if (player.webActive) stopWebSwing(false);
+    magnetBeamLine.visible = false;
+    document.getElementById('startTxt').textContent = 'PAUSED — CLICK TO JUMP BACK IN (OR SWITCH RUNNER):';
   }
 });
 document.addEventListener('mousemove', e => {
@@ -953,6 +1151,11 @@ document.addEventListener('wheel', e => {
 });
 addEventListener('keydown', e => {
   keys[e.code] = true;
+  if (e.code === 'Tab') {
+    e.preventDefault();
+    selectRunner(player.runnerIdx + 1);
+    return;
+  }
   if (!running) return;
   if (e.code === 'Digit1') setWeapon(0);
   else if (e.code === 'Digit2') setWeapon(1);
@@ -960,9 +1163,13 @@ addEventListener('keydown', e => {
   else if (e.code === 'Digit4') setWeapon(3);
   else if (e.code === 'Digit5') setWeapon(4);
   else if (e.code === 'Digit6') setWeapon(5);
-  else if (e.code === 'KeyF') triggerGrapple();
+  else if (e.code === 'KeyF' && !e.repeat) startWebSwing();
+  else if (e.code === 'Space' && player.webActive && !e.repeat) {
+    stopWebSwing(true);
+  }
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerDash();
   else if ((e.code === 'KeyC' || e.code === 'ControlLeft') && !player.onGround && !player.slamming) {
+    if (player.webActive) stopWebSwing(false);
     player.slamming = true;
     player.vel.y = -52;
     tone(220, 0.2, 'sawtooth', 0.12, 70);
@@ -971,7 +1178,10 @@ addEventListener('keydown', e => {
     triggerRandom();
   }
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if (e.code === 'KeyF' && player.webActive) stopWebSwing(false);
+});
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // ---------- forces ----------
@@ -996,25 +1206,28 @@ function blackHoleForce(p, v, dt, k = 1) {
 
 // ---------- update ----------
 function computeMods(rdt) {
-  mods.g = F.moon ? -4.5 : -25;
+  const isAstro = currentRunner().id === 'astro';
+  mods.g = F.moon ? -4.5 : (isAstro ? -16.5 : -25);
   if (F.reverse) mods.g = 18;
   mods.speed = F.speed ? 2.8 : 1;
   mods.timeScale = F.slowmo ? 0.32 : 1;
   mods.bounce = F.bouncy ? 1.16 : 1;
   mods.grow += ((F.grow ? 2.5 : 1) - mods.grow) * Math.min(1, rdt * 3);
-  let rollT = F.upside ? Math.PI : (F.drunk ? Math.sin(elapsed * 1.7) * 0.42 : 0);
-  mods.roll += (rollT - mods.roll) * Math.min(1, rdt * 4);
-  let fovT = F.fisheye ? 140 : F.drunk ? 78 + Math.sin(elapsed * 2.3) * 18 : F.speed ? 98 : 78;
-  mods.fov += (fovT - mods.fov) * Math.min(1, rdt * 4);
+  let rollT = F.upside ? Math.PI : (F.drunk ? Math.sin(elapsed * 1.7) * 0.42 : player.swingRoll);
+  mods.roll += (rollT - mods.roll) * Math.min(1, rdt * 5);
+  const swingSpdBoost = player.webActive ? Math.min(16, player.vel.length() * 0.36) : 0;
+  let fovT = F.fisheye ? 140 : F.drunk ? 78 + Math.sin(elapsed * 2.3) * 18 : (F.speed ? 98 : 78 + swingSpdBoost);
+  mods.fov += (fovT - mods.fov) * Math.min(1, rdt * 5);
   lavaMat.opacity += ((F.lava ? 0.62 : 0) - lavaMat.opacity) * Math.min(1, rdt * 4);
   lavaPlane.position.x = player.pos.x;
   lavaPlane.position.z = player.pos.z;
 }
 
+const segA = new THREE.Vector3(), segB = new THREE.Vector3(), segAB = new THREE.Vector3(), segAP = new THREE.Vector3(), closestNoodlePt = new THREE.Vector3();
+
 function updatePlayer(dt, rdt) {
   player.fireCd = Math.max(0, player.fireCd - rdt);
   player.dashCd = Math.max(0, player.dashCd - rdt);
-  player.grappleCd = Math.max(0, player.grappleCd - rdt);
   player.manualEvCd = Math.max(0, player.manualEvCd - rdt);
   if (player.buffTimer > 0) {
     player.buffTimer -= rdt;
@@ -1023,28 +1236,6 @@ function updatePlayer(dt, rdt) {
   if (comboTimer > 0) {
     comboTimer -= rdt;
     if (comboTimer <= 0) combo = 1;
-  }
-
-  // Active Grapple Zip
-  if (player.grappleTimer > 0) {
-    player.grappleTimer -= rdt;
-    tmp.subVectors(player.grappleTarget, player.pos);
-    const dist = tmp.length();
-    if (dist < 2.8) {
-      player.grappleTimer = 0;
-      player.vel.y = Math.max(player.vel.y, 12);
-    } else {
-      tmp.normalize();
-      player.vel.copy(tmp).multiplyScalar(48);
-    }
-    const pArr = grappleGeom.attributes.position.array;
-    const handOrigin = camera.position.clone().add(new THREE.Vector3(0, -0.25, 0));
-    pArr[0] = handOrigin.x; pArr[1] = handOrigin.y; pArr[2] = handOrigin.z;
-    pArr[3] = player.grappleTarget.x; pArr[4] = player.grappleTarget.y; pArr[5] = player.grappleTarget.z;
-    grappleGeom.attributes.position.needsUpdate = true;
-    grappleLine.visible = true;
-  } else {
-    grappleLine.visible = false;
   }
 
   // Star Vacuum Buff / Event
@@ -1060,7 +1251,7 @@ function updatePlayer(dt, rdt) {
     }
   }
 
-  // Magnet continuous pull
+  // Magnet continuous pull (Objects + SKY NOODLES!)
   if (player.magnetHeld && player.weapon === 1) {
     const dir = getAimDir();
     const holdPos = camera.position.clone().addScaledVector(dir, 4.5);
@@ -1072,6 +1263,48 @@ function updatePlayer(dt, rdt) {
         o.vel.lerp(tmp.multiplyScalar(7), Math.min(1, dt * 10));
       }
     }
+
+    // Grab & drag Sky Noodles with the Magnet!
+    const noodleRange = currentRunner().id === 'noodle' ? 92 : 62;
+    if (!player.grabbedNoodle) {
+      let bestN = null, bestScore = 1e9;
+      for (const d of decos) {
+        if (d.id === player.standingNoodleId) continue;
+        tmp.subVectors(d.m.position, camera.position);
+        const dist = tmp.length();
+        if (dist > noodleRange || dist < 2) continue;
+        const dot = tmp.dot(dir) / dist;
+        if (dot > 0.65 && dist * (1.2 - dot) < bestScore) {
+          bestScore = dist * (1.2 - dot);
+          bestN = d;
+        }
+      }
+      if (bestN) {
+        player.grabbedNoodle = bestN;
+        bestN.grabbed = true;
+        tone(340, 0.1, 'sine', 0.11, 620);
+        addChaos(70, '🍜 GRABBED SKY NOODLE!');
+      }
+    }
+
+    if (player.grabbedNoodle) {
+      const nd = player.grabbedNoodle;
+      const targetHold = camera.position.clone().addScaledVector(dir, 13 + nd.scale * 4.5);
+      targetHold.y = Math.max(4 + nd.scale * 3, targetHold.y);
+      tmp.subVectors(targetHold, nd.m.position);
+      nd.vel.lerp(tmp.multiplyScalar(7.5), Math.min(1, dt * 10));
+      const mArr = magnetBeamGeom.attributes.position.array;
+      const muz = camera.position.clone().addScaledVector(dir, 1.1).add(new THREE.Vector3(0, -0.22, 0));
+      mArr[0] = muz.x; mArr[1] = muz.y; mArr[2] = muz.z;
+      mArr[3] = nd.m.position.x; mArr[4] = nd.m.position.y; mArr[5] = nd.m.position.z;
+      magnetBeamGeom.attributes.position.needsUpdate = true;
+      magnetBeamLine.visible = true;
+    } else {
+      magnetBeamLine.visible = false;
+    }
+  } else {
+    if (player.grabbedNoodle) { player.grabbedNoodle.grabbed = false; player.grabbedNoodle = null; }
+    magnetBeamLine.visible = false;
   }
 
   const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
@@ -1083,33 +1316,151 @@ function updatePlayer(dt, rdt) {
   const spd = 12 * mods.speed * (player.buffType === 'turbo' ? 1.65 : 1) * (F.icerink ? 1.5 : 1);
   if (len > 0) { wx = wx / len * spd; wz = wz / len * spd; }
   const v = player.vel;
-  const ctrl = Math.min(1, (F.icerink ? 1.8 : player.onGround ? 10 : 2.2) * dt);
-  if (player.grappleTimer <= 0) {
-    v.x += (wx - v.x) * ctrl; v.z += (wz - v.z) * ctrl;
-  }
-  v.y += mods.g * dt;
-  if (F.tornado) tornadoForce(player.pos, v, dt, 1.1);
-  if (F.blackhole) blackHoleForce(player.pos, v, dt, 0.55);
-  if (F.quake && player.onGround && Math.random() < dt * 2) v.y += rand(4, 10);
 
-  const hasJetpack = F.jetpack_ev || player.buffType === 'jetpack';
-  if (keys.Space) {
-    if (hasJetpack) {
-      v.y = Math.min(24, v.y + 52 * dt);
-      player.onGround = false;
-    } else if (player.onGround) {
-      v.y = mods.g > 0 ? -11 : 11;
-      tone(300, 0.12, 'square', 0.06, 620);
+  // Carry player smoothly if standing on a moving Sky Noodle
+  if (player.standingNoodleId >= 0) {
+    const stood = decos[player.standingNoodleId];
+    if (stood) player.pos.addScaledVector(stood.vel, dt);
+  }
+
+  if (player.webActive) {
+    // True Spider-Man 3D Pendulum Web-Swinging Physics!
+    player.swingTime += rdt;
+    if (player.webNoodle) {
+      player.webAnchor.copy(player.webNoodleLocal).applyMatrix4(player.webNoodle.m.matrixWorld);
+    }
+    const spideyMul = currentRunner().id === 'spidey' ? 1.28 : 1.0;
+    v.y += mods.g * 1.15 * dt;
+
+    // Air-pump steering & forward arc momentum
+    if (len > 0) {
+      v.x += (wx / spd) * 28 * spideyMul * dt;
+      v.z += (wz / spd) * 28 * spideyMul * dt;
+    }
+    const hSpd = Math.hypot(v.x, v.z);
+    if (hSpd > 0.5 && hSpd < 46 * spideyMul) {
+      v.x += (v.x / hSpd) * 10.5 * spideyMul * dt;
+      v.z += (v.z / hSpd) * 10.5 * spideyMul * dt;
+    }
+
+    // Auto-reel slightly when swooping near ground so you skim like Spider-Man!
+    if (player.pos.y < 2.8 && v.y < 0) {
+      player.webLen = Math.max(7.5, player.webLen - 18 * dt);
+    }
+    if (keys.KeyW && player.webLen > 9 && player.pitch > 0.35) {
+      player.webLen = Math.max(9, player.webLen - 8 * dt);
+    }
+
+    player.pos.addScaledVector(v, dt);
+
+    // Enforce taut web pendulum constraint
+    tmp.subVectors(player.pos, player.webAnchor);
+    const dist = tmp.length();
+    if (dist > player.webLen && dist > 0.01) {
+      tmp.divideScalar(dist); // radial unit vector from anchor -> player
+      player.pos.copy(player.webAnchor).addScaledVector(tmp, player.webLen);
+      const vRad = v.dot(tmp);
+      if (vRad > 0) {
+        v.addScaledVector(tmp, -vRad * 1.02);
+      }
+    }
+
+    // Dynamic camera roll into the swing turn
+    const latVel = v.x * rx + v.z * rz;
+    player.swingRoll = Math.max(-0.22, Math.min(0.22, -latVel * 0.0055));
+  } else {
+    player.swingRoll = 0;
+    const airCtrl = currentRunner().id === 'astro' ? 4.8 : 2.3;
+    const ctrl = Math.min(1, (F.icerink ? 1.8 : player.onGround ? 10 : airCtrl) * dt);
+    v.x += (wx - v.x) * ctrl; v.z += (wz - v.z) * ctrl;
+    v.y += mods.g * dt;
+    if (F.tornado) tornadoForce(player.pos, v, dt, 1.1);
+    if (F.blackhole) blackHoleForce(player.pos, v, dt, 0.55);
+    if (F.quake && player.onGround && Math.random() < dt * 2) v.y += rand(4, 10);
+
+    const hasJetpack = F.jetpack_ev || player.buffType === 'jetpack';
+    if (keys.Space) {
+      if (hasJetpack) {
+        v.y = Math.min(24, v.y + 52 * dt);
+        player.onGround = false;
+        player.standingNoodleId = -1;
+      } else if (player.onGround) {
+        v.y = mods.g > 0 ? -12.5 : 12.5;
+        player.onGround = false;
+        player.standingNoodleId = -1;
+        tone(300, 0.12, 'square', 0.06, 620);
+      }
+    }
+    player.pos.addScaledVector(v, dt);
+  }
+
+  const prevStandingNoodle = player.standingNoodleId;
+  player.onGround = false;
+  player.standingNoodleId = -1;
+
+  // Walk, Jump & Ride on 3D SKY NOODLES!
+  const bodyCenterY = player.pos.y + 0.85;
+  for (const d of decos) {
+    d.riderOn = false;
+    if (d.grabbed) continue;
+    const broadR = 11.5 * d.scale;
+    const dxB = player.pos.x - d.m.position.x, dyB = bodyCenterY - d.m.position.y, dzB = player.pos.z - d.m.position.z;
+    if (dxB * dxB + dyB * dyB + dzB * dzB > (broadR + 2.5) * (broadR + 2.5)) continue;
+
+    const tubeR = 1.82 * d.scale;
+    const hitR = tubeR + 0.85;
+    let minD2 = hitR * hitR;
+    let hitFound = false;
+
+    for (let k = 0; k < NOODLE_SAMPLES; k++) {
+      segA.copy(d.worldPts[k]);
+      segB.copy(d.worldPts[(k + 1) % NOODLE_SAMPLES]);
+      segAB.subVectors(segB, segA);
+      segAP.set(player.pos.x - segA.x, bodyCenterY - segA.y, player.pos.z - segA.z);
+      const ab2 = segAB.lengthSq();
+      const t = ab2 > 1e-5 ? Math.max(0, Math.min(1, segAP.dot(segAB) / ab2)) : 0;
+      const cxPt = segA.x + segAB.x * t;
+      const cyPt = segA.y + segAB.y * t;
+      const czPt = segA.z + segAB.z * t;
+      const ddx = player.pos.x - cxPt, ddy = bodyCenterY - cyPt, ddz = player.pos.z - czPt;
+      const dist2 = ddx * ddx + ddy * ddy + ddz * ddz;
+      if (dist2 < minD2) {
+        minD2 = dist2;
+        closestNoodlePt.set(cxPt, cyPt, czPt);
+        hitFound = true;
+      }
+    }
+
+    if (hitFound) {
+      tmp.set(player.pos.x - closestNoodlePt.x, bodyCenterY - closestNoodlePt.y, player.pos.z - closestNoodlePt.z);
+      const dist = Math.max(0.001, tmp.length());
+      tmp.divideScalar(dist); // outward normal from noodle tube
+      player.pos.x = closestNoodlePt.x + tmp.x * hitR;
+      player.pos.y = closestNoodlePt.y + tmp.y * hitR - 0.85;
+      player.pos.z = closestNoodlePt.z + tmp.z * hitR;
+
+      const vn = v.dot(tmp);
+      if (vn < 0) v.addScaledVector(tmp, -vn);
+
+      if (tmp.y > 0.25 && !player.webActive) {
+        player.onGround = true;
+        player.standingNoodleId = d.id;
+        d.riderOn = true;
+        if (player.slamming) {
+          player.slamming = false;
+          explode(player.pos.clone(), 14, 30, 0xf472b6);
+          addChaos(260, '🍜 SKY NOODLE SLAM!');
+        } else if (prevStandingNoodle !== d.id) {
+          addChaos(110, '🍜 NOODLE LANDING!');
+        }
+      }
     }
   }
-  const prevY = player.pos.y;
-  player.pos.addScaledVector(v, dt);
-  player.onGround = false;
 
   // Walkable Floating Sky Islands collision!
   for (const isl of skyIslands) {
     const hd = Math.hypot(player.pos.x - isl.x, player.pos.z - isl.z);
-    if (hd <= isl.r + 0.35 && prevY >= isl.y - 0.5 && player.pos.y <= isl.y && v.y <= 0) {
+    if (hd <= isl.r + 0.35 && player.pos.y >= isl.y - 1.2 && player.pos.y <= isl.y + 0.45 && v.y <= 0) {
       player.pos.y = isl.y;
       if (player.slamming) {
         player.slamming = false;
@@ -1471,7 +1822,56 @@ function updateWorld(rdt) {
   sun.position.set(player.pos.x + 30, 72, player.pos.z + 20);
   sun.target.position.copy(player.pos);
   for (const l of flashes) l.intensity *= Math.pow(0.002, rdt);
-  for (const d of decos) { d.m.rotation.x += d.s.x * rdt; d.m.rotation.y += d.s.y * rdt; d.m.position.y += Math.sin(elapsed + d.s.z * 10) * rdt * 3; }
+
+  // Update physical Sky Noodles (floating, magnet-dragging & bowling collisions!)
+  for (const d of decos) {
+    const rotMul = (d.riderOn || d.grabbed) ? 0.06 : 1.0;
+    d.m.rotation.x += d.s.x * rdt * rotMul;
+    d.m.rotation.y += d.s.y * rdt * rotMul;
+    if (!d.grabbed) {
+      if (d.thrownTimer > 0) {
+        d.thrownTimer -= rdt;
+        d.m.position.addScaledVector(d.vel, rdt);
+        if (d.m.position.y < 6 * d.scale) {
+          d.m.position.y = 6 * d.scale;
+          d.vel.y = Math.abs(d.vel.y) * 0.65;
+          explode(d.m.position.clone(), 12 * d.scale, 24, 0xf472b6);
+        }
+        d.vel.multiplyScalar(Math.pow(0.45, rdt));
+      } else {
+        d.vel.multiplyScalar(Math.pow(0.12, rdt));
+        if (!d.riderOn) {
+          const targetY = Math.max(11, d.homeY + Math.sin(elapsed * 0.9 + d.id) * 1.6);
+          d.vel.y += (targetY - d.m.position.y) * 1.4 * rdt;
+        }
+        d.m.position.addScaledVector(d.vel, rdt);
+      }
+    } else {
+      d.m.position.addScaledVector(d.vel, rdt);
+    }
+
+    // Thrown or moving Sky Noodles smash through chasers, crates & barrels!
+    if (d.vel.lengthSq() > 85) {
+      const hitRad = 7.8 * d.scale;
+      for (const o of objs) {
+        if (o.dead || o.type === 'bolt') continue;
+        if (o.mesh.position.distanceTo(d.m.position) < hitRad + o.r) {
+          if (o.type === 'chaser' || o.type === 'ufo') {
+            damageChaser(o, currentRunner().id === 'noodle' ? 4 : 2, d.m.position);
+            addChaos(280, '🍜 NOODLE BOWLING!');
+          } else if (o.type === 'barrel') {
+            o.fuse = 0.01;
+          } else if (o.type === 'crate') {
+            openMysteryCrate(o);
+          } else {
+            o.vel.copy(d.vel).multiplyScalar(1.15);
+            o.vel.y += 12;
+          }
+        }
+      }
+    }
+    refreshNoodleWorldCurve(d);
+  }
 
   tornadoMesh.visible = !!F.tornado;
   if (F.tornado) {
@@ -1507,6 +1907,44 @@ function updateCamera(rdt) {
   );
   camera.rotation.set(player.pitch, player.yaw, mods.roll);
   if (Math.abs(camera.fov - mods.fov) > 0.05) { camera.fov = mods.fov; camera.updateProjectionMatrix(); }
+
+  // Update Spider-Web line & live overhead Web-Anchor Reticle!
+  const reticleEl = document.getElementById('webReticle');
+  if (player.webActive) {
+    const pArr = grappleGeom.attributes.position.array;
+    const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+    const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+    pArr[0] = camera.position.x + rx * 0.32 + fx * 0.45;
+    pArr[1] = camera.position.y - 0.24;
+    pArr[2] = camera.position.z + rz * 0.32 + fz * 0.45;
+    pArr[3] = player.webAnchor.x;
+    pArr[4] = player.webAnchor.y;
+    pArr[5] = player.webAnchor.z;
+    grappleGeom.attributes.position.needsUpdate = true;
+    grappleLine.visible = true;
+    webAnchorRing.position.copy(player.webAnchor);
+    webAnchorRing.lookAt(camera.position);
+    webAnchorRing.visible = true;
+    reticleEl.style.opacity = 0;
+  } else if (running) {
+    grappleLine.visible = false;
+    webAnchorRing.visible = false;
+    const cand = findBestWebTarget();
+    if (cand) {
+      tmp.copy(cand.pt).project(camera);
+      if (tmp.z < 1) {
+        const sx = (tmp.x * 0.5 + 0.5) * innerWidth;
+        const sy = (-tmp.y * 0.5 + 0.5) * innerHeight;
+        reticleEl.style.left = `${sx}px`;
+        reticleEl.style.top = `${sy}px`;
+        reticleEl.style.opacity = 0.88;
+      } else {
+        reticleEl.style.opacity = 0;
+      }
+    } else {
+      reticleEl.style.opacity = 0;
+    }
+  }
 }
 
 const hud = document.getElementById('hud');
@@ -1524,8 +1962,8 @@ function updateHud() {
   comboEl.textContent = combo > 1.05 ? `x${combo.toFixed(1)} COMBO` : '';
   dashPill.textContent = player.dashCd <= 0 ? '⚡ DASH READY [SHIFT]' : `⚡ DASH ${player.dashCd.toFixed(1)}s`;
   dashPill.className = 'ab-pill' + (player.dashCd <= 0 ? ' ab-ready' : '');
-  grapplePill.textContent = player.grappleCd <= 0 ? '🪝 GRAPPLE READY [F]' : `🪝 GRAPPLE ${player.grappleCd.toFixed(1)}s`;
-  grapplePill.className = 'ab-pill' + (player.grappleCd <= 0 ? ' ab-ready' : '');
+  grapplePill.textContent = player.webActive ? '🕸️ SWINGING! [SPACE = VAULT]' : '🕸️ HOLD [F] SPIDER-SWING';
+  grapplePill.className = 'ab-pill ab-ready';
   chaosBtnPill.textContent = player.manualEvCd <= 0 ? '🎲 INSTANT EVENT [E]' : `🎲 EVENT ${player.manualEvCd.toFixed(1)}s`;
   chaosBtnPill.className = 'ab-pill' + (player.manualEvCd <= 0 ? ' ab-ready' : '');
 }

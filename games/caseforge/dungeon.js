@@ -15,6 +15,13 @@
     { name: "Astral Spire", floor: "#0b1824", wall: "#122b40", wallTop: "#1a3c57", grid: "rgba(0,229,255,0.06)", ember: "#00e5ff", shadow: "rgba(2,7,14,0.88)" },
   ];
 
+  const OPERATORS = [
+    { id: "striker", icon: "⚡", name: "Striker", perk: "+25% Speed & Dash Blast", spd: 265, hpM: 1.0, col: "#38bdf8" },
+    { id: "phantom", icon: "👻", name: "Phantom", perk: "Long Phase Dash & +25% Nova", spd: 255, hpM: 0.95, col: "#c084fc" },
+    { id: "titan", icon: "🛡️", name: "Juggernaut", perk: "+45% Max HP & Armor", spd: 222, hpM: 1.45, col: "#4ade80" },
+    { id: "pyro", icon: "🔥", name: " Warlord", perk: "Rapid [Q] Hellfire Nova", spd: 245, hpM: 1.1, col: "#fb923c" },
+  ];
+
   function getBiome(floor) {
     const idx = Math.floor((Math.max(1, floor) - 1) / 5) % BIOMES.length;
     return BIOMES[idx];
@@ -53,6 +60,8 @@
         dashDy: 0,
         overchargeTimer: 0,
         dualToggle: false,
+        opIdx: 0,
+        novaCd: 0,
       };
 
       this.allies = []; // Co-op friend clones / squadmates
@@ -93,12 +102,14 @@
       this._onKeyDown = (e) => {
         if (!this.running) return;
         const k = e.key.toLowerCase();
-        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift"].includes(k)) {
+        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift", "c", "q"].includes(k)) {
           const tag = (e.target && e.target.tagName) || "";
           if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
           e.preventDefault();
           this.keys.add(k);
           if (k === "shift") this.tryDash();
+          else if (k === "c" && !e.repeat) this.cycleOperator();
+          else if (k === "q" && !e.repeat) this.castNova();
         }
       };
       this._onKeyUp = (e) => {
@@ -171,7 +182,9 @@
       this.floorClearDelay = 0;
 
       const deepest = this.hooks.getDeepestFloor();
-      this.player.maxHp = Math.round(115 + deepest * 18);
+      const op = OPERATORS[this.player.opIdx || 0];
+      this.player.speed = op.spd;
+      this.player.maxHp = Math.round((115 + deepest * 18) * op.hpM);
       this.player.hp = this.player.maxHp;
       this.player.x = 76;
       this.player.y = H / 2;
@@ -366,10 +379,40 @@
       }
       this.player.dashDx = dx;
       this.player.dashDy = dy;
-      this.player.dashTimer = 0.16;
-      this.player.dashCd = 1.8;
-      this.player.invuln = Math.max(this.player.invuln, 0.25);
-      this.spawnBurst(this.player.x, this.player.y, "#38bdf8", 10);
+      const op = OPERATORS[this.player.opIdx || 0];
+      this.player.dashTimer = op.id === "phantom" ? 0.24 : 0.16;
+      this.player.dashCd = 1.6;
+      this.player.invuln = Math.max(this.player.invuln, op.id === "phantom" ? 0.45 : 0.25);
+      this.spawnBurst(this.player.x, this.player.y, op.col, 12);
+    }
+
+    cycleOperator() {
+      this.player.opIdx = ((this.player.opIdx || 0) + 1) % OPERATORS.length;
+      const op = OPERATORS[this.player.opIdx];
+      const ratio = this.player.hp / Math.max(1, this.player.maxHp);
+      const deepest = this.hooks.getDeepestFloor();
+      this.player.speed = op.spd;
+      this.player.maxHp = Math.round((115 + deepest * 18) * op.hpM);
+      this.player.hp = Math.max(1, Math.round(this.player.maxHp * ratio));
+      this.showBanner(`${op.icon} OPERATOR: ${op.name.trim().toUpperCase()} (${op.perk})`, 1.8);
+      this.spawnBurst(this.player.x, this.player.y, op.col, 14);
+    }
+
+    castNova() {
+      if (this.player.novaCd > 0) return;
+      const op = OPERATORS[this.player.opIdx || 0];
+      this.player.novaCd = op.id === "pyro" ? 3.8 : 5.8;
+      this.enemyOrbs = this.enemyOrbs.filter((orb) => Math.hypot(orb.x - this.player.x, orb.y - this.player.y) > 190);
+      this.spawnBurst(this.player.x, this.player.y, op.col, 26);
+      this.triggerShake(6, 0.18);
+      const baseDmg = Math.round((45 + this.hooks.getFloor() * 18) * (op.id === "phantom" ? 1.25 : 1));
+      for (let j = this.enemies.length - 1; j >= 0; j--) {
+        const e = this.enemies[j];
+        if (Math.hypot(e.x - this.player.x, e.y - this.player.y) <= 185 + e.r) {
+          this.damageEnemy(e, j, baseDmg, true, op.col);
+        }
+      }
+      this.popups.push({ x: this.player.x, y: this.player.y - 26, text: "⚡ NOVA BLAST!", color: op.col, life: 0.9 });
     }
 
     resolveCircleWalls(ent, r) {
@@ -454,6 +497,7 @@
       if (this.player.invuln > 0) this.player.invuln -= dt;
       if (this.player.atkCd > 0) this.player.atkCd -= dt;
       if (this.player.dashCd > 0) this.player.dashCd -= dt;
+      if (this.player.novaCd > 0) this.player.novaCd -= dt;
       if (this.player.overchargeTimer > 0) this.player.overchargeTimer -= dt;
 
       // Ambient drifting embers
@@ -1411,6 +1455,22 @@
 
       // Minimap Radar
       this.renderMinimap(ctx, biome);
+
+      // Operator & [Q] Nova Skill Pill (bottom-left of Dungeon canvas)
+      {
+        const op = OPERATORS[this.player.opIdx || 0];
+        ctx.save();
+        ctx.fillStyle = "rgba(8, 12, 20, 0.85)";
+        ctx.strokeStyle = op.col;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(16, H - 40, 290, 26, 8); ctx.fill(); ctx.stroke();
+        ctx.font = "700 11px 'JetBrains Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#f8fafc";
+        const novaTxt = this.player.novaCd > 0 ? `[Q] Nova ${this.player.novaCd.toFixed(1)}s` : `[Q] Nova READY`;
+        ctx.fillText(`${op.icon} ${op.name.trim()} [C]  •  ${novaTxt}`, 26, H - 23);
+        ctx.restore();
+      }
 
       // Damage Flash
       if (this.damageFlash > 0) {

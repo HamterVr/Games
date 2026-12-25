@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>NEON ARCADE TYCOON — Build &amp; Manage Your Dream Arcade</title>
+<title>NEON ARCADE TYCOON v2.0 — Build &amp; Manage Your Dream Arcade</title>
 <style>
   :root {
     --bg: #070510;
-    --panel: rgba(16, 13, 32, 0.94);
+    --panel: rgba(16, 13, 32, 0.95);
     --border: rgba(192, 132, 252, 0.25);
     --text: #f8fafc;
     --muted: #a5b4fc;
@@ -25,41 +25,42 @@
   }
   .hud-bar {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 9px 16px; background: var(--panel);
+    gap: 10px; padding: 8px 15px; background: var(--panel);
     border-bottom: 1px solid var(--border); flex-wrap: wrap; z-index: 10;
   }
-  .kpi-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .kpi-row, .action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .kpi {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 12px; border-radius: 11px;
-    background: rgba(8, 6, 18, 0.78); border: 1px solid var(--border);
+    background: rgba(8, 6, 18, 0.82); border: 1px solid var(--border);
     font-size: 13px; font-weight: 800;
   }
-  .kpi-cash { color: var(--green); border-color: rgba(74, 222, 128, 0.45); font-size: 15px; }
+  .kpi-cash { color: var(--green); border-color: rgba(74, 222, 128, 0.48); font-size: 15px; }
   .kpi-star { color: var(--gold); }
   .kpi-rate { color: var(--cyan); }
 
-  .action-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .act-btn {
-    padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+    padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border);
     background: rgba(168, 85, 247, 0.14); color: var(--text);
-    font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
     transition: all 0.14s;
   }
-  .act-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(34, 211, 238, 0.2); transform: translateY(-1px); }
+  .act-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(34, 211, 238, 0.22); transform: translateY(-1px); }
   .act-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-  .act-btn-rush { background: linear-gradient(135deg, rgba(236, 72, 153, 0.32), rgba(168, 85, 247, 0.32)); border-color: var(--pink); }
+  .act-btn-rush { background: linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(168, 85, 247, 0.35)); border-color: var(--pink); }
 
-  .main-area {
-    position: relative; flex: 1; display: flex; overflow: hidden;
-  }
-  #arcadeCanvas {
-    flex: 1; width: 100%; height: 100%; display: block; cursor: pointer;
+  .main-area { position: relative; flex: 1; display: flex; overflow: hidden; }
+  #arcadeCanvas { flex: 1; width: 100%; height: 100%; display: block; cursor: pointer; }
+
+  .milestone-pill {
+    position: absolute; top: 10px; left: 12px;
+    padding: 7px 13px; border-radius: 12px;
+    background: rgba(14, 11, 29, 0.9); border: 1px solid rgba(250, 204, 21, 0.42);
+    font-size: 12px; font-weight: 800; color: #fef08a; pointer-events: none;
   }
 
-  /* Selected Machine Inspector Popup */
   .inspector {
-    position: absolute; top: 12px; right: 14px; width: 256px;
+    position: absolute; top: 12px; right: 14px; width: 258px;
     padding: 14px; border-radius: 16px;
     background: rgba(14, 11, 29, 0.96); border: 1.5px solid var(--cyan);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65); z-index: 12;
@@ -70,12 +71,10 @@
   .insp-stat { font-size: 12px; color: #cbd5e1; margin: 4px 0; display: flex; justify-content: space-between; }
   .insp-btns { display: grid; gap: 6px; margin-top: 10px; }
 
-  /* Bottom Build Dock */
   .build-dock {
     display: flex; align-items: center; gap: 8px;
     padding: 8px 14px; background: var(--panel);
-    border-top: 1px solid var(--border);
-    overflow-x: auto; z-index: 10;
+    border-top: 1px solid var(--border); overflow-x: auto; z-index: 10;
   }
   .b-card {
     display: flex; align-items: center; gap: 9px;
@@ -106,16 +105,18 @@
     </div>
 
     <div class="action-row">
-      <button class="act-btn" id="btnHireTech" type="button" title="Auto-repairs sparking cabinets!">🔧 Tech Bot ($350) [<span id="uiTechs">0</span>]</button>
-      <button class="act-btn" id="btnHireMascot" type="button" title="Attracts +35% faster guest crowds!">📣 Mascot ($400) [<span id="uiMascots">0</span>]</button>
-      <button class="act-btn" id="btnExpand" type="button">🏢 Expand Floor ($900)</button>
-      <button class="act-btn act-btn-rush" id="btnTournament" type="button">🏆 Neon Rush ($150)</button>
+      <button class="act-btn" id="btnHireTech" type="button">🔧 Tech ($350) [0]</button>
+      <button class="act-btn" id="btnHireJanitor" type="button">🧹 Janitor ($280) [0]</button>
+      <button class="act-btn" id="btnHireMascot" type="button">📣 Mascot ($400) [0]</button>
+      <button class="act-btn" id="btnExpand" type="button">🏢 Expand ($900)</button>
+      <button class="act-btn act-btn-rush" id="btnTournament" type="button">🏆 VIP Rush ($150)</button>
       <button class="act-btn" id="btnSound" type="button">🔊</button>
     </div>
   </header>
 
   <div class="main-area">
     <canvas id="arcadeCanvas"></canvas>
+    <div class="milestone-pill" id="milestonePill">🏆 Next Trophy: Build 5 Machines (+$250)</div>
 
     <div class="inspector hidden" id="inspector">
       <div class="insp-head">
@@ -123,7 +124,7 @@
         <button class="act-btn" id="btnCloseInsp" style="padding:3px 8px" type="button">✕</button>
       </div>
       <div class="insp-stat"><span>Level</span><b id="inspLevel">Lv. 1</b></div>
-      <div class="insp-stat"><span>Payout / Play</span><b id="inspEarn" style="color:var(--green)">$14</b></div>
+      <div class="insp-stat"><span>Payout / Play</span><b id="inspEarn" style="color:var(--green)">$15</b></div>
       <div class="insp-stat"><span>Condition</span><b id="inspCond">100%</b></div>
       <div class="insp-btns">
         <button class="act-btn" id="btnUpgradeMach" type="button">⬆ Upgrade ($100)</button>
@@ -137,23 +138,33 @@
 
 <script>
 (function () {
-  const SAVE_KEY = "neon_arcade_tycoon_v1";
+  const SAVE_KEY = "neon_arcade_tycoon_v2";
   const COLS = 16;
   const ROWS = 10;
 
   const CATALOG = [
-    { id: "select", name: "Inspect / Upgrade", icon: "👆", cost: 0, earn: 0, hype: 0, color: "#94a3b8", desc: "Click machines to upgrade or repair" },
-    { id: "blaster", name: "Retro Blaster", icon: "🕹️", cost: 120, earn: 15, hype: 0.12, color: "#38bdf8", playDur: 3.0 },
-    { id: "claw", name: "Prize Claw", icon: "🧸", cost: 240, earn: 30, hype: 0.22, color: "#f472b6", playDur: 3.4 },
-    { id: "brawler", name: "Street Brawler", icon: "🥊", cost: 380, earn: 46, hype: 0.32, color: "#fb923c", playDur: 3.6 },
-    { id: "racer", name: "Turbo Cockpit", icon: "🏎️", cost: 650, earn: 78, hype: 0.48, color: "#ef4444", playDur: 4.0 },
-    { id: "pizza", name: "Pizza & Soda Bar", icon: "🍕", cost: 780, earn: 88, hype: 0.55, color: "#facc15", playDur: 3.5 },
-    { id: "dance", name: "Neon Dance Stage", icon: "💃", cost: 1250, earn: 148, hype: 0.85, color: "#e879f9", playDur: 4.2 },
-    { id: "vr", name: "Holo-VR Arena", icon: "🥽", cost: 2400, earn: 290, hype: 1.40, color: "#a855f7", playDur: 4.5 },
-    { id: "decor", name: "Neon Jukebox", icon: "🌴", cost: 160, earn: 0, hype: 0.45, color: "#34d399", isDecor: true },
+    { id: "select", name: "Inspect / Clean", icon: "👆", cost: 0, earn: 0, hype: 0, color: "#94a3b8" },
+    { id: "blaster", name: "Retro Blaster", icon: "🕹️", cost: 120, earn: 16, hype: 0.12, color: "#38bdf8", playDur: 2.9 },
+    { id: "claw", name: "Prize Claw", icon: "🧸", cost: 240, earn: 32, hype: 0.22, color: "#f472b6", playDur: 3.3 },
+    { id: "brawler", name: "Street Brawler", icon: "🥊", cost: 380, earn: 48, hype: 0.32, color: "#fb923c", playDur: 3.5 },
+    { id: "boba", name: "Boba & Energy Bar", icon: "🧋", cost: 520, earn: 62, hype: 0.42, color: "#34d399", playDur: 2.8 },
+    { id: "racer", name: "Turbo Cockpit", icon: "🏎️", cost: 680, earn: 82, hype: 0.5, color: "#ef4444", playDur: 3.9 },
+    { id: "pizza", name: "Neon Pizza Lounge", icon: "🍕", cost: 820, earn: 94, hype: 0.58, color: "#facc15", playDur: 3.4 },
+    { id: "pusher", name: "Jackpot Pusher", icon: "🎰", cost: 1050, earn: 118, hype: 0.72, color: "#fbbf24", playDur: 3.6, jackpot: true },
+    { id: "dance", name: "Neon Dance Stage", icon: "💃", cost: 1350, earn: 158, hype: 0.9, color: "#e879f9", playDur: 4.0 },
+    { id: "bowling", name: "Cosmic Bowling", icon: "🎳", cost: 1850, earn: 225, hype: 1.15, color: "#60a5fa", playDur: 4.1 },
+    { id: "vr", name: "Holo-VR Arena", icon: "🥽", cost: 2600, earn: 320, hype: 1.5, color: "#a855f7", playDur: 4.3 },
+    { id: "decor", name: "Synth Jukebox", icon: "🌴", cost: 160, earn: 0, hype: 0.48, color: "#2dd4bf", isDecor: true },
   ];
 
-  // Audio
+  const MILESTONES = [
+    { title: "Build 5 Machines", reward: 250, check: (s) => Object.keys(s.machines).length >= 5 },
+    { title: "Reach ★ 2.5 Hype Rating", reward: 500, check: (_, h) => h >= 2.5 },
+    { title: "Expand Arcade Floor Once", reward: 900, check: (s) => s.wingLevel >= 1 },
+    { title: "Build 14 Attractions", reward: 1600, check: (s) => Object.keys(s.machines).length >= 14 },
+    { title: "Reach ★ 5.0 Max Hype!", reward: 4000, check: (_, h) => h >= 4.99 },
+  ];
+
   let actx = null, soundOn = true;
   function ensureAudio() {
     if (!actx) {
@@ -173,30 +184,33 @@
   }
 
   function createFreshState() {
-    const machines = {};
-    // Starter cabinet so money starts rolling immediately!
-    machines["6,4"] = { id: "blaster", level: 1, hp: 100 };
-    machines["8,4"] = { id: "blaster", level: 1, hp: 100 };
     return {
-      cash: 420,
-      wingLevel: 0, // 0 = center 10x7 unlocked, 1 = 13x9, 2 = full 16x10
+      cash: 460,
+      wingLevel: 0,
       techs: 0,
+      janitors: 0,
       mascots: 0,
       rushTimer: 0,
-      machines,
+      milestoneIdx: 0,
+      machines: {
+        "6,4": { id: "blaster", level: 1, hp: 100 },
+        "8,4": { id: "blaster", level: 1, hp: 100 },
+      },
     };
   }
 
   function loadState() {
     try {
-      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-      if (raw && raw.machines) return raw;
+      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem("neon_arcade_tycoon_v1") || "null");
+      if (raw && raw.machines) {
+        raw.janitors = raw.janitors || 0;
+        raw.milestoneIdx = raw.milestoneIdx || 0;
+        return raw;
+      }
     } catch {}
     return createFreshState();
   }
-  function saveState() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
-  }
+  function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
 
   const state = loadState();
   let selectedTool = "blaster";
@@ -204,30 +218,28 @@
 
   const guests = [];
   const techBots = [];
+  const janitorBots = [];
+  const spills = []; // { gx, gy }
+  const confetti = [];
   const floaters = [];
-  const recentEarnings = []; // { t, amt } for $/min meter
+  const recentEarnings = [];
 
-  function syncTechBots() {
-    while (techBots.length < state.techs) {
-      techBots.push({ gx: 7 + Math.random() * 2, gy: 6, tx: 7, ty: 5 });
-    }
+  function syncBots() {
+    while (techBots.length < state.techs) techBots.push({ gx: 7.5, gy: 6 });
+    while (janitorBots.length < state.janitors) janitorBots.push({ gx: 8.5, gy: 6 });
   }
-  syncTechBots();
+  syncBots();
 
   function getUnlockedBounds() {
     if (state.wingLevel === 0) return { minX: 3, maxX: 12, minY: 2, maxY: 8 };
     if (state.wingLevel === 1) return { minX: 1, maxX: 14, minY: 1, maxY: 9 };
     return { minX: 0, maxX: 15, minY: 0, maxY: 9 };
   }
-
   function isTileUnlocked(gx, gy) {
     const b = getUnlockedBounds();
     return gx >= b.minX && gx <= b.maxX && gy >= b.minY && gy <= b.maxY;
   }
-
-  function getDef(id) {
-    return CATALOG.find((c) => c.id === id);
-  }
+  function getDef(id) { return CATALOG.find((c) => c.id === id); }
 
   function getMachinePayout(m) {
     const def = getDef(m.id);
@@ -237,15 +249,28 @@
   }
 
   function calcHype() {
-    let h = 1.0 + state.mascots * 0.35;
+    let h = 1.0 + state.mascots * 0.35 - spills.length * 0.12;
     for (const m of Object.values(state.machines)) {
       const def = getDef(m.id);
-      if (def) h += def.hype * (1 + (m.level - 1) * 0.2) * (m.hp > 0 ? 1 : 0.2);
+      if (def) h += def.hype * (1 + (m.level - 1) * 0.22) * (m.hp > 0 ? 1 : 0.2);
     }
-    return Math.min(5.0, h);
+    return Math.max(0.5, Math.min(5.0, h));
   }
 
-  // Build Dock UI
+  function spawnConfetti(gx, gy) {
+    const cols = ["#facc15", "#f472b6", "#22d3ee", "#4ade80", "#c084fc"];
+    for (let i = 0; i < 16; i++) {
+      const a = Math.random() * Math.PI * 2;
+      confetti.push({
+        gx, gy,
+        vx: Math.cos(a) * (1.5 + Math.random() * 2.5),
+        vy: Math.sin(a) * (1.5 + Math.random() * 2.5) - 1.5,
+        col: cols[(Math.random() * cols.length) | 0],
+        life: 0.75
+      });
+    }
+  }
+
   const dock = document.getElementById("buildDock");
   function renderDock() {
     dock.innerHTML = CATALOG.map((c) => `
@@ -259,21 +284,26 @@
     `).join("");
     dock.querySelectorAll("[data-tool]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        ensureAudio();
-        selectedTool = btn.dataset.tool;
-        renderDock();
+        ensureAudio(); selectedTool = btn.dataset.tool; renderDock();
       });
     });
   }
   renderDock();
 
-  // Top Buttons
   document.getElementById("btnHireTech").addEventListener("click", () => {
     ensureAudio();
     const cost = 350 + state.techs * 250;
     if (state.cash >= cost) {
-      state.cash -= cost; state.techs++;
-      syncTechBots(); tone(520, 0.12, "triangle", 0.08, 780); saveState(); updateUI();
+      state.cash -= cost; state.techs++; syncBots();
+      tone(520, 0.12, "triangle", 0.08, 780); saveState(); updateUI();
+    }
+  });
+  document.getElementById("btnHireJanitor").addEventListener("click", () => {
+    ensureAudio();
+    const cost = 280 + state.janitors * 220;
+    if (state.cash >= cost) {
+      state.cash -= cost; state.janitors++; syncBots();
+      tone(500, 0.12, "triangle", 0.08, 740); saveState(); updateUI();
     }
   });
   document.getElementById("btnHireMascot").addEventListener("click", () => {
@@ -295,10 +325,8 @@
   document.getElementById("btnTournament").addEventListener("click", () => {
     ensureAudio();
     if (state.rushTimer <= 0 && state.cash >= 150) {
-      state.cash -= 150;
-      state.rushTimer = 30;
-      tone(440, 0.1, "sawtooth", 0.08, 880);
-      updateUI();
+      state.cash -= 150; state.rushTimer = 30;
+      tone(440, 0.1, "sawtooth", 0.08, 880); updateUI();
     }
   });
   document.getElementById("btnSound").addEventListener("click", () => {
@@ -306,7 +334,6 @@
     document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
   });
 
-  // Inspector logic
   const inspEl = document.getElementById("inspector");
   document.getElementById("btnCloseInsp").addEventListener("click", () => {
     inspectedKey = null; inspEl.classList.add("hidden");
@@ -317,9 +344,9 @@
     const def = getDef(m.id);
     const upCost = Math.round(def.cost * 0.75 * m.level);
     if (state.cash >= upCost) {
-      state.cash -= upCost;
-      m.level++;
-      m.hp = 100;
+      state.cash -= upCost; m.level++; m.hp = 100;
+      const [gx, gy] = inspectedKey.split(",").map(Number);
+      spawnConfetti(gx + 0.5, gy + 0.5);
       tone(520, 0.12, "triangle", 0.09, 920);
       saveState(); updateUI(); renderInspector();
     }
@@ -339,10 +366,8 @@
     const def = getDef(m.id);
     state.cash += Math.round(def.cost * 0.5 * m.level);
     delete state.machines[inspectedKey];
-    inspectedKey = null;
-    inspEl.classList.add("hidden");
-    tone(300, 0.1, "triangle", 0.07, 180);
-    saveState(); updateUI();
+    inspectedKey = null; inspEl.classList.add("hidden");
+    tone(300, 0.1, "triangle", 0.07, 180); saveState(); updateUI();
   });
 
   function renderInspector() {
@@ -364,54 +389,73 @@
   function updateUI() {
     const now = performance.now() * 0.001;
     while (recentEarnings.length && now - recentEarnings[0].t > 20) recentEarnings.shift();
-    const sum20 = recentEarnings.reduce((s, x) => s + x.amt, 0);
-    const perMin = Math.round(sum20 * 3);
+    const perMin = Math.round(recentEarnings.reduce((s, x) => s + x.amt, 0) * 3);
+    const hype = calcHype();
+
+    // Milestones check
+    const ms = MILESTONES[state.milestoneIdx];
+    const msPill = document.getElementById("milestonePill");
+    if (!ms) {
+      msPill.textContent = "👑 ALL ARCADE TROPHIES UNLOCKED!";
+    } else if (ms.check(state, hype)) {
+      state.cash += ms.reward;
+      state.milestoneIdx++;
+      spawnConfetti(7.5, 5);
+      floaters.push({ gx: 7.5, gy: 4.5, text: `🏆 TROPHY +$${ms.reward}!`, color: "#fde047", life: 1.5 });
+      tone(587, 0.1, "triangle", 0.09); setTimeout(() => tone(880, 0.16, "triangle", 0.1), 80);
+      saveState();
+      updateUI();
+      return;
+    } else {
+      msPill.textContent = `🏆 Next Trophy: ${ms.title} (+$${ms.reward})`;
+    }
 
     document.getElementById("uiCash").textContent = Math.floor(state.cash).toLocaleString();
     document.getElementById("uiRate").textContent = perMin.toLocaleString();
-    document.getElementById("uiHype").textContent = calcHype().toFixed(2);
+    document.getElementById("uiHype").textContent = hype.toFixed(2);
     document.getElementById("uiGuests").textContent = String(guests.length);
 
     const techCost = 350 + state.techs * 250;
     const btnTech = document.getElementById("btnHireTech");
-    btnTech.innerHTML = `🔧 Tech Bot ($${techCost}) [${state.techs}]`;
+    btnTech.textContent = `🔧 Tech ($${techCost}) [${state.techs}]`;
     btnTech.disabled = state.cash < techCost;
+
+    const janCost = 280 + state.janitors * 220;
+    const btnJan = document.getElementById("btnHireJanitor");
+    btnJan.textContent = `🧹 Janitor ($${janCost}) [${state.janitors}]`;
+    btnJan.disabled = state.cash < janCost;
 
     const masCost = 400 + state.mascots * 300;
     const btnMas = document.getElementById("btnHireMascot");
-    btnMas.innerHTML = `📣 Mascot ($${masCost}) [${state.mascots}]`;
+    btnMas.textContent = `📣 Mascot ($${masCost}) [${state.mascots}]`;
     btnMas.disabled = state.cash < masCost;
 
     const expBtn = document.getElementById("btnExpand");
-    if (state.wingLevel >= 2) {
-      expBtn.textContent = "🏢 Max Floor Unlocked ✓";
-      expBtn.disabled = true;
-    } else {
+    if (state.wingLevel >= 2) { expBtn.textContent = "🏢 Max Floor ✓"; expBtn.disabled = true; }
+    else {
       const c = state.wingLevel === 0 ? 900 : 2400;
-      expBtn.textContent = `🏢 Expand Floor ($${c})`;
+      expBtn.textContent = `🏢 Expand ($${c})`;
       expBtn.disabled = state.cash < c;
     }
 
     const rushBtn = document.getElementById("btnTournament");
     if (state.rushTimer > 0) {
-      rushBtn.textContent = `🔥 RUSH ACTIVE (${Math.ceil(state.rushTimer)}s)`;
+      rushBtn.textContent = `🔥 VIP RUSH (${Math.ceil(state.rushTimer)}s)`;
       rushBtn.disabled = true;
     } else {
-      rushBtn.textContent = "🏆 Neon Rush ($150)";
+      rushBtn.textContent = "🏆 VIP Rush ($150)";
       rushBtn.disabled = state.cash < 150;
     }
     if (inspectedKey) renderInspector();
   }
 
-  // ---------- Canvas & Grid Geometry ----------
   const canvas = document.getElementById("arcadeCanvas");
   const ctx = canvas.getContext("2d");
   let tileSize = 52, offX = 0, offY = 0;
   let hoverCell = { gx: -1, gy: -1 };
 
   function resize() {
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
+    canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
     tileSize = Math.max(34, Math.min(66, Math.floor(Math.min((canvas.width - 48) / COLS, (canvas.height - 64) / (ROWS + 1)))));
     offX = Math.floor((canvas.width - COLS * tileSize) / 2);
     offY = Math.floor((canvas.height - (ROWS + 1) * tileSize) / 2);
@@ -420,10 +464,7 @@
   resize();
 
   function screenToGrid(cx, cy) {
-    return {
-      gx: Math.floor((cx - offX) / tileSize),
-      gy: Math.floor((cy - offY) / tileSize),
-    };
+    return { gx: Math.floor((cx - offX) / tileSize), gy: Math.floor((cy - offY) / tileSize) };
   }
 
   canvas.addEventListener("mousemove", (e) => {
@@ -437,38 +478,40 @@
     const { gx, gy } = screenToGrid(e.clientX - r.left, e.clientY - r.top);
     if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return;
     if (!isTileUnlocked(gx, gy)) return;
-    // Entrance doorway tile kept clear so guests can enter!
-    if ((gx === 7 || gx === 8) && gy === getUnlockedBounds().maxY) return;
 
+    // Click floor spill to mop it manually for +$10 bonus!
+    const spIdx = spills.findIndex((s) => Math.floor(s.gx) === gx && Math.floor(s.gy) === gy);
+    if (spIdx >= 0) {
+      spills.splice(spIdx, 1);
+      state.cash += 10;
+      floaters.push({ gx: gx + 0.5, gy: gy + 0.3, text: "✨ Clean +$10", color: "#7dd3fc", life: 0.8 });
+      tone(680, 0.06, "sine", 0.05);
+      updateUI();
+      return;
+    }
+
+    if ((gx === 7 || gx === 8) && gy === getUnlockedBounds().maxY) return;
     const key = `${gx},${gy}`;
     if (state.machines[key]) {
-      // Repair immediately if broken, and open inspector!
       if (state.machines[key].hp <= 0 && state.cash >= 15) {
-        state.cash -= 15;
-        state.machines[key].hp = 100;
+        state.cash -= 15; state.machines[key].hp = 100;
         tone(480, 0.08, "sine", 0.08, 720);
       }
-      inspectedKey = key;
-      renderInspector();
-      updateUI();
+      inspectedKey = key; renderInspector(); updateUI();
       return;
     }
 
     if (selectedTool === "select") return;
     const def = getDef(selectedTool);
-    if (!def) return;
-    if (state.cash >= def.cost) {
+    if (def && state.cash >= def.cost) {
       state.cash -= def.cost;
       state.machines[key] = { id: def.id, level: 1, hp: 100 };
       inspectedKey = key;
       tone(420, 0.09, "triangle", 0.08, 660);
-      saveState();
-      updateUI();
-      renderInspector();
+      saveState(); updateUI(); renderInspector();
     }
   });
 
-  // ---------- Crowd & Tech Simulation ----------
   let spawnAcc = 0;
   const SHIRT_COLORS = ["#38bdf8", "#f472b6", "#fb923c", "#4ade80", "#c084fc", "#facc15"];
 
@@ -482,37 +525,34 @@
 
   function updateSim(dt) {
     if (state.rushTimer > 0) state.rushTimer = Math.max(0, state.rushTimer - dt);
-
     const hype = calcHype();
     const playableKeys = getPlayableMachineKeys();
-    const maxGuests = Math.min(48, Math.floor(playableKeys.length * 2.4 + hype * 3) * (state.rushTimer > 0 ? 2 : 1));
-    const spawnRate = (0.45 + hype * 0.42 + state.mascots * 0.35) * (state.rushTimer > 0 ? 2.4 : 1.0);
+    const maxGuests = Math.min(52, Math.floor(playableKeys.length * 2.5 + hype * 3) * (state.rushTimer > 0 ? 2 : 1));
+    const spawnRate = (0.5 + hype * 0.44 + state.mascots * 0.35) * (state.rushTimer > 0 ? 2.5 : 1.0);
 
     spawnAcc += dt * spawnRate;
     if (spawnAcc >= 1 && guests.length < maxGuests && playableKeys.length > 0) {
       spawnAcc = 0;
       const doorY = getUnlockedBounds().maxY + 0.8;
+      const isVip = Math.random() < (state.rushTimer > 0 ? 0.28 : 0.10);
       guests.push({
         gx: 7.5 + (Math.random() - 0.5) * 0.8,
         gy: doorY,
         state: "seeking",
         targetKey: null,
         timer: 0,
-        playsLeft: 1 + Math.floor(Math.random() * 3),
-        color: SHIRT_COLORS[(Math.random() * SHIRT_COLORS.length) | 0],
-        mood: "🕹️",
+        vip: isVip,
+        speedBoost: 1,
+        playsLeft: (isVip ? 3 : 1) + Math.floor(Math.random() * 3),
+        color: isVip ? "#fde047" : SHIRT_COLORS[(Math.random() * SHIRT_COLORS.length) | 0],
       });
     }
 
-    // Update Guests
     for (let i = guests.length - 1; i >= 0; i--) {
       const g = guests[i];
       if (g.state === "seeking") {
         const keys = getPlayableMachineKeys();
-        if (!keys.length || g.playsLeft <= 0) {
-          g.state = "leaving";
-          continue;
-        }
+        if (!keys.length || g.playsLeft <= 0) { g.state = "leaving"; continue; }
         g.targetKey = keys[(Math.random() * keys.length) | 0];
         g.state = "walking";
       } else if (g.state === "walking") {
@@ -524,11 +564,9 @@
         const d = Math.hypot(dx, dy);
         if (d < 0.14) {
           g.state = "playing";
-          const def = getDef(m.id);
-          g.timer = def.playDur || 3.2;
-          g.mood = def.icon;
+          g.timer = getDef(m.id).playDur || 3.2;
         } else {
-          const sp = 2.8 * dt;
+          const sp = 2.9 * g.speedBoost * dt;
           g.gx += (dx / d) * Math.min(d, sp);
           g.gy += (dy / d) * Math.min(d, sp);
         }
@@ -537,39 +575,53 @@
         if (!m || m.hp <= 0) { g.state = "seeking"; continue; }
         g.timer -= dt;
         if (g.timer <= 0) {
-          const pay = getMachinePayout(m);
+          const def = getDef(m.id);
+          let pay = getMachinePayout(m) * (g.vip ? 2.5 : 1);
+          let isJackpot = false;
+          if (def.jackpot && Math.random() < 0.22) {
+            pay *= 3; isJackpot = true;
+            spawnConfetti(g.gx, g.gy);
+          }
+          pay = Math.round(pay);
           state.cash += pay;
           recentEarnings.push({ t: performance.now() * 0.001, amt: pay });
-          m.hp = Math.max(0, m.hp - (4.5 / (1 + (m.level - 1) * 0.25)));
-          if (m.id === "pizza") g.playsLeft += 1;
-          else g.playsLeft -= 1;
-          floaters.push({ gx: g.gx, gy: g.gy - 0.5, text: `+$${pay}`, color: "#4ade80", life: 1.0 });
-          if (Math.random() < 0.35) tone(660 + Math.random() * 240, 0.06, "sine", 0.035);
+          m.hp = Math.max(0, m.hp - 4.2 / (1 + (m.level - 1) * 0.25));
+
+          if (m.id === "pizza" || m.id === "boba") {
+            g.playsLeft += 1;
+            if (m.id === "boba") g.speedBoost = 1.45;
+            if (spills.length < 6 && Math.random() < 0.16 && !state.machines[`${Math.floor(g.gx)},${Math.floor(g.gy)}`]) {
+              spills.push({ gx: Math.floor(g.gx) + 0.5, gy: Math.floor(g.gy) + 0.5 });
+            }
+          } else {
+            g.playsLeft -= 1;
+          }
+
+          floaters.push({
+            gx: g.gx, gy: g.gy - 0.5,
+            text: isJackpot ? `🎰 JACKPOT +$${pay}!` : (g.vip ? `👑 +$${pay}` : `+$${pay}`),
+            color: isJackpot || g.vip ? "#fde047" : "#4ade80",
+            life: 1.05
+          });
+          if (Math.random() < 0.35) tone(isJackpot ? 880 : 660 + Math.random() * 220, 0.07, "sine", 0.04);
           g.state = g.playsLeft > 0 ? "seeking" : "leaving";
-          g.mood = "🤩";
           updateUI();
         }
       } else if (g.state === "leaving") {
         const exitX = 7.5, exitY = getUnlockedBounds().maxY + 1.1;
         const dx = exitX - g.gx, dy = exitY - g.gy;
         const d = Math.hypot(dx, dy);
-        if (d < 0.2) {
-          guests.splice(i, 1);
-          updateUI();
-        } else {
-          g.gx += (dx / d) * 3.0 * dt;
-          g.gy += (dy / d) * 3.0 * dt;
-        }
+        if (d < 0.2) { guests.splice(i, 1); updateUI(); }
+        else { g.gx += (dx / d) * 3.1 * dt; g.gy += (dy / d) * 3.1 * dt; }
       }
     }
 
-    // Tech Bots auto-repair damaged machines!
+    // Tech Bots
     for (const bot of techBots) {
-      let worstKey = null, worstHp = 85;
+      let worstKey = null, worstHp = 88;
       for (const [k, m] of Object.entries(state.machines)) {
         const def = getDef(m.id);
-        if (!def || def.isDecor) continue;
-        if (m.hp < worstHp) { worstHp = m.hp; worstKey = k; }
+        if (def && !def.isDecor && m.hp < worstHp) { worstHp = m.hp; worstKey = k; }
       }
       if (worstKey) {
         const [tx, ty] = worstKey.split(",").map(Number);
@@ -577,22 +629,35 @@
         const d = Math.hypot(dx, dy);
         if (d < 0.2) {
           state.machines[worstKey].hp = 100;
-          floaters.push({ gx: bot.gx, gy: bot.gy - 0.4, text: "🔧 Fixed!", color: "#38bdf8", life: 0.9 });
-        } else {
-          bot.gx += (dx / d) * 3.2 * dt;
-          bot.gy += (dy / d) * 3.2 * dt;
-        }
+          floaters.push({ gx: bot.gx, gy: bot.gy - 0.4, text: "🔧 Fixed!", color: "#38bdf8", life: 0.85 });
+        } else { bot.gx += (dx / d) * 3.3 * dt; bot.gy += (dy / d) * 3.3 * dt; }
       }
     }
 
+    // Janitor Bots mop floor spills!
+    for (const jan of janitorBots) {
+      if (spills.length > 0) {
+        const sp = spills[0];
+        const dx = sp.gx - jan.gx, dy = sp.gy - jan.gy;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.2) {
+          spills.shift();
+          floaters.push({ gx: jan.gx, gy: jan.gy - 0.4, text: "✨ Mopped!", color: "#34d399", life: 0.8 });
+        } else { jan.gx += (dx / d) * 3.5 * dt; jan.gy += (dy / d) * 3.5 * dt; }
+      }
+    }
+
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const c = confetti[i];
+      c.life -= dt; c.gx += c.vx * dt; c.gy += c.vy * dt; c.vy += 4 * dt;
+      if (c.life <= 0) confetti.splice(i, 1);
+    }
     for (let i = floaters.length - 1; i >= 0; i--) {
-      floaters[i].life -= dt;
-      floaters[i].gy -= 0.7 * dt;
+      floaters[i].life -= dt; floaters[i].gy -= 0.7 * dt;
       if (floaters[i].life <= 0) floaters.splice(i, 1);
     }
   }
 
-  // ---------- Render Arcade Hall ----------
   function draw(now) {
     const t = now * 0.001;
     ctx.fillStyle = "#06040e";
@@ -600,137 +665,112 @@
 
     const bounds = getUnlockedBounds();
 
-    // Floor Grid
     for (let gy = 0; gy < ROWS; gy++) {
       for (let gx = 0; gx < COLS; gx++) {
-        const px = offX + gx * tileSize;
-        const py = offY + gy * tileSize;
-        const unlocked = isTileUnlocked(gx, gy);
-
-        if (!unlocked) {
-          ctx.fillStyle = "#0c0a18";
+        const px = offX + gx * tileSize, py = offY + gy * tileSize;
+        if (!isTileUnlocked(gx, gy)) {
+          ctx.fillStyle = "#0b0917";
           ctx.fillRect(px + 1, py + 1, tileSize - 2, tileSize - 2);
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
-          ctx.strokeRect(px + 1, py + 1, tileSize - 2, tileSize - 2);
           continue;
         }
-
         const isDoor = (gx === 7 || gx === 8) && gy === bounds.maxY;
         const checker = (gx + gy) % 2 === 0;
-        ctx.fillStyle = isDoor ? "#1e1b4b" : (checker ? "#15112c" : "#120e26");
+        ctx.fillStyle = isDoor ? "#1e1b4b" : (checker ? "#161130" : "#120e26");
         ctx.fillRect(px, py, tileSize, tileSize);
-
-        // Neon carpet accent dots
-        ctx.strokeStyle = state.rushTimer > 0 ? "rgba(244, 114, 182, 0.26)" : "rgba(99, 102, 241, 0.16)";
+        ctx.strokeStyle = state.rushTimer > 0 ? "rgba(244, 114, 182, 0.28)" : "rgba(99, 102, 241, 0.16)";
         ctx.lineWidth = 1;
         ctx.strokeRect(px + 0.5, py + 0.5, tileSize - 1, tileSize - 1);
-
-        if (isDoor) {
-          ctx.fillStyle = "rgba(34, 211, 238, 0.22)";
-          ctx.fillRect(px + 4, py + tileSize - 8, tileSize - 8, 6);
-        }
       }
     }
 
-    // Glowing Neon Wall Border around unlocked floor
     ctx.strokeStyle = state.rushTimer > 0 ? "#f472b6" : "#8b5cf6";
     ctx.lineWidth = 3;
     ctx.strokeRect(
-      offX + bounds.minX * tileSize,
-      offY + bounds.minY * tileSize,
-      (bounds.maxX - bounds.minX + 1) * tileSize,
-      (bounds.maxY - bounds.minY + 1) * tileSize
+      offX + bounds.minX * tileSize, offY + bounds.minY * tileSize,
+      (bounds.maxX - bounds.minX + 1) * tileSize, (bounds.maxY - bounds.minY + 1) * tileSize
     );
 
-    // Sidewalk strip below entrance
     const swY = offY + (bounds.maxY + 1) * tileSize;
     ctx.fillStyle = "#181826";
     ctx.fillRect(offX + bounds.minX * tileSize, swY, (bounds.maxX - bounds.minX + 1) * tileSize, tileSize * 0.85);
-    ctx.fillStyle = "#7dd3fc";
-    ctx.font = "bold 11px system-ui";
-    ctx.textAlign = "center";
-    ctx.fillText("▲ ENTRANCE ▲", offX + 8 * tileSize, swY + tileSize * 0.52);
+    ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("▲ NEON ENTRANCE ▲", offX + 8 * tileSize, swY + tileSize * 0.52);
 
-    // Placed Cabinets & Attractions
+    // Soda Spills
+    ctx.textBaseline = "middle";
+    for (const sp of spills) {
+      ctx.fillStyle = "rgba(52, 211, 153, 0.38)";
+      ctx.beginPath(); ctx.arc(offX + sp.gx * tileSize, offY + sp.gy * tileSize, 10, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Machines
     for (const [key, m] of Object.entries(state.machines)) {
       const [gx, gy] = key.split(",").map(Number);
       const def = getDef(m.id);
       if (!def) continue;
-      const px = offX + gx * tileSize;
-      const py = offY + gy * tileSize;
+      const px = offX + gx * tileSize, py = offY + gy * tileSize;
 
-      // Cabinet base glow
-      ctx.fillStyle = m.hp <= 0 ? "rgba(239, 68, 68, 0.25)" : `${def.color}26`;
-      ctx.beginPath();
-      ctx.roundRect(px + 4, py + 4, tileSize - 8, tileSize - 8, 9);
-      ctx.fill();
+      // Animated disco pulse for dance stage
+      const pulse = m.id === "dance" ? 0.25 + 0.15 * Math.sin(t * 8 + gx) : 0.16;
+      ctx.fillStyle = m.hp <= 0 ? "rgba(239, 68, 68, 0.28)" : `${def.color}${Math.round(pulse * 255).toString(16).padStart(2, "0")}`;
+      ctx.beginPath(); ctx.roundRect(px + 4, py + 4, tileSize - 8, tileSize - 8, 9); ctx.fill();
 
       ctx.strokeStyle = inspectedKey === key ? "#ffffff" : (m.hp <= 0 ? "#ef4444" : def.color);
       ctx.lineWidth = inspectedKey === key ? 2.5 : 1.8;
       ctx.stroke();
 
-      // Icon
       ctx.font = `${Math.floor(tileSize * 0.46)}px system-ui`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(def.icon, px + tileSize / 2, py + tileSize * 0.46);
+      ctx.fillText(def.icon, px + tileSize / 2, py + tileSize * 0.45);
 
-      // Level stars / broken warning
       ctx.font = "bold 10px system-ui";
-      if (m.hp <= 0) {
-        ctx.fillStyle = "#fca5a5";
-        ctx.fillText("⚡FIX!", px + tileSize / 2, py + tileSize - 9);
-      } else {
-        ctx.fillStyle = "#fde047";
-        ctx.fillText(`Lv.${m.level}`, px + tileSize / 2, py + tileSize - 9);
+      ctx.fillStyle = m.hp <= 0 ? "#fca5a5" : "#fde047";
+      ctx.fillText(m.hp <= 0 ? "⚡FIX!" : `Lv.${m.level}`, px + tileSize / 2, py + tileSize - 9);
+    }
+
+    if (hoverCell.gx >= 0 && hoverCell.gx < COLS && hoverCell.gy >= 0 && hoverCell.gy < ROWS && isTileUnlocked(hoverCell.gx, hoverCell.gy)) {
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.78)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(offX + hoverCell.gx * tileSize + 2, offY + hoverCell.gy * tileSize + 2, tileSize - 4, tileSize - 4);
+    }
+
+    // Guests & VIPs
+    for (const g of guests) {
+      const x = offX + g.gx * tileSize, y = offY + g.gy * tileSize;
+      const bob = g.state === "playing" ? Math.sin(t * 14 + x) * 2 : 0;
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath(); ctx.ellipse(x, y + 7, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = g.color;
+      ctx.beginPath(); ctx.arc(x, y + bob, g.vip ? 8.5 : 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath(); ctx.arc(x, y - 5 + bob, 5, 0, Math.PI * 2); ctx.fill();
+      if (g.vip) {
+        ctx.font = "11px system-ui";
+        ctx.fillText("👑", x, y - 13 + bob);
       }
     }
 
-    // Hover Preview
-    if (
-      hoverCell.gx >= 0 && hoverCell.gx < COLS &&
-      hoverCell.gy >= 0 && hoverCell.gy < ROWS &&
-      isTileUnlocked(hoverCell.gx, hoverCell.gy)
-    ) {
-      const px = offX + hoverCell.gx * tileSize;
-      const py = offY + hoverCell.gy * tileSize;
-      ctx.strokeStyle = "rgba(34, 211, 238, 0.75)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(px + 2, py + 2, tileSize - 4, tileSize - 4);
-    }
-
-    // Guests
-    for (const g of guests) {
-      const x = offX + g.gx * tileSize;
-      const y = offY + g.gy * tileSize;
-      const bob = g.state === "playing" ? Math.sin(t * 14 + x) * 2 : 0;
-
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
-      ctx.beginPath(); ctx.ellipse(x, y + 7, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = g.color;
-      ctx.beginPath(); ctx.arc(x, y + bob, 7.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fde68a";
-      ctx.beginPath(); ctx.arc(x, y - 5 + bob, 5, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Tech Bots
+    // Tech & Janitor Bots
     for (const b of techBots) {
-      const x = offX + b.gx * tileSize;
-      const y = offY + b.gy * tileSize;
+      const x = offX + b.gx * tileSize, y = offY + b.gy * tileSize;
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath(); ctx.roundRect(x - 8, y - 8, 16, 16, 5); ctx.fill();
-      ctx.font = "11px system-ui";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("🔧", x, y);
+      ctx.font = "11px system-ui"; ctx.fillText("🔧", x, y);
+    }
+    for (const j of janitorBots) {
+      const x = offX + j.gx * tileSize, y = offY + j.gy * tileSize;
+      ctx.fillStyle = "#34d399";
+      ctx.beginPath(); ctx.roundRect(x - 8, y - 8, 16, 16, 5); ctx.fill();
+      ctx.font = "11px system-ui"; ctx.fillText("🧹", x, y);
     }
 
-    // Floating +$ labels
+    // Confetti & Floaters
+    for (const c of confetti) {
+      ctx.fillStyle = c.col;
+      ctx.fillRect(offX + c.gx * tileSize, offY + c.gy * tileSize, 4, 4);
+    }
     ctx.font = "900 13px system-ui";
-    ctx.textAlign = "center";
     for (const f of floaters) {
-      const x = offX + f.gx * tileSize;
-      const y = offY + f.gy * tileSize;
+      const x = offX + f.gx * tileSize, y = offY + f.gy * tileSize;
       ctx.globalAlpha = Math.max(0, f.life);
       ctx.fillStyle = "#000"; ctx.fillText(f.text, x + 1, y + 1);
       ctx.fillStyle = f.color; ctx.fillText(f.text, x, y);

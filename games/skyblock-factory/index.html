@@ -3,156 +3,214 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SKYBLOCK FACTORY — Floating Island Conveyor Automation Tycoon</title>
+<title>SKYBLOCK FACTORY — Easy Floating Island Tycoon</title>
 <style>
-  :root {
-    --bg: #07111e;
-    --panel: rgba(11, 20, 35, 0.94);
-    --border: rgba(56, 189, 248, 0.24);
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --gold: #facc15;
-    --green: #4ade80;
-  }
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: var(--bg); color: var(--text);
+    overflow: hidden; background: #e0f2fe; color: #0f172a;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     display: flex; flex-direction: column;
   }
+
+  /* Clean, Bright, Plain Header */
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 8px 15px; background: var(--panel);
-    border-bottom: 1px solid var(--border); flex-wrap: wrap; z-index: 10;
+    gap: 10px; padding: 8px 14px;
+    background: #ffffff; border-bottom: 3px solid #38bdf8;
+    flex-wrap: wrap; z-index: 10;
   }
-  .stats-left, .upgrades-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .chip {
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 12px; border-radius: 11px;
-    background: rgba(6, 12, 22, 0.8); border: 1px solid var(--border);
-    font-size: 13px; font-weight: 800;
+    padding: 6px 12px; border-radius: 10px;
+    background: #f8fafc; border: 2px solid #e2e8f0;
+    font-size: 13.5px; font-weight: 800; color: #0f172a;
   }
-  .chip-cash { color: var(--gold); border-color: rgba(250, 204, 21, 0.45); font-size: 15px; }
-  .chip-rate { color: var(--green); }
+  .pill-cash { background: #fef9c3; border-color: #facc15; color: #854d0e; font-size: 15.5px; }
+  .pill-rate { background: #dcfce7; border-color: #4ade80; color: #166534; }
 
-  .up-btn {
-    padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
-    background: rgba(56, 189, 248, 0.14); color: var(--text);
-    font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
-    transition: all 0.14s;
+  .btn {
+    padding: 7px 12px; border-radius: 10px;
+    border: 2px solid #cbd5e1; background: #ffffff;
+    color: #0f172a; font-family: inherit; font-size: 12px; font-weight: 800;
+    cursor: pointer; transition: all 0.12s;
   }
-  .up-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(250, 204, 21, 0.18); transform: translateY(-1px); }
-  .up-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn:hover:not(:disabled) { border-color: #0284c7; background: #f0f9ff; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-auto { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+  .btn-auto:hover:not(:disabled) { background: #0369a1; color: #ffffff; }
+  .btn-shop { background: #7c3aed; border-color: #6d28d9; color: #ffffff; }
+  .btn-shop:hover:not(:disabled) { background: #6d28d9; color: #ffffff; }
 
   .canvas-wrap { position: relative; flex: 1; overflow: hidden; }
-  #factoryCanvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
+  #skyCanvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
 
-  .hint-pill {
-    position: absolute; top: 10px; left: 12px;
-    padding: 6px 12px; border-radius: 999px;
-    background: rgba(7, 14, 26, 0.84); border: 1px solid var(--border);
-    font-size: 11.5px; font-weight: 700; color: #cbd5e1; pointer-events: none;
+  .guide-pill {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    padding: 6px 16px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95); border: 2px solid #7dd3fc;
+    font-size: 12.5px; font-weight: 800; color: #0369a1;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1); pointer-events: none; white-space: nowrap;
   }
 
+  /* Simple Plain Bottom Dock */
   .dock {
     display: flex; align-items: center; gap: 8px;
-    padding: 8px 14px; background: var(--panel);
-    border-top: 1px solid var(--border); overflow-x: auto; z-index: 10;
+    padding: 8px 14px; background: #ffffff;
+    border-top: 3px solid #38bdf8; overflow-x: auto; z-index: 10;
   }
-  .tool-btn {
+  .tool-card {
     display: flex; align-items: center; gap: 8px;
-    padding: 7px 12px; border-radius: 12px;
-    border: 2px solid rgba(255, 255, 255, 0.08);
-    background: rgba(7, 14, 26, 0.88); color: var(--text);
-    cursor: pointer; flex-shrink: 0; transition: all 0.12s; text-align: left;
+    padding: 7px 12px; border-radius: 11px;
+    border: 2px solid #e2e8f0; background: #f8fafc;
+    color: #0f172a; cursor: pointer; flex-shrink: 0;
+    transition: all 0.1s; text-align: left;
   }
-  .tool-btn:hover { border-color: rgba(56, 189, 248, 0.5); transform: translateY(-2px); }
-  .tool-btn.active {
-    border-color: var(--accent);
-    background: rgba(56, 189, 248, 0.18);
-    transform: translateY(-3px);
-    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+  .tool-card:hover { border-color: #38bdf8; }
+  .tool-card.active {
+    border-color: #0284c7; background: #e0f2fe;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
   }
-  .t-ico { font-size: 21px; }
-  .t-name { font-size: 12px; font-weight: 800; }
-  .t-cost { font-size: 11px; color: var(--gold); font-weight: 800; }
+  .t-ico { font-size: 22px; }
+  .t-title { font-size: 12px; font-weight: 800; }
+  .t-sub { font-size: 11px; color: #0369a1; font-weight: 800; }
+
+  /* Upgrades & Totems Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(15, 23, 42, 0.5);
+    display: grid; place-items: center; padding: 16px;
+  }
+  .hidden { display: none !important; }
+  .modal {
+    width: min(680px, 100%); max-height: 85vh; overflow-y: auto;
+    background: #ffffff; border: 3px solid #38bdf8; border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+  }
+  .modal-head {
+    position: sticky; top: 0; background: #f0f9ff;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 2px solid #bae6fd;
+  }
+  .modal-head h2 { margin: 0; font-size: 18px; color: #0369a1; }
+  .sec { padding: 14px 18px; }
+  .sec h3 { margin: 0 0 10px; font-size: 13.5px; color: #475569; text-transform: uppercase; }
+  .u-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .u-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 12px;
+    background: #f8fafc; border: 2px solid #e2e8f0;
+  }
+  .buy-btn {
+    padding: 7px 12px; border-radius: 9px; border: none;
+    background: #0284c7; color: #fff; font-weight: 800; font-size: 12px; cursor: pointer;
+  }
+  .buy-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
 </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="stats-left">
-      <div class="chip chip-cash">🪙 $<span id="uiCash">220</span></div>
-      <div class="chip chip-rate">⚡ $<span id="uiSec">0</span>/sec</div>
-      <div class="chip">🏝️ <span id="uiIslands">1</span>/9 Islands</div>
+    <div class="row">
+      <div class="pill pill-cash">🪙 $<span id="uiCash">300</span></div>
+      <div class="pill pill-rate">⚡ $<span id="uiRate">0</span>/sec</div>
+      <div class="pill">🏝️ <span id="uiIslands">1</span>/9 Islands</div>
+      <div class="pill">★ Prestige: <span id="uiPrestige">1.0×</span></div>
     </div>
 
-    <div class="upgrades-right">
-      <button class="up-btn" id="btnRotate" type="button" title="Rotate output direction [R]">↻ Dir: <span id="uiDir">→ East</span> [R]</button>
-      <button class="up-btn" id="btnUpSpeed" type="button">⚡ Overclock Lv.1 ($180)</button>
-      <button class="up-btn" id="btnUpValue" type="button">💎 Market Value Lv.1 ($240)</button>
-      <button class="up-btn" id="btnClearItems" type="button" title="Clear jammed items on belts">🧹 Clear Belts</button>
-      <button class="up-btn" id="btnSound" type="button">🔊</button>
+    <div class="row">
+      <button class="btn btn-auto" id="btnAutoWire" type="button" title="Automatically builds belts from all your Miners to the Portal!">✨ Auto-Connect Belts</button>
+      <button class="btn btn-shop" id="btnOpenUpgrades" type="button">🚀 Drones, Totems &amp; Upgrades</button>
+      <button class="btn" id="btnCenterCam" type="button">🎯 Center View</button>
+      <button class="btn" id="btnReset" type="button">↺ Reset</button>
+      <button class="btn" id="btnSound" type="button">🔊</button>
     </div>
   </header>
 
   <div class="canvas-wrap">
-    <canvas id="factoryCanvas"></canvas>
-    <div class="hint-pill">Left-Click / Drag: Build • Right-Click: Demolish (100% Refund!) • [R]: Rotate Machine • WASD / Middle-Drag: Pan</div>
+    <canvas id="skyCanvas"></canvas>
+    <div class="guide-pill">
+      Click any Ore Rock to mine cash! Place Miners on Ores &amp; drag Belts to the 🌀 Portal (Belts auto-aim as you drag — NO rotation keys needed!)
+    </div>
   </div>
 
   <div class="dock" id="dock"></div>
 
+  <div class="modal-bg hidden" id="upModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🚀 Skyblock Upgrades, Drones &amp; Totems</h2>
+        <button class="btn" id="btnCloseUp" type="button">✕ Close</button>
+      </div>
+      <div class="sec">
+        <h3>⚡ Factory Upgrades &amp; Helper Drones</h3>
+        <div class="u-grid" id="upGrid"></div>
+      </div>
+      <div class="sec" style="border-top:2px solid #e2e8f0">
+        <h3>🗿 Island Totems &amp; Sky Rebirth</h3>
+        <div class="u-grid" id="totemGrid"></div>
+      </div>
+    </div>
+  </div>
+
 <script>
 (function () {
-  const SAVE_KEY = "skyblock_factory_v1";
-  const CHUNK = 6; // 6x6 tiles per sky island
-  const ISLAND_GRID = 3; // 3x3 islands = 18x18 world
+  const SAVE_KEY = "skyblock_factory_easy_v3";
+  const CHUNK = 6;
+  const ISLAND_GRID = 3;
   const GRID_W = CHUNK * ISLAND_GRID; // 18
   const GRID_H = CHUNK * ISLAND_GRID; // 18
 
-  // Directions: 0=East(+x), 1=South(+y), 2=West(-x), 3=North(-y)
   const DIRS = [
-    { dx: 1, dy: 0, arrow: "→", label: "→ East" },
-    { dx: 0, dy: 1, arrow: "↓", label: "↓ South" },
-    { dx: -1, dy: 0, arrow: "←", label: "← West" },
-    { dx: 0, dy: -1, arrow: "↑", label: "↑ North" },
+    { dx: 1, dy: 0, arrow: "→" },
+    { dx: 0, dy: 1, arrow: "↓" },
+    { dx: -1, dy: 0, arrow: "←" },
+    { dx: 0, dy: -1, arrow: "↑" },
   ];
 
+  // 9 Sky Islands with 9 distinct Ore Tiers!
   const ORES = {
-    iron: { name: "Iron", col: "#cbd5e1", accent: "#64748b", val: 8 },
-    copper: { name: "Copper", col: "#fb923c", accent: "#c2410c", val: 13 },
-    gold: { name: "Gold", col: "#facc15", accent: "#a16207", val: 28 },
-    emerald: { name: "Emerald", col: "#4ade80", accent: "#15803d", val: 55 },
-    amethyst: { name: "Amethyst", col: "#c084fc", accent: "#7e22ce", val: 95 },
-    mythril: { name: "Mythril", col: "#38bdf8", accent: "#0369a1", val: 165 },
+    coal: { name: "Coal", col: "#475569", rim: "#1e293b", val: 10 },
+    iron: { name: "Iron", col: "#e2e8f0", rim: "#64748b", val: 16 },
+    copper: { name: "Copper", col: "#fb923c", rim: "#c2410c", val: 25 },
+    gold: { name: "Gold", col: "#facc15", rim: "#a16207", val: 48 },
+    emerald: { name: "Emerald", col: "#4ade80", rim: "#15803d", val: 95 },
+    ruby: { name: "Ruby", col: "#fb7185", rim: "#be123c", val: 175 },
+    diamond: { name: "Diamond", col: "#38bdf8", rim: "#0369a1", val: 320 },
+    amethyst: { name: "Amethyst", col: "#c084fc", rim: "#7e22ce", val: 580 },
+    starcore: { name: "Starcore", col: "#fde047", rim: "#9333ea", val: 1200 },
   };
 
-  // 3x3 Sky Islands definitions (center [1,1] unlocked free!)
   const ISLAND_DEFS = {
-    "1,1": { cost: 0, theme: "#2b5329", ores: [[6, 7, "iron"], [6, 8, "iron"], [11, 7, "copper"], [11, 10, "copper"]] },
-    "2,1": { cost: 450, theme: "#284b36", ores: [[14, 7, "gold"], [15, 8, "gold"], [14, 10, "copper"]] },
-    "0,1": { cost: 500, theme: "#2d4a2b", ores: [[2, 7, "gold"], [3, 9, "iron"], [2, 10, "gold"]] },
-    "1,0": { cost: 950, theme: "#22464b", ores: [[7, 2, "emerald"], [10, 2, "emerald"], [8, 3, "gold"]] },
-    "1,2": { cost: 1100, theme: "#2a4454", ores: [[7, 15, "emerald"], [10, 14, "emerald"], [9, 15, "gold"]] },
-    "2,0": { cost: 2400, theme: "#34284e", ores: [[14, 2, "amethyst"], [15, 3, "amethyst"], [16, 2, "emerald"]] },
-    "0,0": { cost: 2600, theme: "#382952", ores: [[2, 2, "amethyst"], [3, 3, "amethyst"], [1, 4, "gold"]] },
-    "2,2": { cost: 5200, theme: "#1d3557", ores: [[14, 14, "mythril"], [15, 15, "mythril"], [16, 14, "amethyst"]] },
-    "0,2": { cost: 6000, theme: "#1e3a5f", ores: [[2, 14, "mythril"], [3, 15, "mythril"], [1, 15, "amethyst"]] },
+    "1,1": { name: "Starter Island", cost: 0, grass: "#74c669", ores: [[6, 7, "coal"], [6, 10, "iron"], [11, 7, "iron"], [11, 10, "copper"]] },
+    "2,1": { name: "Copper Ridge", cost: 250, grass: "#68b85e", ores: [[14, 7, "copper"], [16, 8, "gold"], [14, 10, "gold"]] },
+    "0,1": { name: "Gold Mesa", cost: 450, grass: "#84cc56", ores: [[2, 7, "gold"], [1, 9, "gold"], [3, 10, "copper"]] },
+    "1,0": { name: "Emerald Grove", cost: 900, grass: "#4ade80", ores: [[7, 2, "emerald"], [10, 2, "emerald"], [8, 3, "gold"]] },
+    "1,2": { name: "Ruby Crater", cost: 1800, grass: "#fca5a5", ores: [[7, 15, "ruby"], [10, 15, "ruby"], [9, 14, "emerald"]] },
+    "2,0": { name: "Diamond Glacier", cost: 3800, grass: "#7dd3fc", ores: [[14, 2, "diamond"], [16, 3, "diamond"], [15, 4, "ruby"]] },
+    "0,0": { name: "Amethyst Sanctuary", cost: 8000, grass: "#d8b4fe", ores: [[2, 2, "amethyst"], [4, 2, "amethyst"], [2, 4, "diamond"]] },
+    "2,2": { name: "Prismarine Reef", cost: 16000, grass: "#5eead4", ores: [[14, 14, "amethyst"], [16, 15, "starcore"], [14, 16, "diamond"]] },
+    "0,2": { name: "Celestial Starcore", cost: 35000, grass: "#fde68a", ores: [[2, 14, "starcore"], [4, 15, "starcore"], [2, 16, "starcore"]] },
   };
 
+  // Plain, Crystal-Clear Machine Tools (Upgraders sit right ON the belt line and auto-forward items!)
   const TOOLS = [
-    { id: "belt", name: "Conveyor Belt", icon: "➡️", cost: 10, desc: "Moves items in arrow direction" },
-    { id: "miner", name: "Auto-Miner", icon: "⛏️", cost: 45, desc: "Place on Ore Veins to mine!" },
-    { id: "smelter", name: "Smelter (×2.5)", icon: "🔥", cost: 140, desc: "Refines raw ore into 2.5× value Ingots!" },
-    { id: "upgrader", name: "Laser Polisher (×2.2)", icon: "⚡", cost: 340, desc: "Boosts item value ×2.2 once!" },
-    { id: "splitter", name: "Splitter", icon: "🔀", cost: 90, desc: "Alternates items Forward & Right" },
-    { id: "hub", name: "Mini Sell Portal", icon: "🌀", cost: 550, desc: "Sells items fed into it from any side!" },
-    { id: "erase", name: "Demolish (Refund)", icon: "🗑️", cost: 0, desc: "Remove building for 100% cash refund" },
+    { id: "belt", name: "Conveyor Belt", icon: "➡️", cost: 5, sub: "$5 • Drag to draw!" },
+    { id: "miner", name: "Auto-Miner", icon: "⛏️", cost: 30, sub: "$30 • Place on Ore" },
+    { id: "furnace", name: "Furnace (×2 Value)", icon: "🔥", cost: 90, mult: 2.0, sub: "$90 • Doubles ore value!" },
+    { id: "washer", name: "Crystal Washer (×2)", icon: "💧", cost: 240, mult: 2.0, sub: "$240 • Stacks ×2 value!" },
+    { id: "cutter", name: "Laser Cutter (×3)", icon: "💎", cost: 700, mult: 3.0, sub: "$700 • Triples item value!" },
+    { id: "forge", name: "Star Forge (×4)", icon: "🌟", cost: 2200, mult: 4.0, sub: "$2,200 • ×4 Mythic value!" },
+    { id: "portal", name: "Sell Portal", icon: "🌀", cost: 400, sub: "$400 • Sells items anywhere!" },
+    { id: "remove", name: "Remove (Refund)", icon: "🧹", cost: 0, sub: "100% Cash Refund" },
   ];
 
-  // Audio
+  const oreMap = {};
+  for (const isl of Object.values(ISLAND_DEFS)) {
+    for (const [ox, oy, kind] of isl.ores) oreMap[`${ox},${oy}`] = kind;
+  }
+
   let actx = null, soundOn = true;
   function ensureAudio() {
     if (!actx) {
@@ -171,60 +229,75 @@
     o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.01);
   }
 
-  // World Ore Map
-  const oreMap = {};
-  for (const isl of Object.values(ISLAND_DEFS)) {
-    for (const [ox, oy, kind] of isl.ores) oreMap[`${ox},${oy}`] = kind;
+  // Smart default direction pointing toward the closest Sell Portal!
+  function dirTowardPortal(gx, gy, buildings) {
+    let bestKey = "9,8", bestD = 999;
+    for (const [k, b] of Object.entries(buildings)) {
+      if (b.type === "core" || b.type === "portal") {
+        const [px, py] = k.split(",").map(Number);
+        const d = Math.abs(px - gx) + Math.abs(py - gy);
+        if (d < bestD) { bestD = d; bestKey = k; }
+      }
+    }
+    const [px, py] = bestKey.split(",").map(Number);
+    const dx = px - gx, dy = py - gy;
+    if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 0 : 2;
+    return dy >= 0 ? 1 : 3;
   }
 
-  function createFreshState() {
-    // Starter mini-line on center island: Iron Miner (6,7) -> Belts (7,7),(8,7) -> Core Sell Hub (9,8)
-    const buildings = {
-      "9,8": { type: "core", dir: 0 },
-      "6,7": { type: "miner", dir: 0, timer: 0 },
-      "7,7": { type: "belt", dir: 0 },
-      "8,7": { type: "belt", dir: 0 },
-      "9,7": { type: "belt", dir: 1 },
-    };
+  function createFreshState(prestigeMult = 1.0) {
+    // Starter island comes with 2 working assembly lines right out of the box so it's 100% obvious how it works!
     return {
-      cash: 180,
-      unlockedIslands: ["1,1"],
+      cash: 250,
+      prestigeMult,
+      unlocked: ["1,1"],
+      pickLv: 1,
       speedLv: 1,
-      valueLv: 1,
-      buildings,
+      valLv: 1,
+      drones: 1, // Start with 1 helpful collector drone flying right away!
+      totems: { slime: false, flame: false, golem: false },
+      buildings: {
+        "9,8": { type: "core", dir: 0 },
+        "6,7": { type: "miner", dir: 0, timer: 0 },
+        "7,7": { type: "belt", dir: 0 },
+        "8,7": { type: "furnace", dir: 0 },
+        "9,7": { type: "belt", dir: 1 },
+      },
     };
   }
 
   function loadState() {
     try {
       const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-      if (raw && raw.buildings && Array.isArray(raw.unlockedIslands)) {
+      if (raw && raw.buildings && Array.isArray(raw.unlocked)) {
         raw.buildings["9,8"] = { type: "core", dir: 0 };
         return raw;
       }
     } catch {}
-    return createFreshState();
+    return createFreshState(1.0);
   }
-  function saveState() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
-  }
+  function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
 
-  const state = loadState();
+  let state = loadState();
   let selectedTool = "belt";
-  let buildDir = 0;
-  let items = []; // { id, gx, gy, progress, fromDir, ore, smelted, polished, val }
+  let items = [];
+  const drones = [];
   const floaters = [];
   const incomeLog = [];
 
-  // Dock UI
+  function syncDrones() {
+    while (drones.length < state.drones) drones.push({ gx: 9, gy: 8, tx: 6, ty: 10, timer: 0 });
+  }
+  syncDrones();
+
   const dockEl = document.getElementById("dock");
   function renderDock() {
     dockEl.innerHTML = TOOLS.map((t) => `
-      <button class="tool-btn ${t.id === selectedTool ? "active" : ""}" data-tool="${t.id}" title="${t.desc}" type="button">
+      <button class="tool-card ${t.id === selectedTool ? "active" : ""}" data-tool="${t.id}" type="button">
         <span class="t-ico">${t.icon}</span>
         <div>
-          <div class="t-name">${t.name}</div>
-          <div class="t-cost">${t.cost > 0 ? "$" + t.cost : "100% Refund"}</div>
+          <div class="t-title">${t.name}</div>
+          <div class="t-sub">${t.sub}</div>
         </div>
       </button>
     `).join("");
@@ -238,174 +311,297 @@
   }
   renderDock();
 
-  function rotateDir() {
-    buildDir = (buildDir + 1) % 4;
-    document.getElementById("uiDir").textContent = DIRS[buildDir].label;
-    sfx(460, 0.05, "sine", 0.05);
+  function getGlobalValueMult() {
+    let m = (state.prestigeMult || 1) * (1 + (state.valLv - 1) * 0.35);
+    if (state.totems.slime) m *= 1.35;
+    if (state.totems.flame) m *= 1.5;
+    return m;
   }
-  document.getElementById("btnRotate").addEventListener("click", rotateDir);
-
-  document.getElementById("btnUpSpeed").addEventListener("click", () => {
-    ensureAudio();
-    const cost = Math.round(180 * Math.pow(1.85, state.speedLv - 1));
-    if (state.speedLv < 10 && state.cash >= cost) {
-      state.cash -= cost; state.speedLv++;
-      sfx(520, 0.1, "triangle", 0.08, 880);
-      saveState(); updateUI();
-    }
-  });
-
-  document.getElementById("btnUpValue").addEventListener("click", () => {
-    ensureAudio();
-    const cost = Math.round(240 * Math.pow(1.9, state.valueLv - 1));
-    if (state.valueLv < 10 && state.cash >= cost) {
-      state.cash -= cost; state.valueLv++;
-      sfx(580, 0.1, "triangle", 0.08, 960);
-      saveState(); updateUI();
-    }
-  });
-
-  document.getElementById("btnClearItems").addEventListener("click", () => {
-    items = [];
-  });
-
-  document.getElementById("btnSound").addEventListener("click", () => {
-    soundOn = !soundOn;
-    document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
-  });
-
-  function updateUI() {
-    const now = performance.now() * 0.001;
-    while (incomeLog.length && now - incomeLog[0].t > 10) incomeLog.shift();
-    const perSec = incomeLog.reduce((s, x) => s + x.amt, 0) / 10;
-
-    document.getElementById("uiCash").textContent = Math.floor(state.cash).toLocaleString();
-    document.getElementById("uiSec").textContent = perSec >= 10 ? Math.round(perSec).toLocaleString() : perSec.toFixed(1);
-    document.getElementById("uiIslands").textContent = String(state.unlockedIslands.length);
-
-    const spBtn = document.getElementById("btnUpSpeed");
-    if (state.speedLv >= 10) { spBtn.textContent = "⚡ Overclock MAX"; spBtn.disabled = true; }
-    else {
-      const c = Math.round(180 * Math.pow(1.85, state.speedLv - 1));
-      spBtn.textContent = `⚡ Overclock Lv.${state.speedLv} ($${c})`;
-      spBtn.disabled = state.cash < c;
-    }
-
-    const valBtn = document.getElementById("btnUpValue");
-    if (state.valueLv >= 10) { valBtn.textContent = "💎 Market Value MAX"; valBtn.disabled = true; }
-    else {
-      const c = Math.round(240 * Math.pow(1.9, state.valueLv - 1));
-      valBtn.textContent = `💎 Market Value Lv.${state.valueLv} ($${c})`;
-      valBtn.disabled = state.cash < c;
-    }
+  function getGlobalSpeedMult() {
+    let s = 1 + (state.speedLv - 1) * 0.25;
+    if (state.totems.golem) s *= 1.45;
+    return s;
   }
 
-  // ---------- Helpers ----------
-  function isIslandUnlocked(ix, iy) {
-    return state.unlockedIslands.includes(`${ix},${iy}`);
-  }
+  function isIslandUnlocked(ix, iy) { return state.unlocked.includes(`${ix},${iy}`); }
   function isTileUnlocked(gx, gy) {
     if (gx < 0 || gx >= GRID_W || gy < 0 || gy >= GRID_H) return false;
     return isIslandUnlocked(Math.floor(gx / CHUNK), Math.floor(gy / CHUNK));
   }
-  function hasItemAt(gx, gy) {
-    return items.some((it) => it.gx === gx && it.gy === gy);
+
+  // ✨ 1-CLICK AUTO-CONNECT BELTS: Automatically lays conveyor belts from every Miner to the nearest Sell Portal!
+  document.getElementById("btnAutoWire").addEventListener("click", () => {
+    ensureAudio();
+    let placed = 0;
+    const portals = Object.entries(state.buildings)
+      .filter(([, b]) => b.type === "core" || b.type === "portal")
+      .map(([k]) => k.split(",").map(Number));
+
+    for (const [k, b] of Object.entries(state.buildings)) {
+      if (b.type !== "miner") continue;
+      let [cx, cy] = k.split(",").map(Number);
+      // Find closest portal
+      let bestP = portals[0] || [9, 8], bestD = 999;
+      for (const p of portals) {
+        const d = Math.abs(p[0] - cx) + Math.abs(p[1] - cy);
+        if (d < bestD) { bestD = d; bestP = p; }
+      }
+      // Aim miner first step
+      b.dir = Math.abs(bestP[0] - cx) >= Math.abs(bestP[1] - cy) ? (bestP[0] >= cx ? 0 : 2) : (bestP[1] >= cy ? 1 : 3);
+
+      let safety = 36;
+      while ((cx !== bestP[0] || cy !== bestP[1]) && safety-- > 0) {
+        const curB = state.buildings[`${cx},${cy}`];
+        const dir = Math.abs(bestP[0] - cx) >= Math.abs(bestP[1] - cy) ? (bestP[0] > cx ? 0 : 2) : (bestP[1] > cy ? 1 : 3);
+        if (curB && curB.type !== "core" && curB.type !== "portal") curB.dir = dir;
+        const nx = cx + DIRS[dir].dx, ny = cy + DIRS[dir].dy;
+        if (!isTileUnlocked(nx, ny)) break;
+        const nKey = `${nx},${ny}`;
+        if (!state.buildings[nKey] && !oreMap[nKey] && state.cash >= 5) {
+          state.cash -= 5;
+          state.buildings[nKey] = { type: "belt", dir };
+          placed++;
+        }
+        cx = nx; cy = ny;
+      }
+    }
+    sfx(540, 0.12, "triangle", 0.09, 880);
+    floaters.push({ gx: 9.5, gy: 7.5, text: placed > 0 ? `✨ Connected ${placed} Belts!` : "✨ Miners Aligned!", col: "#0369a1", bg: "#e0f2fe", life: 1.1 });
+    saveState();
+    updateUI();
+  });
+
+  // Upgrades & Totems Modal
+  const upModal = document.getElementById("upModal");
+  document.getElementById("btnOpenUpgrades").addEventListener("click", () => {
+    ensureAudio(); upModal.classList.remove("hidden"); renderUpModal();
+  });
+  document.getElementById("btnCloseUp").addEventListener("click", () => upModal.classList.add("hidden"));
+  upModal.addEventListener("click", (e) => { if (e.target === upModal) upModal.classList.add("hidden"); });
+
+  function renderUpModal() {
+    const pickCost = Math.round(80 * Math.pow(1.75, state.pickLv - 1));
+    const spCost = Math.round(140 * Math.pow(1.8, state.speedLv - 1));
+    const valCost = Math.round(180 * Math.pow(1.85, state.valLv - 1));
+    const drCost = Math.round(220 * Math.pow(1.85, state.drones - 1));
+
+    document.getElementById("upGrid").innerHTML = `
+      <div class="u-card">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">⛏️ Click Pickaxe (Lv.${state.pickLv})</div>
+          <div style="font-size:11.5px;color:#64748b">Earn more instant cash when clicking Ore Rocks!</div>
+        </div>
+        <button class="buy-btn" id="uPick" ${state.cash < pickCost ? "disabled" : ""}>$${pickCost}</button>
+      </div>
+      <div class="u-card">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">⚡ Belt &amp; Miner Speed (Lv.${state.speedLv})</div>
+          <div style="font-size:11.5px;color:#64748b">+25% faster mining &amp; conveyor speed!</div>
+        </div>
+        <button class="buy-btn" id="uSpd" ${state.cash < spCost ? "disabled" : ""}>$${spCost}</button>
+      </div>
+      <div class="u-card">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">💎 Sell Multiplier (Lv.${state.valLv})</div>
+          <div style="font-size:11.5px;color:#64748b">+35% cash from every sold ore &amp; drone!</div>
+        </div>
+        <button class="buy-btn" id="uVal" ${state.cash < valCost ? "disabled" : ""}>$${valCost}</button>
+      </div>
+      <div class="u-card">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">🤖 Sky Collector Drone (${state.drones}/8)</div>
+          <div style="font-size:11.5px;color:#64748b">Flies directly to ores &amp; earns passive cash (no belts needed)!</div>
+        </div>
+        <button class="buy-btn" id="uDrone" ${state.drones >= 8 || state.cash < drCost ? "disabled" : ""}>${state.drones >= 8 ? "MAX" : "$" + drCost}</button>
+      </div>
+    `;
+
+    document.getElementById("uPick").onclick = () => {
+      if (state.cash >= pickCost) { state.cash -= pickCost; state.pickLv++; sfx(540, 0.09, "triangle", 0.08, 820); saveState(); updateUI(); renderUpModal(); }
+    };
+    document.getElementById("uSpd").onclick = () => {
+      if (state.cash >= spCost) { state.cash -= spCost; state.speedLv++; sfx(540, 0.09, "triangle", 0.08, 820); saveState(); updateUI(); renderUpModal(); }
+    };
+    document.getElementById("uVal").onclick = () => {
+      if (state.cash >= valCost) { state.cash -= valCost; state.valLv++; sfx(540, 0.09, "triangle", 0.08, 820); saveState(); updateUI(); renderUpModal(); }
+    };
+    document.getElementById("uDrone").onclick = () => {
+      if (state.drones < 8 && state.cash >= drCost) { state.cash -= drCost; state.drones++; syncDrones(); sfx(580, 0.1, "triangle", 0.08, 900); saveState(); updateUI(); renderUpModal(); }
+    };
+
+    const canRebirth = state.unlocked.length >= 5;
+    document.getElementById("totemGrid").innerHTML = `
+      <div class="u-card">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">🟢 Lucky Slime Totem</div>
+          <div style="font-size:11.5px;color:#64748b">Permanent ×1.35 Gold from all sales!</div>
+        </div>
+        <button class="buy-btn" id="tSlime" ${state.totems.slime || state.cash < 800 ? "disabled" : ""}>${state.totems.slime ? "Owned ✓" : "$800"}</button>
+      </div>
+      <div class="u-card">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">🔥 Magma Spirit Totem</div>
+          <div style="font-size:11.5px;color:#64748b">Permanent ×1.50 Smelting Value!</div>
+        </div>
+        <button class="buy-btn" id="tFlame" ${state.totems.flame || state.cash < 2500 ? "disabled" : ""}>${state.totems.flame ? "Owned ✓" : "$2,500"}</button>
+      </div>
+      <div class="u-card">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">⚡ Star Golem Totem</div>
+          <div style="font-size:11.5px;color:#64748b">Permanent ×1.45 Factory Speed!</div>
+        </div>
+        <button class="buy-btn" id="tGolem" ${state.totems.golem || state.cash < 6000 ? "disabled" : ""}>${state.totems.golem ? "Owned ✓" : "$6,000"}</button>
+      </div>
+      <div class="u-card">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">🌟 Sky Rebirth (+1.0× Prestige)</div>
+          <div style="font-size:11.5px;color:#64748b">Requires 5+ Islands. Resets islands for permanent +1.0× Cash Multiplier!</div>
+        </div>
+        <button class="buy-btn" id="tRebirth" ${!canRebirth ? "disabled" : ""}>Rebirth</button>
+      </div>
+    `;
+
+    document.getElementById("tSlime").onclick = () => {
+      if (!state.totems.slime && state.cash >= 800) { state.cash -= 800; state.totems.slime = true; saveState(); updateUI(); renderUpModal(); }
+    };
+    document.getElementById("tFlame").onclick = () => {
+      if (!state.totems.flame && state.cash >= 2500) { state.cash -= 2500; state.totems.flame = true; saveState(); updateUI(); renderUpModal(); }
+    };
+    document.getElementById("tGolem").onclick = () => {
+      if (!state.totems.golem && state.cash >= 6000) { state.cash -= 6000; state.totems.golem = true; saveState(); updateUI(); renderUpModal(); }
+    };
+    document.getElementById("tRebirth").onclick = () => {
+      if (canRebirth) {
+        const nextP = +(state.prestigeMult + 1.0).toFixed(1);
+        state = createFreshState(nextP);
+        items = []; drones.length = 0; syncDrones();
+        saveState(); updateUI(); upModal.classList.add("hidden");
+      }
+    };
+  }
+
+  function updateUI() {
+    const now = performance.now() * 0.001;
+    while (incomeLog.length && now - incomeLog[0].t > 8) incomeLog.shift();
+    const rate = incomeLog.reduce((s, x) => s + x.amt, 0) / 8;
+
+    document.getElementById("uiCash").textContent = Math.floor(state.cash).toLocaleString();
+    document.getElementById("uiRate").textContent = rate >= 10 ? Math.round(rate).toLocaleString() : rate.toFixed(1);
+    document.getElementById("uiIslands").textContent = String(state.unlocked.length);
+    document.getElementById("uiPrestige").textContent = `${(state.prestigeMult || 1).toFixed(1)}×`;
   }
 
   // ---------- Simulation ----------
-  function sellItem(it, gx, gy) {
-    const mult = 1 + (state.valueLv - 1) * 0.35;
-    const earned = Math.round(it.val * mult);
-    state.cash += earned;
-    incomeLog.push({ t: performance.now() * 0.001, amt: earned });
-    floaters.push({ gx: gx + 0.5, gy: gy + 0.2, text: `+$${earned}`, color: "#fde047", life: 0.85 });
-    if (Math.random() < 0.3) sfx(720 + Math.random() * 200, 0.05, "sine", 0.03);
+  function sellOreValue(rawVal, gx, gy) {
+    const earn = Math.max(1, Math.round(rawVal * getGlobalValueMult()));
+    state.cash += earn;
+    incomeLog.push({ t: performance.now() * 0.001, amt: earn });
+    floaters.push({ gx: gx + 0.5, gy: gy + 0.2, text: `+$${earn}`, col: "#166534", bg: "#fef08a", life: 0.85 });
+    if (Math.random() < 0.3) sfx(720 + Math.random() * 180, 0.05, "sine", 0.035);
     updateUI();
   }
 
-  function updateSim(dt) {
-    const speedMult = 1 + (state.speedLv - 1) * 0.24;
+  function hasItemAt(gx, gy) { return items.some((it) => it.gx === gx && it.gy === gy); }
 
-    // 1. Auto-Miners produce raw ore onto output neighbor
-    for (const [key, b] of Object.entries(state.buildings)) {
+  function updateSim(dt) {
+    const spd = getGlobalSpeedMult();
+
+    // Miners
+    for (const [k, b] of Object.entries(state.buildings)) {
       if (b.type !== "miner") continue;
-      const oreId = oreMap[key];
+      const oreId = oreMap[k];
       if (!oreId) continue;
-      b.timer = (b.timer || 0) + dt * speedMult;
-      if (b.timer >= 1.35) {
-        const [gx, gy] = key.split(",").map(Number);
-        const d = DIRS[b.dir];
-        const nx = gx + d.dx, ny = gy + d.dy;
-        if (isTileUnlocked(nx, ny) && !hasItemAt(nx, ny) && items.length < 220) {
-          const nb = state.buildings[`${nx},${ny}`];
-          if (nb && nb.type !== "miner") {
-            b.timer = 0;
-            const oDef = ORES[oreId];
-            if (nb.type === "core" || nb.type === "hub") {
-              sellItem({ val: oDef.val }, nx, ny);
-            } else {
-              items.push({
-                gx: nx, gy: ny, progress: 0,
-                ore: oreId, smelted: false, polished: false,
-                val: oDef.val
-              });
-            }
+      b.timer = (b.timer || 0) + dt * spd;
+      if (b.timer >= 1.15) {
+        const [gx, gy] = k.split(",").map(Number);
+        // Auto-aim miner toward any adjacent belt/machine if current facing is empty!
+        let dIdx = b.dir || 0;
+        const curNext = state.buildings[`${gx + DIRS[dIdx].dx},${gy + DIRS[dIdx].dy}`];
+        if (!curNext) {
+          for (let tryD = 0; tryD < 4; tryD++) {
+            const nb = state.buildings[`${gx + DIRS[tryD].dx},${gy + DIRS[tryD].dy}`];
+            if (nb && nb.type !== "miner") { dIdx = tryD; b.dir = tryD; break; }
           }
+        }
+        const nx = gx + DIRS[dIdx].dx, ny = gy + DIRS[dIdx].dy;
+        const nb = state.buildings[`${nx},${ny}`];
+        if (nb && nb.type !== "miner" && !hasItemAt(nx, ny) && items.length < 220) {
+          b.timer = 0;
+          const baseV = ORES[oreId].val;
+          if (nb.type === "core" || nb.type === "portal") sellOreValue(baseV, nx, ny);
+          else items.push({ gx: nx, gy: ny, prog: 0, ore: oreId, val: baseV, visited: {} });
         } else {
-          b.timer = 1.35;
+          b.timer = 1.15;
         }
       }
     }
 
-    // 2. Move Items along Belts, Smelters, Upgraders & Splitters
-    const beltSpeed = 1.85 * speedMult;
+    // Items on Belts & Upgraders
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       const key = `${it.gx},${it.gy}`;
       const b = state.buildings[key];
-      if (!b) {
-        items.splice(i, 1);
-        continue;
-      }
-      if (b.type === "core" || b.type === "hub") {
-        sellItem(it, it.gx, it.gy);
+      if (!b) { items.splice(i, 1); continue; }
+      if (b.type === "core" || b.type === "portal") {
+        sellOreValue(it.val, it.gx, it.gy);
         items.splice(i, 1);
         continue;
       }
 
-      // Apply machine processing mid-tile!
-      if (it.progress >= 0.45) {
-        if (b.type === "smelter" && !it.smelted) {
-          it.smelted = true;
-          it.val = Math.round(it.val * 2.5);
-        } else if (b.type === "upgrader" && !it.polished) {
-          it.polished = true;
-          it.val = Math.round(it.val * 2.2);
+      // Upgraders boost value once per machine type!
+      if (it.prog >= 0.45 && !it.visited[b.type]) {
+        const tDef = TOOLS.find((t) => t.id === b.type);
+        if (tDef && tDef.mult) {
+          it.visited[b.type] = true;
+          it.val = Math.round(it.val * tDef.mult);
         }
       }
 
-      it.progress = Math.min(1, it.progress + dt * beltSpeed);
-      if (it.progress >= 1) {
-        let outDir = b.dir;
-        if (b.type === "splitter") {
-          b.toggle = !b.toggle;
-          outDir = b.toggle ? b.dir : (b.dir + 1) % 4;
+      it.prog = Math.min(1, it.prog + dt * 2.1 * spd);
+      if (it.prog >= 1) {
+        // Smart check: if adjacent to a portal, hop straight into it even if belt arrow wasn't turned!
+        let moved = false;
+        for (let tryD = 0; tryD < 4; tryD++) {
+          const px = it.gx + DIRS[tryD].dx, py = it.gy + DIRS[tryD].dy;
+          const pb = state.buildings[`${px},${py}`];
+          if (pb && (pb.type === "core" || pb.type === "portal")) {
+            sellOreValue(it.val, px, py);
+            items.splice(i, 1);
+            moved = true;
+            break;
+          }
         }
-        const d = DIRS[outDir];
+        if (moved) continue;
+
+        const d = DIRS[b.dir || 0];
         const nx = it.gx + d.dx, ny = it.gy + d.dy;
         const nb = state.buildings[`${nx},${ny}`];
-        if (nb && nb.type !== "miner") {
-          if (nb.type === "core" || nb.type === "hub") {
-            sellItem(it, nx, ny);
-            items.splice(i, 1);
-            continue;
-          }
-          if (!hasItemAt(nx, ny)) {
-            it.gx = nx;
-            it.gy = ny;
-            it.progress = 0;
-          }
+        if (nb && nb.type !== "miner" && !hasItemAt(nx, ny)) {
+          it.gx = nx; it.gy = ny; it.prog = 0;
         }
+      }
+    }
+
+    // Helper Drones (super easy automatic income!)
+    const activeOres = Object.keys(oreMap).filter((k) => {
+      const [ox, oy] = k.split(",").map(Number);
+      return isTileUnlocked(ox, oy);
+    });
+    for (const dr of drones) {
+      const dx = dr.tx - dr.gx, dy = dr.ty - dr.gy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 0.2) {
+        dr.timer += dt * spd;
+        if (dr.timer >= 0.85 && activeOres.length) {
+          dr.timer = 0;
+          const oId = oreMap[`${Math.round(dr.tx)},${Math.round(dr.ty)}`];
+          if (oId) sellOreValue(ORES[oId].val, dr.tx, dr.ty);
+          const next = activeOres[(Math.random() * activeOres.length) | 0].split(",").map(Number);
+          dr.tx = next[0]; dr.ty = next[1];
+        }
+      } else {
+        dr.gx += (dx / dist) * 4.0 * dt;
+        dr.gy += (dy / dist) * 4.0 * dt;
       }
     }
 
@@ -416,46 +612,61 @@
     }
   }
 
-  // ---------- Camera, Input & Rendering ----------
-  const canvas = document.getElementById("factoryCanvas");
+  // ---------- Auto-Smart Drag Building & Bright Plain Rendering ----------
+  const canvas = document.getElementById("skyCanvas");
   const ctx = canvas.getContext("2d");
-  let tilePx = 44;
-  let camX = 9 * 44, camY = 9 * 44;
-  const keys = {};
+  let tilePx = 44, camX = 9 * 44, camY = 9 * 44;
   let hover = { gx: -1, gy: -1 };
-  let isPainting = false;
-  let paintBtn = 0;
-  let isPanning = false;
-  let panStart = { x: 0, y: 0, cx: 0, cy: 0 };
+  let painting = false, paintBtn = 0, lastDragTile = null, panning = false;
+  let panOrigin = { x: 0, y: 0, cx: 0, cy: 0 };
+  const keys = {};
 
+  function centerCamera() {
+    tilePx = Math.max(32, Math.min(54, Math.floor(Math.min(canvas.width, canvas.height) / 13)));
+    camX = 9 * tilePx;
+    camY = 9 * tilePx;
+  }
   function resize() {
     canvas.width = canvas.clientWidth;
     canvas.height = canvas.clientHeight;
   }
   window.addEventListener("resize", resize);
   resize();
+  centerCamera();
 
-  function screenToWorldGrid(sx, sy) {
-    const wx = sx - canvas.width / 2 + camX;
-    const wy = sy - canvas.height / 2 + camY;
-    return { gx: Math.floor(wx / tilePx), gy: Math.floor(wy / tilePx) };
+  document.getElementById("btnCenterCam").addEventListener("click", centerCamera);
+  document.getElementById("btnReset").addEventListener("click", () => {
+    localStorage.removeItem(SAVE_KEY);
+    state = createFreshState(1.0);
+    items = []; drones.length = 0; syncDrones();
+    centerCamera(); updateUI();
+  });
+  document.getElementById("btnSound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
+  });
+
+  function screenToGrid(sx, sy) {
+    return {
+      gx: Math.floor((sx - canvas.width / 2 + camX) / tilePx),
+      gy: Math.floor((sy - canvas.height / 2 + camY) / tilePx),
+    };
   }
 
-  function applyToolAt(gx, gy, btn) {
+  function handleTile(gx, gy, btn, isDrag) {
     if (gx < 0 || gx >= GRID_W || gy < 0 || gy >= GRID_H) return;
     const ix = Math.floor(gx / CHUNK), iy = Math.floor(gy / CHUNK);
     const islKey = `${ix},${iy}`;
 
-    // Click locked island to buy & unlock it!
+    // Click locked cloud island to buy!
     if (!isIslandUnlocked(ix, iy)) {
-      if (btn === 0) {
+      if (!isDrag && btn === 0) {
         const def = ISLAND_DEFS[islKey];
         if (def && state.cash >= def.cost) {
           state.cash -= def.cost;
-          state.unlockedIslands.push(islKey);
-          sfx(440, 0.16, "triangle", 0.1, 880);
-          saveState();
-          updateUI();
+          state.unlocked.push(islKey);
+          sfx(460, 0.14, "triangle", 0.1, 880);
+          saveState(); updateUI();
         }
       }
       return;
@@ -464,116 +675,117 @@
     const key = `${gx},${gy}`;
     const existing = state.buildings[key];
 
-    // Right-click or Demolish tool = 100% Refund (except Core Hub)
-    if (btn === 2 || selectedTool === "erase") {
+    // Right-click or Remove tool = 100% refund
+    if (btn === 2 || selectedTool === "remove") {
       if (existing && existing.type !== "core") {
         const tDef = TOOLS.find((t) => t.id === existing.type);
         if (tDef) state.cash += tDef.cost;
         delete state.buildings[key];
         items = items.filter((it) => !(it.gx === gx && it.gy === gy));
-        sfx(280, 0.06, "triangle", 0.06, 170);
         saveState(); updateUI();
       }
       return;
     }
 
-    if (existing && existing.type === "core") return;
+    // Smart Auto-Turn when dragging across tiles!
+    if (lastDragTile && (lastDragTile.gx !== gx || lastDragTile.gy !== gy)) {
+      const dx = gx - lastDragTile.gx, dy = gy - lastDragTile.gy;
+      if (Math.abs(dx) + Math.abs(dy) === 1) {
+        const prevB = state.buildings[`${lastDragTile.gx},${lastDragTile.gy}`];
+        const autoDir = dx === 1 ? 0 : dx === -1 ? 2 : dy === 1 ? 1 : 3;
+        if (prevB && prevB.type !== "core" && prevB.type !== "portal") {
+          prevB.dir = autoDir;
+        }
+      }
+    }
+
+    // Clicking an Ore Rock without Miner tool mines instant Pickaxe cash!
+    if (!isDrag && oreMap[key] && selectedTool !== "miner" && !existing) {
+      const oDef = ORES[oreMap[key]];
+      const clickPay = oDef.val * state.pickLv;
+      sellOreValue(clickPay, gx, gy);
+      lastDragTile = { gx, gy };
+      return;
+    }
+
+    if (existing && existing.type === "core") { lastDragTile = { gx, gy }; return; }
 
     const tool = TOOLS.find((t) => t.id === selectedTool);
     if (!tool) return;
 
-    // Miner requires ore vein
+    // If clicking Ore Rock with Belt selected, smartly place a Miner if affordable, or skip ore so drag-painting belts never overwrites ores!
+    if (oreMap[key] && tool.id !== "miner") {
+      lastDragTile = { gx, gy };
+      return;
+    }
     if (tool.id === "miner" && !oreMap[key]) {
-      floaters.push({ gx: gx + 0.5, gy, text: "Place Miner on Ore Vein!", color: "#fca5a5", life: 0.9 });
+      if (!isDrag) floaters.push({ gx: gx + 0.5, gy, text: "Click an Ore Rock!", col: "#991b1b", bg: "#fee2e2", life: 0.9 });
       return;
     }
 
-    // If same tool clicked on existing, just rotate/update direction for free!
-    if (existing && existing.type === tool.id) {
-      if (existing.dir !== buildDir) {
-        existing.dir = buildDir;
-        saveState();
-      }
+    // Click existing belt/machine once (not dragging) to rotate it 90 deg if you ever want manual control!
+    if (!isDrag && existing && existing.type === tool.id) {
+      existing.dir = ((existing.dir || 0) + 1) % 4;
+      saveState();
+      lastDragTile = { gx, gy };
       return;
     }
 
-    // Refund old building if replacing
+    if (existing && existing.type === tool.id) { lastDragTile = { gx, gy }; return; }
+
     let refund = 0;
     if (existing) {
-      const oldDef = TOOLS.find((t) => t.id === existing.type);
-      if (oldDef) refund = oldDef.cost;
+      const oldT = TOOLS.find((t) => t.id === existing.type);
+      if (oldT) refund = oldT.cost;
     }
-
     if (state.cash + refund >= tool.cost) {
       state.cash = state.cash + refund - tool.cost;
-      state.buildings[key] = { type: tool.id, dir: buildDir, timer: 0 };
-      sfx(500, 0.06, "triangle", 0.06, 680);
+      const smartDir = dirTowardPortal(gx, gy, state.buildings);
+      state.buildings[key] = { type: tool.id, dir: smartDir, timer: 0 };
+      sfx(520, 0.05, "triangle", 0.05, 680);
       saveState(); updateUI();
     }
+    lastDragTile = { gx, gy };
   }
 
   canvas.addEventListener("pointerdown", (e) => {
     ensureAudio();
     const r = canvas.getBoundingClientRect();
-    const sx = e.clientX - r.left, sy = e.clientY - r.top;
     if (e.button === 1) {
-      isPanning = true;
-      panStart = { x: e.clientX, y: e.clientY, cx: camX, cy: camY };
-      return;
+      panning = true; panOrigin = { x: e.clientX, y: e.clientY, cx: camX, cy: camY }; return;
     }
-    isPainting = true;
-    paintBtn = e.button;
-    const g = screenToWorldGrid(sx, sy);
-    applyToolAt(g.gx, g.gy, paintBtn);
+    painting = true; paintBtn = e.button; lastDragTile = null;
+    const g = screenToGrid(e.clientX - r.left, e.clientY - r.top);
+    handleTile(g.gx, g.gy, paintBtn, false);
   });
-
   canvas.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect();
-    const sx = e.clientX - r.left, sy = e.clientY - r.top;
-    hover = screenToWorldGrid(sx, sy);
-    if (isPanning) {
-      camX = panStart.cx - (e.clientX - panStart.x);
-      camY = panStart.cy - (e.clientY - panStart.y);
+    hover = screenToGrid(e.clientX - r.left, e.clientY - r.top);
+    if (panning) {
+      camX = panOrigin.cx - (e.clientX - panOrigin.x);
+      camY = panOrigin.cy - (e.clientY - panOrigin.y);
       return;
     }
-    if (isPainting && (paintBtn === 2 || selectedTool === "belt" || selectedTool === "erase")) {
-      applyToolAt(hover.gx, hover.gy, paintBtn);
-    }
+    if (painting) handleTile(hover.gx, hover.gy, paintBtn, true);
   });
-
-  window.addEventListener("pointerup", () => { isPainting = false; isPanning = false; });
+  window.addEventListener("pointerup", () => { painting = false; panning = false; lastDragTile = null; });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-
-  window.addEventListener("keydown", (e) => {
-    keys[e.code] = true;
-    if (e.code === "KeyR" && !e.repeat) rotateDir();
-    if (e.code.startsWith("Digit")) {
-      const idx = Number(e.code.slice(5)) - 1;
-      if (idx >= 0 && idx < TOOLS.length) {
-        selectedTool = TOOLS[idx].id;
-        renderDock();
-      }
-    }
-  });
+  window.addEventListener("keydown", (e) => { keys[e.code] = true; });
   window.addEventListener("keyup", (e) => { keys[e.code] = false; });
-
-  window.addEventListener("wheel", (e) => {
-    tilePx = Math.max(28, Math.min(64, tilePx + (e.deltaY < 0 ? 4 : -4)));
-  });
+  window.addEventListener("wheel", (e) => { tilePx = Math.max(28, Math.min(62, tilePx + (e.deltaY < 0 ? 4 : -4))); });
 
   function draw(now, dt) {
     const t = now * 0.001;
-    // WASD camera pan
-    const panSpd = 340 * dt;
+    const panSpd = 320 * dt;
     if (keys.KeyW || keys.ArrowUp) camY -= panSpd;
     if (keys.KeyS || keys.ArrowDown) camY += panSpd;
     if (keys.KeyA || keys.ArrowLeft) camX -= panSpd;
     if (keys.KeyD || keys.ArrowRight) camX += panSpd;
 
-    // Sky gradient backdrop
+    // Bright Cheerful Sky Backdrop
     const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, "#050d1a");
-    grad.addColorStop(1, "#0d1f38");
+    grad.addColorStop(0, "#bae6fd");
+    grad.addColorStop(1, "#e0f2fe");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -586,53 +798,45 @@
         const islKey = `${ix},${iy}`;
         const def = ISLAND_DEFS[islKey];
         const unlocked = isIslandUnlocked(ix, iy);
-        const px = ix * CHUNK * tilePx;
-        const py = iy * CHUNK * tilePx;
-        const iw = CHUNK * tilePx;
+        const px = ix * CHUNK * tilePx, py = iy * CHUNK * tilePx, iw = CHUNK * tilePx;
 
         if (!unlocked) {
-          // Floating Cloud / Locked Island Preview
-          ctx.fillStyle = "rgba(15, 29, 52, 0.55)";
-          ctx.beginPath(); ctx.roundRect(px + 6, py + 6, iw - 12, iw - 12, 16); ctx.fill();
-          ctx.strokeStyle = state.cash >= def.cost ? "rgba(74, 222, 128, 0.7)" : "rgba(148, 163, 184, 0.25)";
-          ctx.lineWidth = 2;
-          ctx.setLineDash([7, 5]);
-          ctx.stroke();
-          ctx.setLineDash([]);
+          const canBuy = state.cash >= def.cost;
+          ctx.fillStyle = canBuy ? "rgba(255, 255, 255, 0.85)" : "rgba(255, 255, 255, 0.5)";
+          ctx.beginPath(); ctx.roundRect(px + 8, py + 8, iw - 16, iw - 16, 18); ctx.fill();
+          ctx.strokeStyle = canBuy ? "#16a34a" : "#94a3b8";
+          ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
 
-          ctx.fillStyle = state.cash >= def.cost ? "#86efac" : "#94a3b8";
-          ctx.font = "900 13px system-ui";
           ctx.textAlign = "center";
-          ctx.fillText("☁️ UNLOCK ISLAND", px + iw / 2, py + iw / 2 - 8);
-          ctx.fillStyle = "#fde047";
-          ctx.font = "900 15px system-ui";
-          ctx.fillText(`$${def.cost.toLocaleString()}`, px + iw / 2, py + iw / 2 + 14);
+          ctx.fillStyle = "#0f172a"; ctx.font = "900 13px system-ui";
+          ctx.fillText(`☁️ ${def.name}`, px + iw / 2, py + iw / 2 - 10);
+          ctx.fillStyle = canBuy ? "#15803d" : "#64748b"; ctx.font = "900 15px system-ui";
+          ctx.fillText(`Unlock: $${def.cost.toLocaleString()}`, px + iw / 2, py + iw / 2 + 12);
           continue;
         }
 
-        // Floating rock cliff underside
-        ctx.fillStyle = "#3b2f26";
-        ctx.beginPath(); ctx.roundRect(px + 2, py + 10, iw - 4, iw - 2, 12); ctx.fill();
+        // Clean Floating Dirt Cliff Underside
+        ctx.fillStyle = "#855836";
+        ctx.beginPath(); ctx.roundRect(px + 2, py + 12, iw - 4, iw - 2, 14); ctx.fill();
 
-        // Grass Island Surface & Tiles
+        // Plain Crisp Grass Grid
         for (let ty = 0; ty < CHUNK; ty++) {
           for (let tx = 0; tx < CHUNK; tx++) {
             const gx = ix * CHUNK + tx, gy = iy * CHUNK + ty;
             const cx = gx * tilePx, cy = gy * tilePx;
-            ctx.fillStyle = (gx + gy) % 2 === 0 ? def.theme : "#234425";
+            ctx.fillStyle = def.grass;
             ctx.fillRect(cx + 1, cy + 1, tilePx - 2, tilePx - 2);
+            ctx.strokeStyle = "rgba(255,255,255,0.22)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cx + 1, cy + 1, tilePx - 2, tilePx - 2);
 
-            // Ore Vein
             const oreId = oreMap[`${gx},${gy}`];
             if (oreId) {
               const oDef = ORES[oreId];
-              ctx.fillStyle = oDef.accent;
-              ctx.beginPath(); ctx.arc(cx + tilePx / 2, cy + tilePx / 2, tilePx * 0.34, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = oDef.rim;
+              ctx.beginPath(); ctx.arc(cx + tilePx / 2, cy + tilePx / 2, tilePx * 0.36, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = oDef.col;
-              ctx.beginPath();
-              ctx.arc(cx + tilePx * 0.42, cy + tilePx * 0.42, tilePx * 0.14, 0, Math.PI * 2);
-              ctx.arc(cx + tilePx * 0.60, cy + tilePx * 0.56, tilePx * 0.12, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(cx + tilePx / 2, cy + tilePx / 2 - 2, tilePx * 0.25, 0, Math.PI * 2); ctx.fill();
             }
           }
         }
@@ -640,91 +844,80 @@
     }
 
     // Draw Buildings
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (const [key, b] of Object.entries(state.buildings)) {
-      const [gx, gy] = key.split(",").map(Number);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const shift = ((t * 2) % 1) * 6 - 3;
+    for (const [k, b] of Object.entries(state.buildings)) {
+      const [gx, gy] = k.split(",").map(Number);
       const px = gx * tilePx, py = gy * tilePx;
       const d = DIRS[b.dir || 0];
 
       if (b.type === "belt") {
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(px + 4, py + 4, tilePx - 8, tilePx - 8);
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = `bold ${Math.floor(tilePx * 0.42)}px system-ui`;
-        ctx.fillText(d.arrow, px + tilePx / 2, py + tilePx / 2);
-      } else if (b.type === "core" || b.type === "hub") {
-        ctx.fillStyle = b.type === "core" ? "#7e22ce" : "#0369a1";
+        ctx.fillStyle = "#334155";
+        ctx.beginPath(); ctx.roundRect(px + 4, py + 4, tilePx - 8, tilePx - 8, 6); ctx.fill();
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = `900 ${Math.floor(tilePx * 0.44)}px system-ui`;
+        ctx.fillText(d.arrow, px + tilePx / 2 + d.dx * shift, py + tilePx / 2 + d.dy * shift);
+      } else if (b.type === "core" || b.type === "portal") {
+        ctx.fillStyle = "#7c3aed";
         ctx.beginPath(); ctx.roundRect(px + 2, py + 2, tilePx - 4, tilePx - 4, 10); ctx.fill();
-        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.font = `${Math.floor(tilePx * 0.48)}px system-ui`;
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.font = `${Math.floor(tilePx * 0.5)}px system-ui`;
         ctx.fillText("🌀", px + tilePx / 2, py + tilePx / 2);
       } else {
-        const bgMap = { miner: "#334155", smelter: "#7c2d12", upgrader: "#1e3a8a", splitter: "#3f3f46" };
-        const icoMap = { miner: "⛏️", smelter: "🔥", upgrader: "⚡", splitter: "🔀" };
-        ctx.fillStyle = bgMap[b.type] || "#334155";
-        ctx.beginPath(); ctx.roundRect(px + 3, py + 3, tilePx - 6, tilePx - 6, 8); ctx.fill();
-        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5; ctx.stroke();
+        const bgMap = { miner: "#475569", furnace: "#ea580c", washer: "#0284c7", cutter: "#2563eb", forge: "#9333ea" };
+        const icoMap = { miner: "⛏️", furnace: "🔥", washer: "💧", cutter: "💎", forge: "🌟" };
+        ctx.fillStyle = bgMap[b.type] || "#475569";
+        ctx.beginPath(); ctx.roundRect(px + 3, py + 3, tilePx - 6, tilePx - 6, 9); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
         ctx.font = `${Math.floor(tilePx * 0.42)}px system-ui`;
-        ctx.fillText(icoMap[b.type] || "⚙️", px + tilePx / 2, py + tilePx * 0.45);
-        ctx.fillStyle = "#fde047";
-        ctx.font = "bold 11px system-ui";
+        ctx.fillText(icoMap[b.type] || "⚙️", px + tilePx / 2, py + tilePx * 0.44);
+        ctx.fillStyle = "#fef08a"; ctx.font = "900 12px system-ui";
         ctx.fillText(d.arrow, px + tilePx / 2 + d.dx * (tilePx * 0.3), py + tilePx / 2 + d.dy * (tilePx * 0.3));
       }
     }
 
-    // Draw Moving Items on Conveyors
+    // Moving Ore Items
     for (const it of items) {
       const b = state.buildings[`${it.gx},${it.gy}`];
       const d = DIRS[(b && b.dir) || 0];
-      const shift = (it.progress - 0.5) * 0.7;
-      const ix = (it.gx + 0.5 + d.dx * shift) * tilePx;
-      const iy = (it.gy + 0.5 + d.dy * shift) * tilePx;
+      const s = (it.prog - 0.5) * 0.7;
+      const ix = (it.gx + 0.5 + d.dx * s) * tilePx;
+      const iy = (it.gy + 0.5 + d.dy * s) * tilePx;
       const oDef = ORES[it.ore] || ORES.iron;
-
       ctx.fillStyle = oDef.col;
-      if (it.smelted) {
-        // Refined Ingot bar!
-        ctx.beginPath();
-        ctx.roundRect(ix - tilePx * 0.18, iy - tilePx * 0.12, tilePx * 0.36, tilePx * 0.24, 4);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.arc(ix, iy, tilePx * 0.15, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (it.polished) {
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-    }
-
-    // Hover Cursor + Direction Arrow Preview
-    if (hover.gx >= 0 && hover.gx < GRID_W && hover.gy >= 0 && hover.gy < GRID_H && isTileUnlocked(hover.gx, hover.gy)) {
-      const px = hover.gx * tilePx, py = hover.gy * tilePx;
-      ctx.strokeStyle = selectedTool === "erase" ? "#ef4444" : "#38bdf8";
+      ctx.strokeStyle = oDef.rim;
       ctx.lineWidth = 2;
-      ctx.strokeRect(px + 2, py + 2, tilePx - 4, tilePx - 4);
-      if (selectedTool !== "erase" && selectedTool !== "hub") {
-        ctx.fillStyle = "rgba(250, 204, 21, 0.75)";
-        ctx.font = "bold 14px system-ui";
-        ctx.fillText(DIRS[buildDir].arrow, px + tilePx / 2, py + tilePx / 2);
-      }
+      ctx.beginPath(); ctx.arc(ix, iy, tilePx * 0.17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
-    // Floating +$ Labels
-    ctx.font = "900 13px system-ui";
+    // Drones
+    for (const dr of drones) {
+      const dx = (dr.gx + 0.5) * tilePx;
+      const dy = (dr.gy + 0.5) * tilePx + Math.sin(t * 6 + dr.gx) * 4;
+      ctx.font = "22px system-ui";
+      ctx.fillText("🤖", dx, dy);
+    }
+
+    // Hover Outline
+    if (hover.gx >= 0 && hover.gx < GRID_W && hover.gy >= 0 && hover.gy < GRID_H && isTileUnlocked(hover.gx, hover.gy)) {
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(hover.gx * tilePx + 2, hover.gy * tilePx + 2, tilePx - 4, tilePx - 4);
+    }
+
+    // Floating +$ Pills
+    ctx.font = "900 12.5px system-ui";
     for (const f of floaters) {
       const fx = f.gx * tilePx, fy = f.gy * tilePx;
-      ctx.globalAlpha = Math.max(0, f.life);
-      ctx.fillStyle = "#000"; ctx.fillText(f.text, fx + 1, fy + 1);
-      ctx.fillStyle = f.color; ctx.fillText(f.text, fx, fy);
+      ctx.globalAlpha = Math.min(1, f.life * 1.3);
+      const w = ctx.measureText(f.text).width + 12;
+      ctx.fillStyle = f.bg || "#fef08a";
+      ctx.beginPath(); ctx.roundRect(fx - w / 2, fy - 10, w, 20, 10); ctx.fill();
+      ctx.fillStyle = f.col || "#166534";
+      ctx.fillText(f.text, fx, fy + 1);
     }
     ctx.globalAlpha = 1;
-
     ctx.restore();
-    ctx.textBaseline = "alphabetic";
   }
 
   updateUI();
@@ -737,7 +930,7 @@
     draw(now, dt);
   }
   requestAnimationFrame(loop);
-  setInterval(() => { saveState(); updateUI(); }, 3500);
+  setInterval(saveState, 3500);
 })();
 </script>
 </body>

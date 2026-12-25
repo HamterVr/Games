@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ARCANE POTION &amp; TAVERN TYCOON — Fantasy Alchemy Shopkeeper</title>
+<style>
+  :root {
+    --bg: #120c1c;
+    --card: #1c142b;
+    --card-2: #241a38;
+    --border: rgba(216, 180, 254, 0.2);
+    --text: #faf5ff;
+    --muted: #c4b5fd;
+    --gold: #facc15;
+    --green: #4ade80;
+    --cyan: #38bdf8;
+    --pink: #f472b6;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: radial-gradient(circle at top, #22153b 0%, #0e0917 100%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+    background: rgba(18, 12, 28, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    padding: 6px 13px; border-radius: 11px;
+    background: rgba(10, 6, 18, 0.8); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 800;
+  }
+  .pill-gold { color: var(--gold); border-color: rgba(250, 204, 21, 0.45); font-size: 15.5px; }
+  .pill-rep { color: var(--pink); }
+
+  .btn {
+    padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(168, 85, 247, 0.18); color: var(--text);
+    font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    transition: all 0.14s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(250, 204, 21, 0.22); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .btn-gold { background: linear-gradient(135deg, #eab308, #f59e0b); color: #1c142b; border: none; }
+
+  .layout {
+    max-width: 1280px; margin: 0 auto; padding: 16px;
+    display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px;
+  }
+  .panel {
+    border-radius: 18px; background: rgba(28, 20, 43, 0.88);
+    border: 1px solid var(--border); padding: 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  .panel-head h2 { margin: 0; font-size: 16px; font-weight: 900; }
+
+  .item-card {
+    padding: 11px 13px; border-radius: 13px;
+    background: var(--card-2); border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ico { font-size: 26px; flex-shrink: 0; }
+  .i-title { font-size: 13.5px; font-weight: 800; }
+  .i-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .prog-bar {
+    height: 6px; border-radius: 999px; background: rgba(0,0,0,0.45);
+    overflow: hidden; margin-top: 5px; width: 120px;
+  }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #f472b6); width: 0%; }
+
+  /* Live Tavern Visual Canvas */
+  #tavernCanvas {
+    width: 100%; height: 215px; border-radius: 13px;
+    background: #140e21; border: 1px solid var(--border); display: block;
+  }
+  .feed-log {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 220px; overflow-y: auto; font-size: 12px;
+  }
+  .feed-entry {
+    padding: 7px 10px; border-radius: 9px;
+    background: rgba(12, 8, 20, 0.55); border-left: 3px solid var(--gold);
+    color: #e9d5ff;
+  }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="stats">
+      <div class="pill pill-gold">🪙 <span id="uiGold">85</span>g</div>
+      <div class="pill pill-rep">★ <span id="uiRep">1.0</span> Shop Fame</div>
+      <div class="pill">🏰 <span id="uiTierName">Woodland Shack</span></div>
+    </div>
+
+    <div class="stats">
+      <button class="btn" id="btnUpgradeTier" type="button">⬆ Upgrade Emporium (350g)</button>
+      <button class="btn" id="btnFeast" type="button">🍺 Bard Festival Rush (90g)</button>
+      <button class="btn" id="btnSound" type="button">🔊</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Column 1: Magical Herb Greenhouse -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>🌿 Mystic Greenhouse</h2>
+        <button class="btn" id="btnHirePixie" type="button">🧚 Pixie (120g) [0]</button>
+      </div>
+      <div id="herbList" style="display:grid;gap:9px"></div>
+    </section>
+
+    <!-- Column 2: Bubbling Alchemy Cauldrons -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>⚗️ Alchemy Cauldrons</h2>
+        <button class="btn" id="btnHireAlch" type="button">🧙 Apprentice (180g) [0]</button>
+      </div>
+      <div id="potionList" style="display:grid;gap:9px"></div>
+    </section>
+
+    <!-- Column 3: Live Adventurer Tavern & Display Racks -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>🍺 Adventurer Tavern Floor</h2>
+        <button class="btn" id="btnAddTable" type="button">🪑 Mead Table (150g) [1]</button>
+      </div>
+      <canvas id="tavernCanvas"></canvas>
+      <div style="font-size:12px;font-weight:800;color:var(--muted)">Recent Patron Orders</div>
+      <div class="feed-log" id="feedLog"></div>
+    </section>
+  </main>
+
+<script>
+(function () {
+  const SAVE_KEY = "arcane_potion_tycoon_v1";
+
+  const HERBS = [
+    { id: "moonpetal", name: "Moonpetal", icon: "🌸", growSec: 2.2, unlockTier: 0 },
+    { id: "emberroot", name: "Emberroot", icon: "🌺", growSec: 3.0, unlockTier: 0 },
+    { id: "frostmint", name: "Frostmint", icon: "❄️", growSec: 3.8, unlockTier: 1 },
+    { id: "sunblossom", name: "Sunblossom", icon: "🌻", growSec: 4.5, unlockTier: 2 },
+    { id: "voidlotus", name: "Void Lotus", icon: "🔮", growSec: 5.5, unlockTier: 3 },
+  ];
+
+  const POTIONS = [
+    { id: "heal", name: "Crimson Healing", icon: "🧪", herb: "moonpetal", need: 2, brewSec: 2.4, price: 32, unlockTier: 0 },
+    { id: "flame", name: "Dragonfire Vial", icon: "🔥", herb: "emberroot", need: 2, brewSec: 3.0, price: 54, unlockTier: 0 },
+    { id: "frost", name: "Glacier Ward", icon: "🧊", herb: "frostmint", need: 2, brewSec: 3.5, price: 98, unlockTier: 1 },
+    { id: "titan", name: "Solar Titan Elixir", icon: "⚡", herb: "sunblossom", need: 2, brewSec: 4.2, price: 185, unlockTier: 2 },
+    { id: "astral", name: "Astral Philosopher", icon: "✨", herb: "voidlotus", need: 2, brewSec: 5.0, price: 390, unlockTier: 3 },
+  ];
+
+  const TIERS = [
+    { name: "Woodland Shack", nextCost: 350, priceMult: 1.0 },
+    { name: "Stonehearth Apothecary", nextCost: 950, priceMult: 1.25 },
+    { name: "Gilded Guild Tavern", nextCost: 2600, priceMult: 1.55 },
+    { name: "Grand Royal Emporium", nextCost: 0, priceMult: 2.0 },
+  ];
+
+  let actx = null, soundOn = true;
+  function ensureAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+  }
+  function chime(f, dur = 0.09, type = "triangle", vol = 0.06, f2 = null) {
+    if (!soundOn || !actx) return;
+    const t = actx.currentTime;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.01);
+  }
+
+  function createFreshState() {
+    return {
+      gold: 95,
+      rep: 1.0,
+      tier: 0,
+      pixies: 0,
+      apprentices: 0,
+      tables: 1,
+      festivalTimer: 0,
+      herbs: { moonpetal: 4, emberroot: 2, frostmint: 0, sunblossom: 0, voidlotus: 0 },
+      herbProg: { moonpetal: 0, emberroot: 0, frostmint: 0, sunblossom: 0, voidlotus: 0 },
+      stock: { heal: 2, flame: 0, frost: 0, titan: 0, astral: 0 },
+      brewing: { heal: 0, flame: 0, frost: 0, titan: 0, astral: 0 },
+      brewActive: { heal: false, flame: false, frost: false, titan: false, astral: false },
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+      if (raw && raw.herbs && raw.stock) return raw;
+    } catch {}
+    return createFreshState();
+  }
+  function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
+
+  const state = loadState();
+  const patrons = [];
+  const floaters = [];
+
+  // Build static DOM rows once so clicks are super responsive, then update values smoothly!
+  const herbListEl = document.getElementById("herbList");
+  const potionListEl = document.getElementById("potionList");
+
+  function buildLists() {
+    herbListEl.innerHTML = HERBS.map((h) => {
+      const locked = state.tier < h.unlockTier;
+      return `
+        <div class="item-card" style="opacity:${locked ? 0.45 : 1}">
+          <div class="item-left">
+            <span class="ico">${h.icon}</span>
+            <div>
+              <div class="i-title">${h.name} <span style="color:var(--green)" id="hQty_${h.id}">(0)</span></div>
+              <div class="i-sub">${locked ? `Unlocks at Shop Tier ${h.unlockTier + 1}` : `Grows every ${h.growSec}s`}</div>
+              <div class="prog-bar"><div class="prog-fill" id="hBar_${h.id}"></div></div>
+            </div>
+          </div>
+          <button class="btn" data-pick="${h.id}" ${locked ? "disabled" : ""} type="button">🌿 Harvest</button>
+        </div>`;
+    }).join("");
+
+    herbListEl.querySelectorAll("[data-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ensureAudio();
+        const id = btn.dataset.pick;
+        state.herbs[id] = (state.herbs[id] || 0) + 1;
+        chime(560, 0.07, "sine", 0.06, 780);
+        refreshNumbers();
+      });
+    });
+
+    potionListEl.innerHTML = POTIONS.map((p) => {
+      const locked = state.tier < p.unlockTier;
+      const hDef = HERBS.find((h) => h.id === p.herb);
+      return `
+        <div class="item-card" style="opacity:${locked ? 0.45 : 1}">
+          <div class="item-left">
+            <span class="ico">${p.icon}</span>
+            <div>
+              <div class="i-title">${p.name} <span style="color:var(--gold)" id="pQty_${p.id}">[0 on shelf]</span></div>
+              <div class="i-sub">${locked ? `Unlocks at Shop Tier ${p.unlockTier + 1}` : `Needs ${p.need} ${hDef.icon} • Sells <b id="pPrice_${p.id}">${p.price}g</b>`}</div>
+              <div class="prog-bar"><div class="prog-fill" id="pBar_${p.id}"></div></div>
+            </div>
+          </div>
+          <button class="btn btn-gold" id="btnBrew_${p.id}" data-brew="${p.id}" ${locked ? "disabled" : ""} type="button">⚗️ Brew</button>
+        </div>`;
+    }).join("");
+
+    potionListEl.querySelectorAll("[data-brew]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ensureAudio();
+        startBrew(btn.dataset.brew);
+      });
+    });
+  }
+
+  function startBrew(pid) {
+    const p = POTIONS.find((x) => x.id === pid);
+    if (!p || state.tier < p.unlockTier || state.brewActive[pid]) return;
+    if ((state.herbs[p.herb] || 0) >= p.need) {
+      state.herbs[p.herb] -= p.need;
+      state.brewActive[pid] = true;
+      state.brewing[pid] = 0;
+      chime(380, 0.09, "sine", 0.06, 520);
+      refreshNumbers();
+    }
+  }
+
+  function addFeed(msg) {
+    const feed = document.getElementById("feedLog");
+    const div = document.createElement("div");
+    div.className = "feed-entry";
+    div.textContent = msg;
+    feed.prepend(div);
+    while (feed.children.length > 7) feed.lastChild.remove();
+  }
+
+  // Top & Panel Upgrades
+  document.getElementById("btnHirePixie").addEventListener("click", () => {
+    ensureAudio();
+    const cost = 120 + state.pixies * 140;
+    if (state.gold >= cost) {
+      state.gold -= cost; state.pixies++;
+      chime(660, 0.1, "triangle", 0.08, 980); saveState(); refreshNumbers();
+    }
+  });
+  document.getElementById("btnHireAlch").addEventListener("click", () => {
+    ensureAudio();
+    const cost = 180 + state.apprentices * 210;
+    if (state.gold >= cost) {
+      state.gold -= cost; state.apprentices++;
+      chime(520, 0.1, "triangle", 0.08, 840); saveState(); refreshNumbers();
+    }
+  });
+  document.getElementById("btnAddTable").addEventListener("click", () => {
+    ensureAudio();
+    const cost = 150 + (state.tables - 1) * 190;
+    if (state.tables < 6 && state.gold >= cost) {
+      state.gold -= cost; state.tables++;
+      chime(440, 0.1, "triangle", 0.08, 660); saveState(); refreshNumbers();
+    }
+  });
+  document.getElementById("btnUpgradeTier").addEventListener("click", () => {
+    ensureAudio();
+    const curT = TIERS[state.tier];
+    if (curT && curT.nextCost > 0 && state.gold >= curT.nextCost) {
+      state.gold -= curT.nextCost;
+      state.tier++;
+      state.rep = Math.min(5.0, state.rep + 0.6);
+      chime(440, 0.15, "triangle", 0.1, 880);
+      buildLists(); saveState(); refreshNumbers();
+      addFeed(`🏰 Upgraded shop to ${TIERS[state.tier].name}! New herbs & elixirs unlocked!`);
+    }
+  });
+  document.getElementById("btnFeast").addEventListener("click", () => {
+    ensureAudio();
+    if (state.festivalTimer <= 0 && state.gold >= 90) {
+      state.gold -= 90; state.festivalTimer = 25;
+      chime(587, 0.12, "triangle", 0.09, 880);
+      addFeed("🎵 Bard Festival begun! Double adventurer crowd & +40% tips!");
+      refreshNumbers();
+    }
+  });
+  document.getElementById("btnSound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
+  });
+
+  function getPotionPrice(p) {
+    const tMult = TIERS[state.tier].priceMult;
+    const fMult = state.festivalTimer > 0 ? 1.4 : 1.0;
+    return Math.round(p.price * tMult * fMult);
+  }
+
+  function refreshNumbers() {
+    document.getElementById("uiGold").textContent = Math.floor(state.gold).toLocaleString();
+    document.getElementById("uiRep").textContent = state.rep.toFixed(1);
+    document.getElementById("uiTierName").textContent = TIERS[state.tier].name;
+
+    const pixCost = 120 + state.pixies * 140;
+    const btnPix = document.getElementById("btnHirePixie");
+    btnPix.textContent = `🧚 Pixie (${pixCost}g) [${state.pixies}]`;
+    btnPix.disabled = state.gold < pixCost;
+
+    const alchCost = 180 + state.apprentices * 210;
+    const btnAlch = document.getElementById("btnHireAlch");
+    btnAlch.textContent = `🧙 Apprentice (${alchCost}g) [${state.apprentices}]`;
+    btnAlch.disabled = state.gold < alchCost;
+
+    const tblBtn = document.getElementById("btnAddTable");
+    if (state.tables >= 6) { tblBtn.textContent = "🪑 Tables MAX [6]"; tblBtn.disabled = true; }
+    else {
+      const tc = 150 + (state.tables - 1) * 190;
+      tblBtn.textContent = `🪑 Table (${tc}g) [${state.tables}]`;
+      tblBtn.disabled = state.gold < tc;
+    }
+
+    const upT = document.getElementById("btnUpgradeTier");
+    const nextCost = TIERS[state.tier].nextCost;
+    if (!nextCost) { upT.textContent = "👑 Royal Emporium MAX"; upT.disabled = true; }
+    else {
+      upT.textContent = `⬆ Upgrade Shop (${nextCost}g)`;
+      upT.disabled = state.gold < nextCost;
+    }
+
+    const fBtn = document.getElementById("btnFeast");
+    if (state.festivalTimer > 0) {
+      fBtn.textContent = `🎵 Festival (${Math.ceil(state.festivalTimer)}s)`;
+      fBtn.disabled = true;
+    } else {
+      fBtn.textContent = "🍺 Bard Festival (90g)";
+      fBtn.disabled = state.gold < 90;
+    }
+
+    for (const h of HERBS) {
+      const qEl = document.getElementById(`hQty_${h.id}`);
+      const bEl = document.getElementById(`hBar_${h.id}`);
+      if (qEl) qEl.textContent = `(${state.herbs[h.id] || 0})`;
+      if (bEl) bEl.style.width = `${Math.min(100, ((state.herbProg[h.id] || 0) / h.growSec) * 100)}%`;
+    }
+
+    for (const p of POTIONS) {
+      const qEl = document.getElementById(`pQty_${p.id}`);
+      const prEl = document.getElementById(`pPrice_${p.id}`);
+      const bEl = document.getElementById(`pBar_${p.id}`);
+      const btn = document.getElementById(`btnBrew_${p.id}`);
+      if (qEl) qEl.textContent = `[${state.stock[p.id] || 0} on shelf]`;
+      if (prEl) prEl.textContent = `${getPotionPrice(p)}g`;
+      if (bEl) bEl.style.width = state.brewActive[p.id] ? `${Math.min(100, (state.brewing[p.id] / p.brewSec) * 100)}%` : "0%";
+      if (btn && state.tier >= p.unlockTier) {
+        btn.disabled = state.brewActive[p.id] || (state.herbs[p.herb] || 0) < p.need;
+        btn.textContent = state.brewActive[p.id] ? "Bubbling…" : "⚗️ Brew";
+      }
+    }
+  }
+
+  buildLists();
+  refreshNumbers();
+
+  // ---------- Simulation & Tavern Floor Canvas ----------
+  const canvas = document.getElementById("tavernCanvas");
+  const ctx = canvas.getContext("2d");
+  let patronTimer = 1.2;
+  let meadTimer = 0;
+  const ADVENTURERS = [
+    { name: "Paladin", icon: "🛡️" },
+    { name: "Archmage", icon: "🧙‍♀️" },
+    { name: "Shadow Rogue", icon: "🗡️" },
+    { name: "Elven Ranger", icon: "🏹" },
+    { name: "Dragon Knight", icon: "🐉" },
+  ];
+
+  function updateSim(dt) {
+    if (state.festivalTimer > 0) state.festivalTimer = Math.max(0, state.festivalTimer - dt);
+
+    // 1. Greenhouse Growth (+ Pixie acceleration)
+    const growSpeed = 1 + state.pixies * 0.55;
+    for (const h of HERBS) {
+      if (state.tier < h.unlockTier) continue;
+      state.herbProg[h.id] = (state.herbProg[h.id] || 0) + dt * growSpeed;
+      if (state.herbProg[h.id] >= h.growSec) {
+        state.herbProg[h.id] = 0;
+        // Always produce 1 automatically when bed ripens (+ extra from Pixies!)
+        state.herbs[h.id] = (state.herbs[h.id] || 0) + 1 + (state.pixies > 0 ? 1 : 0);
+      }
+    }
+
+    // 2. Apprentice Auto-Start & Brew Speed
+    const brewSpeed = 1 + state.apprentices * 0.45;
+    if (state.apprentices > 0) {
+      for (const p of POTIONS) {
+        if (state.tier >= p.unlockTier && !state.brewActive[p.id] && (state.herbs[p.herb] || 0) >= p.need) {
+          startBrew(p.id);
+        }
+      }
+    }
+    for (const p of POTIONS) {
+      if (!state.brewActive[p.id]) continue;
+      state.brewing[p.id] += dt * brewSpeed;
+      if (state.brewing[p.id] >= p.brewSec) {
+        state.brewing[p.id] = 0;
+        state.brewActive[p.id] = false;
+        state.stock[p.id] = (state.stock[p.id] || 0) + 1;
+        chime(640, 0.07, "sine", 0.05, 880);
+      }
+    }
+
+    // 3. Passive Mead Table Income
+    meadTimer += dt * (state.festivalTimer > 0 ? 2.0 : 1.0);
+    if (meadTimer >= 2.8) {
+      meadTimer = 0;
+      const tip = state.tables * (6 + state.tier * 5);
+      state.gold += tip;
+      floaters.push({ x: 0.72, y: 0.55, text: `🍺 +${tip}g Mead`, col: "#fde047", life: 0.9 });
+    }
+
+    // 4. Adventurer Patrons arrive & buy stocked Potions!
+    patronTimer -= dt * (state.festivalTimer > 0 ? 2.2 : 1.0 + state.rep * 0.15);
+    if (patronTimer <= 0) {
+      patronTimer = 2.0;
+      const inStock = POTIONS.filter((p) => (state.stock[p.id] || 0) > 0);
+      const adv = ADVENTURERS[(Math.random() * ADVENTURERS.length) | 0];
+      if (inStock.length > 0) {
+        const pick = inStock[inStock.length - 1]; // buy highest tier stocked!
+        state.stock[pick.id] -= 1;
+        const pay = getPotionPrice(pick);
+        state.gold += pay;
+        state.rep = Math.min(5.0, +(state.rep + 0.03).toFixed(2));
+        chime(780, 0.09, "triangle", 0.07, 1080);
+        patrons.push({ x: 0.08, y: 0.3 + Math.random() * 0.45, tx: 0.45, phase: "buy", icon: adv.icon, timer: 0.8 });
+        floaters.push({ x: 0.42, y: 0.32, text: `+${pay}g ${pick.icon}`, col: "#4ade80", life: 1.1 });
+        addFeed(`${adv.icon} ${adv.name} bought ${pick.icon} ${pick.name} for ${pay}g!`);
+      } else {
+        patrons.push({ x: 0.08, y: 0.5, tx: 0.72, phase: "drink", icon: adv.icon, timer: 1.2 });
+      }
+    }
+
+    for (let i = patrons.length - 1; i >= 0; i--) {
+      const pt = patrons[i];
+      if (Math.abs(pt.tx - pt.x) > 0.02) {
+        pt.x += Math.sign(pt.tx - pt.x) * 0.42 * dt;
+      } else if (pt.timer > 0) {
+        pt.timer -= dt;
+      } else if (pt.tx > 0) {
+        pt.tx = -0.1;
+      } else {
+        patrons.splice(i, 1);
+      }
+    }
+
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      floaters[i].life -= dt;
+      floaters[i].y -= 0.16 * dt;
+      if (floaters[i].life <= 0) floaters.splice(i, 1);
+    }
+
+    refreshNumbers();
+  }
+
+  function drawTavern() {
+    if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+    }
+    const w = canvas.width, h = canvas.height;
+    ctx.fillStyle = "#160f24";
+    ctx.fillRect(0, 0, w, h);
+
+    // Warm Wooden Planks Floor
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+    for (let y = 28; y < h; y += 28) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    // Potion Counter (Center-Left)
+    ctx.fillStyle = "#4c1d95";
+    ctx.beginPath(); ctx.roundRect(w * 0.34, h * 0.16, 48, h * 0.68, 10); ctx.fill();
+    ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = "22px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("🧪", w * 0.34 + 24, h * 0.36);
+    ctx.fillText("✨", w * 0.34 + 24, h * 0.64);
+
+    // Oak Mead Tables (Right)
+    for (let i = 0; i < state.tables; i++) {
+      const col = i % 2, row = Math.floor(i / 2);
+      const tx = w * 0.64 + col * 72;
+      const ty = 46 + row * 58;
+      ctx.fillStyle = "#78350f";
+      ctx.beginPath(); ctx.arc(tx, ty, 19, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = "15px system-ui";
+      ctx.fillText("🍺", tx, ty);
+    }
+
+    // Walking Adventurers
+    ctx.font = "23px system-ui";
+    for (const pt of patrons) {
+      ctx.fillText(pt.icon, pt.x * w, pt.y * h);
+    }
+
+    // Floating +Gold
+    ctx.font = "900 13px system-ui";
+    for (const f of floaters) {
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.fillStyle = "#000"; ctx.fillText(f.text, f.x * w + 1, f.y * h + 1);
+      ctx.fillStyle = f.col; ctx.fillText(f.text, f.x * w, f.y * h);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    updateSim(dt);
+    drawTavern();
+  }
+  requestAnimationFrame(loop);
+  setInterval(saveState, 4000);
+})();
+</script>
+</body>
+</html>

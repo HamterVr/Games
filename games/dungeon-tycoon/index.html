@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>OVERLORD DUNGEON TYCOON — Underground Lair &amp; Hero Defense</title>
+<style>
+  :root {
+    --bg: #0b0710;
+    --panel: rgba(20, 13, 28, 0.95);
+    --border: rgba(192, 132, 252, 0.25);
+    --text: #f8fafc;
+    --muted: #c4b5fd;
+    --gold: #facc15;
+    --red: #fb7185;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 8px 15px; background: var(--panel);
+    border-bottom: 1px solid var(--border); flex-wrap: wrap; z-index: 10;
+  }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 11px;
+    background: rgba(9, 6, 15, 0.85); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 800;
+  }
+  .pill-gold { color: var(--gold); border-color: rgba(250, 204, 21, 0.45); font-size: 15px; }
+  .pill-souls { color: #e879f9; }
+  .pill-wave { color: var(--red); }
+
+  .btn {
+    padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(168, 85, 247, 0.16); color: var(--text);
+    font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    transition: all 0.14s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(250, 204, 21, 0.2); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-raid { background: linear-gradient(135deg, rgba(225, 29, 72, 0.4), rgba(147, 51, 234, 0.4)); border-color: var(--red); }
+
+  .stage { position: relative; flex: 1; display: flex; overflow: hidden; }
+  #dungeonCanvas { flex: 1; width: 100%; height: 100%; display: block; cursor: pointer; }
+
+  .tip-banner {
+    position: absolute; top: 10px; left: 12px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(11, 7, 16, 0.85); border: 1px solid var(--border);
+    font-size: 11.5px; font-weight: 700; color: #ddd6fe; pointer-events: none;
+  }
+
+  .dock {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; background: var(--panel);
+    border-top: 1px solid var(--border); overflow-x: auto; z-index: 10;
+  }
+  .card {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    background: rgba(10, 6, 16, 0.88); color: var(--text);
+    cursor: pointer; flex-shrink: 0; transition: all 0.12s; text-align: left;
+  }
+  .card:hover { border-color: rgba(192, 132, 252, 0.5); transform: translateY(-2px); }
+  .card.active {
+    border-color: var(--gold);
+    background: rgba(250, 204, 21, 0.15);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(250, 204, 21, 0.22);
+  }
+  .c-ico { font-size: 22px; }
+  .c-name { font-size: 12px; font-weight: 800; }
+  .c-cost { font-size: 11px; color: var(--gold); font-weight: 800; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="row">
+      <div class="pill pill-gold">🪙 <span id="uiGold">320</span>g</div>
+      <div class="pill pill-souls">🔮 <span id="uiSouls">0</span> Souls</div>
+      <div class="pill pill-wave">⚔️ Wave <span id="uiWave">1</span> (<span id="uiNextWave">18</span>s)</div>
+      <div class="pill">❤️ Heart: <span id="uiHeart">100</span>%</div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="btnSpawnImp" type="button" title="Imps mine Gold Seams automatically!">👺 Summon Imp (80g) [1]</button>
+      <button class="btn" id="btnUpDmg" type="button">🔥 Dark Power Lv.1 (3 Souls)</button>
+      <button class="btn btn-raid" id="btnCallRaid" type="button">📯 Call Raid Now (+50g)</button>
+      <button class="btn" id="btnSound" type="button">🔊</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <canvas id="dungeonCanvas"></canvas>
+    <div class="tip-banner">Dig stone walls to shape your maze! Floor Spikes go on hallways; Turrets &amp; Dragon Roosts fire from dug rooms! Right-Click: Sell</div>
+  </div>
+
+  <div class="dock" id="dock"></div>
+
+<script>
+(function () {
+  const SAVE_KEY = "overlord_dungeon_tycoon_v1";
+  const COLS = 17;
+  const ROWS = 11;
+
+  // Tile types: 0 = Bedrock Border, 1 = Solid Dirt/Rock, 2 = Gold Seam (minable by Imps, indestructible), 3 = Dug Floor
+  const TOOLS = [
+    { id: "dig", name: "Excavate Rock", icon: "⛏️", cost: 10, desc: "Carve solid rock into dungeon floor" },
+    { id: "wall", name: "Reinforce Wall", icon: "🧱", cost: 15, desc: "Seal floor back into rock to lengthen hero maze!" },
+    { id: "spikes", name: "Floor Spikes", icon: "⚙️", cost: 65, placeOn: "floor", passable: true, dmg: 18, range: 0.7, rate: 0.65, desc: "Heroes walk over & bleed!" },
+    { id: "skeleton", name: "Bone Archer", icon: "💀", cost: 120, placeOn: "floor", passable: false, dmg: 22, range: 3.4, rate: 0.85, col: "#e2e8f0", desc: "Shoots bone arrows down halls" },
+    { id: "tesla", name: "Tesla Obelisk", icon: "⚡", cost: 240, placeOn: "floor", passable: false, dmg: 42, range: 2.9, rate: 1.05, col: "#38bdf8", chain: true, desc: "Zaps 2 nearby heroes!" },
+    { id: "vault", name: "Gold Treasury", icon: "💰", cost: 200, placeOn: "floor", passable: false, passiveGold: 8, desc: "Passively mints +8g every 3s!" },
+    { id: "warlock", name: "Soul Warlock", icon: "🔮", cost: 420, placeOn: "floor", passable: false, dmg: 75, range: 3.8, rate: 1.25, col: "#e879f9", desc: "Hurls void bolts + bonus Soul chance" },
+    { id: "dragon", name: "Dragon Roost", icon: "🐉", cost: 950, placeOn: "floor", passable: false, dmg: 155, range: 3.5, rate: 1.4, col: "#fb923c", aoe: true, desc: "Devastating AoE dragonfire!" },
+    { id: "sell", name: "Sell / Clear", icon: "🗑️", cost: 0, desc: "75% gold refund" },
+  ];
+
+  const GATE = { x: 1, y: 5 };
+  const HEART = { x: 14, y: 5 };
+
+  let actx = null, soundOn = true;
+  function ensureAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+  }
+  function sfx(f, dur = 0.08, type = "triangle", vol = 0.06, f2 = null) {
+    if (!soundOn || !actx) return;
+    const t = actx.currentTime;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.01);
+  }
+
+  function createFreshState() {
+    const grid = [];
+    for (let y = 0; y < ROWS; y++) {
+      const row = [];
+      for (let x = 0; x < COLS; x++) {
+        if (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1) row.push(0);
+        else row.push(1);
+      }
+      grid.push(row);
+    }
+    // Carve starter winding corridor from Gate (1,5) to Heart room (13..15, 4..6)
+    const starterPath = [
+      [1,5],[2,5],[3,5],[4,5],[4,4],[4,3],[5,3],[6,3],[7,3],[8,3],[8,4],[8,5],[8,6],[8,7],
+      [9,7],[10,7],[11,7],[11,6],[11,5],[12,5],[13,5],
+      [13,4],[14,4],[15,4],[13,5],[14,5],[15,5],[13,6],[14,6],[15,6],
+      [12,3],[13,3],[14,3],[13,7],[14,7]
+    ];
+    for (const [px, py] of starterPath) grid[py][px] = 3;
+
+    // Shimmering Gold Seams adjacent to starter rooms so Imps immediately mine gold!
+    for (const [gx, gy] of [[12, 2], [14, 2], [14, 8], [6, 2], [6, 8], [3, 8]]) {
+      grid[gy][gx] = 2;
+    }
+
+    return {
+      gold: 320,
+      souls: 0,
+      wave: 1,
+      heartHp: 100,
+      impsCount: 2,
+      powerLv: 1,
+      grid,
+      rooms: {
+        "5,3": { id: "spikes", cd: 0 },
+        "8,4": { id: "spikes", cd: 0 },
+        "9,6": { id: "skeleton", cd: 0 },
+      },
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+      if (raw && Array.isArray(raw.grid) && raw.grid.length === ROWS) return raw;
+    } catch {}
+    return createFreshState();
+  }
+  function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
+
+  const state = loadState();
+  let selectedTool = "skeleton";
+  let waveTimer = 18;
+  let treasuryTimer = 0;
+
+  const heroes = [];
+  const imps = [];
+  const bolts = []; // visual attack beams/projectiles
+  const floaters = [];
+
+  function syncImps() {
+    while (imps.length < state.impsCount) {
+      imps.push({ x: HEART.x + 0.5, y: HEART.y + 0.5, carrying: false, target: null, timer: 0 });
+    }
+  }
+  syncImps();
+
+  // BFS Pathfinding from any tile to HEART so we NEVER allow sealing the path completely!
+  function computeDistField() {
+    const dist = Array.from({ length: ROWS }, () => new Array(COLS).fill(9999));
+    const q = [[HEART.x, HEART.y]];
+    dist[HEART.y][HEART.x] = 0;
+    while (q.length) {
+      const [cx, cy] = q.shift();
+      const nd = dist[cy][cx] + 1;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx <= 0 || ny <= 0 || nx >= COLS - 1 || ny >= ROWS - 1) continue;
+        if (dist[ny][nx] <= nd) continue;
+        if (state.grid[ny][nx] !== 3) continue;
+        const r = state.rooms[`${nx},${ny}`];
+        if (r) {
+          const def = TOOLS.find((t) => t.id === r.id);
+          if (def && !def.passable) continue;
+        }
+        dist[ny][nx] = nd;
+        q.push([nx, ny]);
+      }
+    }
+    return dist;
+  }
+
+  let distField = computeDistField();
+
+  const dockEl = document.getElementById("dock");
+  function renderDock() {
+    dockEl.innerHTML = TOOLS.map((t) => `
+      <button class="card ${t.id === selectedTool ? "active" : ""}" data-id="${t.id}" title="${t.desc}" type="button">
+        <span class="c-ico">${t.icon}</span>
+        <div>
+          <div class="c-name">${t.name}</div>
+          <div class="c-cost">${t.cost > 0 ? t.cost + "g" : "75% Refund"}</div>
+        </div>
+      </button>
+    `).join("");
+    dockEl.querySelectorAll("[data-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ensureAudio(); selectedTool = btn.dataset.id; renderDock();
+      });
+    });
+  }
+  renderDock();
+
+  function spawnRaidWave(bonusGold = 0) {
+    if (bonusGold > 0) state.gold += bonusGold;
+    const count = Math.min(18, 3 + Math.floor(state.wave * 1.4));
+    const baseHp = 48 + state.wave * 26;
+    const archetypes = [
+      { icon: "🛡️", spd: 1.45, hpM: 1.25, bounty: 24 },
+      { icon: "🏹", spd: 1.9, hpM: 0.85, bounty: 22 },
+      { icon: "⚔️", spd: 1.65, hpM: 1.0, bounty: 25 },
+    ];
+    for (let i = 0; i < count; i++) {
+      const isBoss = i === count - 1 && state.wave % 2 === 0;
+      const a = archetypes[i % archetypes.length];
+      heroes.push({
+        x: GATE.x + 0.5,
+        y: GATE.y + 0.5,
+        hp: Math.round(baseHp * (isBoss ? 2.8 : a.hpM)),
+        maxHp: Math.round(baseHp * (isBoss ? 2.8 : a.hpM)),
+        spd: isBoss ? 1.2 : a.spd,
+        icon: isBoss ? "👑" : a.icon,
+        bounty: Math.round((a.bounty + state.wave * 4) * (isBoss ? 3 : 1)),
+        boss: isBoss,
+        delay: i * 0.75,
+      });
+    }
+    state.wave++;
+    waveTimer = 24;
+    sfx(220, 0.22, "sawtooth", 0.09, 330);
+    updateUI();
+  }
+
+  document.getElementById("btnSpawnImp").addEventListener("click", () => {
+    ensureAudio();
+    const cost = 80 + (state.impsCount - 2) * 65;
+    if (state.impsCount < 8 && state.gold >= cost) {
+      state.gold -= cost; state.impsCount++; syncImps();
+      sfx(520, 0.1, "triangle", 0.08, 760); saveState(); updateUI();
+    }
+  });
+
+  document.getElementById("btnUpDmg").addEventListener("click", () => {
+    ensureAudio();
+    const cost = state.powerLv * 3;
+    if (state.souls >= cost) {
+      state.souls -= cost; state.powerLv++;
+      sfx(480, 0.15, "triangle", 0.1, 920); saveState(); updateUI();
+    }
+  });
+
+  document.getElementById("btnCallRaid").addEventListener("click", () => {
+    ensureAudio();
+    spawnRaidWave(50);
+  });
+
+  document.getElementById("btnSound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
+  });
+
+  function updateUI() {
+    document.getElementById("uiGold").textContent = Math.floor(state.gold).toLocaleString();
+    document.getElementById("uiSouls").textContent = String(state.souls);
+    document.getElementById("uiWave").textContent = String(state.wave);
+    document.getElementById("uiNextWave").textContent = String(Math.ceil(waveTimer));
+    document.getElementById("uiHeart").textContent = String(Math.ceil(state.heartHp));
+
+    const impBtn = document.getElementById("btnSpawnImp");
+    if (state.impsCount >= 8) { impBtn.textContent = "👺 Imps MAX [8]"; impBtn.disabled = true; }
+    else {
+      const ic = 80 + (state.impsCount - 2) * 65;
+      impBtn.textContent = `👺 Imp (${ic}g) [${state.impsCount}]`;
+      impBtn.disabled = state.gold < ic;
+    }
+
+    const soulCost = state.powerLv * 3;
+    const dmgBtn = document.getElementById("btnUpDmg");
+    dmgBtn.textContent = `🔥 Dark Power Lv.${state.powerLv} (${soulCost} Souls)`;
+    dmgBtn.disabled = state.souls < soulCost;
+  }
+
+  // ---------- Canvas Interaction ----------
+  const canvas = document.getElementById("dungeonCanvas");
+  const ctx = canvas.getContext("2d");
+  let tilePx = 48, offX = 0, offY = 0;
+  let hover = { gx: -1, gy: -1 };
+
+  function resize() {
+    canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
+    tilePx = Math.max(32, Math.min(64, Math.floor(Math.min((canvas.width - 32) / COLS, (canvas.height - 32) / ROWS))));
+    offX = Math.floor((canvas.width - COLS * tilePx) / 2);
+    offY = Math.floor((canvas.height - ROWS * tilePx) / 2);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function toGrid(sx, sy) {
+    return { gx: Math.floor((sx - offX) / tilePx), gy: Math.floor((sy - offY) / tilePx) };
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    hover = toGrid(e.clientX - r.left, e.clientY - r.top);
+  });
+
+  function handleTileAction(gx, gy, rightClick) {
+    if (gx <= 0 || gy <= 0 || gx >= COLS - 1 || gy >= ROWS - 1) return;
+    if ((gx === GATE.x && gy === GATE.y) || (gx === HEART.x && gy === HEART.y)) return;
+    const key = `${gx},${gy}`;
+
+    if (rightClick || selectedTool === "sell") {
+      const rm = state.rooms[key];
+      if (rm) {
+        const def = TOOLS.find((t) => t.id === rm.id);
+        if (def) state.gold += Math.round(def.cost * 0.75);
+        delete state.rooms[key];
+        distField = computeDistField();
+        sfx(280, 0.07, "triangle", 0.07, 170);
+        saveState(); updateUI();
+      }
+      return;
+    }
+
+    const tool = TOOLS.find((t) => t.id === selectedTool);
+    if (!tool) return;
+
+    if (tool.id === "dig") {
+      if (state.grid[gy][gx] === 1 && state.gold >= tool.cost) {
+        // Must be adjacent to an already dug floor tile!
+        const adj = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => state.grid[gy + dy]?.[gx + dx] === 3);
+        if (!adj) {
+          floaters.push({ gx: gx + 0.5, gy, text: "Dig next to an open tunnel!", color: "#fca5a5", life: 0.9 });
+          return;
+        }
+        state.gold -= tool.cost;
+        state.grid[gy][gx] = 3;
+        distField = computeDistField();
+        sfx(190, 0.08, "square", 0.07, 110);
+        saveState(); updateUI();
+      }
+      return;
+    }
+
+    if (tool.id === "wall") {
+      if (state.grid[gy][gx] === 3 && !state.rooms[key] && state.gold >= tool.cost) {
+        state.grid[gy][gx] = 1;
+        const testDist = computeDistField();
+        if (testDist[GATE.y][GATE.x] >= 9999) {
+          state.grid[gy][gx] = 3;
+          floaters.push({ gx: gx + 0.5, gy, text: "Can't block Entrance path!", color: "#fca5a5", life: 1.0 });
+          return;
+        }
+        state.gold -= tool.cost;
+        distField = testDist;
+        sfx(240, 0.08, "triangle", 0.07);
+        saveState(); updateUI();
+      }
+      return;
+    }
+
+    // Room / Trap placement on dug floor
+    if (state.grid[gy][gx] !== 3 || state.rooms[key]) return;
+    if (state.gold < tool.cost) return;
+
+    state.rooms[key] = { id: tool.id, cd: 0 };
+    if (!tool.passable) {
+      const testDist = computeDistField();
+      if (testDist[GATE.y][GATE.x] >= 9999) {
+        delete state.rooms[key];
+        floaters.push({ gx: gx + 0.5, gy, text: "Leave a path for raiders!", color: "#fca5a5", life: 1.0 });
+        return;
+      }
+      distField = testDist;
+    }
+    state.gold -= tool.cost;
+    sfx(460, 0.09, "triangle", 0.08, 680);
+    saveState(); updateUI();
+  }
+
+  canvas.addEventListener("mousedown", (e) => {
+    ensureAudio();
+    const r = canvas.getBoundingClientRect();
+    const { gx, gy } = toGrid(e.clientX - r.left, e.clientY - r.top);
+    handleTileAction(gx, gy, e.button === 2);
+  });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // ---------- Simulation ----------
+  function findAccessibleGoldSeams() {
+    const list = [];
+    for (let y = 1; y < ROWS - 1; y++) {
+      for (let x = 1; x < COLS - 1; x++) {
+        if (state.grid[y][x] !== 2) continue;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          if (state.grid[y + dy][x + dx] === 3) {
+            list.push({ x: x + dx + 0.5, y: y + dy + 0.5 });
+            break;
+          }
+        }
+      }
+    }
+    return list;
+  }
+
+  function updateSim(dt) {
+    waveTimer -= dt;
+    if (waveTimer <= 0) spawnRaidWave(0);
+
+    // Passive Treasury Gold + Heart Regen
+    treasuryTimer += dt;
+    if (treasuryTimer >= 3.0) {
+      treasuryTimer = 0;
+      let bonus = 0;
+      for (const rm of Object.values(state.rooms)) {
+        if (rm.id === "vault") bonus += 8;
+      }
+      if (bonus > 0) {
+        state.gold += bonus;
+        floaters.push({ gx: HEART.x + 0.5, gy: HEART.y - 0.2, text: `+${bonus}g Vaults`, color: "#fde047", life: 0.9 });
+      }
+      state.heartHp = Math.min(100, state.heartHp + 2);
+      updateUI();
+    }
+
+    // Goblin Imps mine Gold Seams!
+    const seams = findAccessibleGoldSeams();
+    for (const imp of imps) {
+      if (!imp.carrying) {
+        if (!imp.target && seams.length) imp.target = seams[(Math.random() * seams.length) | 0];
+        if (imp.target) {
+          const dx = imp.target.x - imp.x, dy = imp.target.y - imp.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 0.2) {
+            imp.timer += dt;
+            if (imp.timer >= 1.1) { imp.timer = 0; imp.carrying = true; }
+          } else {
+            imp.x += (dx / d) * 2.8 * dt;
+            imp.y += (dy / d) * 2.8 * dt;
+          }
+        }
+      } else {
+        const dx = HEART.x + 0.5 - imp.x, dy = HEART.y + 0.5 - imp.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.25) {
+          imp.carrying = false;
+          imp.target = null;
+          const gain = 16 + state.powerLv * 3;
+          state.gold += gain;
+          floaters.push({ gx: HEART.x + 0.5, gy: HEART.y + 0.2, text: `+${gain}g`, color: "#fde047", life: 0.8 });
+          updateUI();
+        } else {
+          imp.x += (dx / d) * 2.6 * dt;
+          imp.y += (dy / d) * 2.6 * dt;
+        }
+      }
+    }
+
+    // Defenses & Monsters attack Raider Heroes
+    const dmgMult = 1 + (state.powerLv - 1) * 0.35;
+    const activeHeroes = heroes.filter((h) => h.delay <= 0 && h.hp > 0);
+
+    for (const [key, rm] of Object.entries(state.rooms)) {
+      const def = TOOLS.find((t) => t.id === rm.id);
+      if (!def || !def.dmg) continue;
+      rm.cd = Math.max(0, (rm.cd || 0) - dt);
+      if (rm.cd > 0 || !activeHeroes.length) continue;
+
+      const [rx, ry] = key.split(",").map(Number);
+      const cx = rx + 0.5, cy = ry + 0.5;
+      const inRange = activeHeroes.filter((h) => Math.hypot(h.x - cx, h.y - cy) <= def.range);
+      if (!inRange.length) continue;
+
+      rm.cd = def.rate;
+      const deal = Math.round(def.dmg * dmgMult);
+
+      if (def.id === "spikes" || def.aoe) {
+        for (const t of inRange) {
+          t.hp -= deal;
+          if (def.aoe) bolts.push({ x0: cx, y0: cy, x1: t.x, y1: t.y, col: def.col || "#fb923c", life: 0.22 });
+        }
+        sfx(def.aoe ? 160 : 320, 0.08, "sawtooth", 0.05);
+      } else if (def.chain) {
+        for (const t of inRange.slice(0, 2)) {
+          t.hp -= deal;
+          bolts.push({ x0: cx, y0: cy, x1: t.x, y1: t.y, col: "#38bdf8", life: 0.18 });
+        }
+        sfx(720, 0.07, "sawtooth", 0.05, 240);
+      } else {
+        const target = inRange[0];
+        target.hp -= deal;
+        bolts.push({ x0: cx, y0: cy, x1: target.x, y1: target.y, col: def.col || "#fff", life: 0.16 });
+        if (def.id === "warlock" && target.hp <= 0 && Math.random() < 0.55) {
+          state.souls += 1;
+          floaters.push({ gx: target.x, gy: target.y - 0.3, text: "+1 🔮 Soul", color: "#e879f9", life: 1.0 });
+        }
+        sfx(440, 0.05, "triangle", 0.04);
+      }
+    }
+
+    // Move Raider Heroes along distField gradient toward HEART
+    for (let i = heroes.length - 1; i >= 0; i--) {
+      const h = heroes[i];
+      if (h.delay > 0) { h.delay -= dt; continue; }
+      if (h.hp <= 0) {
+        state.gold += h.bounty;
+        if (h.boss || Math.random() < 0.32) {
+          state.souls += h.boss ? 2 : 1;
+          floaters.push({ gx: h.x, gy: h.y - 0.35, text: `+${h.bounty}g  +🔮`, color: "#e879f9", life: 1.0 });
+        } else {
+          floaters.push({ gx: h.x, gy: h.y - 0.25, text: `+${h.bounty}g`, color: "#4ade80", life: 0.85 });
+        }
+        heroes.splice(i, 1);
+        updateUI();
+        continue;
+      }
+
+      const gx = Math.floor(h.x), gy = Math.floor(h.y);
+      if (gx === HEART.x && gy === HEART.y) {
+        // Hero steals a bit of gold & chips Heart!
+        const stolen = Math.min(state.gold, 25);
+        state.gold -= stolen;
+        state.heartHp = Math.max(10, state.heartHp - 10);
+        floaters.push({ gx: HEART.x + 0.5, gy: HEART.y - 0.3, text: `-${stolen}g Stolen!`, color: "#fb7185", life: 1.1 });
+        sfx(150, 0.16, "sawtooth", 0.09);
+        heroes.splice(i, 1);
+        updateUI();
+        continue;
+      }
+
+      // Pick neighbor tile with smallest distField value
+      let bestNx = gx, bestNy = gy, bestD = distField[gy]?.[gx] ?? 9999;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nd = distField[gy + dy]?.[gx + dx] ?? 9999;
+        if (nd < bestD) { bestD = nd; bestNx = gx + dx; bestNy = gy + dy; }
+      }
+      const tx = bestNx + 0.5, ty = bestNy + 0.5;
+      const dx = tx - h.x, dy = ty - h.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 0.02) {
+        h.x += (dx / d) * h.spd * dt;
+        h.y += (dy / d) * h.spd * dt;
+      }
+    }
+
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      bolts[i].life -= dt;
+      if (bolts[i].life <= 0) bolts.splice(i, 1);
+    }
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      floaters[i].life -= dt; floaters[i].gy -= 0.7 * dt;
+      if (floaters[i].life <= 0) floaters.splice(i, 1);
+    }
+  }
+
+  // ---------- Render ----------
+  function draw(now) {
+    const t = now * 0.001;
+    ctx.fillStyle = "#08050d";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let gy = 0; gy < ROWS; gy++) {
+      for (let gx = 0; gx < COLS; gx++) {
+        const px = offX + gx * tilePx, py = offY + gy * tilePx;
+        const cell = state.grid[gy][gx];
+
+        if (cell === 0) {
+          ctx.fillStyle = "#130d1c";
+          ctx.fillRect(px, py, tilePx, tilePx);
+        } else if (cell === 1) {
+          ctx.fillStyle = (gx + gy) % 2 === 0 ? "#2b213a" : "#251c33";
+          ctx.fillRect(px, py, tilePx, tilePx);
+          ctx.strokeStyle = "#1a1225";
+          ctx.strokeRect(px + 0.5, py + 0.5, tilePx - 1, tilePx - 1);
+        } else if (cell === 2) {
+          // Gold Seam
+          ctx.fillStyle = "#3b2818";
+          ctx.fillRect(px, py, tilePx, tilePx);
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.arc(px + tilePx * 0.36, py + tilePx * 0.4, tilePx * 0.14, 0, Math.PI * 2);
+          ctx.arc(px + tilePx * 0.64, py + tilePx * 0.6, tilePx * 0.16, 0, Math.PI * 2);
+          ctx.arc(px + tilePx * 0.6, py + tilePx * 0.32, tilePx * 0.1, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Dug Dungeon Stone Floor
+          ctx.fillStyle = (gx + gy) % 2 === 0 ? "#181322" : "#15101e";
+          ctx.fillRect(px, py, tilePx, tilePx);
+          ctx.strokeStyle = "rgba(192, 132, 252, 0.08)";
+          ctx.strokeRect(px + 0.5, py + 0.5, tilePx - 1, tilePx - 1);
+        }
+      }
+    }
+
+    // Gate & Overlord Heart Crystal
+    {
+      const gx = offX + GATE.x * tilePx, gy = offY + GATE.y * tilePx;
+      ctx.fillStyle = "rgba(251, 113, 133, 0.22)";
+      ctx.fillRect(gx + 2, gy + 2, tilePx - 4, tilePx - 4);
+      ctx.font = `${Math.floor(tilePx * 0.5)}px system-ui`;
+      ctx.fillText("🚪", gx + tilePx / 2, gy + tilePx / 2);
+
+      const hx = offX + HEART.x * tilePx, hy = offY + HEART.y * tilePx;
+      const pulse = 0.25 + 0.12 * Math.sin(t * 5);
+      ctx.fillStyle = `rgba(192, 132, 252, ${pulse})`;
+      ctx.beginPath(); ctx.roundRect(hx + 2, hy + 2, tilePx - 4, tilePx - 4, 10); ctx.fill();
+      ctx.strokeStyle = "#e879f9"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillText("💜", hx + tilePx / 2, hy + tilePx / 2);
+    }
+
+    // Placed Rooms & Traps
+    for (const [key, rm] of Object.entries(state.rooms)) {
+      const [gx, gy] = key.split(",").map(Number);
+      const def = TOOLS.find((t) => t.id === rm.id);
+      if (!def) continue;
+      const px = offX + gx * tilePx, py = offY + gy * tilePx;
+      if (!def.passable) {
+        ctx.fillStyle = "rgba(88, 28, 135, 0.45)";
+        ctx.beginPath(); ctx.roundRect(px + 4, py + 4, tilePx - 8, tilePx - 8, 8); ctx.fill();
+        ctx.strokeStyle = def.col || "#c084fc"; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      ctx.font = `${Math.floor(tilePx * (def.passable ? 0.38 : 0.48))}px system-ui`;
+      ctx.fillText(def.icon, px + tilePx / 2, py + tilePx / 2);
+    }
+
+    // Goblin Imps
+    for (const imp of imps) {
+      const ix = offX + imp.x * tilePx, iy = offY + imp.y * tilePx;
+      ctx.font = `${Math.floor(tilePx * 0.38)}px system-ui`;
+      ctx.fillText(imp.carrying ? "💰" : "👺", ix, iy);
+    }
+
+    // Raider Heroes
+    for (const h of heroes) {
+      if (h.delay > 0) continue;
+      const hx = offX + h.x * tilePx, hy = offY + h.y * tilePx;
+      ctx.font = `${Math.floor(tilePx * (h.boss ? 0.56 : 0.44))}px system-ui`;
+      ctx.fillText(h.icon, hx, hy);
+      // HP Bar
+      const bw = tilePx * 0.68;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(hx - bw / 2, hy - tilePx * 0.36, bw, 5);
+      ctx.fillStyle = "#fb7185";
+      ctx.fillRect(hx - bw / 2, hy - tilePx * 0.36, bw * Math.max(0, h.hp / h.maxHp), 5);
+    }
+
+    // Attack Beams
+    for (const b of bolts) {
+      ctx.strokeStyle = b.col;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(offX + b.x0 * tilePx, offY + b.y0 * tilePx);
+      ctx.lineTo(offX + b.x1 * tilePx, offY + b.y1 * tilePx);
+      ctx.stroke();
+    }
+
+    // Hover Cursor
+    if (hover.gx > 0 && hover.gx < COLS - 1 && hover.gy > 0 && hover.gy < ROWS - 1) {
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(offX + hover.gx * tilePx + 2, offY + hover.gy * tilePx + 2, tilePx - 4, tilePx - 4);
+    }
+
+    // Floaters
+    ctx.font = "900 13px system-ui";
+    for (const f of floaters) {
+      const fx = offX + f.gx * tilePx, fy = offY + f.gy * tilePx;
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.fillStyle = "#000"; ctx.fillText(f.text, fx + 1, fy + 1);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, fx, fy);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textBaseline = "alphabetic";
+  }
+
+  updateUI();
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    updateSim(dt);
+    draw(now);
+  }
+  requestAnimationFrame(loop);
+  setInterval(() => { saveState(); updateUI(); }, 3000);
+})();
+</script>
+</body>
+</html>

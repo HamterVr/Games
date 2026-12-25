@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090718"/>
+      <stop offset="48%" stop-color="#121629"/>
+      <stop offset="100%" stop-color="#270813"/>
+    </linearGradient>
+    <radialGradient id="purpleGlow" cx="34%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.65"/>
+      <stop offset="38%" stop-color="#7c3aed" stop-opacity="0.32"/>
+      <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#090718" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shrineGlow" cx="76%" cy="48%" r="44%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.48"/>
+      <stop offset="45%" stop-color="#dc2626" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#270813" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c3342"/>
+      <stop offset="100%" stop-color="#121622"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <rect width="800" height="450" fill="url(#purpleGlow)"/>
+  <rect width="800" height="450" fill="url(#shrineGlow)"/>
+
+  <!-- Unlimited Void Black Hole Eclipse High in Sky -->
+  <g transform="translate(402,82)">
+    <circle r="38" fill="none" stroke="#c4b5fd" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="9 6"/>
+    <ellipse rx="56" ry="15" transform="rotate(-14)" fill="none" stroke="#e9d5ff" stroke-opacity="0.55" stroke-width="2.5"/>
+    <circle r="22" fill="#030208" stroke="#ddd6fe" stroke-width="2.2"/>
+  </g>
+
+  <!-- 64x64 Destructible Baseplate Slab Horizon -->
+  <polygon points="0,264 800,264 800,450 0,450" fill="url(#plate)"/>
+  <g stroke="#64748b" stroke-opacity="0.28" stroke-width="1.2">
+    <line x1="0" y1="264" x2="800" y2="264"/>
+    <line x1="0" y1="288" x2="800" y2="288"/>
+    <line x1="0" y1="318" x2="800" y2="318"/>
+    <line x1="0" y1="358" x2="800" y2="358"/>
+    <line x1="0" y1="406" x2="800" y2="406"/>
+    <line x1="400" y1="264" x2="-180" y2="450"/>
+    <line x1="400" y1="264" x2="50" y2="450"/>
+    <line x1="400" y1="264" x2="230" y2="450"/>
+    <line x1="400" y1="264" x2="400" y2="450"/>
+    <line x1="400" y1="264" x2="570" y2="450"/>
+    <line x1="400" y1="264" x2="750" y2="450"/>
+    <line x1="400" y1="264" x2="980" y2="450"/>
+  </g>
+
+  <!-- Destructible Voxel Houses & Flying Debris Cubes -->
+  <g transform="translate(82,208)">
+    <!-- Stepped Red Roof & Walls Being Pulled/Shattered -->
+    <rect x="0" y="24" width="82" height="44" fill="#b8b0a2" stroke="#475569" stroke-width="1.5"/>
+    <rect x="30" y="38" width="20" height="30" fill="#1e2432"/>
+    <rect x="-8" y="14" width="98" height="12" fill="#852d2d"/>
+    <rect x="6" y="4" width="70" height="11" fill="#732424"/>
+  </g>
+  <!-- Shattered Voxel Chunks Being Erased by Hollow Purple -->
+  <g>
+    <rect x="172" y="186" width="16" height="12" transform="rotate(-24 172 186)" fill="#c084fc"/>
+    <rect x="196" y="232" width="18" height="13" transform="rotate(19 196 232)" fill="#b8b0a2"/>
+    <rect x="348" y="162" width="15" height="15" transform="rotate(34 348 162)" fill="#a855f7"/>
+    <rect x="366" y="256" width="19" height="12" transform="rotate(-18 366 256)" fill="#38bdf8"/>
+  </g>
+
+  <!-- Malevolent Shrine Monument on Right -->
+  <g transform="translate(612,152)">
+    <rect x="-66" y="102" width="132" height="16" fill="#1f1a20"/>
+    <rect x="-52" y="90" width="104" height="12" fill="#2b232a"/>
+    <rect x="-32" y="34" width="64" height="56" fill="#120d12"/>
+    <!-- Crimson Pillars -->
+    <rect x="-42" y="32" width="11" height="58" fill="#991b1b"/>
+    <rect x="31" y="32" width="11" height="58" fill="#991b1b"/>
+    <!-- Horned Skulls -->
+    <rect x="-13" y="44" width="26" height="28" rx="4" fill="#d6d0c4"/>
+    <rect x="-8" y="60" width="16" height="6" fill="#fb7185"/>
+    <!-- Tiered Shrine Roofs -->
+    <polygon points="-76,34 76,34 62,20 -62,20" fill="#181218" stroke="#dc2626" stroke-width="1.5"/>
+    <polygon points="-56,20 56,20 42,6 -42,6" fill="#991b1b"/>
+    <rect x="-20" y="-6" width="40" height="12" fill="#d6d0c4"/>
+  </g>
+
+  <!-- Carved Scorched Crater Trench Under Hollow Purple -->
+  <ellipse cx="272" cy="316" rx="112" ry="26" fill="#1e0b36" stroke="#9333ea" stroke-opacity="0.55" stroke-width="2.5"/>
+
+  <!-- Hollow Purple Sphere + Lapse Blue & Reversal Red Echoes -->
+  <g transform="translate(268,212)">
+    <!-- Outer Sonic Rings -->
+    <ellipse rx="96" ry="34" transform="rotate(-26)" fill="none" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="3"/>
+    <ellipse rx="106" ry="40" transform="rotate(22)" fill="none" stroke="#e879f9" stroke-opacity="0.85" stroke-width="4"/>
+    <!-- Fresnel Shells -->
+    <circle r="72" fill="#9333ea" fill-opacity="0.32" stroke="#c084fc" stroke-width="3"/>
+    <circle r="50" fill="#a855f7" fill-opacity="0.62" stroke="#f3e8ff" stroke-width="3"/>
+    <circle r="27" fill="#faf5ff"/>
+    <!-- Orbiting Mini Blue & Red Remnants -->
+    <circle cx="-78" cy="-36" r="14" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>
+    <circle cx="76" cy="38" r="14" fill="#fb7185" stroke="#ffe4e6" stroke-width="2.5"/>
+  </g>
+
+  <!-- Black Flash & Purple Spatial Lightning Bolts -->
+  <polyline points="268,140 296,112 286,92 324,68" fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/>
+  <polyline points="452,226 482,196 474,174 512,148" fill="none" stroke="#fb7185" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+  <polyline points="452,226 482,196 474,174 512,148" fill="none" stroke="#09050d" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Sukuna Dismantle Crescent Slashes -->
+  <path d="M475,152 Q538,205 496,282 Q522,208 475,152 Z" fill="#ffe4e6" stroke="#fb7185" stroke-width="3"/>
+  <path d="M518,176 Q586,214 552,294 Q572,220 518,176 Z" fill="#ffe4e6" stroke="#f43f5e" stroke-width="3"/>
+</svg>

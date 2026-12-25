@@ -1,0 +1,1319 @@
+// Characters, Enemies, Shikigami, Domains & Cursed Techniques — 1:1 port of characters.py & techniques.py
+(function () {
+  const { ARENA_HALF_SIZE, STATIC_YAW, pushInst } = window.JJKWorld;
+  const TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  const PLAYABLE_CHARACTERS = [
+    {
+      id: "gojo",
+      fkey: "F1",
+      name: "Satoru Gojo",
+      title: "Limitless & Six Eyes",
+      theme_rgb: [135, 105, 255],
+      sleeve_col: [0.10, 0.11, 0.16, 1.0],
+      hand_col: [0.94, 0.82, 0.74, 1.0],
+      aura_col: [0.35, 0.78, 1.0, 0.85],
+      moves: [
+        { key: "1", name: "Lapse: Blue", color: [45, 160, 255], cost: 18, cd: 2.8 },
+        { key: "2", name: "Reversal: Red", color: [255, 52, 82], cost: 20, cd: 3.2 },
+        { key: "3", name: "Hollow Purple", color: [192, 75, 255], cost: 36, cd: 5.4 },
+        { key: "4", name: "Infinity / Float", color: [105, 240, 255], cost: 0, cd: 0.4 },
+        { key: "5", name: "Unlimited Void", color: [225, 205, 255], cost: 50, cd: 13.5 },
+        { key: "E", name: "Limitless Warp", color: [85, 200, 255], cost: 10, cd: 1.6 },
+      ],
+    },
+    {
+      id: "sukuna",
+      fkey: "F2",
+      name: "Ryomen Sukuna",
+      title: "King of Curses • Shrine",
+      theme_rgb: [255, 58, 78],
+      sleeve_col: [0.86, 0.83, 0.79, 1.0],
+      hand_col: [0.92, 0.76, 0.70, 1.0],
+      aura_col: [1.0, 0.18, 0.28, 0.88],
+      moves: [
+        { key: "1", name: "Dismantle", color: [255, 75, 95], cost: 14, cd: 1.5 },
+        { key: "2", name: "Cleave Web", color: [255, 38, 68], cost: 22, cd: 3.0 },
+        { key: "3", name: "Divine Flame", color: [255, 155, 35], cost: 38, cd: 5.8 },
+        { key: "4", name: "King's Air-Step", color: [255, 95, 115], cost: 0, cd: 0.4 },
+        { key: "5", name: "Malevolent Shrine", color: [215, 28, 52], cost: 50, cd: 14.0 },
+        { key: "E", name: "Shrine Blitz", color: [255, 110, 120], cost: 12, cd: 1.8 },
+      ],
+    },
+    {
+      id: "yuji",
+      fkey: "F3",
+      name: "Yuji Itadori",
+      title: "Black Flash Vessel",
+      theme_rgb: [245, 48, 82],
+      sleeve_col: [0.12, 0.14, 0.22, 1.0],
+      hand_col: [0.94, 0.79, 0.71, 1.0],
+      aura_col: [0.95, 0.12, 0.24, 0.90],
+      moves: [
+        { key: "1", name: "Divergent Fist", color: [45, 215, 235], cost: 14, cd: 1.8 },
+        { key: "2", name: "Black Flash", color: [240, 28, 58], cost: 24, cd: 3.2 },
+        { key: "3", name: "Piercing Blood", color: [220, 22, 48], cost: 30, cd: 4.5 },
+        { key: "4", name: "Awakened Zone", color: [255, 55, 85], cost: 0, cd: 0.4 },
+        { key: "5", name: "Soul Dismantle", color: [255, 35, 95], cost: 45, cd: 11.0 },
+        { key: "E", name: "Crater Leap", color: [255, 125, 95], cost: 10, cd: 1.8 },
+      ],
+    },
+    {
+      id: "megumi",
+      fkey: "F4",
+      name: "Megumi Fushiguro",
+      title: "Ten Shadows Technique",
+      theme_rgb: [155, 105, 245],
+      sleeve_col: [0.09, 0.11, 0.18, 1.0],
+      hand_col: [0.93, 0.81, 0.74, 1.0],
+      aura_col: [0.55, 0.28, 0.95, 0.88],
+      moves: [
+        { key: "1", name: "Nue (Thunder)", color: [190, 95, 255], cost: 18, cd: 2.6 },
+        { key: "2", name: "Divine Dog", color: [125, 140, 185], cost: 20, cd: 2.8 },
+        { key: "3", name: "Max Elephant", color: [95, 195, 255], cost: 34, cd: 5.2 },
+        { key: "4", name: "Shadow Meld", color: [110, 85, 175], cost: 0, cd: 0.4 },
+        { key: "5", name: "Shadow Garden", color: [145, 75, 235], cost: 50, cd: 13.5 },
+        { key: "E", name: "Shadow Step", color: [130, 110, 210], cost: 10, cd: 1.6 },
+      ],
+    },
+  ];
+
+  const SPECIAL_NPC_TYPES = ["jogo", "mahito", "hanami", "toji"];
+
+  function dirToYawPitch(dx, dy, dz) {
+    const len = Math.hypot(dx, dy, dz);
+    if (len <= 1e-8) return [STATIC_YAW, 0];
+    const nx = dx / len, ny = dy / len, nz = dz / len;
+    return [Math.atan2(nz, nx), Math.asin(Math.max(-1, Math.min(1, ny)))];
+  }
+
+  function append3DBeam(buf, ax, ay, az, bx, by, bz, wx, wy, roll, col, emissive = 1.0) {
+    const dx = bx - ax, dy = by - ay, dz = bz - az;
+    const len = Math.hypot(dx, dy, dz);
+    if (len <= 1e-5) return;
+    const [yaw, pitch] = dirToYawPitch(dx, dy, dz);
+    pushInst(
+      buf,
+      (ax + bx) * 0.5, (ay + by) * 0.5, (az + bz) * 0.5,
+      wx, wy, len,
+      yaw, pitch, roll,
+      col[0], col[1], col[2], col[3] ?? 1.0,
+      emissive
+    );
+  }
+
+  function orthoBasis(nx, ny, nz) {
+    const len = Math.hypot(nx, ny, nz);
+    if (len <= 1e-8) { nx = 0; ny = 1; nz = 0; }
+    else { nx /= len; ny /= len; nz /= len; }
+    const rx = Math.abs(ny) < 0.9 ? 0 : 1;
+    const ry = Math.abs(ny) < 0.9 ? 1 : 0;
+    const rz = 0;
+    let ux = ny * rz - nz * ry;
+    let uy = nz * rx - nx * rz;
+    let uz = nx * ry - ny * rx;
+    const ul = Math.max(1e-8, Math.hypot(ux, uy, uz));
+    ux /= ul; uy /= ul; uz /= ul;
+    return [
+      [ux, uy, uz],
+      [ny * uz - nz * uy, nz * ux - nx * uz, nx * uy - ny * ux],
+    ];
+  }
+
+  function append3DRing(buf, cx, cy, cz, nx, ny, nz, radius, thickness, col, segments = 12, spin = 0, emissive = 1.0) {
+    if (radius <= 0.02) return;
+    const [u, v] = orthoBasis(nx, ny, nz);
+    let px = 0, py = 0, pz = 0, fx = 0, fy = 0, fz = 0;
+    for (let i = 0; i <= segments; i++) {
+      const ang = spin + (TAU * (i % segments)) / segments;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const x = cx + (u[0] * ca + v[0] * sa) * radius;
+      const y = cy + (u[1] * ca + v[1] * sa) * radius;
+      const z = cz + (u[2] * ca + v[2] * sa) * radius;
+      if (i === 0) {
+        fx = px = x; fy = py = y; fz = pz = z;
+      } else {
+        const tx = i === segments ? fx : x;
+        const ty = i === segments ? fy : y;
+        const tz = i === segments ? fz : z;
+        append3DBeam(buf, px, py, pz, tx, ty, tz, thickness, thickness, 0, col, emissive);
+        px = tx; py = ty; pz = tz;
+      }
+    }
+  }
+
+  // Transform local model offset (lx, ly, lz) where -Z faces heading h: forward=(cos h, 0, sin h), +X=(-sin h, 0, cos h)
+  function localToWorld(ox, oy, oz, h, lx, ly, lz) {
+    const ch = Math.cos(h), sh = Math.sin(h);
+    return [
+      ox + (-sh * lx - ch * lz),
+      oy + ly,
+      oz + (ch * lx - sh * lz),
+    ];
+  }
+
+  // First-person sorcerer hands & technique hand-signs
+  function appendFirstPersonHands(opaqueCubes, additiveCubes, charMeta, eye, fwd, right, up, bobPhase, animMode, animT, toggleActive) {
+    const swayX = Math.cos(bobPhase * 0.5) * 0.018;
+    const swayY = Math.abs(Math.sin(bobPhase)) * 0.016;
+    const camPt = (f, r, u) => [
+      eye[0] + fwd[0] * f + right[0] * (r + swayX) + up[0] * (u - swayY),
+      eye[1] + fwd[1] * f + right[1] * (r + swayX) + up[1] * (u - swayY),
+      eye[2] + fwd[2] * f + right[2] * (r + swayX) + up[2] * (u - swayY),
+    ];
+
+    const shL = camPt(0.24, -0.34, -0.34);
+    const shR = camPt(0.24, 0.34, -0.34);
+    let lf = 0.62, lr = -0.24, lu = -0.20;
+    let rf = 0.64, rr = 0.24, ru = -0.19;
+
+    if (["purple", "domain", "cleave", "piercing", "shadow_sign"].includes(animMode)) {
+      lf = 0.62; lr = -0.06; lu = -0.13;
+      rf = 0.63; rr = 0.06; ru = -0.12;
+    } else if (animMode === "bow") {
+      const pull = Math.min(1, animT * 2.2);
+      lf = 0.76; lr = -0.05; lu = -0.09;
+      rf = 0.52 - 0.14 * pull; rr = 0.14; ru = -0.10;
+    } else if (animMode === "punch") {
+      const th = Math.sin(Math.min(1, 3.8 * animT) * Math.PI);
+      rf = 0.64 + 0.36 * th; rr = 0.18 - 0.14 * th; ru = -0.17 + 0.08 * th;
+      lf = 0.54; lr = -0.25; lu = -0.22;
+    } else if (animMode === "point") {
+      rf = 0.74; rr = 0.10; ru = -0.11;
+    }
+
+    const hL = camPt(lf, lr, lu);
+    const hR = camPt(rf, rr, ru);
+    const [cyaw, cpitch] = dirToYawPitch(fwd[0], fwd[1], fwd[2]);
+
+    append3DBeam(opaqueCubes, shL[0], shL[1], shL[2], hL[0], hL[1], hL[2], 0.085, 0.085, 0, charMeta.sleeve_col, 0);
+    append3DBeam(opaqueCubes, shR[0], shR[1], shR[2], hR[0], hR[1], hR[2], 0.085, 0.085, 0, charMeta.sleeve_col, 0);
+
+    if (charMeta.id === "yuji" || charMeta.id === "sukuna") {
+      const wb = charMeta.id === "yuji" ? [0.78, 0.16, 0.22, 1] : [0.10, 0.08, 0.12, 1];
+      const mL = [shL[0] * 0.22 + hL[0] * 0.78, shL[1] * 0.22 + hL[1] * 0.78, shL[2] * 0.22 + hL[2] * 0.78];
+      const mR = [shR[0] * 0.22 + hR[0] * 0.78, shR[1] * 0.22 + hR[1] * 0.78, shR[2] * 0.22 + hR[2] * 0.78];
+      append3DBeam(opaqueCubes, mL[0], mL[1], mL[2], hL[0], hL[1], hL[2], 0.092, 0.092, 0, wb, 0);
+      append3DBeam(opaqueCubes, mR[0], mR[1], mR[2], hR[0], hR[1], hR[2], 0.092, 0.092, 0, wb, 0);
+    }
+
+    const hc = charMeta.hand_col;
+    pushInst(opaqueCubes, hL[0], hL[1], hL[2], 0.088, 0.082, 0.105, cyaw, cpitch, 0, hc[0], hc[1], hc[2], 1, 0);
+    pushInst(opaqueCubes, hR[0], hR[1], hR[2], 0.088, 0.082, 0.105, cyaw, cpitch, 0, hc[0], hc[1], hc[2], 1, 0);
+
+    if (toggleActive || animMode) {
+      const ac = charMeta.aura_col;
+      const rl = performance.now() * 0.005;
+      pushInst(additiveCubes, hL[0], hL[1], hL[2], 0.125, 0.12, 0.145, cyaw, cpitch, rl, ac[0], ac[1], ac[2], 0.36, 1);
+      pushInst(additiveCubes, hR[0], hR[1], hR[2], 0.125, 0.12, 0.145, cyaw, cpitch, -rl, ac[0], ac[1], ac[2], 0.36, 1);
+    }
+  }
+
+  // ---------- Enemy & Special Grade Rivals ----------
+  class Enemy {
+    constructor(x, z, floorY, archetype = "curse") {
+      this.x = x;
+      this.y = floorY;
+      this.z = z;
+      this.vx = 0;
+      this.vy = 0;
+      this.vz = 0;
+      this.archetype = archetype;
+      this.isSpecial = SPECIAL_NPC_TYPES.includes(archetype);
+      this.maxHp = this.isSpecial ? 260 : 85;
+      this.hp = this.maxHp;
+      this.heading = rand(0, TAU);
+      this.targetHeading = this.heading;
+      this.stateTimer = rand(1.0, 3.8);
+      this.walking = true;
+      this.walkPhase = rand(0, TAU);
+      this.ragdollTimer = 0;
+      this.hitFlash = 0;
+      this.domainStunned = false;
+      this.alive = true;
+
+      const t = Math.random();
+      this.tint = t;
+      if (archetype === "jogo") {
+        this.displayName = "Jogō";
+        this.speed = 3.8; this.scale = 1.15;
+        this.bodyCol = [0.68, 0.58, 0.42]; this.limbCol = [0.20, 0.18, 0.18]; this.headCol = [0.42, 0.36, 0.33];
+        this.eyeCol = [1.0, 0.82, 0.2]; this.auraCol = [1.0, 0.42, 0.10];
+      } else if (archetype === "mahito") {
+        this.displayName = "Mahito";
+        this.speed = 4.1; this.scale = 1.12;
+        this.bodyCol = [0.14, 0.16, 0.24]; this.limbCol = [0.76, 0.72, 0.74]; this.headCol = [0.80, 0.76, 0.78];
+        this.eyeCol = [0.55, 0.85, 1.0]; this.auraCol = [0.62, 0.28, 0.95];
+      } else if (archetype === "hanami") {
+        this.displayName = "Hanami";
+        this.speed = 3.3; this.scale = 1.34;
+        this.bodyCol = [0.85, 0.83, 0.80]; this.limbCol = [0.58, 0.16, 0.18]; this.headCol = [0.85, 0.83, 0.80];
+        this.eyeCol = [0.9, 0.15, 0.2]; this.auraCol = [0.35, 0.85, 0.45];
+      } else if (archetype === "toji") {
+        this.displayName = "Toji Fushiguro";
+        this.speed = 6.2; this.scale = 1.18;
+        this.bodyCol = [0.10, 0.10, 0.12]; this.limbCol = [0.86, 0.86, 0.88]; this.headCol = [0.90, 0.76, 0.68];
+        this.eyeCol = [0.20, 0.88, 0.48]; this.auraCol = [0.75, 0.22, 0.35];
+      } else {
+        this.displayName = "Curse";
+        this.speed = rand(2.5, 3.9); this.scale = rand(0.92, 1.18);
+        this.bodyCol = [0.14 + 0.08 * t, 0.09 + 0.03 * t, 0.17 + 0.07 * (1 - t)];
+        this.limbCol = [0.09, 0.07, 0.12]; this.headCol = this.bodyCol;
+        this.eyeCol = [1.0, 0.18 + 0.16 * t, 0.32]; this.auraCol = [0.72, 0.24, 0.95];
+      }
+    }
+
+    applyImpulse(ix, iy, iz, stun = 0.6) {
+      const mult = this.isSpecial ? 0.68 : 1.0;
+      this.vx += ix * mult;
+      this.vy += iy * mult;
+      this.vz += iz * mult;
+      this.ragdollTimer = Math.max(this.ragdollTimer, stun * mult);
+    }
+
+    takeDamage(dmg) {
+      this.hp -= dmg;
+      this.hitFlash = 0.14;
+      if (this.hp <= 0) this.alive = false;
+    }
+
+    update(dt, world, sparksOut) {
+      this.hitFlash = Math.max(0, this.hitFlash - dt);
+      if (this.domainStunned) return;
+
+      if (this.ragdollTimer > 0) {
+        this.ragdollTimer -= dt;
+        this.vy -= 22.0 * dt;
+        const damp = Math.max(0, 1 - 2.2 * dt);
+        this.vx *= damp;
+        this.vz *= damp;
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        this.z += this.vz * dt;
+      } else {
+        this.stateTimer -= dt;
+        if (this.stateTimer <= 0) {
+          const lim = 56.5;
+          if (Math.random() < 0.82) {
+            this.walking = true;
+            this.stateTimer = rand(1.8, 4.5);
+            if (Math.abs(this.x) > lim - 8 || Math.abs(this.z) > lim - 8) {
+              this.targetHeading = Math.atan2(-this.z, -this.x) + rand(-0.7, 0.7);
+            } else {
+              this.targetHeading = this.heading + rand(-2.1, 2.1);
+            }
+          } else {
+            this.walking = false;
+            this.stateTimer = rand(0.4, 1.2);
+            this.targetHeading = this.heading + rand(-1, 1);
+          }
+        }
+
+        let diff = ((this.targetHeading - this.heading + Math.PI * 3) % TAU) - Math.PI;
+        this.heading += diff * Math.min(1, 5.0 * dt);
+
+        if (this.walking) {
+          this.x += Math.cos(this.heading) * this.speed * dt;
+          this.z += Math.sin(this.heading) * this.speed * dt;
+          this.walkPhase += dt * this.speed * 3.1;
+        }
+        this.vy -= 22.0 * dt;
+        this.y += this.vy * dt;
+      }
+
+      const r = 0.42 * this.scale;
+      const h = 1.95 * this.scale;
+      const col = world.resolveHorizontalCollision(this.x, this.y, this.y + h, this.z, r);
+      this.x = col.x;
+      this.z = col.z;
+      if (this.y <= col.support) {
+        this.y = col.support;
+        if (this.vy < 0) this.vy = 0;
+      }
+
+      if (this.archetype === "jogo" && sparksOut && Math.random() < 0.25) {
+        sparksOut.push(
+          new SparkParticle(
+            this.x + rand(-0.15, 0.15),
+            this.y + 2.3 * this.scale,
+            this.z + rand(-0.15, 0.15),
+            rand(-1.2, 1.2), rand(1.5, 3.8), rand(-1.2, 1.2),
+            0.09, [1.0, rand(0.35, 0.75), 0.1, 0.9], rand(0.25, 0.55), true, 2.0
+          )
+        );
+      }
+    }
+
+    appendToBuffers(opaqueCubes, additiveCubes, timeSec) {
+      const s = this.scale;
+      const h = this.heading;
+      const jit = this.domainStunned ? Math.sin(timeSec * 55 + this.x) * 0.035 : 0;
+      const ox = this.x + jit;
+      const swing = this.domainStunned ? 0 : Math.sin(this.walkPhase) * 0.24;
+      const bob = this.domainStunned ? 0 : Math.abs(Math.sin(this.walkPhase)) * 0.06;
+      const oy = this.y + bob;
+      const oz = this.z;
+
+      const fc = (c) =>
+        this.hitFlash > 0
+          ? [Math.min(1, c[0] + 0.6), Math.min(1, c[1] + 0.5), Math.min(1, c[2] + 0.6)]
+          : c;
+
+      const box = (buf, lx, ly, lz, sx, sy, sz, col, pitch = 0, roll = 0, em = 0, alpha = 1) => {
+        const [wx, wy, wz] = localToWorld(ox, oy, oz, h, lx * s, ly * s, lz * s);
+        pushInst(buf, wx, wy, wz, sx * s, sy * s, sz * s, h, pitch, roll, col[0], col[1], col[2], alpha, em);
+      };
+
+      const bCol = fc(this.bodyCol);
+      const lCol = fc(this.limbCol);
+      const hCol = fc(this.headCol);
+      const armCol = this.archetype === "toji" ? fc(this.headCol) : lCol;
+
+      // Legs, torso, arms, head
+      box(opaqueCubes, -0.18, 0.38, -swing, 0.22, 0.76, 0.22, lCol);
+      box(opaqueCubes, 0.18, 0.38, swing, 0.22, 0.76, 0.22, lCol);
+      box(opaqueCubes, 0, 1.15, 0, 0.66, 0.82, 0.38, bCol);
+      box(opaqueCubes, -0.46, 1.13, swing * 0.7, 0.19, 0.70, 0.19, armCol);
+      box(opaqueCubes, 0.46, 1.13, -swing * 0.7, 0.19, 0.70, 0.19, armCol);
+      box(opaqueCubes, 0, 1.79, 0, 0.44, 0.44, 0.44, hCol);
+
+      if (this.archetype === "jogo") {
+        box(opaqueCubes, 0, 1.54, 0, 0.76, 0.16, 0.46, [0.16, 0.15, 0.18]);
+        box(opaqueCubes, 0, 2.08, 0, 0.34, 0.24, 0.34, [0.32, 0.24, 0.20]);
+        box(additiveCubes, 0, 2.22, 0, 0.22, 0.10, 0.22, [1.0, 0.38, 0.06], 0, 0, 1, 0.92);
+        box(opaqueCubes, 0, 1.80, -0.23, 0.13, 0.11, 0.04, [1.0, 0.82, 0.2], 0, 0, 1);
+      } else if (this.archetype === "mahito") {
+        const hair = [0.58, 0.74, 0.88];
+        box(opaqueCubes, 0, 2.04, 0.02, 0.48, 0.12, 0.48, hair);
+        box(opaqueCubes, 0, 1.82, 0.24, 0.46, 0.46, 0.10, hair);
+        box(opaqueCubes, -0.24, 1.78, 0.04, 0.08, 0.38, 0.36, hair);
+        box(opaqueCubes, 0.24, 1.78, 0.04, 0.08, 0.38, 0.36, hair);
+        box(opaqueCubes, -0.10, 1.82, -0.225, 0.09, 0.07, 0.04, [0.55, 0.85, 1.0], 0, 0, 1);
+        box(opaqueCubes, 0.10, 1.82, -0.225, 0.09, 0.07, 0.04, [0.65, 0.68, 0.72], 0, 0, 1);
+      } else if (this.archetype === "hanami") {
+        box(opaqueCubes, -0.24, 1.50, 0, 0.36, 0.16, 0.44, [0.72, 0.18, 0.20]);
+        box(opaqueCubes, -0.11, 1.92, -0.34, 0.08, 0.08, 0.38, [0.16, 0.11, 0.10], 0.45);
+        box(opaqueCubes, 0.11, 1.92, -0.34, 0.08, 0.08, 0.38, [0.16, 0.11, 0.10], 0.45);
+      } else if (this.archetype === "toji") {
+        box(opaqueCubes, 0, 2.03, 0, 0.47, 0.11, 0.47, [0.08, 0.08, 0.10]);
+        box(opaqueCubes, 0, 1.22, 0, 0.74, 0.18, 0.46, [0.46, 0.24, 0.58], 0, 0.35);
+        box(opaqueCubes, 0.48, 1.02, -0.38, 0.05, 0.08, 0.72, [0.82, 0.85, 0.90]);
+        box(opaqueCubes, -0.10, 1.82, -0.225, 0.09, 0.07, 0.04, this.eyeCol, 0, 0, 1);
+        box(opaqueCubes, 0.10, 1.82, -0.225, 0.09, 0.07, 0.04, this.eyeCol, 0, 0, 1);
+      } else {
+        const ec = this.domainStunned ? [0.65, 0.92, 1.0] : this.eyeCol;
+        box(opaqueCubes, -0.10, 1.82, -0.225, 0.09, 0.07, 0.04, ec, 0, 0, 1);
+        box(opaqueCubes, 0.10, 1.82, -0.225, 0.09, 0.07, 0.04, ec, 0, 0, 1);
+        box(opaqueCubes, 0, 1.20, -0.195, 0.16, 0.16, 0.04, ec, 0, 0, 1);
+      }
+
+      if (this.isSpecial) {
+        const ratio = Math.max(0, Math.min(1, this.hp / this.maxHp));
+        const hy = this.y + 2.52 * s;
+        pushInst(opaqueCubes, ox, hy, oz, 0.92, 0.08, 0.05, h, 0, 0, 0.08, 0.08, 0.12, 1, 1);
+        const fw = 0.90 * ratio;
+        if (fw > 0.01) {
+          const shift = -(0.90 - fw) * 0.5;
+          const [bx, by, bz] = localToWorld(ox, hy, oz, h, shift, 0, -0.01);
+          pushInst(opaqueCubes, bx, by, bz, fw, 0.065, 0.06, h, 0, 0, this.auraCol[0], this.auraCol[1], this.auraCol[2], 1, 1);
+        }
+        const dr = 0.85 + 0.12 * Math.sin(timeSec * 6 + this.x);
+        pushInst(additiveCubes, ox, this.y + 0.05, oz, dr * 2, 0.05, dr * 2, STATIC_YAW, 0, 0, this.auraCol[0], this.auraCol[1], this.auraCol[2], 0.26, 1);
+      }
+    }
+  }
+
+  // ---------- Visual VFX Primitives ----------
+  class SparkParticle {
+    constructor(x, y, z, vx, vy, vz, size, color, life, additive = true, elongate = 1.0, grav = 18.0) {
+      this.x = x; this.y = y; this.z = z;
+      this.vx = vx; this.vy = vy; this.vz = vz;
+      this.size = size;
+      this.elongate = elongate;
+      this.color = color;
+      this.life = life;
+      this.maxLife = life;
+      this.additive = additive;
+      this.grav = grav;
+      this.age = 0;
+    }
+    update(dt, world) {
+      this.age += dt;
+      if (this.age >= this.maxLife) return false;
+      this.vy -= this.grav * dt;
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.z += this.vz * dt;
+      const fl = world.getFloorHeight(this.x, this.z) + 0.06;
+      if (this.y < fl) {
+        this.y = fl;
+        this.vy = Math.abs(this.vy) * 0.3;
+        this.vx *= 0.7;
+        this.vz *= 0.7;
+      }
+      return true;
+    }
+    append(opaqueCubes, additiveCubes) {
+      const rem = Math.max(0, 1 - this.age / this.maxLife);
+      const sc = this.size * (0.35 + 0.65 * rem);
+      const [yaw, pitch] = dirToYawPitch(this.vx, this.vy, this.vz);
+      const target = this.additive ? additiveCubes : opaqueCubes;
+      pushInst(
+        target,
+        this.x, this.y, this.z,
+        sc, sc, sc * this.elongate,
+        yaw, pitch, 0,
+        this.color[0], this.color[1], this.color[2],
+        this.additive ? (this.color[3] ?? 0.9) * rem : 1.0,
+        this.additive ? 1.0 : 0.0
+      );
+    }
+  }
+
+  class RingWave3D {
+    constructor(cx, cy, cz, nx, ny, nz, r0, r1, thickness, color, duration, segments = 14) {
+      this.cx = cx; this.cy = cy; this.cz = cz;
+      this.nx = nx; this.ny = ny; this.nz = nz;
+      this.r0 = r0; this.r1 = r1;
+      this.thickness = thickness;
+      this.color = color;
+      this.duration = duration;
+      this.segments = segments;
+      this.age = 0;
+    }
+    update(dt) {
+      this.age += dt;
+      return this.age < this.duration;
+    }
+    append(additiveCubes) {
+      const p = Math.min(1, this.age / this.duration);
+      const ease = 1 - Math.pow(1 - p, 2.4);
+      const fade = 1 - p;
+      const r = this.r0 + (this.r1 - this.r0) * ease;
+      const th = this.thickness * (0.35 + 0.65 * fade);
+      append3DRing(
+        additiveCubes,
+        this.cx, this.cy, this.cz,
+        this.nx, this.ny, this.nz,
+        r, th,
+        [this.color[0], this.color[1], this.color[2], 0.88 * fade],
+        this.segments, 0, 1.0
+      );
+    }
+  }
+
+  class ShockwaveSphere {
+    constructor(x, y, z, r0, r1, color, duration) {
+      this.x = x; this.y = y; this.z = z;
+      this.r0 = r0; this.r1 = r1;
+      this.color = color;
+      this.duration = duration;
+      this.age = 0;
+    }
+    update(dt) {
+      this.age += dt;
+      return this.age < this.duration;
+    }
+    append(additiveSpheres) {
+      const p = Math.min(1, this.age / this.duration);
+      const ease = 1 - Math.pow(1 - p, 2.2);
+      const r = (this.r0 + (this.r1 - this.r0) * ease) * 2;
+      pushInst(
+        additiveSpheres,
+        this.x, this.y, this.z,
+        r, r, r,
+        STATIC_YAW, 0, 0,
+        this.color[0], this.color[1], this.color[2],
+        0.85 * (1 - p), 2.0
+      );
+    }
+  }
+
+  class LightningBolt3D {
+    constructor(ax, ay, az, bx, by, bz, opts = {}) {
+      this.thickness = opts.thickness ?? 0.11;
+      this.duration = opts.duration ?? 0.16;
+      this.core = opts.core ?? [0.95, 0.92, 1.0, 1.0];
+      this.glow = opts.glow ?? [0.72, 0.22, 1.0, 0.85];
+      this.coreOpaque = !!opts.coreOpaque;
+      this.age = 0;
+      const segs = opts.segments ?? 7;
+      const jitter = opts.jitter ?? 0.55;
+      const dx = bx - ax, dy = by - ay, dz = bz - az;
+      const [u, v] = orthoBasis(dx, dy, dz);
+      this.pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const env = Math.sin(Math.PI * t) * jitter;
+        const j1 = (i === 0 || i === segs) ? 0 : rand(-env, env);
+        const j2 = (i === 0 || i === segs) ? 0 : rand(-env, env);
+        this.pts.push([
+          ax + dx * t + u[0] * j1 + v[0] * j2,
+          ay + dy * t + u[1] * j1 + v[1] * j2,
+          az + dz * t + u[2] * j1 + v[2] * j2,
+        ]);
+      }
+    }
+    update(dt) {
+      this.age += dt;
+      return this.age < this.duration;
+    }
+    append(opaqueCubes, additiveCubes) {
+      const fade = Math.max(0, 1 - this.age / this.duration);
+      const th = this.thickness * (0.4 + 0.6 * fade);
+      for (let i = 0; i < this.pts.length - 1; i++) {
+        const a = this.pts[i], b = this.pts[i + 1];
+        if (this.coreOpaque) {
+          append3DBeam(opaqueCubes, a[0], a[1], a[2], b[0], b[1], b[2], th, th, 0, [this.core[0], this.core[1], this.core[2], 1], 1.0);
+        } else {
+          append3DBeam(additiveCubes, a[0], a[1], a[2], b[0], b[1], b[2], th, th, 0, [this.core[0], this.core[1], this.core[2], fade], 1.0);
+        }
+        append3DBeam(
+          additiveCubes,
+          a[0], a[1], a[2], b[0], b[1], b[2],
+          th * 2.5, th * 2.5, 0,
+          [this.glow[0], this.glow[1], this.glow[2], (this.glow[3] ?? 0.88) * fade],
+          1.0
+        );
+      }
+    }
+  }
+
+  function spawnBlackFlashBolts(boltsOut, cx, cy, cz, count = 10, span = 8.5) {
+    for (let i = 0; i < count; i++) {
+      const ang = rand(0, TAU);
+      const elev = rand(-0.25, 0.95);
+      const r = rand(2.8, span);
+      const ce = Math.cos(elev);
+      boltsOut.push(
+        new LightningBolt3D(
+          cx, cy, cz,
+          cx + Math.cos(ang) * ce * r,
+          cy + Math.sin(elev) * r,
+          cz + Math.sin(ang) * ce * r,
+          {
+            thickness: 0.14,
+            jitter: 0.85,
+            duration: 0.22,
+            segments: 8,
+            coreOpaque: true,
+            core: [0.02, 0.01, 0.03, 1.0],
+            glow: [1.0, 0.08, 0.22, 0.94],
+          }
+        )
+      );
+    }
+  }
+
+  // ---------- Technique Projectiles & Shikigami ----------
+  class SlashBlade3D {
+    constructor(x, y, z, dx, dy, dz, opts = {}) {
+      this.x = x; this.y = y; this.z = z;
+      const l = Math.max(1e-6, Math.hypot(dx, dy, dz));
+      this.dx = dx / l; this.dy = dy / l; this.dz = dz / l;
+      this.roll = opts.roll ?? 0;
+      this.width = opts.width ?? 5.4;
+      this.speed = opts.speed ?? 52;
+      this.life = opts.life ?? 1.15;
+      this.dmg = opts.dmg ?? 140;
+      this.core = opts.core ?? [1.0, 0.92, 0.95];
+      this.glow = opts.glow ?? [1.0, 0.14, 0.28];
+      this.age = 0;
+      this.hitSet = new Set();
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (this.age >= this.life) return false;
+      this.x += this.dx * this.speed * dt;
+      this.y += this.dy * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      if (Math.abs(this.x) > ARENA_HALF_SIZE + 4 || Math.abs(this.z) > ARENA_HALF_SIZE + 4) return false;
+
+      const fl = g.world.getFloorHeight(this.x, this.z);
+      if (this.y < fl + 2.2) {
+        g.world.carveFloor(this.x, this.z, 2.2, 1.15, [0.22, 0.08, 0.10], true, 6.5);
+      }
+      g.world.damageHousesSphere(this.x, this.y, this.z, this.width * 0.48, this.dmg * 1.4, "erase", [this.dx, this.dy, this.dz], [...this.glow, 0.9]);
+
+      for (const e of g.enemies) {
+        if (!e.alive || this.hitSet.has(e)) continue;
+        const d = Math.hypot(e.x - this.x, e.y + e.scale - this.y, e.z - this.z);
+        if (d <= this.width * 0.58) {
+          this.hitSet.add(e);
+          e.takeDamage(this.dmg);
+          e.applyImpulse(this.dx * 12, 4.5, this.dz * 12, 0.4);
+          if (!e.alive) g.onEnemyDefeated(e, "red");
+        }
+      }
+      return true;
+    }
+    append(additiveCubes, glowLights) {
+      const [u, v] = orthoBasis(this.dx, this.dy, this.dz);
+      const cr = Math.cos(this.roll), sr = Math.sin(this.roll);
+      const sx = u[0] * cr + v[0] * sr;
+      const sy = u[1] * cr + v[1] * sr;
+      const sz = u[2] * cr + v[2] * sr;
+      const fade = Math.max(0.2, 1 - (this.age / this.life) * 0.5);
+      const segs = 6;
+      const pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = -1 + (2 * i) / segs;
+        const arc = (1 - t * t) * this.width * 0.24;
+        pts.push([
+          this.x + sx * (t * this.width * 0.5) + this.dx * arc,
+          this.y + sy * (t * this.width * 0.5) + this.dy * arc,
+          this.z + sz * (t * this.width * 0.5) + this.dz * arc,
+        ]);
+      }
+      for (let i = 0; i < segs; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const th = Math.max(0.04, 0.13 * Math.sin(((i + 0.5) / segs) * Math.PI));
+        append3DBeam(additiveCubes, a[0], a[1], a[2], b[0], b[1], b[2], th, 2.2 * th, this.roll, [...this.core, 0.95 * fade], 1.0);
+        append3DBeam(additiveCubes, a[0], a[1], a[2], b[0], b[1], b[2], 2.8 * th, 5.2 * th, this.roll, [...this.glow, 0.58 * fade], 1.0);
+      }
+      glowLights.push([[this.x, this.y, this.z], this.glow, 32 * fade]);
+    }
+  }
+
+  class BlueOrb {
+    constructor(x, y, z, dx, dy, dz) {
+      this.x = x; this.y = y; this.z = z;
+      this.dx = dx; this.dy = dy; this.dz = dz;
+      this.speed = 19.5;
+      this.age = 0;
+      this.life = 3.1;
+      this.tickAcc = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      this.speed = Math.max(3.6, this.speed * (1 - 1.35 * dt));
+      this.x += this.dx * this.speed * dt;
+      this.y += this.dy * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      const fl = g.world.getFloorHeight(this.x, this.z);
+      if (this.y < fl + 1.4) {
+        this.y = fl + 1.4;
+        if (this.dy < 0) this.dy = 0;
+      }
+
+      this.tickAcc += dt;
+      if (this.tickAcc >= 0.06) {
+        this.tickAcc = 0;
+        if (this.y - fl <= 4.2) {
+          if (g.world.carveFloor(this.x, this.z, 3.6, 1.35, [0.08, 0.24, 0.48], true, 7.5)) {
+            g.sounds.play("structure_break", 0.45, 0.14);
+          }
+        }
+        g.world.damageHousesSphere(this.x, this.y, this.z, 5.6, 20, "attract");
+      }
+
+      for (const e of g.enemies) {
+        if (!e.alive) continue;
+        const ex = this.x - e.x, ey = this.y - (e.y + e.scale), ez = this.z - e.z;
+        const d = Math.hypot(ex, ey, ez);
+        if (d < 14.5) {
+          const inv = 1 / Math.max(0.1, d);
+          const nx = ex * inv, ny = ey * inv, nz = ez * inv;
+          const pull = (1 - d / 14.5) * 34 + 9;
+          e.vx += (nx * pull - nz * 10 - e.vx * 2.5) * dt * 4.5;
+          e.vy += (ny * pull + 6.5 - e.vy * 1.5) * dt * 4.0;
+          e.vz += (nz * pull + nx * 10 - e.vz * 2.5) * dt * 4.5;
+          e.ragdollTimer = Math.max(e.ragdollTimer, 0.25);
+          if (d < 2.3) {
+            e.takeDamage(220 * dt);
+            if (!e.alive) g.onEnemyDefeated(e, "blue");
+          }
+        }
+      }
+
+      if (Math.random() < 0.45) {
+        const a = rand(0, TAU), el = rand(-0.7, 0.7), r = 3.4;
+        g.bolts.push(
+          new LightningBolt3D(
+            this.x + Math.cos(a) * Math.cos(el) * r,
+            this.y + Math.sin(el) * r,
+            this.z + Math.sin(a) * Math.cos(el) * r,
+            this.x, this.y, this.z,
+            { thickness: 0.09, duration: 0.12, glow: [0.18, 0.68, 1.0, 0.9] }
+          )
+        );
+      }
+
+      if (this.age >= this.life) {
+        for (const e of g.enemies) {
+          if (e.alive && Math.hypot(e.x - this.x, e.y + e.scale - this.y, e.z - this.z) < 2.3) {
+            e.takeDamage(9999);
+            g.onEnemyDefeated(e, "blue");
+          }
+        }
+        g.spheres.push(new ShockwaveSphere(this.x, this.y, this.z, 3.2, 0.2, [0.2, 0.72, 1.0], 0.22));
+        g.rings.push(new RingWave3D(this.x, this.y, this.z, 0, 1, 0, 4.2, 0.2, 0.16, [0.35, 0.85, 1.0], 0.22));
+        return false;
+      }
+      return true;
+    }
+    append(opaqueSpheres, additiveSpheres, additiveCubes, glowLights) {
+      const rb = 1.15 * (1 + 0.11 * Math.sin(28 * this.age));
+      const c = rb * 0.48 * 2, s1 = rb * 1.15 * 2, s2 = rb * 1.85 * 2;
+      pushInst(opaqueSpheres, this.x, this.y, this.z, c, c, c, STATIC_YAW, 0, 0, 0.85, 0.97, 1.0, 1, 1.0);
+      pushInst(additiveSpheres, this.x, this.y, this.z, s1, s1, s1, STATIC_YAW, 0, 0, 0.12, 0.58, 1.0, 0.88, 2.0);
+      pushInst(additiveSpheres, this.x, this.y, this.z, s2, s2, s2, STATIC_YAW, 0, 0, 0.08, 0.38, 1.0, 0.45, 2.0);
+      append3DRing(additiveCubes, this.x, this.y, this.z, 0.25, 0.92, 0.2, rb * 1.95, 0.07, [0.35, 0.82, 1.0, 0.88], 14, 10 * this.age);
+      append3DRing(additiveCubes, this.x, this.y, this.z, -0.3, 0.88, -0.25, rb * 1.5, 0.06, [0.7, 0.92, 1.0, 0.75], 12, -12 * this.age);
+      glowLights.push([[this.x, this.y, this.z], [0.15, 0.62, 1.0], 62]);
+    }
+  }
+
+  class RedProjectile {
+    constructor(x, y, z, dx, dy, dz) {
+      this.x = x; this.y = y; this.z = z;
+      this.ox = x; this.oy = y; this.oz = z;
+      this.dx = dx; this.dy = dy; this.dz = dz;
+      this.speed = 48;
+      this.life = 1.65;
+      this.age = 0;
+      this.ringAcc = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      this.ringAcc += dt;
+      if (this.ringAcc >= 0.055) {
+        this.ringAcc = 0;
+        g.rings.push(new RingWave3D(this.x, this.y, this.z, this.dx, this.dy, this.dz, 0.3, 1.8, 0.09, [1.0, 0.25, 0.38], 0.18, 12));
+      }
+      const sub = dt / 3;
+      for (let s = 0; s < 3; s++) {
+        this.x += this.dx * this.speed * sub;
+        this.y += this.dy * this.speed * sub;
+        this.z += this.dz * this.speed * sub;
+        const fl = g.world.getFloorHeight(this.x, this.z);
+        const hitEnemy = g.enemies.some((e) => e.alive && (e.x - this.x) ** 2 + (e.y + 1 - this.y) ** 2 + (e.z - this.z) ** 2 < 2.2);
+        const outBounds = Math.abs(this.x) > ARENA_HALF_SIZE - 0.5 || Math.abs(this.z) > ARENA_HALF_SIZE - 0.5;
+        if (this.y <= fl + 0.38 || g.pointHitsHouse(this.x, this.y, this.z, 0.4) || hitEnemy || outBounds || this.age >= this.life) {
+          this._explode(g);
+          return false;
+        }
+      }
+      return true;
+    }
+    _explode(g) {
+      g.sounds.play("red_blast", 0.95);
+      g.sounds.play("structure_break", 0.75);
+      const dist = Math.hypot(this.x - g.camX, this.y - g.camY, this.z - g.camZ);
+      g.addShake(Math.max(0.25, 1.15 / (1 + dist * 0.09)));
+      g.world.carveFloor(this.x, this.z, 8.8, 2.3, [0.38, 0.10, 0.14], true, 14);
+      g.world.damageHousesSphere(this.x, this.y, this.z, 8.4, 140, "repel");
+      g.spheres.push(new ShockwaveSphere(this.x, this.y, this.z, 0.8, 9.6, [1.0, 0.16, 0.28], 0.32));
+      g.rings.push(new RingWave3D(this.x, this.y + 0.2, this.z, 0, 1, 0, 0.8, 11.5, 0.24, [1.0, 0.25, 0.38], 0.36, 16));
+      g.rings.push(new RingWave3D(this.x, this.y + 0.2, this.z, 0.3, 0.9, 0.2, 0.5, 8.2, 0.16, [1.0, 0.65, 0.72], 0.28, 14));
+      for (let k = 0; k < 4; k++) {
+        const a = rand(0, TAU);
+        g.bolts.push(
+          new LightningBolt3D(
+            this.x, this.y + 0.3, this.z,
+            this.x + Math.cos(a) * 6.5, this.y + rand(0.5, 4.5), this.z + Math.sin(a) * 6.5,
+            { glow: [1.0, 0.18, 0.32, 0.95], duration: 0.2 }
+          )
+        );
+      }
+      g.damageEnemiesRadius(this.x, this.y, this.z, 4.2, 300, 26, "red");
+      g.damageEnemiesRadius(this.x, this.y, this.z, 13.5, 55, 28, "red");
+    }
+    append(opaqueSpheres, additiveSpheres, additiveCubes, glowLights) {
+      const tx = this.x - this.dx * 3.2, ty = this.y - this.dy * 3.2, tz = this.z - this.dz * 3.2;
+      append3DBeam(additiveCubes, tx, ty, tz, this.x, this.y, this.z, 0.22, 0.22, 0, [1.0, 0.2, 0.34, 0.85], 1.0);
+      pushInst(opaqueSpheres, this.x, this.y, this.z, 0.6, 0.6, 0.6, STATIC_YAW, 0, 0, 1.0, 0.92, 0.94, 1, 1.0);
+      pushInst(additiveSpheres, this.x, this.y, this.z, 1.56, 1.56, 1.56, STATIC_YAW, 0, 0, 1.0, 0.14, 0.28, 0.9, 2.0);
+      glowLights.push([[this.x, this.y, this.z], [1.0, 0.18, 0.3], 44]);
+    }
+  }
+
+  class HollowPurpleProjectile {
+    constructor(x, y, z, dx, dy, dz) {
+      this.x = x; this.y = Math.max(1.45, y); this.z = z;
+      this.dx = dx; this.dy = dy; this.dz = dz;
+      this.speed = 36;
+      this.life = 3.4;
+      this.age = 0;
+      this.boomAcc = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (this.age >= this.life) return false;
+      this.x += this.dx * this.speed * dt;
+      this.y += this.dy * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      if (this.y < 1.45) {
+        this.y = 1.45;
+        if (this.dy < 0) {
+          this.dy = 0;
+          const hl = Math.max(1e-5, Math.hypot(this.dx, this.dz));
+          this.dx /= hl; this.dz /= hl;
+        }
+      }
+      if (Math.abs(this.x) > ARENA_HALF_SIZE + 6 || Math.abs(this.z) > ARENA_HALF_SIZE + 6) return false;
+
+      if (this.y < 4.8) {
+        g.world.carveFloor(this.x, this.z, 5.2, 2.7, [0.30, 0.08, 0.46], true, 11.5);
+      }
+      const brk = g.world.damageHousesSphere(this.x, this.y, this.z, 5.4, 999, "erase", [this.dx, 0, this.dz], [0.78, 0.22, 1.0, 0.94]);
+      if (brk > 0) {
+        g.addShake(0.18);
+        g.sounds.play("structure_break", 0.7, 0.12);
+      }
+      g.damageEnemiesRadius(this.x, this.y, this.z, 5.0, 999, 30, "purple");
+
+      this.boomAcc += dt;
+      if (this.boomAcc >= 0.09) {
+        this.boomAcc = 0;
+        g.rings.push(new RingWave3D(this.x, this.y, this.z, this.dx, this.dy, this.dz, 1.2, 6.4, 0.16, [0.78, 0.32, 1.0], 0.24, 14));
+      }
+      if (Math.random() < 0.85) {
+        const a = rand(0, TAU), el = rand(-0.7, 0.8), r = 4.8;
+        const glows = [[0.75, 0.22, 1.0, 0.92], [0.22, 0.65, 1.0, 0.9], [1.0, 0.2, 0.38, 0.9]];
+        g.bolts.push(
+          new LightningBolt3D(
+            this.x, this.y, this.z,
+            this.x + Math.cos(a) * Math.cos(el) * r,
+            this.y + Math.sin(el) * r,
+            this.z + Math.sin(a) * Math.cos(el) * r,
+            { glow: glows[Math.floor(Math.random() * 3)], duration: 0.14 }
+          )
+        );
+      }
+      return true;
+    }
+    append(opaqueSpheres, additiveSpheres, additiveCubes, glowLights) {
+      const rm = 2.3 * (1 + 0.09 * Math.sin(36 * this.age));
+      const c = rm * 0.5 * 2, s1 = rm * 2, s2 = rm * 1.55 * 2;
+      pushInst(opaqueSpheres, this.x, this.y, this.z, c, c, c, STATIC_YAW, 0, 0, 0.98, 0.92, 1.0, 1, 1.0);
+      pushInst(additiveSpheres, this.x, this.y, this.z, s1, s1, s1, STATIC_YAW, 0, 0, 0.72, 0.16, 1.0, 0.9, 2.0);
+      pushInst(additiveSpheres, this.x, this.y, this.z, s2, s2, s2, STATIC_YAW, 0, 0, 0.48, 0.10, 0.98, 0.52, 2.0);
+      append3DRing(additiveCubes, this.x, this.y, this.z, this.dx, this.dy, this.dz, rm * 1.38, 0.11, [0.92, 0.65, 1.0, 0.9], 16, this.age * 14);
+      append3DRing(additiveCubes, this.x, this.y, this.z, -this.dz, 0.6, this.dx, rm * 1.25, 0.09, [0.38, 0.78, 1.0, 0.85], 14, -this.age * 11);
+      glowLights.push([[this.x, this.y, this.z], [0.76, 0.24, 1.0], 115]);
+    }
+  }
+
+  class FirePillar {
+    constructor(x, y, z) {
+      this.x = x; this.y = y; this.z = z;
+      this.age = 0;
+      this.life = 1.45;
+    }
+    update(dt) {
+      this.age += dt;
+      return this.age < this.life;
+    }
+    append(additiveCubes, glowLights) {
+      const p = this.age / this.life;
+      const fade = Math.max(0, 1 - p);
+      const h = 18 * Math.min(1, 4.5 * p);
+      const r = (2.8 + 1.8 * p) * (0.4 + 0.6 * fade);
+      append3DBeam(additiveCubes, this.x, this.y, this.z, this.x, this.y + h, this.z, r, r, this.age * 6, [1.0, 0.88, 0.42, 0.88 * fade], 1.0);
+      append3DBeam(additiveCubes, this.x, this.y, this.z, this.x, this.y + h * 1.05, this.z, r * 1.9, r * 1.9, -this.age * 4, [1.0, 0.35, 0.06, 0.56 * fade], 1.0);
+      for (let k = 0; k < 5; k++) {
+        const ry = this.y + ((k / 5 + this.age * 1.4) % 1) * h;
+        append3DRing(additiveCubes, this.x, ry, this.z, 0, 1, 0, r * 1.35, 0.14, [1.0, 0.55, 0.12, 0.72 * fade], 14, this.age * 8 + k);
+      }
+      glowLights.push([[this.x, this.y + 4, this.z], [1.0, 0.45, 0.1], 185 * fade]);
+    }
+  }
+
+  class FireArrowProjectile {
+    constructor(x, y, z, dx, dy, dz) {
+      this.x = x; this.y = y; this.z = z;
+      this.dx = dx; this.dy = dy; this.dz = dz;
+      this.speed = 54;
+      this.life = 1.6;
+      this.age = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      this.x += this.dx * this.speed * dt;
+      this.y += this.dy * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      const fl = g.world.getFloorHeight(this.x, this.z);
+      const hitEnemy = g.enemies.some((e) => e.alive && (e.x - this.x) ** 2 + (e.y + 1 - this.y) ** 2 + (e.z - this.z) ** 2 < 2.8);
+      const out = Math.abs(this.x) > ARENA_HALF_SIZE - 0.5 || Math.abs(this.z) > ARENA_HALF_SIZE - 0.5;
+      if (this.y <= fl + 0.4 || g.pointHitsHouse(this.x, this.y, this.z, 0.5) || hitEnemy || out || this.age >= this.life) {
+        const ey = Math.max(fl, this.y);
+        g.sounds.play("flame_boom", 1.0);
+        g.sounds.play("structure_break", 0.9);
+        g.addShake(0.92);
+        g.world.carveFloor(this.x, this.z, 11.0, 2.8, [0.45, 0.16, 0.04], true, 16);
+        g.world.damageHousesSphere(this.x, ey + 2, this.z, 11.2, 320, "repel");
+        g.damageEnemiesRadius(this.x, ey + 1.5, this.z, 12.0, 380, 32, "flame");
+        g.pillars.push(new FirePillar(this.x, fl, this.z));
+        g.spheres.push(new ShockwaveSphere(this.x, ey + 0.5, this.z, 1.2, 13.5, [1.0, 0.42, 0.08], 0.38));
+        g.rings.push(new RingWave3D(this.x, fl + 0.25, this.z, 0, 1, 0, 1.0, 15.0, 0.28, [1.0, 0.58, 0.14], 0.42, 18));
+        g.rings.push(new RingWave3D(this.x, fl + 1.6, this.z, 0, 1, 0, 0.8, 10.5, 0.2, [1.0, 0.85, 0.35], 0.32, 16));
+        return false;
+      }
+      return true;
+    }
+    append(additiveCubes, glowLights) {
+      const bx = this.x - this.dx * 2.8, by = this.y - this.dy * 2.8, bz = this.z - this.dz * 2.8;
+      append3DBeam(additiveCubes, bx, by, bz, this.x, this.y, this.z, 0.16, 0.16, this.age * 16, [1.0, 0.92, 0.55, 0.98], 1.0);
+      append3DBeam(additiveCubes, bx, by, bz, this.x, this.y, this.z, 0.45, 0.45, -this.age * 12, [1.0, 0.38, 0.08, 0.72], 1.0);
+      glowLights.push([[this.x, this.y, this.z], [1.0, 0.52, 0.12], 70]);
+    }
+  }
+
+  class DelayedDivergentImpact {
+    constructor(x, y, z) {
+      this.x = x; this.y = y; this.z = z;
+      this.timer = 0.28;
+    }
+    update(dt, g) {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        g.sounds.play("black_flash", 0.75);
+        g.addShake(0.38);
+        g.rings.push(new RingWave3D(this.x, this.y, this.z, 0, 1, 0, 0.3, 6.2, 0.18, [0.15, 0.88, 1.0], 0.26, 14));
+        g.spheres.push(new ShockwaveSphere(this.x, this.y, this.z, 0.4, 5.2, [0.12, 0.85, 1.0], 0.24));
+        g.world.carveFloor(this.x, this.z, 4.5, 1.4, [0.06, 0.28, 0.36], true, 10);
+        g.world.damageHousesSphere(this.x, this.y, this.z, 4.8, 120, "repel");
+        g.damageEnemiesRadius(this.x, this.y, this.z, 5.5, 150, 22, "teal");
+        return false;
+      }
+      return true;
+    }
+    append(additiveSpheres) {
+      const s = 1.1 * (0.8 + 0.3 * Math.sin(this.timer * 45));
+      pushInst(additiveSpheres, this.x, this.y, this.z, s, s, s, STATIC_YAW, 0, 0, 0.15, 0.88, 1.0, 0.75, 2.0);
+    }
+  }
+
+  class NueShikigami {
+    constructor(x, y, z, h) {
+      this.x = x; this.y = y; this.z = z;
+      this.h = h;
+      this.dx = Math.cos(h); this.dz = Math.sin(h);
+      this.speed = 25;
+      this.life = 1.85;
+      this.age = 0;
+      this.strikeTimer = 0.05;
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (this.age >= this.life) return false;
+      this.x += this.dx * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      this.strikeTimer -= dt;
+      if (this.strikeTimer <= 0) {
+        this.strikeTimer = 0.16;
+        const gy = g.world.getFloorHeight(this.x, this.z);
+        g.bolts.push(
+          new LightningBolt3D(this.x, this.y, this.z, this.x, gy + 0.1, this.z, {
+            thickness: 0.15,
+            duration: 0.2,
+            core: [0.98, 0.9, 1.0, 1.0],
+            glow: [0.75, 0.25, 1.0, 0.95],
+          })
+        );
+        g.rings.push(new RingWave3D(this.x, gy + 0.2, this.z, 0, 1, 0, 0.4, 5.0, 0.15, [0.78, 0.35, 1.0], 0.24));
+        g.world.carveFloor(this.x, this.z, 3.8, 1.2, [0.22, 0.12, 0.34], true, 8);
+        g.world.damageHousesSphere(this.x, gy + 1.5, this.z, 4.8, 110, "repel");
+        g.damageEnemiesRadius(this.x, gy + 1.0, this.z, 5.2, 145, 16, "shadow");
+        g.sounds.play("thunder", 0.72, 0.1);
+      }
+      return true;
+    }
+    append(opaqueCubes, additiveCubes, glowLights) {
+      const box = (buf, lx, ly, lz, sx, sy, sz, col, roll = 0, em = 0, alpha = 1) => {
+        const [wx, wy, wz] = localToWorld(this.x, this.y, this.z, this.h, lx, ly, lz);
+        pushInst(buf, wx, wy, wz, sx, sy, sz, this.h, 0, roll, col[0], col[1], col[2], alpha, em);
+      };
+      const flap = Math.sin(20 * this.age) * 0.52;
+      box(opaqueCubes, 0, 0, 0, 1.05, 0.72, 1.85, [0.58, 0.28, 0.16]);
+      box(opaqueCubes, 0, 0.15, -1.05, 0.68, 0.62, 0.65, [0.90, 0.88, 0.84]);
+      box(opaqueCubes, -0.18, 0.20, -1.39, 0.13, 0.09, 0.05, [0.82, 0.28, 1.0], 0, 1);
+      box(opaqueCubes, 0.18, 0.20, -1.39, 0.13, 0.09, 0.05, [0.82, 0.28, 1.0], 0, 1);
+      box(opaqueCubes, -1.75, Math.sin(flap) * 0.65, -0.1, 2.7, 0.16, 1.25, [0.48, 0.22, 0.28], -flap);
+      box(opaqueCubes, 1.75, Math.sin(flap) * 0.65, -0.1, 2.7, 0.16, 1.25, [0.48, 0.22, 0.28], flap);
+      box(additiveCubes, -1.75, Math.sin(flap) * 0.65, -0.1, 2.85, 0.24, 1.35, [0.72, 0.25, 1.0], -flap, 1, 0.42);
+      box(additiveCubes, 1.75, Math.sin(flap) * 0.65, -0.1, 2.85, 0.24, 1.35, [0.72, 0.25, 1.0], flap, 1, 0.42);
+      glowLights.push([[this.x, this.y - 1, this.z], [0.72, 0.28, 1.0], 55]);
+    }
+  }
+
+  class DivineDogShikigami {
+    constructor(x, z, h, floorY) {
+      this.x = x; this.y = floorY; this.z = z;
+      this.h = h;
+      this.dx = Math.cos(h); this.dz = Math.sin(h);
+      this.speed = 30;
+      this.life = 1.35;
+      this.age = 0;
+      this.hitSet = new Set();
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (this.age >= this.life) return false;
+      this.x += this.dx * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      if (Math.abs(this.x) > ARENA_HALF_SIZE || Math.abs(this.z) > ARENA_HALF_SIZE) return false;
+      this.y = g.world.getFloorHeight(this.x, this.z);
+      g.world.damageHousesSphere(this.x, this.y + 1.2, this.z, 2.8, 160, "repel");
+
+      for (const e of g.enemies) {
+        if (!e.alive || this.hitSet.has(e)) continue;
+        if (Math.hypot(e.x - this.x, e.z - this.z) <= 3.0) {
+          this.hitSet.add(e);
+          e.takeDamage(210);
+          e.applyImpulse(this.dx * 22, 9, this.dz * 22, 0.8);
+          g.sounds.play("slash", 0.85);
+          g.slashes.push(new SlashBlade3D(e.x, e.y + 1.1, e.z, this.dx, 0.1, this.dz, { width: 3.8, speed: 12, life: 0.18, glow: [0.65, 0.2, 1.0] }));
+          if (!e.alive) g.onEnemyDefeated(e, "shadow");
+        }
+      }
+      return true;
+    }
+    append(opaqueCubes, additiveCubes) {
+      const leap = Math.abs(Math.sin(12 * this.age)) * 0.45;
+      const oy = this.y + leap;
+      const box = (buf, lx, ly, lz, sx, sy, sz, col, em = 0, alpha = 1) => {
+        const [wx, wy, wz] = localToWorld(this.x, oy, this.z, this.h, lx, ly, lz);
+        pushInst(buf, wx, wy, wz, sx, sy, sz, this.h, 0, 0, col[0], col[1], col[2], alpha, em);
+      };
+      const blk = [0.06, 0.06, 0.09];
+      const st = Math.sin(18 * this.age) * 0.45;
+      box(opaqueCubes, 0, 1.05, 0, 0.92, 0.88, 2.15, blk);
+      box(opaqueCubes, 0, 1.45, -1.18, 0.72, 0.68, 0.74, blk);
+      box(opaqueCubes, 0, 1.32, -1.68, 0.42, 0.36, 0.55, blk);
+      box(opaqueCubes, 0, 1.72, -1.52, 0.18, 0.18, 0.06, [0.95, 0.95, 1.0], 1);
+      box(opaqueCubes, -0.24, 1.88, -1.12, 0.16, 0.36, 0.18, blk);
+      box(opaqueCubes, 0.24, 1.88, -1.12, 0.16, 0.36, 0.18, blk);
+      box(opaqueCubes, -0.2, 1.52, -1.56, 0.1, 0.08, 0.05, [1.0, 0.2, 0.32], 1);
+      box(opaqueCubes, 0.2, 1.52, -1.56, 0.1, 0.08, 0.05, [1.0, 0.2, 0.32], 1);
+      box(opaqueCubes, -0.34, 0.48, -0.75 + st, 0.22, 0.88, 0.24, blk);
+      box(opaqueCubes, 0.34, 0.48, -0.75 - st, 0.22, 0.88, 0.24, blk);
+      box(opaqueCubes, -0.34, 0.48, 0.75 - st, 0.22, 0.88, 0.24, blk);
+      box(opaqueCubes, 0.34, 0.48, 0.75 + st, 0.22, 0.88, 0.24, blk);
+      box(additiveCubes, 0, 1.1, 0, 1.25, 1.15, 2.5, [0.55, 0.22, 0.95], 1, 0.34);
+    }
+  }
+
+  class MaxElephantShikigami {
+    constructor(x, z, floorY, h) {
+      this.x = x; this.z = z;
+      this.floorY = floorY;
+      this.y = floorY + 18.0;
+      this.vy = -6.0;
+      this.h = h;
+      this.impacted = false;
+      this.linger = 0.75;
+    }
+    update(dt, g) {
+      if (!this.impacted) {
+        this.vy -= 42.0 * dt;
+        this.y += this.vy * dt;
+        g.world.damageHousesSphere(this.x, this.y + 2, this.z, 4.5, 240, "repel");
+        const fl = g.world.getFloorHeight(this.x, this.z);
+        if (this.y <= fl) {
+          this.y = fl;
+          this.impacted = true;
+          g.addShake(0.88);
+          g.sounds.play("red_blast", 0.95);
+          g.sounds.play("structure_break", 0.9);
+          g.world.carveFloor(this.x, this.z, 9.6, 2.5, [0.08, 0.26, 0.42], true, 15);
+          this.y = g.world.getFloorHeight(this.x, this.z);
+          g.world.damageHousesSphere(this.x, this.y + 1.5, this.z, 9.2, 280, "repel");
+          g.rings.push(new RingWave3D(this.x, this.y + 0.3, this.z, 0, 1, 0, 1.2, 14.5, 0.26, [0.35, 0.82, 1.0], 0.38, 18));
+          g.spheres.push(new ShockwaveSphere(this.x, this.y + 1.0, this.z, 1.0, 10.5, [0.25, 0.78, 1.0], 0.34));
+          g.damageEnemiesRadius(this.x, this.y + 1.0, this.z, 11.0, 320, 30, "blue");
+        }
+        return true;
+      }
+      this.linger -= dt;
+      return this.linger > 0;
+    }
+    append(opaqueCubes) {
+      const box = (lx, ly, lz, sx, sy, sz, col, pitch = 0) => {
+        const [wx, wy, wz] = localToWorld(this.x, this.y, this.z, this.h, lx, ly, lz);
+        pushInst(opaqueCubes, wx, wy, wz, sx, sy, sz, this.h, pitch, 0, col[0], col[1], col[2], 1, 0);
+      };
+      const pg = [0.72, 0.56, 0.62];
+      box(0, 2.3, 0, 2.9, 2.5, 4.2, pg);
+      box(0, 2.7, -2.3, 1.9, 1.85, 1.7, pg);
+      box(0, 3.72, -2.3, 1.5, 0.25, 1.3, [0.22, 0.20, 0.26]);
+      box(-1.35, 2.65, -2.0, 0.25, 1.65, 1.25, pg);
+      box(1.35, 2.65, -2.0, 0.25, 1.65, 1.25, pg);
+      box(0, 1.45, -3.25, 0.58, 2.1, 0.58, pg, 0.22);
+      box(-0.62, 1.95, -3.25, 0.18, 0.18, 1.15, [0.96, 0.95, 0.90], 0.25);
+      box(0.62, 1.95, -3.25, 0.18, 0.18, 1.15, [0.96, 0.95, 0.90], 0.25);
+      for (const sx of [-0.95, 0.95]) {
+        for (const sz of [-1.35, 1.35]) {
+          box(sx, 0.75, sz, 0.82, 1.5, 0.82, pg);
+        }
+      }
+    }
+  }
+
+  // ---------- Domain Expansions ----------
+  class ActiveDomain {
+    constructor(kind, cx, cy, cz) {
+      this.kind = kind; // 'void' | 'shrine' | 'shadow_garden'
+      this.cx = cx; this.cy = cy; this.cz = cz;
+      this.age = 0;
+      this.maxAge = 6.8;
+      this.slashAcc = 0;
+      this.tendrilAcc = 0;
+    }
+    get radius() {
+      if (this.age < 0.55) {
+        const p = this.age / 0.55;
+        return 30 * (1 - Math.pow(1 - p, 3));
+      }
+      if (this.age > this.maxAge - 0.35) {
+        const p = Math.max(0, (this.maxAge - this.age) / 0.35);
+        return 30 * p;
+      }
+      return 30;
+    }
+    get mix() {
+      return Math.min(1, this.age / 0.45) * Math.min(1, Math.max(0, (this.maxAge - this.age) / 0.35));
+    }
+    get tint() {
+      if (this.kind === "shrine") return [1.35, 0.42, 0.48];
+      if (this.kind === "shadow_garden") return [0.65, 0.48, 1.25];
+      return [0.82, 0.80, 1.30];
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (this.age >= this.maxAge) return false;
+      const r = this.radius;
+
+      if (this.kind === "void") {
+        for (let k = 0; k < 4; k++) {
+          const a = rand(0, TAU), dist = rand(6, Math.max(7, r - 2));
+          const sx = this.cx + Math.cos(a) * dist;
+          const sz = this.cz + Math.sin(a) * dist;
+          const sy = this.cy + rand(1.2, 12);
+          g.sparks.push(
+            new SparkParticle(
+              sx, sy, sz,
+              -Math.sin(a) * 9.5, rand(-0.6, 0.6), Math.cos(a) * 9.5,
+              0.11, [0.82, 0.86, 1.0, 0.85], 0.55, true, 4.5, 0
+            )
+          );
+        }
+      } else if (this.kind === "shrine") {
+        this.slashAcc += dt;
+        while (this.slashAcc >= 0.075) {
+          this.slashAcc -= 0.075;
+          const a = rand(0, TAU), dist = rand(3, Math.max(4, r - 2));
+          const sx = this.cx + Math.cos(a) * dist;
+          const sz = this.cz + Math.sin(a) * dist;
+          const sy = this.cy + rand(0.6, 4.5);
+          const da = rand(0, TAU);
+          g.slashes.push(
+            new SlashBlade3D(sx, sy, sz, Math.cos(da), rand(-0.35, 0.15), Math.sin(da), {
+              roll: rand(-1.5, 1.5), width: 5.6, speed: 36, life: 0.22, dmg: 65,
+            })
+          );
+          g.sounds.play("slash", 0.55, 0.09);
+        }
+      } else if (this.kind === "shadow_garden") {
+        this.tendrilAcc += dt;
+        if (this.tendrilAcc >= 0.24) {
+          this.tendrilAcc = 0;
+          for (const e of g.enemies) {
+            if (!e.alive) continue;
+            if (Math.hypot(e.x - this.cx, e.z - this.cz) <= r) {
+              g.rings.push(new RingWave3D(e.x, e.y + 0.12, e.z, 0, 1, 0, 0.2, 2.2, 0.12, [0.55, 0.22, 0.98], 0.24));
+              e.takeDamage(34);
+              e.applyImpulse(rand(-2, 2), 4, rand(-2, 2), 0.25);
+              if (!e.alive) g.onEnemyDefeated(e, "shadow");
+            }
+          }
+        }
+      }
+      return true;
+    }
+    append(opaqueCubes, opaqueSpheres, additiveCubes, additiveSpheres, glowLights, enemies) {
+      const r = this.radius;
+      if (this.kind === "void") {
+        const d2 = r * 2;
+        pushInst(opaqueSpheres, this.cx, this.cy, this.cz, d2, d2, d2, STATIC_YAW, 0, 0, 0.02, 0.015, 0.045, 1, 1.0);
+        const bhy = this.cy + 10.8;
+        pushInst(opaqueSpheres, this.cx, bhy, this.cz, 6.6, 6.6, 6.6, STATIC_YAW, 0, 0, 0.01, 0.01, 0.02, 1, 1.0);
+        pushInst(additiveSpheres, this.cx, bhy, this.cz, 7.4, 7.4, 7.4, STATIC_YAW, 0, 0, 0.92, 0.86, 1.0, 0.72, 2.0);
+        append3DRing(additiveCubes, this.cx, bhy, this.cz, 0.15, 0.96, 0.1, 5.4, 0.14, [0.95, 0.92, 1.0, 0.9], 20, this.age * 3);
+        append3DRing(additiveCubes, this.cx, bhy, this.cz, -0.25, 0.9, 0.2, 7.2, 0.1, [0.58, 0.72, 1.0, 0.72], 20, -this.age * 2);
+        glowLights.push([[this.cx, bhy, this.cz], [0.68, 0.55, 1.0], 170]);
+      } else if (this.kind === "shrine") {
+        const rise = (1 - Math.min(1, this.age / 0.5)) * -9.0;
+        const oy = this.cy + rise;
+        const b = (lx, ly, lz, sx, sy, sz, col, em = 0) =>
+          pushInst(opaqueCubes, this.cx + lx, oy + ly, this.cz + lz, sx, sy, sz, STATIC_YAW, 0, 0, col[0], col[1], col[2], 1, em);
+        const st = [0.14, 0.12, 0.14];
+        const cr = [0.58, 0.09, 0.14];
+        const bn = [0.84, 0.80, 0.73];
+        b(0, 0.45, 0, 8.6, 0.9, 8.6, st);
+        b(0, 1.15, 0, 6.8, 0.6, 6.8, st);
+        b(0, 3.4, 0, 3.6, 4.1, 3.6, [0.07, 0.05, 0.07]);
+        for (const px of [-2.5, 2.5]) {
+          for (const pz of [-2.5, 2.5]) b(px, 3.5, pz, 0.58, 4.3, 0.58, cr);
+        }
+        const skOffs = [[2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1]];
+        for (const [kx, kz] of skOffs) {
+          b(kx, 3.7, kz, 1.5, 1.7, 1.5, bn);
+          b(kx * 1.15, 3.25, kz * 1.15, 0.75, 0.35, 0.75, [1.0, 0.12, 0.2], 1);
+        }
+        b(0, 5.95, 0, 9.2, 0.65, 9.2, [0.10, 0.08, 0.10]);
+        b(0, 6.55, 0, 7.2, 0.55, 7.2, cr);
+        b(0, 7.45, 0, 5.4, 1.2, 5.4, [0.10, 0.08, 0.10]);
+        b(0, 8.35, 0, 2.8, 0.8, 2.8, bn);
+        append3DRing(additiveCubes, this.cx, this.cy + 0.15, this.cz, 0, 1, 0, r * 0.95, 0.18, [1.0, 0.16, 0.26, 0.75], 24, this.age);
+        glowLights.push([[this.cx, oy + 4.5, this.cz], [1.0, 0.14, 0.24], 190]);
+      } else if (this.kind === "shadow_garden") {
+        const w = r * 1.85;
+        pushInst(opaqueCubes, this.cx, this.cy + 0.04, this.cz, w, 0.08, w, STATIC_YAW, 0, 0, 0.02, 0.015, 0.035, 1, 1);
+        append3DRing(additiveCubes, this.cx, this.cy + 0.16, this.cz, 0, 1, 0, r * 0.92, 0.18, [0.58, 0.26, 1.0, 0.82], 24, -this.age * 1.5);
+        for (let k = 0; k < 8; k++) {
+          const vy = this.cy + 0.9 + k * 0.95;
+          const sway = Math.sin(this.age * 2.5 + k * 0.6) * 0.35;
+          pushInst(opaqueCubes, this.cx + sway, vy, this.cz, 0.95, 0.68, 0.95, STATIC_YAW, 0, 0, 0.78, 0.75, 0.82, 1, 0);
+          pushInst(opaqueCubes, this.cx + sway - 1.5, vy - 0.1, this.cz, 2.1, 0.2, 0.28, STATIC_YAW, 0, 0.25, 0.72, 0.68, 0.78, 1, 0);
+          pushInst(opaqueCubes, this.cx + sway + 1.5, vy - 0.1, this.cz, 2.1, 0.2, 0.28, STATIC_YAW, 0, -0.25, 0.72, 0.68, 0.78, 1, 0);
+        }
+        for (const e of enemies) {
+          if (e.alive && Math.hypot(e.x - this.cx, e.z - this.cz) <= r) {
+            append3DBeam(opaqueCubes, e.x, this.cy, e.z, e.x, e.y + 1.6, e.z, 0.22, 0.22, this.age * 4, [0.03, 0.02, 0.06, 1], 1);
+          }
+        }
+        glowLights.push([[this.cx, this.cy + 5, this.cz], [0.55, 0.25, 1.0], 145]);
+      }
+    }
+  }
+
+  window.JJKEntities = {
+    PLAYABLE_CHARACTERS,
+    SPECIAL_NPC_TYPES,
+    dirToYawPitch,
+    orthoBasis,
+    append3DBeam,
+    append3DRing,
+    appendFirstPersonHands,
+    spawnBlackFlashBolts,
+    Enemy,
+    SparkParticle,
+    RingWave3D,
+    ShockwaveSphere,
+    LightningBolt3D,
+    SlashBlade3D,
+    BlueOrb,
+    RedProjectile,
+    HollowPurpleProjectile,
+    FireArrowProjectile,
+    FirePillar,
+    DelayedDivergentImpact,
+    NueShikigami,
+    DivineDogShikigami,
+    MaxElephantShikigami,
+    ActiveDomain,
+  };
+})();

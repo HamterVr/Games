@@ -230,17 +230,19 @@
   }
 
   /* Filters & Grid */
+  const CATEGORY_ORDER = ["Tycoon", "Sandbox", "Action", "Simulation"];
   function getCategoryEntries() {
     const entries = [{ name: "All", count: games.length }];
     if (meta.favorites.length > 0 || activeCategory === "★ Favorites") {
       entries.push({ name: "★ Favorites", count: meta.favorites.length });
     }
     const counts = new Map();
+    for (const c of CATEGORY_ORDER) counts.set(c, 0);
     for (const g of games) {
       if (g.category) counts.set(g.category, (counts.get(g.category) || 0) + 1);
     }
     for (const [name, count] of counts.entries()) {
-      entries.push({ name, count });
+      if (count > 0) entries.push({ name, count });
     }
     return entries;
   }

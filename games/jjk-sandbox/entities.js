@@ -77,9 +77,45 @@
         { key: "E", name: "Shadow Step", color: [130, 110, 210], cost: 10, cd: 1.6 },
       ],
     },
+    {
+      id: "yuta",
+      fkey: "F5",
+      name: "Yuta Okkotsu",
+      title: "Queen of Curses • Copy",
+      theme_rgb: [255, 105, 205],
+      sleeve_col: [0.91, 0.92, 0.96, 1.0],
+      hand_col: [0.94, 0.82, 0.75, 1.0],
+      aura_col: [1.0, 0.28, 0.72, 0.90],
+      moves: [
+        { key: "1", name: "Cursed Speech", color: [235, 115, 255], cost: 16, cd: 2.2 },
+        { key: "2", name: "Rika Crush", color: [255, 65, 155], cost: 24, cd: 3.4 },
+        { key: "3", name: "Pure Love Beam", color: [255, 95, 225], cost: 36, cd: 5.2 },
+        { key: "4", name: "Rika Ring Aura", color: [255, 165, 235], cost: 0, cd: 0.4 },
+        { key: "5", name: "Mutual Love", color: [255, 120, 195], cost: 50, cd: 13.5 },
+        { key: "E", name: "Katana Flash", color: [255, 140, 215], cost: 10, cd: 1.5 },
+      ],
+    },
+    {
+      id: "kashimo",
+      fkey: "F6",
+      name: "Hajime Kashimo",
+      title: "God of Lightning",
+      theme_rgb: [72, 238, 255],
+      sleeve_col: [0.85, 0.89, 0.94, 1.0],
+      hand_col: [0.93, 0.80, 0.73, 1.0],
+      aura_col: [0.22, 0.92, 1.0, 0.92],
+      moves: [
+        { key: "1", name: "Thunder Bolt", color: [85, 235, 255], cost: 15, cd: 1.8 },
+        { key: "2", name: "Staff Recall", color: [55, 195, 255], cost: 22, cd: 3.0 },
+        { key: "3", name: "EM Plasma Wave", color: [155, 120, 255], cost: 34, cd: 4.8 },
+        { key: "4", name: "Beast Amber", color: [95, 250, 255], cost: 0, cd: 0.4 },
+        { key: "5", name: "Raijin Storm", color: [120, 215, 255], cost: 50, cd: 13.5 },
+        { key: "E", name: "Thunder Blink", color: [140, 245, 255], cost: 10, cd: 1.4 },
+      ],
+    },
   ];
 
-  const SPECIAL_NPC_TYPES = ["jogo", "mahito", "hanami", "toji"];
+  const SPECIAL_NPC_TYPES = ["mahoraga", "jogo", "mahito", "hanami", "toji", "kenjaku"];
 
   function dirToYawPitch(dx, dy, dz) {
     const len = Math.hypot(dx, dy, dz);
@@ -202,6 +238,20 @@
     pushInst(opaqueCubes, hL[0], hL[1], hL[2], 0.088, 0.082, 0.105, cyaw, cpitch, 0, hc[0], hc[1], hc[2], 1, 0);
     pushInst(opaqueCubes, hR[0], hR[1], hR[2], 0.088, 0.082, 0.105, cyaw, cpitch, 0, hc[0], hc[1], hc[2], 1, 0);
 
+    // Yuta's Cursed Katana in right hand + Rika's silver ring
+    if (charMeta.id === "yuta") {
+      const tip = camPt(rf + 0.62, rr - 0.16, ru + 0.34);
+      const hilt = camPt(rf - 0.04, rr + 0.02, ru - 0.04);
+      append3DBeam(opaqueCubes, hilt[0], hilt[1], hilt[2], hR[0], hR[1], hR[2], 0.036, 0.036, 0, [0.12, 0.10, 0.16, 1], 0);
+      append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.022, 0.045, 0.3, [0.92, 0.95, 1.0, 1], 0.5);
+      append3DBeam(additiveCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.055, 0.085, 0.3, [1.0, 0.28, 0.76, 0.48], 1);
+    } else if (charMeta.id === "kashimo") {
+      const sA = camPt(rf - 0.22, rr + 0.10, ru - 0.18);
+      const sB = camPt(rf + 0.55, rr - 0.08, ru + 0.22);
+      append3DBeam(opaqueCubes, sA[0], sA[1], sA[2], sB[0], sB[1], sB[2], 0.034, 0.034, 0, [0.36, 0.22, 0.16, 1], 0);
+      append3DBeam(additiveCubes, sA[0], sA[1], sA[2], sB[0], sB[1], sB[2], 0.068, 0.068, performance.now() * 0.01, [0.22, 0.92, 1.0, 0.45], 1);
+    }
+
     if (toggleActive || animMode) {
       const ac = charMeta.aura_col;
       const rl = performance.now() * 0.005;
@@ -221,11 +271,12 @@
       this.vz = 0;
       this.archetype = archetype;
       this.isSpecial = SPECIAL_NPC_TYPES.includes(archetype);
-      this.maxHp = this.isSpecial ? 260 : 85;
+      this.maxHp = archetype === "mahoraga" ? 540 : this.isSpecial ? 280 : 85;
       this.hp = this.maxHp;
       this.heading = rand(0, TAU);
       this.targetHeading = this.heading;
       this.stateTimer = rand(1.0, 3.8);
+      this.attackCd = rand(2.2, 4.8);
       this.walking = true;
       this.walkPhase = rand(0, TAU);
       this.ragdollTimer = 0;
@@ -235,7 +286,17 @@
 
       const t = Math.random();
       this.tint = t;
-      if (archetype === "jogo") {
+      if (archetype === "mahoraga") {
+        this.displayName = "Mahoraga";
+        this.speed = 4.9; this.scale = 1.66;
+        this.bodyCol = [0.92, 0.91, 0.95]; this.limbCol = [0.12, 0.13, 0.20]; this.headCol = [0.94, 0.93, 0.97];
+        this.eyeCol = [0.98, 0.82, 0.25]; this.auraCol = [1.0, 0.84, 0.28];
+      } else if (archetype === "kenjaku") {
+        this.displayName = "Kenjaku";
+        this.speed = 4.3; this.scale = 1.16;
+        this.bodyCol = [0.12, 0.11, 0.16]; this.limbCol = [0.78, 0.62, 0.18]; this.headCol = [0.90, 0.78, 0.70];
+        this.eyeCol = [0.85, 0.25, 0.95]; this.auraCol = [0.75, 0.22, 0.95];
+      } else if (archetype === "jogo") {
         this.displayName = "Jogō";
         this.speed = 3.8; this.scale = 1.15;
         this.bodyCol = [0.68, 0.58, 0.42]; this.limbCol = [0.20, 0.18, 0.18]; this.headCol = [0.42, 0.36, 0.33];
@@ -278,7 +339,7 @@
       if (this.hp <= 0) this.alive = false;
     }
 
-    update(dt, world, sparksOut) {
+    update(dt, world, sparksOut, gRef = null) {
       this.hitFlash = Math.max(0, this.hitFlash - dt);
       if (this.domainStunned) return;
 
@@ -292,21 +353,39 @@
         this.y += this.vy * dt;
         this.z += this.vz * dt;
       } else {
-        this.stateTimer -= dt;
-        if (this.stateTimer <= 0) {
-          const lim = 56.5;
-          if (Math.random() < 0.82) {
-            this.walking = true;
-            this.stateTimer = rand(1.8, 4.5);
-            if (Math.abs(this.x) > lim - 8 || Math.abs(this.z) > lim - 8) {
-              this.targetHeading = Math.atan2(-this.z, -this.x) + rand(-0.7, 0.7);
-            } else {
-              this.targetHeading = this.heading + rand(-2.1, 2.1);
+        let chasingPlayer = false;
+        let distToPlayer = 999;
+        if (gRef && this.isSpecial) {
+          distToPlayer = Math.hypot(gRef.camX - this.x, gRef.camZ - this.z);
+          if (distToPlayer < 28.0) {
+            chasingPlayer = true;
+            this.walking = distToPlayer > 3.2;
+            this.targetHeading = Math.atan2(gRef.camZ - this.z, gRef.camX - this.x);
+            this.attackCd -= dt;
+            if (this.attackCd <= 0 && distToPlayer < 13.5) {
+              this.attackCd = this.archetype === "mahoraga" ? 3.2 : 4.2;
+              this._performRivalSkill(gRef, distToPlayer);
             }
-          } else {
-            this.walking = false;
-            this.stateTimer = rand(0.4, 1.2);
-            this.targetHeading = this.heading + rand(-1, 1);
+          }
+        }
+
+        if (!chasingPlayer) {
+          this.stateTimer -= dt;
+          if (this.stateTimer <= 0) {
+            const lim = 56.5;
+            if (Math.random() < 0.82) {
+              this.walking = true;
+              this.stateTimer = rand(1.8, 4.5);
+              if (Math.abs(this.x) > lim - 8 || Math.abs(this.z) > lim - 8) {
+                this.targetHeading = Math.atan2(-this.z, -this.x) + rand(-0.7, 0.7);
+              } else {
+                this.targetHeading = this.heading + rand(-2.1, 2.1);
+              }
+            } else {
+              this.walking = false;
+              this.stateTimer = rand(0.4, 1.2);
+              this.targetHeading = this.heading + rand(-1, 1);
+            }
           }
         }
 
@@ -345,6 +424,39 @@
       }
     }
 
+    _performRivalSkill(g, distToPlayer) {
+      if (this.archetype === "mahoraga") {
+        // Adaptation Wheel Spin + Shockwave Slam!
+        this.hp = Math.min(this.maxHp, this.hp + 35);
+        g.sounds.play("thunder", 0.75, 0.15);
+        g.rings.push(new RingWave3D(this.x, this.y + 0.35, this.z, 0, 1, 0, 0.8, 9.5, 0.22, [1.0, 0.85, 0.3], 0.34, 16));
+        g.world.carveFloor(this.x, this.z, 5.2, 1.2, [0.35, 0.28, 0.12], true, 8);
+        g.world.damageHousesSphere(this.x, this.y + 1.5, this.z, 6.2, 160, "repel");
+        if (distToPlayer < 8.5) {
+          g.addShake(0.35);
+          g.velY = Math.max(g.velY, 8.5);
+          g.onGround = false;
+        }
+      } else if (this.archetype === "jogo") {
+        g.sounds.play("flame_boom", 0.65, 0.2);
+        g.pillars.push(new FirePillar(this.x + Math.cos(this.heading) * 3.2, this.y, this.z + Math.sin(this.heading) * 3.2));
+        g.rings.push(new RingWave3D(this.x, this.y + 0.3, this.z, 0, 1, 0, 0.6, 6.8, 0.18, [1.0, 0.45, 0.1], 0.3));
+      } else if (this.archetype === "kenjaku") {
+        g.sounds.play("blue_cast", 0.65, 0.2);
+        g.rings.push(new RingWave3D(this.x, this.y + 0.3, this.z, 0, 1, 0, 6.8, 0.5, 0.2, [0.78, 0.22, 1.0], 0.3));
+        g.world.carveFloor(this.x, this.z, 4.8, 1.1, [0.24, 0.08, 0.34], false, 6);
+      } else if (this.archetype === "toji") {
+        this.vx = Math.cos(this.heading) * 22;
+        this.vz = Math.sin(this.heading) * 22;
+        this.vy = 5.5;
+        this.ragdollTimer = 0.24;
+        g.sounds.play("slash", 0.7, 0.15);
+        g.slashes.push(new SlashBlade3D(this.x, this.y + 1.2, this.z, Math.cos(this.heading), 0, Math.sin(this.heading), { width: 4.2, speed: 18, life: 0.18, dmg: 0 }));
+      } else {
+        g.rings.push(new RingWave3D(this.x, this.y + 0.3, this.z, 0, 1, 0, 0.5, 6.2, 0.16, this.auraCol, 0.28));
+      }
+    }
+
     appendToBuffers(opaqueCubes, additiveCubes, timeSec) {
       const s = this.scale;
       const h = this.heading;
@@ -368,7 +480,7 @@
       const bCol = fc(this.bodyCol);
       const lCol = fc(this.limbCol);
       const hCol = fc(this.headCol);
-      const armCol = this.archetype === "toji" ? fc(this.headCol) : lCol;
+      const armCol = (this.archetype === "toji" || this.archetype === "mahoraga") ? fc(this.headCol) : lCol;
 
       // Legs, torso, arms, head
       box(opaqueCubes, -0.18, 0.38, -swing, 0.22, 0.76, 0.22, lCol);
@@ -378,7 +490,34 @@
       box(opaqueCubes, 0.46, 1.13, -swing * 0.7, 0.19, 0.70, 0.19, armCol);
       box(opaqueCubes, 0, 1.79, 0, 0.44, 0.44, 0.44, hCol);
 
-      if (this.archetype === "jogo") {
+      if (this.archetype === "mahoraga") {
+        // 4 Winged Head Plumes
+        const ivory = [0.95, 0.94, 0.98];
+        box(opaqueCubes, -0.28, 1.88, 0.18, 0.10, 0.16, 0.58, ivory, 0.3);
+        box(opaqueCubes, 0.28, 1.88, 0.18, 0.10, 0.16, 0.58, ivory, 0.3);
+        box(opaqueCubes, -0.24, 1.68, 0.22, 0.09, 0.13, 0.52, ivory, -0.15);
+        box(opaqueCubes, 0.24, 1.68, 0.22, 0.09, 0.13, 0.52, ivory, -0.15);
+        // Sword of Extermination on right forearm
+        box(opaqueCubes, 0.52, 1.02, -0.52, 0.07, 0.13, 1.15, [0.98, 0.90, 0.62], 0, 0, 1);
+        box(additiveCubes, 0.52, 1.02, -0.52, 0.13, 0.20, 1.22, [1.0, 0.85, 0.32], 0, 0, 1, 0.55);
+        // Floating 8-Handle Dharma Wheel above head!
+        const wy = oy + 2.42 * s;
+        const wr = 0.68 * s;
+        const wSpin = timeSec * 1.8;
+        append3DRing(opaqueCubes, ox, wy, oz, 0, 1, 0, wr, 0.07 * s, [0.92, 0.75, 0.20, 1], 16, wSpin, 1);
+        append3DRing(additiveCubes, ox, wy, oz, 0, 1, 0, wr, 0.12 * s, [1.0, 0.86, 0.28, 0.55], 16, wSpin, 1);
+        for (let sp = 0; sp < 4; sp++) {
+          const a = wSpin + (sp * Math.PI) / 4;
+          const dx = Math.cos(a) * wr * 1.18, dz = Math.sin(a) * wr * 1.18;
+          append3DBeam(opaqueCubes, ox - dx, wy, oz - dz, ox + dx, wy, oz + dz, 0.055 * s, 0.055 * s, 0, [0.92, 0.74, 0.18, 1], 1);
+        }
+      } else if (this.archetype === "kenjaku") {
+        box(opaqueCubes, 0, 2.02, 0, 0.48, 0.10, 0.48, [0.06, 0.06, 0.09]);
+        box(opaqueCubes, 0, 1.92, -0.225, 0.42, 0.035, 0.04, [0.45, 0.12, 0.18]);
+        box(opaqueCubes, 0, 1.18, 0, 0.70, 0.36, 0.42, [0.85, 0.68, 0.18], 0, 0.25);
+        box(opaqueCubes, -0.10, 1.80, -0.225, 0.09, 0.07, 0.04, this.eyeCol, 0, 0, 1);
+        box(opaqueCubes, 0.10, 1.80, -0.225, 0.09, 0.07, 0.04, this.eyeCol, 0, 0, 1);
+      } else if (this.archetype === "jogo") {
         box(opaqueCubes, 0, 1.54, 0, 0.76, 0.16, 0.46, [0.16, 0.15, 0.18]);
         box(opaqueCubes, 0, 2.08, 0, 0.34, 0.24, 0.34, [0.32, 0.24, 0.20]);
         box(additiveCubes, 0, 2.22, 0, 0.22, 0.10, 0.22, [1.0, 0.38, 0.06], 0, 0, 1, 0.92);
@@ -410,7 +549,7 @@
 
       if (this.isSpecial) {
         const ratio = Math.max(0, Math.min(1, this.hp / this.maxHp));
-        const hy = this.y + 2.52 * s;
+        const hy = this.y + (this.archetype === "mahoraga" ? 2.86 : 2.52) * s;
         pushInst(opaqueCubes, ox, hy, oz, 0.92, 0.08, 0.05, h, 0, 0, 0.08, 0.08, 0.12, 1, 1);
         const fw = 0.90 * ratio;
         if (fw > 0.01) {
@@ -1152,6 +1291,121 @@
     }
   }
 
+  class RikaShikigami {
+    constructor(x, z, floorY, h) {
+      this.x = x; this.z = z;
+      this.floorY = floorY;
+      this.y = floorY + 9.5;
+      this.vy = -12.0;
+      this.h = h;
+      this.impacted = false;
+      this.linger = 1.05;
+      this.age = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (!this.impacted) {
+        this.vy -= 48.0 * dt;
+        this.y += this.vy * dt;
+        const fl = g.world.getFloorHeight(this.x, this.z);
+        if (this.y <= fl) {
+          this.y = fl;
+          this.impacted = true;
+          g.addShake(0.86);
+          g.sounds.play("black_flash", 0.95);
+          g.sounds.play("structure_break", 0.9);
+          g.world.carveFloor(this.x, this.z, 8.8, 2.4, [0.34, 0.08, 0.24], true, 15);
+          this.y = g.world.getFloorHeight(this.x, this.z);
+          g.world.damageHousesSphere(this.x, this.y + 1.8, this.z, 8.8, 290, "repel");
+          g.rings.push(new RingWave3D(this.x, this.y + 0.3, this.z, 0, 1, 0, 1.0, 13.5, 0.26, [1.0, 0.28, 0.75], 0.36, 18));
+          g.spheres.push(new ShockwaveSphere(this.x, this.y + 1.2, this.z, 0.9, 9.8, [1.0, 0.22, 0.68], 0.32));
+          spawnBlackFlashBolts(g.bolts, this.x, this.y + 1.6, this.z, 8, 8.0);
+          g.damageEnemiesRadius(this.x, this.y + 1.0, this.z, 10.5, 340, 30, "purple");
+        }
+        return true;
+      }
+      this.linger -= dt;
+      return this.linger > 0;
+    }
+    append(opaqueCubes, additiveCubes, glowLights) {
+      const fade = this.impacted ? Math.max(0.15, this.linger / 1.05) : 1.0;
+      const box = (buf, lx, ly, lz, sx, sy, sz, col, pitch = 0, roll = 0, em = 0, a = 1) => {
+        const [wx, wy, wz] = localToWorld(this.x, this.y, this.z, this.h, lx, ly, lz);
+        pushInst(buf, wx, wy, wz, sx, sy, sz, this.h, pitch, roll, col[0], col[1], col[2], a, em);
+      };
+      const dark = [0.06, 0.05, 0.09];
+      const pale = [0.92, 0.90, 0.96];
+      const smash = this.impacted ? 0.55 : -0.45;
+      // Queen of Curses Rika Towering Manifestation
+      box(opaqueCubes, 0, 2.5, 0, 2.3, 3.2, 1.5, dark);
+      box(opaqueCubes, 0, 4.35, -0.25, 1.45, 1.35, 1.35, pale);
+      box(opaqueCubes, 0, 4.42, -0.94, 0.52, 0.32, 0.08, [1.0, 0.18, 0.62], 0, 0, 1);
+      box(opaqueCubes, 0, 3.92, -0.95, 0.88, 0.24, 0.08, [0.05, 0.02, 0.06]);
+      // Giant Clawed Arms
+      box(opaqueCubes, -1.75, 2.9, -0.85, 0.72, 2.4, 0.72, pale, smash, -0.25);
+      box(opaqueCubes, 1.75, 2.9, -0.85, 0.72, 2.4, 0.72, pale, smash, 0.25);
+      box(additiveCubes, 0, 2.8, 0, 3.1, 4.2, 2.2, [1.0, 0.22, 0.68], 0, 0, 1, 0.34 * fade);
+      glowLights.push([[this.x, this.y + 3.2, this.z], [1.0, 0.25, 0.72], 85 * fade]);
+    }
+  }
+
+  class EMWaveProjectile {
+    constructor(x, y, z, dx, dy, dz) {
+      this.x = x; this.y = y; this.z = z;
+      this.dx = dx; this.dy = dy; this.dz = dz;
+      this.speed = 56;
+      this.life = 1.6;
+      this.age = 0;
+      this.arcAcc = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      this.x += this.dx * this.speed * dt;
+      this.y += this.dy * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      this.arcAcc += dt;
+      if (this.arcAcc >= 0.05) {
+        this.arcAcc = 0;
+        const a = rand(0, TAU);
+        g.bolts.push(new LightningBolt3D(
+          this.x, this.y, this.z,
+          this.x + Math.cos(a) * 2.8, this.y + rand(-1.8, 1.8), this.z + Math.sin(a) * 2.8,
+          { duration: 0.11, glow: [0.22, 0.92, 1.0, 0.95] }
+        ));
+      }
+      const fl = g.world.getFloorHeight(this.x, this.z);
+      const hitEnemy = g.enemies.some((e) => e.alive && (e.x - this.x) ** 2 + (e.y + 1 - this.y) ** 2 + (e.z - this.z) ** 2 < 2.8);
+      const out = Math.abs(this.x) > ARENA_HALF_SIZE - 0.5 || Math.abs(this.z) > ARENA_HALF_SIZE - 0.5;
+      if (this.y <= fl + 0.4 || g.pointHitsHouse(this.x, this.y, this.z, 0.45) || hitEnemy || out || this.age >= this.life) {
+        const ey = Math.max(fl, this.y);
+        g.sounds.play("thunder", 1.0);
+        g.sounds.play("structure_break", 0.85);
+        g.addShake(0.85);
+        g.world.carveFloor(this.x, this.z, 9.8, 2.5, [0.08, 0.28, 0.38], true, 15);
+        g.world.damageHousesSphere(this.x, ey + 1.5, this.z, 10.2, 310, "erase", [this.dx, this.dy, this.dz], [0.25, 0.95, 1.0, 0.95]);
+        g.damageEnemiesRadius(this.x, ey + 1.0, this.z, 11.5, 360, 30, "teal");
+        g.spheres.push(new ShockwaveSphere(this.x, ey + 0.5, this.z, 1.0, 12.0, [0.22, 0.92, 1.0], 0.34));
+        g.rings.push(new RingWave3D(this.x, fl + 0.3, this.z, 0, 1, 0, 0.9, 13.5, 0.25, [0.35, 0.95, 1.0], 0.36, 16));
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * TAU + rand(-0.2, 0.2);
+          g.bolts.push(new LightningBolt3D(
+            this.x, ey + 0.4, this.z,
+            this.x + Math.cos(a) * 8.5, ey + rand(1, 7), this.z + Math.sin(a) * 8.5,
+            { thickness: 0.16, duration: 0.24, glow: [0.25, 0.92, 1.0, 0.96] }
+          ));
+        }
+        return false;
+      }
+      return true;
+    }
+    append(opaqueSpheres, additiveSpheres, additiveCubes, glowLights) {
+      pushInst(opaqueSpheres, this.x, this.y, this.z, 0.85, 0.85, 0.85, STATIC_YAW, 0, 0, 0.92, 0.99, 1.0, 1, 1.0);
+      pushInst(additiveSpheres, this.x, this.y, this.z, 2.2, 2.2, 2.2, STATIC_YAW, 0, 0, 0.18, 0.90, 1.0, 0.9, 2.0);
+      append3DRing(additiveCubes, this.x, this.y, this.z, this.dx, this.dy, this.dz, 1.35, 0.09, [0.55, 0.96, 1.0, 0.9], 12, this.age * 18);
+      glowLights.push([[this.x, this.y, this.z], [0.22, 0.92, 1.0], 78]);
+    }
+  }
+
   // ---------- Domain Expansions ----------
   class ActiveDomain {
     constructor(kind, cx, cy, cz) {
@@ -1179,6 +1433,8 @@
     get tint() {
       if (this.kind === "shrine") return [1.35, 0.42, 0.48];
       if (this.kind === "shadow_garden") return [0.65, 0.48, 1.25];
+      if (this.kind === "mutual_love") return [1.28, 0.72, 1.12];
+      if (this.kind === "thunder_arena") return [0.52, 1.15, 1.35];
       return [0.82, 0.80, 1.30];
     }
     update(dt, g) {
@@ -1229,6 +1485,46 @@
               if (!e.alive) g.onEnemyDefeated(e, "shadow");
             }
           }
+        }
+      } else if (this.kind === "mutual_love") {
+        // Authentic Mutual Love: Infinite Copied Katanas striking enemies inside!
+        this.slashAcc += dt;
+        if (this.slashAcc >= 0.14) {
+          this.slashAcc = 0;
+          g.sounds.play("slash", 0.6, 0.08);
+          for (const e of g.enemies) {
+            if (!e.alive) continue;
+            if (Math.hypot(e.x - this.cx, e.z - this.cz) <= r) {
+              const da = rand(0, TAU);
+              g.slashes.push(new SlashBlade3D(
+                e.x - Math.cos(da) * 2.2, e.y + 1.2, e.z - Math.sin(da) * 2.2,
+                Math.cos(da), rand(-0.2, 0.2), Math.sin(da),
+                { roll: rand(-1.5, 1.5), width: 4.8, speed: 26, life: 0.2, dmg: 75, glow: [1.0, 0.28, 0.76] }
+              ));
+            }
+          }
+        }
+      } else if (this.kind === "thunder_arena") {
+        // Raijin Thunderstrike Field: Sky-to-ground lightning pillars!
+        this.tendrilAcc += dt;
+        if (this.tendrilAcc >= 0.15) {
+          this.tendrilAcc = 0;
+          let tx = this.cx + rand(-r * 0.8, r * 0.8);
+          let tz = this.cz + rand(-r * 0.8, r * 0.8);
+          const inRange = g.enemies.filter((e) => e.alive && Math.hypot(e.x - this.cx, e.z - this.cz) <= r);
+          if (inRange.length > 0 && Math.random() < 0.75) {
+            const pickE = inRange[Math.floor(Math.random() * inRange.length)];
+            tx = pickE.x; tz = pickE.z;
+          }
+          const gy = g.world.getFloorHeight(tx, tz);
+          g.bolts.push(new LightningBolt3D(tx + rand(-2, 2), this.cy + 16, tz + rand(-2, 2), tx, gy + 0.1, tz, {
+            thickness: 0.19, duration: 0.22, segments: 9, jitter: 1.1, glow: [0.22, 0.92, 1.0, 0.96]
+          }));
+          g.rings.push(new RingWave3D(tx, gy + 0.2, tz, 0, 1, 0, 0.4, 5.2, 0.16, [0.3, 0.95, 1.0], 0.24));
+          g.world.carveFloor(tx, tz, 3.6, 1.1, [0.08, 0.25, 0.36], true, 8);
+          g.world.damageHousesSphere(tx, gy + 1.5, tz, 4.6, 120, "repel");
+          g.damageEnemiesRadius(tx, gy + 1.0, tz, 5.0, 95, 16, "teal");
+          g.sounds.play("thunder", 0.65, 0.1);
         }
       }
       return true;
@@ -1286,6 +1582,29 @@
           }
         }
         glowLights.push([[this.cx, this.cy + 5, this.cz], [0.55, 0.25, 1.0], 145]);
+      } else if (this.kind === "mutual_love") {
+        append3DRing(additiveCubes, this.cx, this.cy + 0.2, this.cz, 0, 1, 0, r * 0.95, 0.18, [1.0, 0.42, 0.82, 0.85], 24, this.age);
+        // Overhead Sacred Knot Rings
+        const ky = this.cy + 11.5;
+        append3DRing(additiveCubes, this.cx, ky, this.cz, 0.3, 0.9, 0.2, 6.2, 0.16, [1.0, 0.65, 0.9, 0.85], 18, this.age * 2);
+        append3DRing(additiveCubes, this.cx, ky, this.cz, -0.3, 0.9, -0.2, 6.2, 0.16, [1.0, 0.35, 0.78, 0.85], 18, -this.age * 2);
+        // Field of 24 Planted Cursed Katanas
+        for (let k = 0; k < 24; k++) {
+          const ang = k * 2.39996;
+          const dist = 3.2 + (k / 24) * (r * 0.82);
+          const kx = this.cx + Math.cos(ang) * dist;
+          const kz = this.cz + Math.sin(ang) * dist;
+          append3DBeam(opaqueCubes, kx, this.cy, kz, kx + 0.15, this.cy + 1.55, kz, 0.06, 0.11, k, [0.92, 0.95, 1.0, 1], 0.8);
+          append3DBeam(opaqueCubes, kx + 0.08, this.cy + 1.15, kz, kx + 0.22, this.cy + 1.18, kz, 0.28, 0.06, k, [0.95, 0.78, 0.32, 1], 0.6);
+          append3DBeam(additiveCubes, kx, this.cy, kz, kx + 0.15, this.cy + 1.55, kz, 0.12, 0.18, k, [1.0, 0.32, 0.78, 0.45], 1);
+        }
+        glowLights.push([[this.cx, this.cy + 6, this.cz], [1.0, 0.38, 0.78], 165]);
+      } else if (this.kind === "thunder_arena") {
+        append3DRing(additiveCubes, this.cx, this.cy + 0.22, this.cz, 0, 1, 0, r * 0.95, 0.2, [0.22, 0.92, 1.0, 0.88], 24, this.age * 2.5);
+        const sy = this.cy + 15.5;
+        pushInst(additiveSpheres, this.cx, sy, this.cz, 8.5, 3.2, 8.5, STATIC_YAW, 0, 0, 0.15, 0.75, 1.0, 0.65, 2.0);
+        append3DRing(additiveCubes, this.cx, sy, this.cz, 0, 1, 0, 8.2, 0.18, [0.45, 0.95, 1.0, 0.82], 20, -this.age * 4);
+        glowLights.push([[this.cx, sy - 4, this.cz], [0.22, 0.90, 1.0], 185]);
       }
     }
   }
@@ -1314,6 +1633,8 @@
     NueShikigami,
     DivineDogShikigami,
     MaxElephantShikigami,
+    RikaShikigami,
+    EMWaveProjectile,
     ActiveDomain,
   };
 })();

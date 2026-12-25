@@ -35,16 +35,16 @@
 </head>
 <body>
 <div id="start">
-  <div class="sub-badge">OVERLOAD UPDATE • WEAPONS + BOSSES + 26 EVENTS</div>
+  <div class="sub-badge">MEGA OVERLOAD v2.0 • 6 WEAPONS + SKY ISLANDS + UFO BOSS + 35 EVENTS</div>
   <h1>CHAOS</h1>
   <div id="startTxt" style="margin-top:6px">CLICK TO ENTER THE ARENA</div>
   <div class="ctrl-grid">
-    <div class="ctrl-chip"><b>WASD</b> Move &amp; <b>Space</b> Jump</div>
-    <div class="ctrl-chip"><b>Left-Click</b> Fire Gadget</div>
-    <div class="ctrl-chip"><b>1 / 2 / 3 / Scroll</b> Pulse • Magnet • TNT</div>
+    <div class="ctrl-chip"><b>WASD</b> Move &amp; <b>Space</b> Jump / Jetpack</div>
+    <div class="ctrl-chip"><b>1–6 / Scroll</b> Pulse • Magnet • TNT • Vortex • Tesla • Hammer</div>
+    <div class="ctrl-chip"><b>F</b> Grapple Hook (Sky Islands &amp; Bosses!)</div>
     <div class="ctrl-chip"><b>Shift / Right-Click</b> Air-Dash</div>
     <div class="ctrl-chip"><b>C / Ctrl (Midair)</b> Meteor Ground-Slam</div>
-    <div class="ctrl-chip"><b>E</b> Trigger Bonus Chaos Event!</div>
+    <div class="ctrl-chip"><b>E</b> Trigger Instant Chaos Event!</div>
   </div>
 </div>
 <div id="hud"></div>
@@ -54,12 +54,16 @@
 </div>
 <div id="abilityBar">
   <span class="ab-pill ab-ready" id="dashPill">⚡ DASH READY [SHIFT]</span>
+  <span class="ab-pill ab-ready" id="grapplePill">🪝 GRAPPLE READY [F]</span>
   <span class="ab-pill ab-ready" id="chaosBtnPill">🎲 INSTANT EVENT [E]</span>
 </div>
 <div id="loadout">
-  <div class="w-slot active" data-w="0">[1] ⚡ PULSE CANNON</div>
-  <div class="w-slot" data-w="1">[2] 🧲 GRAV-MAGNET</div>
-  <div class="w-slot" data-w="2">[3] 🧨 TNT LAUNCHER</div>
+  <div class="w-slot active" data-w="0">[1] ⚡ PULSE</div>
+  <div class="w-slot" data-w="1">[2] 🧲 MAGNET</div>
+  <div class="w-slot" data-w="2">[3] 🧨 TNT</div>
+  <div class="w-slot" data-w="3">[4] 🕳️ VORTEX</div>
+  <div class="w-slot" data-w="4">[5] ⚡ TESLA</div>
+  <div class="w-slot" data-w="5">[6] 🔨 HAMMER</div>
 </div>
 <div id="event"></div>
 <div id="feed"></div>
@@ -184,6 +188,44 @@ for (let i = 0; i < 10; i++) {
   spawnJumpPad(Math.cos(a) * dist, Math.sin(a) * dist);
 }
 
+// Walkable Floating Neon Sky Islands!
+const skyIslands = [];
+const islandMatBase = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.5, roughness: 0.35 });
+for (let i = 0; i < 8; i++) {
+  const ang = (i / 8) * Math.PI * 2 + 0.3;
+  const dist = 24 + (i % 2) * 20;
+  const ix = Math.cos(ang) * dist;
+  const iz = Math.sin(ang) * dist;
+  const iy = 15 + (i % 3) * 9;
+  const rad = 6.5 + (i % 2) * 2.0;
+  const g = new THREE.Group();
+  const plat = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 0.72, 1.8, 20), islandMatBase);
+  plat.receiveShadow = true;
+  const trimCol = new THREE.Color().setHSL(i / 8, 0.95, 0.6);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(rad + 0.1, 0.22, 10, 28), new THREE.MeshBasicMaterial({ color: trimCol }));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.85;
+  g.add(plat, rim);
+  g.position.set(ix, iy, iz);
+  scene.add(g);
+  skyIslands.push({ mesh: g, x: ix, y: iy + 0.9, z: iz, r: rad });
+}
+
+// Active Lightning Bolts & Grapple Beam visuals
+const boltLines = [];
+function addElectricArc(points, colorHex = 0x38bdf8, life = 0.18) {
+  const geom = new THREE.BufferGeometry().setFromPoints(points);
+  const mat = new THREE.LineBasicMaterial({ color: colorHex });
+  const line = new THREE.Line(geom, mat);
+  scene.add(line);
+  boltLines.push({ line, geom, mat, life });
+}
+const grappleGeom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const grappleMat = new THREE.LineBasicMaterial({ color: 0x22d3ee });
+const grappleLine = new THREE.Line(grappleGeom, grappleMat);
+grappleLine.visible = false;
+scene.add(grappleLine);
+
 // ---------- audio ----------
 let actx = null, master, noiseBuf, boomTimes = [];
 function initAudio() {
@@ -242,11 +284,16 @@ const player = {
   weapon: 0,
   fireCd: 0,
   dashCd: 0,
+  grappleCd: 0,
+  grappleTimer: 0,
+  grappleTarget: new THREE.Vector3(),
+  buffType: '',
+  buffTimer: 0,
   manualEvCd: 0,
   slamming: false,
   magnetHeld: false
 };
-const WEAPON_COLORS = [0x22d3ee, 0xc084fc, 0xf97316];
+const WEAPON_COLORS = [0x22d3ee, 0xc084fc, 0xf97316, 0xa855f7, 0x38bdf8, 0xfacc15];
 const keys = {};
 let running = false, everStarted = false, elapsed = 0, chaos = 0, launches = 0, kos = 0, starsCollected = 0, shake = 0;
 let combo = 1, comboTimer = 0;
@@ -301,10 +348,10 @@ function addChaos(pts, label) {
 }
 
 function setWeapon(idx) {
-  player.weapon = (idx + 3) % 3;
+  player.weapon = (idx + 6) % 6;
   vmGlowMat.color.setHex(WEAPON_COLORS[player.weapon]);
   document.querySelectorAll('.w-slot').forEach((el, i) => el.classList.toggle('active', i === player.weapon));
-  tone(420 + player.weapon * 110, 0.08, 'triangle', 0.08);
+  tone(420 + player.weapon * 75, 0.08, 'triangle', 0.08);
 }
 
 // ---------- objects ----------
@@ -406,6 +453,54 @@ function spawnPulseBolt(origin, dir) {
   const o = addObj(m, 0.55, 'bolt', { mat, life: 2.2 });
   o.vel.copy(dir).multiplyScalar(72);
 }
+function spawnVortexOrb(origin, dir) {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(geoBall, blackMat);
+  core.scale.setScalar(0.65);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xc084fc });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.14, 8, 20), ringMat);
+  g.add(core, ring);
+  g.position.copy(origin);
+  const o = addObj(g, 1.0, 'vortex', { mat: ringMat, life: 2.25, bounceMul: 0.7 });
+  o.vel.copy(dir).multiplyScalar(28);
+}
+function spawnCrate(pos) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x9f1239, emissiveIntensity: 0.7, roughness: 0.25 });
+  const box = new THREE.Mesh(geoBox, mat);
+  box.scale.setScalar(1.9);
+  const band = new THREE.Mesh(geoBox, goldCrownMat);
+  band.scale.set(2.02, 0.42, 2.02);
+  g.add(box, band);
+  const p = pos || aroundPlayer(38, 8);
+  g.position.set(p.x, pos ? p.y : rand(26, 48), p.z);
+  const o = addObj(g, 1.25, 'crate', { mat, bounceMul: 0.5 });
+  o.vel.set(rand(-3, 3), -4, rand(-3, 3));
+  return o;
+}
+function spawnUfoBoss() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6, metalness: 0.8, roughness: 0.2 });
+  const saucer = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 5.2, 1.4, 20), mat);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+  dome.position.y = 0.8;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.28, 10, 24), new THREE.MeshBasicMaterial({ color: 0x4ade80 }));
+  ring.rotation.x = Math.PI / 2;
+  g.add(saucer, dome, ring);
+  const p = aroundPlayer(45, 22);
+  g.position.set(p.x, 24, p.z);
+  return addObj(g, 4.6, 'ufo', { mat, hp: 6, isBoss: true, laserCd: 2.0, bounceMul: 0.8 });
+}
+function spawnRoller() {
+  const mat = new THREE.MeshStandardMaterial({ color: randColor(), emissive: randColor(), emissiveIntensity: 0.8, roughness: 0.2 });
+  const m = new THREE.Mesh(new THREE.TorusGeometry(4.2, 1.2, 12, 24), mat);
+  const p = aroundPlayer(54, 30);
+  m.position.set(p.x, 5.4, p.z);
+  const o = addObj(m, 4.8, 'roller', { mat, bounceMul: 0.85, life: 14 });
+  const toP = new THREE.Vector3(player.pos.x - p.x, 0, player.pos.z - p.z).normalize();
+  o.vel.copy(toP).multiplyScalar(28);
+  return o;
+}
 function spawnSkyLaser() {
   const p = aroundPlayer(28, 3);
   const beamMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.35, depthWrite: false });
@@ -437,12 +532,38 @@ function debris(pos, n, speed, mats) {
 
 // ---------- explosions & combat ----------
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), aimDir = new THREE.Vector3();
+function openMysteryCrate(o) {
+  if (o.dead) return;
+  o.dead = true;
+  debris(o.mesh.position, 24, 18, confettiMats);
+  tone(520, 0.12, 'triangle', 0.15, 1240);
+  const buffs = [
+    ['triple', '🏹 TRIPLE-SHOT OVERCHARGE!'],
+    ['jetpack', '🪽 JETPACK WINGS (HOLD SPACE)!'],
+    ['magnet', '🧲 GOLDEN STAR VACUUM!'],
+    ['turbo', '⚡ HYPER TURBO OVERCHARGE!'],
+  ];
+  const [bId, bTxt] = pick(buffs);
+  player.buffType = bId;
+  player.buffTimer = 10.0;
+  addChaos(500, `🎁 ${bTxt}`);
+  for (let k = 0; k < 3; k++) spawnStar(o.mesh.position.clone().add(new THREE.Vector3(rand(-1.5, 1.5), 1.5, rand(-1.5, 1.5))));
+}
+
 function damageChaser(o, dmg, blastPos) {
   o.hp = (o.hp || 1) - dmg;
   flashHit();
   tone(540, 0.09, 'sawtooth', 0.11, 220);
   if (o.hp <= 0) {
     kos++;
+    if (o.type === 'ufo') {
+      debris(o.mesh.position, 48, 30, cyanMats);
+      addChaos(2500, '🛸 UFO MOTHERSHIP DOWN!');
+      for (let k = 0; k < 6; k++) spawnStar(o.mesh.position.clone().add(new THREE.Vector3(rand(-3, 3), 0, rand(-3, 3))));
+      spawnCrate(o.mesh.position.clone());
+      o.dead = true;
+      return;
+    }
     debris(o.mesh.position, o.isBoss ? 42 : 16, o.isBoss ? 26 : 16, o.isBoss ? goldMats : cyanMats);
     if (o.isBoss) {
       addChaos(1500, '👑 KING CHASER KO!');
@@ -476,7 +597,11 @@ function explode(pos, radius, power, colorHex = 0xffaa22) {
     if (o.dead || o.type === 'bolt') continue;
     tmp.subVectors(o.mesh.position, pos); const d = tmp.length();
     if (d < radius) {
-      if (o.type === 'chaser' && d < radius * 0.78) {
+      if (o.type === 'crate') {
+        openMysteryCrate(o);
+        continue;
+      }
+      if ((o.type === 'chaser' || o.type === 'ufo') && d < radius * 0.85) {
         damageChaser(o, power >= 26 ? 2 : 1, pos);
         if (o.dead) continue;
       }
@@ -502,15 +627,109 @@ function getAimDir() {
   camera.getWorldDirection(aimDir);
   return aimDir.normalize();
 }
+function fireTeslaRay(muzzle, dir) {
+  const maxRange = 58;
+  const endPt = muzzle.clone().addScaledVector(dir, maxRange);
+  const candidates = objs.filter(o => !o.dead && ['chaser', 'ufo', 'barrel', 'crate', 'cube', 'ball'].includes(o.type));
+  // Find primary target closest to aim ray
+  let best = null, bestScore = 999;
+  for (const o of candidates) {
+    tmp.subVectors(o.mesh.position, muzzle);
+    const along = tmp.dot(dir);
+    if (along < 1.5 || along > maxRange) continue;
+    const perp = Math.sqrt(Math.max(0, tmp.lengthSq() - along * along));
+    if (perp < o.r + 3.8 && perp * 2 + along * 0.08 < bestScore) {
+      bestScore = perp * 2 + along * 0.08;
+      best = o;
+    }
+  }
+
+  const buildJagged = (a, b, segs = 7, amp = 0.75) => {
+    const pts = [a.clone()];
+    for (let i = 1; i < segs; i++) {
+      const p = a.clone().lerp(b, i / segs);
+      p.x += rand(-amp, amp); p.y += rand(-amp, amp); p.z += rand(-amp, amp);
+      pts.push(p);
+    }
+    pts.push(b.clone());
+    return pts;
+  };
+
+  if (!best) {
+    addElectricArc(buildJagged(muzzle, endPt, 9, 0.9), 0x38bdf8, 0.16);
+    return;
+  }
+
+  const hitSet = new Set();
+  let curPos = muzzle.clone();
+  let curTarget = best;
+  const maxChains = F.overdrive || player.buffType === 'triple' ? 6 : 4;
+
+  for (let c = 0; c < maxChains && curTarget; c++) {
+    hitSet.add(curTarget);
+    const tPos = curTarget.mesh.position.clone();
+    addElectricArc(buildJagged(curPos, tPos, 6, 0.65), c === 0 ? 0x7dd3fc : 0xc084fc, 0.22);
+    debris(tPos, 8, 12, cyanMats);
+
+    if (curTarget.type === 'chaser' || curTarget.type === 'ufo') {
+      damageChaser(curTarget, 2, curPos);
+    } else if (curTarget.type === 'barrel') {
+      curTarget.fuse = 0.02;
+    } else if (curTarget.type === 'crate') {
+      openMysteryCrate(curTarget);
+    } else {
+      curTarget.vel.y += 18;
+      curTarget.vel.addScaledVector(dir, 24);
+      addChaos(45, '⚡ ZAP!');
+    }
+
+    curPos = tPos;
+    let nextT = null, nextD = 20;
+    for (const o of candidates) {
+      if (o.dead || hitSet.has(o)) continue;
+      const d = o.mesh.position.distanceTo(curPos);
+      const prio = (o.type === 'chaser' || o.type === 'ufo' || o.type === 'barrel') ? d * 0.6 : d;
+      if (d < 20 && prio < nextD) { nextD = prio; nextT = o; }
+    }
+    curTarget = nextT;
+  }
+}
+
+function swingGravHammer(muzzle, dir) {
+  const impactCenter = player.pos.clone().add(new THREE.Vector3(0, 1.1, 0)).addScaledVector(dir, 3.8);
+  explode(impactCenter, 14.5, 34, 0xfacc15);
+  addChaos(140, '🔨 TITAN SLAM!');
+  // Rocket-hammer jump when aiming downward!
+  if (dir.y < -0.35) {
+    player.vel.y = Math.max(player.vel.y, 33);
+    player.vel.x -= dir.x * 16;
+    player.vel.z -= dir.z * 16;
+    player.onGround = false;
+    launches++;
+    boing();
+  }
+}
+
 function fireWeapon() {
   if (!running || player.fireCd > 0) return;
   const dir = getAimDir();
   const muzzle = camera.position.clone().addScaledVector(dir, 1.2);
   const cdMul = F.overdrive ? 0.38 : 1;
+  const isTriple = F.triple || player.buffType === 'triple' || F.overdrive;
+
+  const spreadDirs = isTriple
+    ? [-0.14, 0, 0.14].map(ang => {
+        const d = dir.clone();
+        const c = Math.cos(ang), s = Math.sin(ang);
+        const nx = d.x * c - d.z * s, nz = d.x * s + d.z * c;
+        d.x = nx; d.z = nz;
+        return d.normalize();
+      })
+    : [dir];
 
   if (player.weapon === 0) {
     // Pulse Cannon
-    spawnPulseBolt(muzzle, dir);
+    for (const d of spreadDirs) spawnPulseBolt(muzzle, d);
     player.fireCd = 0.22 * cdMul;
     vmKick = 0.16;
     tone(680, 0.11, 'sawtooth', 0.1, 180);
@@ -519,13 +738,76 @@ function fireWeapon() {
     player.magnetHeld = true;
   } else if (player.weapon === 2) {
     // TNT Launcher
-    const vel = dir.clone().multiplyScalar(32);
-    vel.y += 7;
-    spawnBarrel(muzzle, 2.2, vel);
+    for (const d of spreadDirs) {
+      const vel = d.clone().multiplyScalar(32);
+      vel.y += 7;
+      spawnBarrel(muzzle.clone(), 2.2, vel);
+    }
     player.fireCd = 0.55 * cdMul;
     vmKick = 0.24;
     tone(240, 0.14, 'square', 0.11, 110);
+  } else if (player.weapon === 3) {
+    // Singularity Vortex Launcher
+    spawnVortexOrb(muzzle, dir);
+    player.fireCd = 0.72 * cdMul;
+    vmKick = 0.26;
+    tone(190, 0.22, 'sine', 0.14, 520);
+  } else if (player.weapon === 4) {
+    // Tesla Chain-Ray
+    fireTeslaRay(muzzle, dir);
+    player.fireCd = 0.30 * cdMul;
+    vmKick = 0.18;
+    tone(920, 0.12, 'sawtooth', 0.12, 260);
+  } else if (player.weapon === 5) {
+    // Titan Grav-Hammer
+    swingGravHammer(muzzle, dir);
+    player.fireCd = 0.58 * cdMul;
+    vmKick = 0.36;
   }
+}
+
+function triggerGrapple() {
+  if (!running || player.grappleCd > 0) return;
+  const dir = getAimDir();
+  const origin = camera.position.clone();
+  let bestPt = null, bestScore = 999;
+
+  // Check Sky Islands
+  for (const isl of skyIslands) {
+    const pt = new THREE.Vector3(isl.x, isl.y + 0.5, isl.z);
+    tmp.subVectors(pt, origin);
+    const along = tmp.dot(dir);
+    if (along < 4 || along > 95) continue;
+    const perp = Math.sqrt(Math.max(0, tmp.lengthSq() - along * along));
+    if (perp < isl.r + 5 && perp * 1.6 + along * 0.1 < bestScore) {
+      bestScore = perp * 1.6 + along * 0.1;
+      bestPt = pt;
+    }
+  }
+  // Check Sky Decos & Bosses/Objects
+  for (const o of objs) {
+    if (o.dead || o.type === 'bolt') continue;
+    tmp.subVectors(o.mesh.position, origin);
+    const along = tmp.dot(dir);
+    if (along < 5 || along > 85) continue;
+    const perp = Math.sqrt(Math.max(0, tmp.lengthSq() - along * along));
+    if (perp < o.r + 4.2 && perp * 1.8 + along * 0.12 < bestScore) {
+      bestScore = perp * 1.8 + along * 0.12;
+      bestPt = o.mesh.position.clone();
+    }
+  }
+  if (!bestPt) {
+    bestPt = origin.clone().addScaledVector(dir, 36);
+    bestPt.y = Math.max(2.5, bestPt.y);
+  }
+
+  player.grappleTarget.copy(bestPt);
+  player.grappleTimer = 0.42;
+  player.grappleCd = F.overdrive ? 0.8 : 2.1;
+  player.onGround = false;
+  launches++;
+  tone(360, 0.18, 'triangle', 0.14, 1080);
+  addChaos(65, '🪝 GRAPPLE ZIP!');
 }
 
 function releaseMagnetLaunch() {
@@ -592,6 +874,16 @@ const EVENTS = [
   { id: 'fisheye', text: '🐟 QUAKENPRO FISHEYE', dur: 10 },
   { id: 'quake', text: '🌋 MAGNITUDE 9.9 QUAKE', dur: 8 },
   { id: 'cuberain', text: '🧱 AVALANCHE OF CUBES', dur: 8 },
+  { id: 'ufo_raid', text: '🛸 ALIEN UFO MOTHERSHIP!', dur: 2, start() { spawnUfoBoss(); spawnChaser(false); spawnChaser(false); } },
+  { id: 'crates', text: '🎁 MYSTERY CRATE AIRDROP!', dur: 2, start() { for (let i = 0; i < 9; i++) spawnCrate(); } },
+  { id: 'rollers', text: '🍩 GIANT NEON ROLLERS!', dur: 12, start() { for (let i = 0; i < 5; i++) spawnRoller(); } },
+  { id: 'jetpack_ev', text: '🪽 FREE JETPACK WINGS!', dur: 12 },
+  { id: 'triple', text: '🏹 TRIPLE-SHOT FRENZY!', dur: 11 },
+  { id: 'lootmagnet', text: '🧲 MEGA STAR VACUUM!', dur: 10, start() { for (let i = 0; i < 10; i++) spawnStar(); } },
+  { id: 'doubleboss', text: '👑 DOUBLE BOSS RUMBLE!', dur: 2, start() { spawnChaser(true); spawnUfoBoss(); } },
+  { id: 'thunderstorm', text: '⚡ CHAIN THUNDERSTORM!', dur: 10 },
+  { id: 'icerink', text: '🧊 TURBO ICE DRIFT!', dur: 11 },
+  { id: 'fireworks', text: '🎆 SKY FIREWORK FINALE!', dur: 9 },
 ];
 
 let active = [], nextEvent = 3, evTimer;
@@ -665,6 +957,10 @@ addEventListener('keydown', e => {
   if (e.code === 'Digit1') setWeapon(0);
   else if (e.code === 'Digit2') setWeapon(1);
   else if (e.code === 'Digit3') setWeapon(2);
+  else if (e.code === 'Digit4') setWeapon(3);
+  else if (e.code === 'Digit5') setWeapon(4);
+  else if (e.code === 'Digit6') setWeapon(5);
+  else if (e.code === 'KeyF') triggerGrapple();
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerDash();
   else if ((e.code === 'KeyC' || e.code === 'ControlLeft') && !player.onGround && !player.slamming) {
     player.slamming = true;
@@ -718,10 +1014,50 @@ function computeMods(rdt) {
 function updatePlayer(dt, rdt) {
   player.fireCd = Math.max(0, player.fireCd - rdt);
   player.dashCd = Math.max(0, player.dashCd - rdt);
+  player.grappleCd = Math.max(0, player.grappleCd - rdt);
   player.manualEvCd = Math.max(0, player.manualEvCd - rdt);
+  if (player.buffTimer > 0) {
+    player.buffTimer -= rdt;
+    if (player.buffTimer <= 0) player.buffType = '';
+  }
   if (comboTimer > 0) {
     comboTimer -= rdt;
     if (comboTimer <= 0) combo = 1;
+  }
+
+  // Active Grapple Zip
+  if (player.grappleTimer > 0) {
+    player.grappleTimer -= rdt;
+    tmp.subVectors(player.grappleTarget, player.pos);
+    const dist = tmp.length();
+    if (dist < 2.8) {
+      player.grappleTimer = 0;
+      player.vel.y = Math.max(player.vel.y, 12);
+    } else {
+      tmp.normalize();
+      player.vel.copy(tmp).multiplyScalar(48);
+    }
+    const pArr = grappleGeom.attributes.position.array;
+    const handOrigin = camera.position.clone().add(new THREE.Vector3(0, -0.25, 0));
+    pArr[0] = handOrigin.x; pArr[1] = handOrigin.y; pArr[2] = handOrigin.z;
+    pArr[3] = player.grappleTarget.x; pArr[4] = player.grappleTarget.y; pArr[5] = player.grappleTarget.z;
+    grappleGeom.attributes.position.needsUpdate = true;
+    grappleLine.visible = true;
+  } else {
+    grappleLine.visible = false;
+  }
+
+  // Star Vacuum Buff / Event
+  if (F.lootmagnet || player.buffType === 'magnet') {
+    for (const o of objs) {
+      if (!o.dead && (o.type === 'star' || o.type === 'crate')) {
+        tmp.subVectors(player.pos, o.mesh.position);
+        tmp.y += 1.0;
+        if (tmp.length() < 46) {
+          o.vel.lerp(tmp.normalize().multiplyScalar(32), Math.min(1, dt * 8));
+        }
+      }
+    }
   }
 
   // Magnet continuous pull
@@ -744,18 +1080,46 @@ function updatePlayer(dt, rdt) {
   const str = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   let wx = fx * fwd + rx * str, wz = fz * fwd + rz * str;
   const len = Math.hypot(wx, wz);
-  const spd = 12 * mods.speed;
+  const spd = 12 * mods.speed * (player.buffType === 'turbo' ? 1.65 : 1) * (F.icerink ? 1.5 : 1);
   if (len > 0) { wx = wx / len * spd; wz = wz / len * spd; }
   const v = player.vel;
-  const ctrl = Math.min(1, (player.onGround ? 10 : 2.0) * dt);
-  v.x += (wx - v.x) * ctrl; v.z += (wz - v.z) * ctrl;
+  const ctrl = Math.min(1, (F.icerink ? 1.8 : player.onGround ? 10 : 2.2) * dt);
+  if (player.grappleTimer <= 0) {
+    v.x += (wx - v.x) * ctrl; v.z += (wz - v.z) * ctrl;
+  }
   v.y += mods.g * dt;
   if (F.tornado) tornadoForce(player.pos, v, dt, 1.1);
   if (F.blackhole) blackHoleForce(player.pos, v, dt, 0.55);
   if (F.quake && player.onGround && Math.random() < dt * 2) v.y += rand(4, 10);
-  if (keys.Space && player.onGround) { v.y = mods.g > 0 ? -11 : 11; tone(300, 0.12, 'square', 0.06, 620); }
+
+  const hasJetpack = F.jetpack_ev || player.buffType === 'jetpack';
+  if (keys.Space) {
+    if (hasJetpack) {
+      v.y = Math.min(24, v.y + 52 * dt);
+      player.onGround = false;
+    } else if (player.onGround) {
+      v.y = mods.g > 0 ? -11 : 11;
+      tone(300, 0.12, 'square', 0.06, 620);
+    }
+  }
+  const prevY = player.pos.y;
   player.pos.addScaledVector(v, dt);
   player.onGround = false;
+
+  // Walkable Floating Sky Islands collision!
+  for (const isl of skyIslands) {
+    const hd = Math.hypot(player.pos.x - isl.x, player.pos.z - isl.z);
+    if (hd <= isl.r + 0.35 && prevY >= isl.y - 0.5 && player.pos.y <= isl.y && v.y <= 0) {
+      player.pos.y = isl.y;
+      if (player.slamming) {
+        player.slamming = false;
+        explode(player.pos.clone(), 14, 30, 0x22d3ee);
+        addChaos(220, '🏝️ SKY ISLAND SLAM!');
+      }
+      v.y = 0;
+      player.onGround = true;
+    }
+  }
 
   if (player.pos.y <= 0) {
     player.pos.y = 0;
@@ -798,8 +1162,22 @@ function spawnStuff(dt) {
   if (r(F.barrels ? 6 : 0.38)) spawnBarrel();
   if (r(0.1)) spawnChaser();
   if (r(0.18)) spawnStar();
+  if (r(0.08)) spawnCrate();
   if (F.meteor && r(5.2)) spawnMeteor();
   if (F.lasers && r(2.6)) spawnSkyLaser();
+  if (F.thunderstorm && r(2.8)) {
+    const p = aroundPlayer(30, 4);
+    const sky = new THREE.Vector3(p.x + rand(-4, 4), 68, p.z + rand(-4, 4));
+    const groundPt = new THREE.Vector3(p.x, 0.4, p.z);
+    addElectricArc([sky, sky.clone().lerp(groundPt, 0.35).add(new THREE.Vector3(rand(-3, 3), 0, rand(-3, 3))), sky.clone().lerp(groundPt, 0.7).add(new THREE.Vector3(rand(-3, 3), 0, rand(-3, 3))), groundPt], 0x7dd3fc, 0.22);
+    explode(groundPt, 10, 24, 0x22d3ee);
+  }
+  if (F.fireworks && r(3.2)) {
+    const p = aroundPlayer(36, 6);
+    p.y = rand(16, 36);
+    debris(p, 28, 22, confettiMats);
+    boom(0.35);
+  }
   if (F.disco && r(30)) {
     const m = new THREE.Mesh(geoP, pick(confettiMats)); m.position.set(player.pos.x + rand(-22, 22), 26, player.pos.z + rand(-22, 22));
     addPart(m, new THREE.Vector3(rand(-2, 2), -3, rand(-2, 2)), 4, 'confetti', 0.6);
@@ -883,6 +1261,55 @@ function updateObjects(dt) {
       continue;
     }
 
+    if (o.type === 'vortex') {
+      v.multiplyScalar(Math.pow(0.22, dt));
+      p.addScaledVector(v, dt);
+      p.y = Math.max(2.2, p.y);
+      o.mesh.rotation.y += dt * 12;
+      o.mesh.rotation.x += dt * 7;
+      for (const t of objs) {
+        if (t === o || t.dead || t.type === 'bolt' || t.type === 'vortex' || t.type === 'bumper') continue;
+        tmp.subVectors(p, t.mesh.position);
+        const dist = tmp.length();
+        if (dist < 22 && dist > 0.6) {
+          t.vel.addScaledVector(tmp.normalize(), 64 * dt);
+        }
+      }
+      if (o.age >= o.life) {
+        explode(p.clone(), 22, 42, 0xc084fc);
+        addChaos(260, '🕳️ SINGULARITY POP!');
+        o.dead = true;
+      }
+      continue;
+    }
+
+    if (o.type === 'ufo') {
+      const targetY = 22 + Math.sin(elapsed * 2 + i) * 2.5;
+      tmp.set(pp.x - p.x, 0, pp.z - p.z);
+      if (tmp.length() > 14) {
+        tmp.normalize();
+        v.x += tmp.x * 16 * dt;
+        v.z += tmp.z * 16 * dt;
+      }
+      v.x *= Math.pow(0.4, dt);
+      v.z *= Math.pow(0.4, dt);
+      v.y += (targetY - p.y) * 4 * dt - v.y * 2 * dt;
+      p.addScaledVector(v, dt);
+      o.mesh.rotation.y += dt * 3.5;
+      o.laserCd -= dt;
+      if (o.laserCd <= 0) {
+        o.laserCd = 2.4;
+        spawnSkyLaser();
+      }
+      continue;
+    }
+
+    if (o.type === 'roller') {
+      o.life -= dt;
+      if (o.life <= 0) { debris(p, 18, 16, confettiMats); o.dead = true; continue; }
+      o.mesh.rotation.z -= dt * 10;
+    }
+
     if (o.type === 'bumper') {
       o.life -= dt;
       o.mesh.rotation.y += dt * 3;
@@ -958,6 +1385,10 @@ function updateObjects(dt) {
     const dx = pp.x - p.x, dy = (pp.y + 0.9) - p.y, dz = pp.z - p.z;
     const d = Math.sqrt(dx * dx + dy * dy + dz * dz), minD = o.r + 0.7;
     if (d < minD && d > 0.001) {
+      if (o.type === 'crate') {
+        openMysteryCrate(o);
+        continue;
+      }
       if (o.type === 'star') {
         starsCollected++;
         debris(p, 16, 14, goldMats);
@@ -997,6 +1428,15 @@ function updateObjects(dt) {
 }
 
 function updateParts(dt) {
+  for (let i = boltLines.length - 1; i >= 0; i--) {
+    boltLines[i].life -= dt;
+    if (boltLines[i].life <= 0) {
+      scene.remove(boltLines[i].line);
+      boltLines[i].geom.dispose();
+      boltLines[i].mat.dispose();
+      boltLines.splice(i, 1);
+    }
+  }
   for (let i = parts.length - 1; i >= 0; i--) {
     const q = parts[i];
     q.life -= dt;
@@ -1072,15 +1512,20 @@ function updateCamera(rdt) {
 const hud = document.getElementById('hud');
 const comboEl = document.getElementById('comboVal');
 const dashPill = document.getElementById('dashPill');
+const grapplePill = document.getElementById('grapplePill');
 const chaosBtnPill = document.getElementById('chaosBtnPill');
 function updateHud() {
+  const buffLine = player.buffTimer > 0 ? `\n🎁 OVERCHARGE: ${player.buffType.toUpperCase()} (${player.buffTimer.toFixed(1)}s)` : '';
   hud.textContent =
     `TIME: ${elapsed.toFixed(1)}s   ⭐ STARS: ${starsCollected}   💥 KOs: ${kos}\n` +
     `CHAOS SCORE: ${chaos.toLocaleString()}   🚀 LAUNCHES: ${launches}` +
+    buffLine +
     (active.length ? '\n\nACTIVE EVENTS:\n' + active.map(a => ` » ${a.def.text} (${Math.ceil(a.t)}s)`).join('\n') : '');
   comboEl.textContent = combo > 1.05 ? `x${combo.toFixed(1)} COMBO` : '';
   dashPill.textContent = player.dashCd <= 0 ? '⚡ DASH READY [SHIFT]' : `⚡ DASH ${player.dashCd.toFixed(1)}s`;
   dashPill.className = 'ab-pill' + (player.dashCd <= 0 ? ' ab-ready' : '');
+  grapplePill.textContent = player.grappleCd <= 0 ? '🪝 GRAPPLE READY [F]' : `🪝 GRAPPLE ${player.grappleCd.toFixed(1)}s`;
+  grapplePill.className = 'ab-pill' + (player.grappleCd <= 0 ? ' ab-ready' : '');
   chaosBtnPill.textContent = player.manualEvCd <= 0 ? '🎲 INSTANT EVENT [E]' : `🎲 EVENT ${player.manualEvCd.toFixed(1)}s`;
   chaosBtnPill.className = 'ab-pill' + (player.manualEvCd <= 0 ? ' ab-ready' : '');
 }
@@ -1090,6 +1535,7 @@ for (let i = 0; i < 36; i++) spawnCube(rand(1, 20));
 for (let i = 0; i < 7; i++) spawnBarrel();
 for (let i = 0; i < 4; i++) spawnChaser();
 for (let i = 0; i < 6; i++) spawnStar();
+for (let i = 0; i < 3; i++) spawnCrate();
 
 // ---------- loop ----------
 let last = performance.now();

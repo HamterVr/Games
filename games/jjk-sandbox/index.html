@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Jujutsu Kaisen 3D Sandbox | Gojo • Sukuna • Yuji • Megumi</title>
+<title>Jujutsu Kaisen 3D Sandbox | Gojo • Sukuna • Yuji • Megumi • Yuta • Kashimo</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
@@ -36,8 +36,8 @@
   <div id="lockPrompt">
     <div class="lp-title">CLICK TO CAPTURE MOUSE &amp; PLAY</div>
     <div class="lp-sub">
-      <b>F1–F4 / Tab</b> Switch Sorcerer • <b>1–5 / E / LMB</b> Cursed Techniques • <b>RMB / Scroll</b> Cycle LMB<br/>
-      <b>WASD + Shift</b> Move &amp; Sprint • <b>Space</b> Jump / Float • <b>R</b> Rebuild Town • <b>ESC</b> Release Mouse
+      <b>F1–F6 / Tab / Q</b> Switch Sorcerer (Gojo, Sukuna, Yuji, Megumi, Yuta, Kashimo) • <b>1–5 / E / LMB</b> Cursed Techniques<br/>
+      <b>V</b> Infinite-CE God Mode • <b>B</b> Summon Mahoraga &amp; Rivals • <b>R</b> Rebuild Town • <b>WASD + Shift + Space</b> Move &amp; Float
     </div>
   </div>
 
@@ -54,7 +54,8 @@
       appendFirstPersonHands, spawnBlackFlashBolts, Enemy, SparkParticle, RingWave3D,
       ShockwaveSphere, LightningBolt3D, SlashBlade3D, BlueOrb, RedProjectile,
       HollowPurpleProjectile, FireArrowProjectile, DelayedDivergentImpact,
-      NueShikigami, DivineDogShikigami, MaxElephantShikigami, ActiveDomain
+      NueShikigami, DivineDogShikigami, MaxElephantShikigami, RikaShikigami,
+      EMWaveProjectile, ActiveDomain
     } = window.JJKEntities;
 
     const EYE_HEIGHT = 1.75;
@@ -73,8 +74,8 @@
     const PURPLE_TOTAL_TIME = 0.90;
     const FLAME_CHARGE_TIME = 0.48;
 
-    const MAX_CUBE_INSTANCES = 12288;
-    const MAX_SPHERE_INSTANCES = 256;
+    const MAX_CUBE_INSTANCES = 16384;
+    const MAX_SPHERE_INSTANCES = 512;
 
     const glCanvas = document.getElementById("glCanvas");
     const hudCanvas = document.getElementById("hudCanvas");
@@ -374,6 +375,11 @@
       handAnimMode: null,
       handAnimTimer: 0,
       piercingTimer: 0,
+      pureLoveTimer: 0,
+      amberZapTimer: 0,
+      godMode: false,
+      comboStreak: 0,
+      comboTimer: 0,
       soulBarrageTimer: 0,
       soulBarrageTick: 0,
       craterLeapAirborne: false,
@@ -384,6 +390,7 @@
       blueOrbs: [],
       reds: [],
       purples: [],
+      emWaves: [],
       slashes: [],
       fireArrows: [],
       pillars: [],
@@ -439,6 +446,8 @@
 
       onEnemyDefeated(e, palette = "purple") {
         this.erasedTotal++;
+        this.comboStreak++;
+        this.comboTimer = 5.5;
         sounds.play("obliterate", 0.85, 0.04);
         const dist = Math.hypot(e.x - this.camX, e.y - this.camY, e.z - this.camZ);
         this.addShake(Math.max(0.06, 0.42 / (1 + dist * 0.08)));
@@ -540,6 +549,7 @@
       g.chargingMode = null;
       g.chargeTimer = 0;
       g.piercingTimer = 0;
+      g.pureLoveTimer = 0;
       g.soulBarrageTimer = 0;
       g.craterLeapAirborne = false;
       for (const k of Object.keys(g.cooldowns)) g.cooldowns[k] = 0;
@@ -548,10 +558,33 @@
       g.showBanner(ch.name.toUpperCase(), `SWITCHED SORCERER • ${ch.title.toUpperCase()}`, ch.theme_rgb);
     }
 
+    function summonBossWave() {
+      const { flatFwd } = getCamBasis();
+      const types = ["mahoraga", "jogo", "toji", "kenjaku"];
+      for (let i = 0; i < types.length; i++) {
+        const ang = Math.atan2(flatFwd[2], flatFwd[0]) + (i - 1.5) * 0.55;
+        const dist = 11 + (i % 2) * 3.5;
+        const lim = ARENA_HALF_SIZE - 4;
+        const sx = Math.max(-lim, Math.min(lim, g.camX + Math.cos(ang) * dist));
+        const sz = Math.max(-lim, Math.min(lim, g.camZ + Math.sin(ang) * dist));
+        const fl = world.getFloorHeight(sx, sz);
+        const boss = new Enemy(sx, sz, fl, types[i]);
+        g.enemies.push(boss);
+        g.rings.push(new RingWave3D(sx, fl + 0.25, sz, 0, 1, 0, 0.4, 4.5, 0.16, boss.auraCol, 0.35));
+        g.bolts.push(new LightningBolt3D(sx, fl + 12, sz, sx, fl + 0.2, sz, { thickness: 0.16, duration: 0.25, glow: [...boss.auraCol, 0.95] }));
+      }
+      sounds.play("thunder", 0.95);
+      g.addShake(0.45);
+      g.showBanner("MAHORAGA & SPECIAL GRADES!", "BOSS CHALLENGERS SUMMONED", [255, 210, 85]);
+    }
+
     function spendCE(slotKey) {
       const move = currentChar().moves.find((m) => m.key === slotKey);
       if (!move) return false;
-      if (g.activeDomain) return true; // Free & zero cooldown inside Domain Expansion!
+      if (g.activeDomain || g.godMode) {
+        if (g.godMode) g.cooldowns[slotKey] = Math.min(0.18, move.cd * 0.12);
+        return true;
+      }
       if (g.cursedEnergy < move.cost) return false;
       g.cursedEnergy -= move.cost;
       g.cooldowns[slotKey] = move.cd;
@@ -604,6 +637,8 @@
           if (cid === "gojo") g.showBanner("INFINITY", "NEUTRAL LIMITLESS • HOLD SPACE TO FLOAT", [115, 240, 255]);
           else if (cid === "sukuna") g.showBanner("KING'S AIR-STEP", "MULTI AIR-KICK & CRIMSON RUSH", [255, 95, 115]);
           else if (cid === "yuji") g.showBanner("AWAKENED ZONE", "1.45X SPEED & SUPER LEAP", [255, 55, 85]);
+          else if (cid === "yuta") g.showBanner("RIKA'S RING", "BOUNDLESS CE REGEN & AIR GLIDE", [255, 140, 225]);
+          else if (cid === "kashimo") g.showBanner("MYTHICAL BEAST AMBER", "1.58X SPEED • THUNDER JUMP & AUTO-ZAP", [85, 245, 255]);
           else g.showBanner("SHADOW MELD", "HIGH-SPEED LIQUID SHADOW GLIDE", [145, 115, 225]);
         }
         return;
@@ -619,8 +654,9 @@
           g.showBanner("SOUL DISMANTLE BARRAGE", "AWAKENED BLACK FLASH STORM", [255, 38, 95]);
           return;
         }
-        if (g.activeDomain || g.cursedEnergy < 50) return;
-        g.cooldowns["5"] = ch.moves.find((m) => m.key === "5").cd;
+        if (g.activeDomain && !g.godMode) return;
+        if (!g.godMode && g.cursedEnergy < 50) return;
+        g.cooldowns["5"] = g.godMode ? 0.5 : ch.moves.find((m) => m.key === "5").cd;
         g.cursedEnergy = MAX_CE;
         sounds.play("domain_cast", 1.0);
         setHandAnim("domain", 0.65);
@@ -633,6 +669,12 @@
           const sx = g.camX - flatFwd[0] * 5.5, sz = g.camZ - flatFwd[2] * 5.5;
           g.activeDomain = new ActiveDomain("shrine", sx, world.getFloorHeight(sx, sz), sz);
           g.showBanner("MALEVOLENT SHRINE", "DOMAIN EXPANSION • FUKUMA MIZUSHI", [255, 42, 68]);
+        } else if (cid === "yuta") {
+          g.activeDomain = new ActiveDomain("mutual_love", g.camX, fl, g.camZ);
+          g.showBanner("AUTHENTIC MUTUAL LOVE", "DOMAIN EXPANSION • INFINITE KATANAS", [255, 130, 210]);
+        } else if (cid === "kashimo") {
+          g.activeDomain = new ActiveDomain("thunder_arena", g.camX, fl, g.camZ);
+          g.showBanner("RAIJIN THUNDERSTRIKE FIELD", "MYTHICAL BEAST CATACLYSM", [95, 240, 255]);
         } else {
           g.activeDomain = new ActiveDomain("shadow_garden", g.camX, fl, g.camZ);
           g.showBanner("CHIMERA SHADOW GARDEN", "DOMAIN EXPANSION", [168, 105, 255]);
@@ -652,6 +694,19 @@
           const [mx, my, mz, df] = performWarp(31, [1.0, 0.22, 0.34]);
           g.damageEnemiesRadius(mx, my, mz, 6.5, 190, 15, "red", df);
           g.slashes.push(new SlashBlade3D(mx, my - 0.3, mz, df[0], df[1], df[2], { roll: 0.4, width: 6.0, speed: 18, life: 0.22 }));
+        } else if (cid === "yuta") {
+          sounds.play("warp", 0.85);
+          sounds.play("slash", 0.95);
+          const [mx, my, mz, df] = performWarp(33, [1.0, 0.35, 0.78]);
+          g.damageEnemiesRadius(mx, my, mz, 6.8, 210, 18, "purple", df);
+          g.slashes.push(new SlashBlade3D(mx, my - 0.2, mz, df[0], df[1], df[2], { roll: 0.65, width: 6.2, speed: 22, life: 0.24, glow: [1.0, 0.3, 0.78] }));
+          g.slashes.push(new SlashBlade3D(mx, my - 0.2, mz, df[0], df[1], df[2], { roll: -0.65, width: 6.2, speed: 22, life: 0.24, glow: [1.0, 0.3, 0.78] }));
+        } else if (cid === "kashimo") {
+          const ox = g.camX, oy = g.camY - 0.3, oz = g.camZ;
+          sounds.play("thunder", 0.9);
+          const [mx, my, mz, df] = performWarp(36, [0.25, 0.95, 1.0]);
+          g.bolts.push(new LightningBolt3D(ox, oy, oz, g.camX, g.camY - 0.3, g.camZ, { thickness: 0.16, duration: 0.24, glow: [0.25, 0.95, 1.0, 0.95] }));
+          g.damageEnemiesRadius(mx, my, mz, 7.0, 200, 18, "teal", df);
         } else if (cid === "yuji") {
           const fl = world.getFloorHeight(g.camX, g.camZ);
           world.carveFloor(g.camX, g.camZ, 4.2, 1.1, [0.22, 0.14, 0.16], true, 9);
@@ -774,6 +829,85 @@
           g.shikigami.push(new MaxElephantShikigami(tx, tz, world.getFloorHeight(tx, tz), h));
         }
       }
+      // YUTA [1, 2, 3]
+      else if (cid === "yuta") {
+        const h = Math.atan2(flatFwd[2], flatFwd[0]);
+        if (slotKey === "1" && spendCE("1")) {
+          setHandAnim("point", 0.34);
+          sounds.play("red_blast", 0.92);
+          g.addShake(0.45);
+          g.showBanner('CURSED SPEECH: "BLAST AWAY!"', "COPIED INUMAKI TECHNIQUE", [238, 125, 255]);
+          for (let k = 1; k <= 4; k++) {
+            const d = k * 3.6;
+            const sx = g.camX + fwd[0] * d, sy = g.camY + fwd[1] * d, sz = g.camZ + fwd[2] * d;
+            g.rings.push(new RingWave3D(sx, sy, sz, fwd[0], fwd[1], fwd[2], 0.4, 2.2 + k * 1.4, 0.14, [0.95, 0.42, 1.0], 0.28, 14));
+            world.damageHousesSphere(sx, sy, sz, 4.5, 160, "repel");
+            if (sy - world.getFloorHeight(sx, sz) < 4.5) world.carveFloor(sx, sz, 3.8, 1.1, [0.28, 0.10, 0.34], true, 9);
+            g.damageEnemiesRadius(sx, sy, sz, 5.5, 195, 36, "purple", fwd);
+          }
+        } else if (slotKey === "2" && spendCE("2")) {
+          setHandAnim("shadow_sign", 0.4);
+          sounds.play("purple_charge", 0.85);
+          g.showBanner("RIKA: QUEEN OF CURSES!", "MANIFESTATION CRUSH", [255, 78, 175]);
+          const [tx, , tz] = g.raycastAimPoint(g.camX, g.camY, g.camZ, fwd[0], fwd[1], fwd[2], 24.0);
+          g.shikigami.push(new RikaShikigami(tx, tz, world.getFloorHeight(tx, tz), h));
+        } else if (slotKey === "3" && spendCE("3")) {
+          g.pureLoveTimer = 1.05;
+          setHandAnim("domain", 1.05);
+          sounds.play("purple_launch", 1.0);
+          g.addShake(0.55);
+          g.showBanner("PURE LOVE BEAM!", "RIKA FULL OUTPUT BLAST", [255, 105, 225]);
+        }
+      }
+      // KASHIMO [1, 2, 3]
+      else if (cid === "kashimo") {
+        if (slotKey === "1" && spendCE("1")) {
+          setHandAnim("point", 0.3);
+          sounds.play("thunder", 1.0);
+          g.addShake(0.52);
+          g.showBanner("SURE-HIT LIGHTNING!", "POSITIVE CHARGE DISCHARGE", [85, 240, 255]);
+          const [ax, ay, az] = g.raycastAimPoint(g.camX, g.camY, g.camZ, fwd[0], fwd[1], fwd[2], 42.0);
+          g.bolts.push(new LightningBolt3D(g.camX + fwd[0] * 1.1, g.camY + fwd[1] * 1.1 - 0.15, g.camZ + fwd[2] * 1.1, ax, ay + 0.3, az, { thickness: 0.16, duration: 0.22, glow: [0.22, 0.92, 1.0, 0.96] }));
+          g.bolts.push(new LightningBolt3D(ax + rand(-3, 3), ay + 18, az + rand(-3, 3), ax, ay + 0.2, az, { thickness: 0.2, duration: 0.25, glow: [0.25, 0.95, 1.0, 0.98] }));
+          g.rings.push(new RingWave3D(ax, ay + 0.25, az, 0, 1, 0, 0.5, 7.8, 0.2, [0.3, 0.95, 1.0], 0.3));
+          world.carveFloor(ax, az, 5.8, 1.8, [0.08, 0.25, 0.38], true, 12);
+          world.damageHousesSphere(ax, ay + 1.0, az, 6.4, 240, "repel");
+          g.damageEnemiesRadius(ax, ay + 0.8, az, 7.0, 275, 24, "teal");
+          // Chain lightning to up to 3 nearby enemies!
+          let chained = 0;
+          for (const e of g.enemies) {
+            if (!e.alive || chained >= 3) continue;
+            const d = Math.hypot(e.x - ax, e.z - az);
+            if (d > 2.5 && d < 15.0) {
+              chained++;
+              g.bolts.push(new LightningBolt3D(ax, ay + 1.0, az, e.x, e.y + 1.1, e.z, { thickness: 0.13, duration: 0.22, glow: [0.35, 0.95, 1.0, 0.95] }));
+              e.takeDamage(165);
+              e.applyImpulse(0, 8, 0, 0.5);
+              if (!e.alive) g.onEnemyDefeated(e, "teal");
+            }
+          }
+        } else if (slotKey === "2" && spendCE("2")) {
+          setHandAnim("punch", 0.34);
+          sounds.play("thunder", 0.95);
+          sounds.play("slash", 0.85);
+          g.addShake(0.6);
+          g.showBanner("NYOI STAFF RETURN STROKE!", "RAILGUN CHARGE LINE", [65, 215, 255]);
+          const [ax, ay, az] = g.raycastAimPoint(g.camX, g.camY, g.camZ, fwd[0], fwd[1], fwd[2], 34.0);
+          g.bolts.push(new LightningBolt3D(ax, ay + 0.8, az, g.camX + fwd[0] * 1.4, g.camY - 0.2, g.camZ + fwd[2] * 1.4, { thickness: 0.22, jitter: 0.95, duration: 0.28, glow: [0.22, 0.92, 1.0, 0.98] }));
+          const totalD = Math.hypot(ax - g.camX, az - g.camZ);
+          for (let sd = 2.5; sd <= totalD + 0.5; sd += 2.8) {
+            const sx = g.camX + fwd[0] * sd, sy = g.camY + fwd[1] * sd, sz = g.camZ + fwd[2] * sd;
+            world.carveFloor(sx, sz, 3.2, 1.1, [0.08, 0.24, 0.36], false, 8);
+            world.damageHousesSphere(sx, sy, sz, 3.8, 190, "erase", fwd, [0.25, 0.95, 1.0, 0.9]);
+            g.damageEnemiesRadius(sx, sy, sz, 4.4, 240, 22, "teal", fwd);
+          }
+        } else if (slotKey === "3" && spendCE("3")) {
+          setHandAnim("point", 0.36);
+          sounds.play("thunder", 0.95);
+          g.showBanner("EM PLASMA WAVE", "VAPORIZING ELECTROMAGNETIC PULSE", [155, 125, 255]);
+          g.emWaves.push(new EMWaveProjectile(g.camX + fwd[0] * 2.0, g.camY + fwd[1] * 2.0 - 0.1, g.camZ + fwd[2] * 1.8, fwd[0], fwd[1], fwd[2]));
+        }
+      }
     }
 
     // ---------- Input & Pointer Lock ----------
@@ -820,7 +954,7 @@
 
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
-      if (["F1", "F2", "F3", "F4", "Tab", "Space"].includes(e.code)) {
+      if (["F1", "F2", "F3", "F4", "F5", "F6", "Tab", "Space"].includes(e.code)) {
         e.preventDefault();
       }
       if (e.repeat) return;
@@ -829,8 +963,24 @@
       else if (e.code === "F2" || e.code === "Digit7") switchCharacter(1);
       else if (e.code === "F3" || e.code === "Digit8") switchCharacter(2);
       else if (e.code === "F4" || e.code === "Digit9") switchCharacter(3);
+      else if (e.code === "F5" || e.code === "Digit0") switchCharacter(4);
+      else if (e.code === "F6" || e.code === "Minus") switchCharacter(5);
       else if (e.code === "Tab" || e.code === "KeyQ") switchCharacter(g.charIndex + 1);
-      else if (e.code === "KeyR") {
+      else if (e.code === "KeyV") {
+        g.godMode = !g.godMode;
+        if (g.godMode) {
+          g.cursedEnergy = MAX_CE;
+          for (const k of Object.keys(g.cooldowns)) g.cooldowns[k] = 0;
+        }
+        sounds.play("infinity_toggle", 0.95);
+        g.showBanner(
+          g.godMode ? "INFINITE CE GOD MODE: ON" : "GOD MODE: OFF",
+          g.godMode ? "UNLIMITED CURSED ENERGY & RAPID COOLDOWNS" : "STANDARD CURSED ENERGY RULES",
+          g.godMode ? [250, 220, 85] : [180, 195, 220]
+        );
+      } else if (e.code === "KeyB") {
+        summonBossWave();
+      } else if (e.code === "KeyR") {
         world.resetWorld();
         sounds.play("infinity_toggle", 0.9);
         g.showBanner("TOWN RESTORED", "ARENA & HOUSES REBUILT", [130, 230, 185]);
@@ -847,10 +997,11 @@
           g.velY = JUMP_SPEED * mult;
           g.onGround = false;
           sounds.play("jump", 0.75);
-        } else if (cid === "sukuna" && g.toggleActive) {
-          g.velY = JUMP_SPEED * 1.08;
-          sounds.play("warp", 0.75);
-          g.rings.push(new RingWave3D(g.camX, g.camY - 1.4, g.camZ, 0, 1, 0, 0.25, 2.4, 0.12, [1.0, 0.22, 0.35], 0.24));
+        } else if ((cid === "sukuna" || cid === "kashimo") && g.toggleActive) {
+          g.velY = JUMP_SPEED * 1.12;
+          sounds.play(cid === "kashimo" ? "thunder" : "warp", 0.72);
+          const col = cid === "kashimo" ? [0.22, 0.95, 1.0] : [1.0, 0.22, 0.35];
+          g.rings.push(new RingWave3D(g.camX, g.camY - 1.4, g.camZ, 0, 1, 0, 0.25, 2.6, 0.12, col, 0.24));
         }
       }
     });
@@ -894,8 +1045,8 @@
       ctx.stroke();
 
       // 2. Top-left Sandbox Stats Panel
-      roundRectPath(ctx, 16, 14, 412, 98, 10);
-      ctx.fillStyle = "rgba(12, 14, 22, 0.76)";
+      roundRectPath(ctx, 16, 14, 436, 102, 10);
+      ctx.fillStyle = "rgba(12, 14, 22, 0.78)";
       ctx.fill();
       ctx.strokeStyle = themeCss(0.62);
       ctx.lineWidth = 1.2;
@@ -903,30 +1054,34 @@
 
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.font = "700 14px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "700 13.5px 'Segoe UI', system-ui, sans-serif";
       ctx.fillStyle = "rgb(238, 240, 252)";
-      ctx.fillText(`Defeated: ${g.erasedTotal}    Houses Destroyed: ${world.housesDestroyedCount} / ${HOUSE_COUNT}`, 28, 22);
+      const streakTxt = g.comboStreak > 1 ? `  •  🔥 ${g.comboStreak}x Streak` : "";
+      ctx.fillText(`Exorcised: ${g.erasedTotal}   Houses: ${world.housesDestroyedCount}/${HOUSE_COUNT}${streakTxt}`, 28, 22);
 
       const rivals = g.enemies.filter((e) => e.alive && e.isSpecial).map((e) => e.displayName);
-      ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
       ctx.fillStyle = "rgb(255, 198, 130)";
-      ctx.fillText(`Rivals on Field: ${rivals.length ? rivals.join(", ") : "Respawning..."}`, 28, 44);
+      ctx.fillText(`Rivals: ${rivals.length ? rivals.slice(0, 5).join(", ") : "Respawning..."}`, 28, 44);
 
-      ctx.font = "500 12px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "500 11.5px 'Segoe UI', system-ui, sans-serif";
       ctx.fillStyle = "rgb(180, 192, 215)";
-      ctx.fillText("F1–F4 / Tab / Q: Switch Sorcerer • 1–5 / E / LMB: Techniques", 28, 65);
-      ctx.fillStyle = "rgb(152, 168, 198)";
-      ctx.fillText("WASD + Shift Sprint • Space Jump/Float • R: Rebuild Town", 28, 83);
+      ctx.fillText("F1–F6 / Tab / Q: Sorcerer (6)  •  1–5 / E / LMB: Techniques", 28, 65);
+      ctx.fillStyle = g.godMode ? "rgb(250, 224, 90)" : "rgb(152, 168, 198)";
+      ctx.fillText(`V: God Mode (${g.godMode ? "ON" : "OFF"})  •  B: Summon Mahoraga  •  R: Rebuild Town`, 28, 84);
 
-      // 3. Top-right Sorcerer Roster Pills
-      const pillW = 152, pillH = 44, gap = 8;
-      const totalRosterW = PLAYABLE_CHARACTERS.length * pillW + (PLAYABLE_CHARACTERS.length - 1) * gap;
+      // 3. Top-right Sorcerer Roster Pills (6 Sorcerers in 2x3 or 1x6 responsive layout)
+      const cols = w > 1440 ? 6 : 3;
+      const pillW = cols === 6 ? 132 : 146, pillH = 38, gap = 6;
+      const totalRosterW = cols * pillW + (cols - 1) * gap;
       const startRx = w - 16 - totalRosterW;
-      if (startRx > 440) {
+      if (startRx > 460) {
         for (let i = 0; i < PLAYABLE_CHARACTERS.length; i++) {
           const pc = PLAYABLE_CHARACTERS[i];
-          const px = startRx + i * (pillW + gap);
-          const py = 14;
+          const colIdx = i % cols;
+          const rowIdx = Math.floor(i / cols);
+          const px = startRx + colIdx * (pillW + gap);
+          const py = 14 + rowIdx * (pillH + gap);
           const sel = i === g.charIndex;
           const [pr, pg, pb] = pc.theme_rgb;
 
@@ -939,16 +1094,16 @@
 
           if (sel) {
             ctx.fillStyle = `rgb(${pr},${pg},${pb})`;
-            ctx.fillRect(px + 2, py + 1, pillW - 4, 3.5);
+            ctx.fillRect(px + 2, py + 1, pillW - 4, 3);
           }
 
-          ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
+          ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
           ctx.fillStyle = sel ? "#ffffff" : "rgb(168, 175, 192)";
-          ctx.fillText(`[${pc.fkey}] ${pc.name}`, px + 9, py + 7);
+          ctx.fillText(`[${pc.fkey}] ${pc.name}`, px + 8, py + 5);
 
-          ctx.font = "600 11px 'Segoe UI', system-ui, sans-serif";
+          ctx.font = "600 10.5px 'Segoe UI', system-ui, sans-serif";
           ctx.fillStyle = sel ? `rgb(${pr},${pg},${pb})` : "rgb(120, 126, 142)";
-          ctx.fillText(pc.title, px + 9, py + 25);
+          ctx.fillText(pc.title, px + 8, py + 21);
         }
       }
 
@@ -1000,18 +1155,20 @@
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      const ceRatio = g.activeDomain ? 1 : Math.max(0, Math.min(1, g.cursedEnergy / MAX_CE));
+      const ceRatio = g.activeDomain || g.godMode ? 1 : Math.max(0, Math.min(1, g.cursedEnergy / MAX_CE));
       if (ceRatio > 0.005) {
         roundRectPath(ctx, barX + 2, ceY + 2, (barW - 4) * ceRatio, 12, 5);
-        ctx.fillStyle = g.activeDomain ? "rgba(225, 130, 255, 0.92)" : themeCss(0.90);
+        ctx.fillStyle = g.godMode ? "rgba(250, 204, 21, 0.92)" : g.activeDomain ? "rgba(225, 130, 255, 0.92)" : themeCss(0.90);
         ctx.fill();
       }
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillStyle = "#ffffff";
-      const ceText = g.activeDomain
+      ctx.fillStyle = g.godMode ? "#0f172a" : "#ffffff";
+      const ceText = g.godMode
+        ? `⚡ ${ch.name.toUpperCase()} • GOD MODE ACTIVE (INFINITE CE) [V]`
+        : g.activeDomain
         ? `${ch.name.toUpperCase()} • DOMAIN ACTIVE (${Math.max(0, g.activeDomain.maxAge - g.activeDomain.age).toFixed(1)}s)`
         : `${ch.name.toUpperCase()} • CURSED ENERGY: ${Math.floor(g.cursedEnergy)} / ${MAX_CE}`;
       ctx.fillText(ceText, w * 0.5, ceY + 8.5);
@@ -1122,9 +1279,15 @@
       g.handAnimTimer = Math.max(0, g.handAnimTimer - dt);
       if (g.handAnimTimer <= 0) g.handAnimMode = null;
 
+      if (g.comboTimer > 0) {
+        g.comboTimer -= dt;
+        if (g.comboTimer <= 0) g.comboStreak = 0;
+      }
+
       // Cursed Energy & Cooldowns
-      if (g.activeDomain) {
-        g.cursedEnergy = MAX_CE;
+      if (g.activeDomain || g.godMode || (cid === "yuta" && g.toggleActive)) {
+        g.cursedEnergy = Math.min(MAX_CE, g.cursedEnergy + 28.0 * dt);
+        if (g.activeDomain || g.godMode) g.cursedEnergy = MAX_CE;
       } else if (g.toggleActive) {
         g.cursedEnergy -= 4.2 * dt;
         if (g.cursedEnergy <= 0) {
@@ -1136,7 +1299,7 @@
         g.cursedEnergy = Math.min(MAX_CE, g.cursedEnergy + 17.0 * dt);
       }
 
-      const cdRate = g.activeDomain ? 3.0 : cid === "yuji" && g.toggleActive ? 1.35 : 1.0;
+      const cdRate = g.godMode ? 5.0 : g.activeDomain ? 3.0 : cid === "yuji" && g.toggleActive ? 1.35 : 1.0;
       for (const k of Object.keys(g.cooldowns)) {
         g.cooldowns[k] = Math.max(0, g.cooldowns[k] - dt * cdRate);
       }
@@ -1153,8 +1316,9 @@
       const sprinting = !!(keys.ShiftLeft || keys.ShiftRight);
       let spd = sprinting ? SPRINT_SPEED : WALK_SPEED;
       if (g.toggleActive) {
-        if (cid === "sukuna" || cid === "yuji") spd *= 1.38;
+        if (cid === "sukuna" || cid === "yuji" || cid === "yuta") spd *= 1.40;
         else if (cid === "megumi") spd *= 1.48;
+        else if (cid === "kashimo") spd *= 1.58;
       }
 
       let vx = mx * spd;
@@ -1167,8 +1331,8 @@
       g.camX += vx * dt;
       g.camZ += vz * dt;
 
-      // Vertical physics & Gojo Float
-      if (cid === "gojo" && g.toggleActive && !g.onGround) {
+      // Vertical physics & Gojo / Yuta Float
+      if ((cid === "gojo" || cid === "yuta") && g.toggleActive && !g.onGround) {
         if (keys.Space) {
           g.floatingActive = true;
           g.velY += (8.8 - g.velY) * Math.min(1, 8.0 * dt);
@@ -1341,6 +1505,48 @@
         glowLights.push([[ex, ey + 0.5, ez], [1.0, 0.12, 0.24], 42]);
       }
 
+      // Yuta [3] Pure Love Beam continuous colossal laser!
+      if (g.pureLoveTimer > 0) {
+        g.pureLoveTimer -= dt;
+        g.addShake(0.14);
+        const ox = g.camX + fwd[0] * 1.4 - up[0] * 0.08;
+        const oy = g.camY + fwd[1] * 1.4 - up[1] * 0.08;
+        const oz = g.camZ + fwd[2] * 1.4 - up[2] * 0.08;
+        const [ex, ey, ez] = g.raycastAimPoint(ox, oy, oz, fwd[0], fwd[1], fwd[2], 58.0);
+        append3DBeam(additiveCubes, ox, oy, oz, ex, ey, ez, 0.42, 0.42, timeSec * 15, [1.0, 0.94, 0.98, 0.98], 1);
+        append3DBeam(additiveCubes, ox, oy, oz, ex, ey, ez, 1.15, 1.15, -timeSec * 10, [1.0, 0.25, 0.78, 0.72], 1);
+        const totalD = Math.hypot(ex - ox, ey - oy, ez - oz);
+        for (let rd = 2; rd < totalD; rd += 5.5) {
+          append3DRing(additiveCubes, ox + fwd[0] * rd, oy + fwd[1] * rd, oz + fwd[2] * rd, fwd[0], fwd[1], fwd[2], 1.35, 0.09, [1.0, 0.48, 0.88, 0.85], 12, timeSec * 14 + rd);
+        }
+        world.carveFloor(ex, ez, 4.6, 1.9, [0.35, 0.08, 0.28], true, 10);
+        world.damageHousesSphere(ex, ey, ez, 4.8, 920 * dt, "erase", fwd, [1.0, 0.28, 0.78, 0.95]);
+        for (let sd = 3; sd <= totalD + 1; sd += 3.5) {
+          const sx = ox + fwd[0] * sd, sy = oy + fwd[1] * sd, sz = oz + fwd[2] * sd;
+          g.damageEnemiesRadius(sx, sy, sz, 3.6, 520 * dt, 22 * dt * 5, "purple", fwd);
+        }
+        glowLights.push([[ex, ey + 0.8, ez], [1.0, 0.28, 0.78], 95]);
+      }
+
+      // Kashimo [4] Mythical Beast Amber auto-chain lightning
+      if (cid === "kashimo" && g.toggleActive) {
+        g.amberZapTimer -= dt;
+        if (g.amberZapTimer <= 0) {
+          g.amberZapTimer = 0.32;
+          for (const e of g.enemies) {
+            if (!e.alive) continue;
+            const d = Math.hypot(e.x - g.camX, e.z - g.camZ);
+            if (d < 10.5) {
+              g.bolts.push(new LightningBolt3D(g.camX, g.camY - 0.3, g.camZ, e.x, e.y + 1.1, e.z, { thickness: 0.11, duration: 0.15, glow: [0.22, 0.94, 1.0, 0.92] }));
+              e.takeDamage(58);
+              e.applyImpulse(0, 4.5, 0, 0.25);
+              sounds.play("thunder", 0.45, 0.18);
+              if (!e.alive) g.onEnemyDefeated(e, "teal");
+              break;
+            }
+          }
+        }
+      }
       // Yuji [5] Soul Dismantle Barrage
       if (g.soulBarrageTimer > 0) {
         g.soulBarrageTimer -= dt;
@@ -1409,6 +1615,11 @@
         return ok;
       });
       stepList(g.purples, (o) => {
+        const ok = o.update(dt, g);
+        if (ok) o.append(opaqueSpheres, additiveSpheres, additiveCubes, glowLights);
+        return ok;
+      });
+      stepList(g.emWaves, (o) => {
         const ok = o.update(dt, g);
         if (ok) o.append(opaqueSpheres, additiveSpheres, additiveCubes, glowLights);
         return ok;
@@ -1506,7 +1717,7 @@
             edt *= Math.max(0.015, u * u * u);
           }
         }
-        e.update(edt, world, g.sparks);
+        e.update(edt, world, g.sparks, g);
         e.appendToBuffers(opaqueCubes, additiveCubes, timeSec);
       }
 

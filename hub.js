@@ -75,9 +75,12 @@
 
   const meta = loadMeta();
 
+  const showcaseGames = games.filter((g) => g.featured).slice(0, 5);
+  if (!showcaseGames.length && games.length) showcaseGames.push(...games.slice(0, 5));
+
   // Start showcase on most recently played game if one exists
   if (meta.lastGameId) {
-    const idx = games.findIndex((g) => g.id === meta.lastGameId);
+    const idx = showcaseGames.findIndex((g) => g.id === meta.lastGameId);
     if (idx >= 0) showcaseIndex = idx;
   }
 
@@ -125,8 +128,8 @@
 
   /* Featured Hero Showcase */
   function renderShowcaseStage() {
-    if (!showcaseStage || !games.length) return;
-    const g = games[showcaseIndex] || games[0];
+    if (!showcaseStage || !showcaseGames.length) return;
+    const g = showcaseGames[showcaseIndex] || showcaseGames[0];
     const accent = g.accent || "#38bdf8";
     const fav = isFav(g.id);
     const isRecent = meta.lastGameId === g.id;
@@ -167,8 +170,8 @@
   }
 
   function renderShowcaseRail() {
-    if (!showcaseRail || !games.length) return;
-    showcaseRail.innerHTML = games
+    if (!showcaseRail || !showcaseGames.length) return;
+    showcaseRail.innerHTML = showcaseGames
       .map((g, idx) => {
         const active = idx === showcaseIndex;
         return `
@@ -195,7 +198,7 @@
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.railIdx) || 0;
         if (idx === showcaseIndex) {
-          openGame(games[idx]);
+          openGame(showcaseGames[idx]);
           return;
         }
         showcaseIndex = idx;
@@ -208,10 +211,10 @@
 
   function scheduleShowcaseCycle() {
     if (showcaseTimer) clearInterval(showcaseTimer);
-    if (games.length <= 1) return;
+    if (showcaseGames.length <= 1) return;
     showcaseTimer = setInterval(() => {
       if (showcasePaused || (overlay && !overlay.classList.contains("hidden")) || document.hidden) return;
-      showcaseIndex = (showcaseIndex + 1) % games.length;
+      showcaseIndex = (showcaseIndex + 1) % showcaseGames.length;
       renderShowcaseStage();
       renderShowcaseRail();
     }, 6000);

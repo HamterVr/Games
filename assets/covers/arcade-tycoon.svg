@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090418"/>
+      <stop offset="52%" stop-color="#170b36"/>
+      <stop offset="100%" stop-color="#2a0a2e"/>
+    </linearGradient>
+    <radialGradient id="neonGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#090418" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#neonGlow)"/>
+
+  <!-- Neon Carpet Grid -->
+  <g stroke="#8b5cf6" stroke-opacity="0.24" stroke-width="1.5">
+    <line x1="60" y1="90" x2="740" y2="90"/><line x1="60" y1="170" x2="740" y2="170"/>
+    <line x1="60" y1="250" x2="740" y2="250"/><line x1="60" y1="330" x2="740" y2="330"/>
+    <line x1="60" y1="410" x2="740" y2="410"/>
+    <line x1="145" y1="60" x2="145" y2="410"/><line x1="275" y1="60" x2="275" y2="410"/>
+    <line x1="405" y1="60" x2="405" y2="410"/><line x1="535" y1="60" x2="535" y2="410"/>
+    <line x1="665" y1="60" x2="665" y2="410"/>
+  </g>
+  <rect x="64" y="54" width="672" height="352" rx="22" fill="none" stroke="#e879f9" stroke-width="4" opacity="0.8"/>
+
+  <!-- Row of Glowing Retro Arcade Cabinets -->
+  <g transform="translate(106,88)">
+    <!-- Cyan Cabinet -->
+    <rect x="0" y="0" width="84" height="112" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
+    <rect x="12" y="14" width="60" height="44" rx="6" fill="#0284c7"/>
+    <polygon points="26,38 42,22 58,38" fill="#fde047"/>
+    <circle cx="28" cy="78" r="6" fill="#f43f5e"/><circle cx="52" cy="76" r="5" fill="#4ade80"/>
+  </g>
+
+  <g transform="translate(226,88)">
+    <!-- Pink Prize Claw Machine -->
+    <rect x="0" y="0" width="88" height="112" rx="12" fill="#1e1136" stroke="#f472b6" stroke-width="3"/>
+    <rect x="10" y="12" width="68" height="58" rx="6" fill="#3b0764" stroke="#f9a8d4" stroke-width="1.5"/>
+    <line x1="44" y1="12" x2="44" y2="34" stroke="#e2e8f0" stroke-width="3"/>
+    <path d="M34,42 L44,32 L54,42" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+    <circle cx="28" cy="56" r="8" fill="#fb923c"/><circle cx="48" cy="58" r="8" fill="#4ade80"/><circle cx="62" cy="55" r="7" fill="#38bdf8"/>
+  </g>
+
+  <!-- Center Neon Dance Stage Pad -->
+  <g transform="translate(352,196)">
+    <rect x="0" y="0" width="154" height="154" rx="18" fill="#180d33" stroke="#e879f9" stroke-width="3.5"/>
+    <rect x="16" y="16" width="36" height="36" rx="6" fill="#22d3ee" opacity="0.85"/>
+    <rect x="59" y="16" width="36" height="36" rx="6" fill="#1e1b4b"/>
+    <rect x="102" y="16" width="36" height="36" rx="6" fill="#f43f5e" opacity="0.85"/>
+    <rect x="16" y="59" width="36" height="36" rx="6" fill="#1e1b4b"/>
+    <rect x="59" y="59" width="36" height="36" rx="6" fill="#facc15" opacity="0.9"/>
+    <rect x="102" y="59" width="36" height="36" rx="6" fill="#1e1b4b"/>
+    <rect x="16" y="102" width="36" height="36" rx="6" fill="#a855f7" opacity="0.85"/>
+    <rect x="59" y="102" width="36" height="36" rx="6" fill="#1e1b4b"/>
+    <rect x="102" y="102" width="36" height="36" rx="6" fill="#4ade80" opacity="0.85"/>
+  </g>
+
+  <!-- Holo-VR Cyber Arena Pod (Right) -->
+  <g transform="translate(556,104)">
+    <circle cx="72" cy="72" r="64" fill="#1e1b4b" stroke="#a855f7" stroke-width="4"/>
+    <circle cx="72" cy="72" r="44" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="12 8"/>
+    <circle cx="72" cy="72" r="20" fill="#c084fc"/>
+  </g>
+
+  <!-- Happy Arcade Guests & Floating Cash Coins -->
+  <g>
+    <circle cx="148" cy="236" r="16" fill="#38bdf8"/><circle cx="148" cy="224" r="10" fill="#fde68a"/>
+    <circle cx="270" cy="242" r="16" fill="#f472b6"/><circle cx="270" cy="230" r="10" fill="#fde68a"/>
+    <circle cx="428" cy="272" r="17" fill="#4ade80"/><circle cx="428" cy="259" r="10.5" fill="#fde68a"/>
+    <circle cx="628" cy="308" r="16" fill="#fb923c"/><circle cx="628" cy="296" r="10" fill="#fde68a"/>
+
+    <!-- Floating Golden Coin Orbs -->
+    <circle cx="192" cy="186" r="15" fill="#facc15" stroke="#fef08a" stroke-width="2.5"/>
+    <circle cx="516" cy="158" r="17" fill="#4ade80" stroke="#bbf7d0" stroke-width="2.5"/>
+    <circle cx="578" cy="274" r="14" fill="#facc15" stroke="#fef08a" stroke-width="2.5"/>
+  </g>
+</svg>

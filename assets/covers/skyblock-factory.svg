@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#040d1a"/>
+      <stop offset="55%" stop-color="#0b213f"/>
+      <stop offset="100%" stop-color="#132a4a"/>
+    </linearGradient>
+    <radialGradient id="portalGlow" cx="56%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="48%" stop-color="#38bdf8" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#040d1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <rect width="800" height="450" fill="url(#portalGlow)"/>
+
+  <!-- Soft Floating Clouds / Stars -->
+  <g fill="#bae6fd" opacity="0.25">
+    <circle cx="92" cy="76" r="2.2"/><circle cx="712" cy="64" r="2.5"/><circle cx="420" cy="48" r="2"/>
+    <ellipse cx="145" cy="382" rx="68" ry="16"/><ellipse cx="675" cy="392" rx="82" ry="18"/>
+  </g>
+
+  <!-- Outer Sky Island (Top Left — Amethyst Vein) -->
+  <g transform="translate(58,64)">
+    <rect x="4" y="22" width="176" height="118" rx="18" fill="#463529"/>
+    <rect x="0" y="0" width="184" height="122" rx="18" fill="#2d5a34" stroke="#4ade80" stroke-opacity="0.35" stroke-width="2"/>
+    <!-- Amethyst Vein + Miner -->
+    <circle cx="52" cy="62" r="26" fill="#6b21a8"/>
+    <polygon points="44,44 60,48 54,68 38,62" fill="#d8b4fe"/>
+    <rect x="30" y="40" width="44" height="44" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+    <circle cx="52" cy="62" r="10" fill="#c084fc"/>
+    <!-- Outgoing Belt Bridge -->
+    <rect x="74" y="46" width="170" height="32" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  </g>
+
+  <!-- Main Central Factory Sky Island -->
+  <g transform="translate(218,106)">
+    <rect x="6" y="28" width="496" height="256" rx="24" fill="#4a3728"/>
+    <rect x="0" y="0" width="508" height="258" rx="24" fill="#2b5830" stroke="#86efac" stroke-opacity="0.35" stroke-width="2.5"/>
+
+    <!-- Conveyor Network Tracks -->
+    <rect x="26" y="44" width="210" height="38" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="198" y="44" width="38" height="126" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="198" y="132" width="176" height="38" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+
+    <rect x="66" y="182" width="308" height="38" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="336" y="132" width="38" height="88" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+
+    <!-- Smelter Furnace -->
+    <rect x="108" y="34" width="58" height="58" rx="12" fill="#7c2d12" stroke="#fb923c" stroke-width="3"/>
+    <circle cx="137" cy="63" r="15" fill="#fde047"/>
+
+    <!-- Gold Miner Bottom Left -->
+    <circle cx="68" cy="201" r="28" fill="#a16207"/>
+    <rect x="40" y="173" width="56" height="56" rx="12" fill="#334155" stroke="#facc15" stroke-width="3"/>
+    <circle cx="68" cy="201" r="11" fill="#fde047"/>
+
+    <!-- Laser Polisher Upgrader -->
+    <rect x="252" y="122" width="58" height="58" rx="12" fill="#1e3a8a" stroke="#38bdf8" stroke-width="3"/>
+    <line x1="281" y1="126" x2="281" y2="176" stroke="#7dd3fc" stroke-width="5"/>
+
+    <!-- Moving Ingots & Gems on Belts -->
+    <rect x="52" y="53" width="28" height="20" rx="5" fill="#c084fc"/>
+    <rect x="174" y="53" width="28" height="20" rx="5" fill="#e879f9" stroke="#ffffff" stroke-width="2"/>
+    <rect x="203" y="96" width="28" height="20" rx="5" fill="#e879f9" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="144" cy="201" r="11" fill="#facc15"/>
+    <rect x="224" y="191" width="28" height="20" rx="5" fill="#fde047" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Swirling Orbital Sell Portal (Right) -->
+    <g transform="translate(412,148)">
+      <rect x="-48" y="-48" width="96" height="96" rx="22" fill="#581c87" stroke="#fde047" stroke-width="4"/>
+      <circle r="32" fill="none" stroke="#e879f9" stroke-width="4" stroke-dasharray="14 8"/>
+      <circle r="17" fill="#faf5ff"/>
+    </g>
+  </g>
+</svg>

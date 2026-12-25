@@ -4,7 +4,10 @@ Live site: **https://hamtervr.github.io/Games/**
 
 A zero-build static arcade storefront hosting HTML browser games created with Antigravity.
 
-## Included Games
+## Included Games (8)
+- **SKYBLOCK FACTORY TYCOON** (`games/skyblock-factory/`) — Floating-island conveyor automation tycoon with 9 sky islands, 6 ore tiers, Smelters, Laser Polishers & Splitters.
+- **NEON ARCADE TYCOON** (`games/arcade-tycoon/`) — Arcade floorplan builder & business tycoon with 8 attractions, live customer crowds, Tech Bots & Neon Tournament Rushes.
+- **PIXEL FORGE: FALLING SAND LAB** (`games/pixel-sand/`) — 120Hz 2D cellular-automata physics & chemistry sandbox with 18 elements and 4 preset scenarios.
 - **JUJUTSU KAISEN 3D SANDBOX** (`games/jjk-sandbox/`) — 3D WebGL2 cursed-energy sandbox with 4 sorcerers (Gojo, Sukuna, Yuji, Megumi), Domain Expansions, Special Grade rivals & destructible town.
 - **SUNDEW VALLEY** (`games/sundew-valley/`) — 2D top-down farming, ranching, fishing & crafting homestead RPG.
 - **CHAOS: OVERLOAD** (`games/chaos/`) — 3D WebGL first-person physics arena with 3 weapons, air-dash, King Chaser bosses & 25 random events.

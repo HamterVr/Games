@@ -15,12 +15,12 @@
       hand_col: [0.94, 0.82, 0.74, 1.0],
       aura_col: [0.35, 0.78, 1.0, 0.85],
       moves: [
-        { key: "1", name: "Lapse: Blue", color: [45, 160, 255], cost: 18, cd: 2.8 },
-        { key: "2", name: "Reversal: Red", color: [255, 52, 82], cost: 20, cd: 3.2 },
-        { key: "3", name: "Hollow Purple", color: [192, 75, 255], cost: 36, cd: 5.4 },
+        { key: "1", name: "Lapse: Blue", color: [45, 160, 255], cost: 18, cd: 2.6 },
+        { key: "2", name: "Reversal: Red", color: [255, 52, 82], cost: 20, cd: 2.9 },
+        { key: "3", name: "Hollow Purple", color: [192, 75, 255], cost: 36, cd: 5.2 },
         { key: "4", name: "Infinity / Float", color: [105, 240, 255], cost: 0, cd: 0.4 },
-        { key: "5", name: "Unlimited Void", color: [225, 205, 255], cost: 50, cd: 13.5 },
-        { key: "E", name: "Limitless Warp", color: [85, 200, 255], cost: 10, cd: 1.6 },
+        { key: "5", name: "Unlimited Void", color: [225, 205, 255], cost: 50, cd: 13.0 },
+        { key: "E", name: "Limitless Warp", color: [85, 200, 255], cost: 10, cd: 1.5 },
       ],
     },
     {
@@ -33,30 +33,30 @@
       hand_col: [0.92, 0.76, 0.70, 1.0],
       aura_col: [1.0, 0.18, 0.28, 0.88],
       moves: [
-        { key: "1", name: "Dismantle", color: [255, 75, 95], cost: 14, cd: 1.5 },
-        { key: "2", name: "Cleave Web", color: [255, 38, 68], cost: 22, cd: 3.0 },
-        { key: "3", name: "Divine Flame", color: [255, 155, 35], cost: 38, cd: 5.8 },
+        { key: "1", name: "Dismantle Net", color: [255, 75, 95], cost: 14, cd: 1.4 },
+        { key: "2", name: "World-Cut Cleave", color: [255, 38, 68], cost: 22, cd: 2.8 },
+        { key: "3", name: "Divine Flame", color: [255, 155, 35], cost: 38, cd: 5.5 },
         { key: "4", name: "King's Air-Step", color: [255, 95, 115], cost: 0, cd: 0.4 },
-        { key: "5", name: "Malevolent Shrine", color: [215, 28, 52], cost: 50, cd: 14.0 },
-        { key: "E", name: "Shrine Blitz", color: [255, 110, 120], cost: 12, cd: 1.8 },
+        { key: "5", name: "Malevolent Shrine", color: [215, 28, 52], cost: 50, cd: 13.5 },
+        { key: "E", name: "Shrine Blitz", color: [255, 110, 120], cost: 12, cd: 1.6 },
       ],
     },
     {
       id: "yuji",
       fkey: "F3",
       name: "Yuji Itadori",
-      title: "Black Flash Vessel",
+      title: "Black Flash • Awakened",
       theme_rgb: [245, 48, 82],
       sleeve_col: [0.12, 0.14, 0.22, 1.0],
       hand_col: [0.94, 0.79, 0.71, 1.0],
       aura_col: [0.95, 0.12, 0.24, 0.90],
       moves: [
-        { key: "1", name: "Divergent Fist", color: [45, 215, 235], cost: 14, cd: 1.8 },
-        { key: "2", name: "Black Flash", color: [240, 28, 58], cost: 24, cd: 3.2 },
-        { key: "3", name: "Piercing Blood", color: [220, 22, 48], cost: 30, cd: 4.5 },
+        { key: "1", name: "Divergent Fist", color: [45, 215, 235], cost: 13, cd: 1.6 },
+        { key: "2", name: "Black Flash", color: [240, 28, 58], cost: 22, cd: 2.8 },
+        { key: "3", name: "Shrine Scissors", color: [255, 45, 92], cost: 28, cd: 4.0 },
         { key: "4", name: "Awakened Zone", color: [255, 55, 85], cost: 0, cd: 0.4 },
-        { key: "5", name: "Soul Dismantle", color: [255, 35, 95], cost: 45, cd: 11.0 },
-        { key: "E", name: "Crater Leap", color: [255, 125, 95], cost: 10, cd: 1.8 },
+        { key: "5", name: "Soul Dismantle", color: [255, 35, 95], cost: 45, cd: 10.5 },
+        { key: "E", name: "Crater Leap", color: [255, 125, 95], cost: 10, cd: 1.6 },
       ],
     },
     {
@@ -69,12 +69,12 @@
       hand_col: [0.93, 0.81, 0.74, 1.0],
       aura_col: [0.55, 0.28, 0.95, 0.88],
       moves: [
-        { key: "1", name: "Nue (Thunder)", color: [190, 95, 255], cost: 18, cd: 2.6 },
-        { key: "2", name: "Divine Dog", color: [125, 140, 185], cost: 20, cd: 2.8 },
-        { key: "3", name: "Max Elephant", color: [95, 195, 255], cost: 34, cd: 5.2 },
+        { key: "1", name: "Nue (Thunder)", color: [190, 95, 255], cost: 18, cd: 2.4 },
+        { key: "2", name: "Divine Dog Hunt", color: [125, 140, 185], cost: 19, cd: 2.6 },
+        { key: "3", name: "Elephant Deluge", color: [95, 195, 255], cost: 34, cd: 4.8 },
         { key: "4", name: "Shadow Meld", color: [110, 85, 175], cost: 0, cd: 0.4 },
-        { key: "5", name: "Shadow Garden", color: [145, 75, 235], cost: 50, cd: 13.5 },
-        { key: "E", name: "Shadow Step", color: [130, 110, 210], cost: 10, cd: 1.6 },
+        { key: "5", name: "Shadow Garden", color: [145, 75, 235], cost: 50, cd: 13.0 },
+        { key: "E", name: "Shadow Step", color: [130, 110, 210], cost: 10, cd: 1.5 },
       ],
     },
     {
@@ -87,12 +87,12 @@
       hand_col: [0.94, 0.82, 0.75, 1.0],
       aura_col: [1.0, 0.28, 0.72, 0.90],
       moves: [
-        { key: "1", name: "Cursed Speech", color: [235, 115, 255], cost: 16, cd: 2.2 },
-        { key: "2", name: "Rika Crush", color: [255, 65, 155], cost: 24, cd: 3.4 },
-        { key: "3", name: "Pure Love Beam", color: [255, 95, 225], cost: 36, cd: 5.2 },
+        { key: "1", name: "Thin Ice Breaker", color: [235, 135, 255], cost: 16, cd: 2.0 },
+        { key: "2", name: "Rika Crush", color: [255, 65, 155], cost: 24, cd: 3.2 },
+        { key: "3", name: "Pure Love Beam", color: [255, 95, 225], cost: 36, cd: 5.0 },
         { key: "4", name: "Rika Ring Aura", color: [255, 165, 235], cost: 0, cd: 0.4 },
-        { key: "5", name: "Mutual Love", color: [255, 120, 195], cost: 50, cd: 13.5 },
-        { key: "E", name: "Katana Flash", color: [255, 140, 215], cost: 10, cd: 1.5 },
+        { key: "5", name: "Mutual Love", color: [255, 120, 195], cost: 50, cd: 13.0 },
+        { key: "E", name: "Katana Flash", color: [255, 140, 215], cost: 10, cd: 1.4 },
       ],
     },
     {
@@ -105,12 +105,12 @@
       hand_col: [0.93, 0.80, 0.73, 1.0],
       aura_col: [0.22, 0.92, 1.0, 0.92],
       moves: [
-        { key: "1", name: "Thunder Bolt", color: [85, 235, 255], cost: 15, cd: 1.8 },
-        { key: "2", name: "Staff Recall", color: [55, 195, 255], cost: 22, cd: 3.0 },
-        { key: "3", name: "EM Plasma Wave", color: [155, 120, 255], cost: 34, cd: 4.8 },
+        { key: "1", name: "Chain Lightning", color: [85, 235, 255], cost: 15, cd: 1.7 },
+        { key: "2", name: "Nyoi Railgun", color: [55, 195, 255], cost: 20, cd: 2.6 },
+        { key: "3", name: "EM Plasma Wave", color: [155, 120, 255], cost: 32, cd: 4.5 },
         { key: "4", name: "Beast Amber", color: [95, 250, 255], cost: 0, cd: 0.4 },
-        { key: "5", name: "Raijin Storm", color: [120, 215, 255], cost: 50, cd: 13.5 },
-        { key: "E", name: "Thunder Blink", color: [140, 245, 255], cost: 10, cd: 1.4 },
+        { key: "5", name: "Raijin Storm", color: [120, 215, 255], cost: 50, cd: 13.0 },
+        { key: "E", name: "Thunder Blink", color: [140, 245, 255], cost: 10, cd: 1.3 },
       ],
     },
     {
@@ -123,12 +123,12 @@
       hand_col: [0.92, 0.78, 0.70, 1.0],
       aura_col: [0.78, 0.32, 0.95, 0.88],
       moves: [
-        { key: "1", name: "Inverted Spear", color: [205, 145, 255], cost: 10, cd: 1.3 },
-        { key: "2", name: "Playful Cloud", color: [245, 68, 95], cost: 18, cd: 2.6 },
-        { key: "3", name: "1000-Mile Chain", color: [185, 195, 225], cost: 26, cd: 3.8 },
+        { key: "1", name: "Inverted Spear", color: [205, 145, 255], cost: 10, cd: 1.2 },
+        { key: "2", name: "Playful Cloud", color: [245, 68, 95], cost: 18, cd: 2.4 },
+        { key: "3", name: "1000-Mile Chain", color: [185, 195, 225], cost: 26, cd: 3.6 },
         { key: "4", name: "Zero-CE Instinct", color: [165, 240, 195], cost: 0, cd: 0.4 },
-        { key: "5", name: "Heavenly Blitz", color: [225, 95, 255], cost: 40, cd: 10.5 },
-        { key: "E", name: "Assassin Step", color: [195, 165, 245], cost: 8, cd: 1.1 },
+        { key: "5", name: "Heavenly Blitz", color: [225, 95, 255], cost: 40, cd: 10.0 },
+        { key: "E", name: "Assassin Step", color: [195, 165, 245], cost: 8, cd: 1.0 },
       ],
     },
     {
@@ -141,12 +141,12 @@
       hand_col: [0.92, 0.76, 0.68, 1.0],
       aura_col: [0.35, 0.75, 1.0, 0.90],
       moves: [
-        { key: "1", name: "Boogie Woogie!", color: [85, 195, 255], cost: 12, cd: 1.4 },
-        { key: "2", name: "Black Flash Kick", color: [245, 42, 75], cost: 22, cd: 3.0 },
-        { key: "3", name: "Clap & Rock Combo", color: [125, 215, 255], cost: 28, cd: 4.0 },
+        { key: "1", name: "Boogie Woogie!", color: [85, 195, 255], cost: 12, cd: 1.3 },
+        { key: "2", name: "Black Flash Kick", color: [245, 42, 75], cost: 22, cd: 2.8 },
+        { key: "3", name: "Rock Clap Trap", color: [125, 215, 255], cost: 26, cd: 3.6 },
         { key: "4", name: "Takada Idol Zone", color: [255, 125, 215], cost: 0, cd: 0.4 },
-        { key: "5", name: "Boogie Encore", color: [115, 225, 255], cost: 45, cd: 11.5 },
-        { key: "E", name: "Clap Swap Dash", color: [95, 200, 255], cost: 10, cd: 1.4 },
+        { key: "5", name: "Boogie Encore", color: [115, 225, 255], cost: 45, cd: 11.0 },
+        { key: "E", name: "Clap Swap Dash", color: [95, 200, 255], cost: 10, cd: 1.3 },
       ],
     },
     {
@@ -159,12 +159,12 @@
       hand_col: [0.92, 0.80, 0.76, 1.0],
       aura_col: [0.95, 0.10, 0.22, 0.92],
       moves: [
-        { key: "1", name: "Supernova Orbs", color: [245, 48, 75], cost: 16, cd: 2.2 },
-        { key: "2", name: "Slicing Exorcism", color: [255, 75, 98], cost: 20, cd: 2.8 },
-        { key: "3", name: "Piercing Blood", color: [220, 22, 48], cost: 28, cd: 4.2 },
+        { key: "1", name: "Supernova Orbs", color: [245, 48, 75], cost: 16, cd: 2.0 },
+        { key: "2", name: "Blood Buzzsaw", color: [255, 75, 98], cost: 20, cd: 2.6 },
+        { key: "3", name: "Piercing Blood", color: [220, 22, 48], cost: 28, cd: 4.0 },
         { key: "4", name: "Red Scale: Stack", color: [255, 62, 85], cost: 0, cd: 0.4 },
-        { key: "5", name: "Wing King Storm", color: [255, 28, 62], cost: 46, cd: 11.5 },
-        { key: "E", name: "Crimson Jet", color: [245, 85, 105], cost: 10, cd: 1.5 },
+        { key: "5", name: "Wing King Storm", color: [255, 28, 62], cost: 46, cd: 11.0 },
+        { key: "E", name: "Crimson Jet", color: [245, 85, 105], cost: 10, cd: 1.4 },
       ],
     },
     {
@@ -177,12 +177,12 @@
       hand_col: [0.93, 0.80, 0.72, 1.0],
       aura_col: [1.0, 0.82, 0.28, 0.90],
       moves: [
-        { key: "1", name: "7:3 Ratio Strike", color: [250, 204, 65], cost: 14, cd: 1.7 },
-        { key: "2", name: "Collapse!", color: [245, 158, 45], cost: 24, cd: 3.4 },
-        { key: "3", name: "4x Black Flash", color: [245, 42, 72], cost: 32, cd: 4.8 },
+        { key: "1", name: "7:3 Ratio Strike", color: [250, 204, 65], cost: 14, cd: 1.6 },
+        { key: "2", name: "Collapse!", color: [245, 158, 45], cost: 24, cd: 3.2 },
+        { key: "3", name: "4x Black Flash", color: [245, 42, 72], cost: 32, cd: 4.5 },
         { key: "4", name: "Overtime Vow", color: [255, 215, 95], cost: 0, cd: 0.4 },
-        { key: "5", name: "Ratio Cataclysm", color: [255, 190, 55], cost: 46, cd: 12.0 },
-        { key: "E", name: "Tactical Lunge", color: [245, 210, 115], cost: 10, cd: 1.5 },
+        { key: "5", name: "Ratio Cataclysm", color: [255, 190, 55], cost: 46, cd: 11.5 },
+        { key: "E", name: "Tactical Lunge", color: [245, 210, 115], cost: 10, cd: 1.4 },
       ],
     },
     {
@@ -195,12 +195,12 @@
       hand_col: [0.42, 0.36, 0.34, 1.0],
       aura_col: [1.0, 0.45, 0.08, 0.92],
       moves: [
-        { key: "1", name: "Ember Insects", color: [255, 145, 45], cost: 16, cd: 2.2 },
-        { key: "2", name: "Volcano Geysers", color: [255, 98, 28], cost: 22, cd: 3.0 },
-        { key: "3", name: "Maximum: Meteor", color: [255, 68, 18], cost: 40, cd: 6.2 },
+        { key: "1", name: "Ember Insects", color: [255, 145, 45], cost: 16, cd: 2.0 },
+        { key: "2", name: "Volcano Geysers", color: [255, 98, 28], cost: 22, cd: 2.8 },
+        { key: "3", name: "Maximum: Meteor", color: [255, 68, 18], cost: 40, cd: 5.8 },
         { key: "4", name: "Volcanic Flight", color: [255, 165, 55], cost: 0, cd: 0.4 },
-        { key: "5", name: "Iron Mountain", color: [255, 82, 24], cost: 50, cd: 13.5 },
-        { key: "E", name: "Magma Surge", color: [255, 135, 48], cost: 10, cd: 1.5 },
+        { key: "5", name: "Iron Mountain", color: [255, 82, 24], cost: 50, cd: 13.0 },
+        { key: "E", name: "Magma Surge", color: [255, 135, 48], cost: 10, cd: 1.4 },
       ],
     },
     {
@@ -213,12 +213,156 @@
       hand_col: [0.93, 0.79, 0.71, 1.0],
       aura_col: [0.20, 0.96, 0.58, 0.92],
       moves: [
-        { key: "1", name: "Pachinko Volley", color: [75, 245, 165], cost: 14, cd: 1.8 },
-        { key: "2", name: "Shutter Doors", color: [52, 225, 145], cost: 22, cd: 3.0 },
-        { key: "3", name: "Fever Dropkick", color: [250, 215, 75], cost: 28, cd: 4.0 },
+        { key: "1", name: "SSR Pachinko", color: [75, 245, 165], cost: 14, cd: 1.6 },
+        { key: "2", name: "3D Train Doors", color: [52, 225, 145], cost: 22, cd: 2.8 },
+        { key: "3", name: "Fever Dropkick", color: [250, 215, 75], cost: 28, cd: 3.8 },
         { key: "4", name: "Rough CE Trait", color: [85, 250, 175], cost: 0, cd: 0.4 },
-        { key: "5", name: "777 JACKPOT!", color: [55, 255, 165], cost: 50, cd: 13.0 },
-        { key: "E", name: "Fever Vault", color: [115, 250, 185], cost: 10, cd: 1.4 },
+        { key: "5", name: "777 JACKPOT!", color: [55, 255, 165], cost: 50, cd: 12.5 },
+        { key: "E", name: "Fever Vault", color: [115, 250, 185], cost: 10, cd: 1.3 },
+      ],
+    },
+    {
+      id: "mahito",
+      fkey: "",
+      name: "Mahito",
+      title: "Idle Transfiguration • Soul",
+      theme_rgb: [168, 118, 255],
+      sleeve_col: [0.13, 0.15, 0.23, 1.0],
+      hand_col: [0.76, 0.73, 0.77, 1.0],
+      aura_col: [0.65, 0.34, 1.0, 0.92],
+      moves: [
+        { key: "1", name: "Soul Spike", color: [175, 120, 255], cost: 15, cd: 1.7 },
+        { key: "2", name: "Body Repel Worm", color: [152, 95, 245], cost: 22, cd: 2.8 },
+        { key: "3", name: "0.2s Black Flash", color: [245, 38, 82], cost: 28, cd: 3.8 },
+        { key: "4", name: "Killing Spirit", color: [195, 145, 255], cost: 0, cd: 0.4 },
+        { key: "5", name: "Self-Embodiment", color: [165, 105, 255], cost: 50, cd: 13.0 },
+        { key: "E", name: "Soul Clone Dash", color: [185, 140, 255], cost: 10, cd: 1.4 },
+      ],
+    },
+    {
+      id: "kenjaku_p",
+      fkey: "",
+      name: "Kenjaku (Geto)",
+      title: "Curse Manipulation • Uzumaki",
+      theme_rgb: [198, 92, 255],
+      sleeve_col: [0.12, 0.11, 0.16, 1.0],
+      hand_col: [0.91, 0.78, 0.71, 1.0],
+      aura_col: [0.78, 0.24, 0.98, 0.92],
+      moves: [
+        { key: "1", name: "Centipede Swarm", color: [185, 88, 255], cost: 15, cd: 1.8 },
+        { key: "2", name: "Anti-Gravity", color: [225, 95, 255], cost: 22, cd: 2.9 },
+        { key: "3", name: "Max: Uzumaki", color: [245, 58, 125], cost: 38, cd: 5.4 },
+        { key: "4", name: "Manta Curse Fly", color: [195, 125, 255], cost: 0, cd: 0.4 },
+        { key: "5", name: "Womb Profusion", color: [175, 55, 235], cost: 50, cd: 13.5 },
+        { key: "E", name: "Curse Portal", color: [205, 130, 255], cost: 10, cd: 1.4 },
+      ],
+    },
+    {
+      id: "maki",
+      fkey: "",
+      name: "Maki Zenin",
+      title: "Split Soul Katana • Zero CE",
+      theme_rgb: [72, 238, 148],
+      sleeve_col: [0.10, 0.13, 0.13, 1.0],
+      hand_col: [0.92, 0.78, 0.70, 1.0],
+      aura_col: [0.24, 0.95, 0.56, 0.90],
+      moves: [
+        { key: "1", name: "Split-Soul Wave", color: [72, 245, 155], cost: 10, cd: 1.2 },
+        { key: "2", name: "Dragon-Bone Rush", color: [105, 255, 185], cost: 18, cd: 2.4 },
+        { key: "3", name: "Sky Piledriver", color: [52, 225, 138], cost: 26, cd: 3.6 },
+        { key: "4", name: "Air-Facet Sense", color: [135, 255, 195], cost: 0, cd: 0.4 },
+        { key: "5", name: "Demon Slaughter", color: [62, 248, 152], cost: 40, cd: 10.2 },
+        { key: "E", name: "Sonic Air-Step", color: [115, 250, 178], cost: 8, cd: 1.0 },
+      ],
+    },
+    {
+      id: "nobara",
+      fkey: "",
+      name: "Nobara Kugisaki",
+      title: "Straw Doll • Resonance",
+      theme_rgb: [255, 92, 148],
+      sleeve_col: [0.11, 0.13, 0.21, 1.0],
+      hand_col: [0.94, 0.81, 0.74, 1.0],
+      aura_col: [1.0, 0.32, 0.58, 0.92],
+      moves: [
+        { key: "1", name: "Hairpin Nails", color: [255, 98, 155], cost: 14, cd: 1.6 },
+        { key: "2", name: "Resonance!", color: [115, 185, 255], cost: 24, cd: 3.2 },
+        { key: "3", name: "Rose Black Flash", color: [248, 38, 78], cost: 28, cd: 3.8 },
+        { key: "4", name: "Floating Nails", color: [255, 135, 180], cost: 0, cd: 0.4 },
+        { key: "5", name: "Hairpin Storm", color: [255, 78, 145], cost: 45, cd: 11.2 },
+        { key: "E", name: "Nail Vault", color: [255, 145, 185], cost: 10, cd: 1.4 },
+      ],
+    },
+    {
+      id: "inumaki",
+      fkey: "",
+      name: "Toge Inumaki",
+      title: "Cursed Speech • Snake Seal",
+      theme_rgb: [188, 138, 255],
+      sleeve_col: [0.12, 0.14, 0.22, 1.0],
+      hand_col: [0.94, 0.82, 0.75, 1.0],
+      aura_col: [0.74, 0.48, 1.0, 0.92],
+      moves: [
+        { key: "1", name: '"CRUSH!"', color: [185, 132, 255], cost: 16, cd: 1.9 },
+        { key: "2", name: '"TWIST!"', color: [215, 120, 255], cost: 22, cd: 2.8 },
+        { key: "3", name: '"EXPLODE!"', color: [255, 95, 165], cost: 30, cd: 4.0 },
+        { key: "4", name: "Throat Medicine", color: [165, 225, 255], cost: 0, cd: 0.4 },
+        { key: "5", name: '"DIE."', color: [235, 85, 255], cost: 48, cd: 12.0 },
+        { key: "E", name: '"BLAST!" Jump', color: [198, 158, 255], cost: 10, cd: 1.4 },
+      ],
+    },
+    {
+      id: "uraume",
+      fkey: "",
+      name: "Uraume",
+      title: "Ice Formation • Frost Calm",
+      theme_rgb: [132, 236, 255],
+      sleeve_col: [0.90, 0.92, 0.96, 1.0],
+      hand_col: [0.95, 0.86, 0.82, 1.0],
+      aura_col: [0.45, 0.92, 1.0, 0.92],
+      moves: [
+        { key: "1", name: "Frost Calm", color: [135, 238, 255], cost: 16, cd: 1.9 },
+        { key: "2", name: "Icefall Rain", color: [98, 215, 255], cost: 22, cd: 2.8 },
+        { key: "3", name: "Glacier Shatter", color: [175, 245, 255], cost: 30, cd: 4.0 },
+        { key: "4", name: "Subzero Skate", color: [148, 242, 255], cost: 0, cd: 0.4 },
+        { key: "5", name: "Whiteout Ice Age", color: [115, 232, 255], cost: 50, cd: 13.0 },
+        { key: "E", name: "Glacier Surf", color: [165, 245, 255], cost: 10, cd: 1.3 },
+      ],
+    },
+    {
+      id: "higuruma",
+      fkey: "",
+      name: "Hiromi Higuruma",
+      title: "Deadly Sentencing • Judge",
+      theme_rgb: [255, 218, 92],
+      sleeve_col: [0.11, 0.11, 0.14, 1.0],
+      hand_col: [0.93, 0.80, 0.72, 1.0],
+      aura_col: [1.0, 0.86, 0.30, 0.92],
+      moves: [
+        { key: "1", name: "Giant Gavel", color: [245, 205, 85], cost: 15, cd: 1.7 },
+        { key: "2", name: "Gavel Grapple", color: [255, 185, 65], cost: 20, cd: 2.6 },
+        { key: "3", name: "Execution Sword", color: [255, 242, 125], cost: 34, cd: 4.8 },
+        { key: "4", name: "Judgeman Sword", color: [255, 228, 105], cost: 0, cd: 0.4 },
+        { key: "5", name: "Sentencing Court", color: [255, 212, 78], cost: 50, cd: 13.0 },
+        { key: "E", name: "Verdict Lunge", color: [255, 225, 135], cost: 10, cd: 1.4 },
+      ],
+    },
+    {
+      id: "mahoraga_p",
+      fkey: "",
+      name: "Divine Mahoraga",
+      title: "Eight-Handled Adaptation",
+      theme_rgb: [255, 212, 85],
+      sleeve_col: [0.93, 0.92, 0.96, 1.0],
+      hand_col: [0.94, 0.93, 0.97, 1.0],
+      aura_col: [1.0, 0.84, 0.28, 0.94],
+      moves: [
+        { key: "1", name: "Extermination", color: [255, 225, 115], cost: 14, cd: 1.4 },
+        { key: "2", name: "World-Cut Slash", color: [255, 245, 185], cost: 24, cd: 3.0 },
+        { key: "3", name: "Titan Earthslam", color: [255, 195, 72], cost: 30, cd: 4.0 },
+        { key: "4", name: "Dharma Wheel", color: [255, 218, 88], cost: 0, cd: 0.4 },
+        { key: "5", name: "Total Adaptation", color: [255, 232, 115], cost: 48, cd: 11.8 },
+        { key: "E", name: "Titan Bound", color: [255, 215, 105], cost: 10, cd: 1.4 },
       ],
     },
   ];
@@ -321,8 +465,16 @@
       rf = 0.52 - 0.14 * pull; rr = 0.14; ru = -0.10;
     } else if (animMode === "punch") {
       const th = Math.sin(Math.min(1, 3.8 * animT) * Math.PI);
-      rf = 0.64 + 0.36 * th; rr = 0.18 - 0.14 * th; ru = -0.17 + 0.08 * th;
+      rf = 0.64 + 0.38 * th; rr = 0.18 - 0.15 * th; ru = -0.17 + 0.08 * th;
       lf = 0.54; lr = -0.25; lu = -0.22;
+    } else if (animMode === "swingR") {
+      const th = Math.sin(Math.min(1, 4.4 * animT) * Math.PI);
+      rf = 0.64 + 0.34 * th; rr = 0.24 - 0.34 * th; ru = -0.19 + 0.10 * th;
+      lf = 0.54; lr = -0.26; lu = -0.22;
+    } else if (animMode === "swingL") {
+      const th = Math.sin(Math.min(1, 4.4 * animT) * Math.PI);
+      lf = 0.62 + 0.34 * th; lr = -0.24 + 0.32 * th; lu = -0.20 + 0.10 * th;
+      rf = 0.56; rr = 0.25; ru = -0.22;
     } else if (animMode === "point") {
       rf = 0.74; rr = 0.10; ru = -0.11;
     }
@@ -369,6 +521,79 @@
       const tip = camPt(rf + 0.48, rr - 0.12, ru + 0.24);
       append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.028, 0.072, 0.2, [0.92, 0.90, 0.84, 1], 0.4);
       append3DBeam(additiveCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.048, 0.095, 0.2, [1.0, 0.82, 0.25, 0.38], 1);
+    } else if (charMeta.id === "mahito") {
+      // Transfigured Soul Blades morphing from forearms
+      const blLen = toggleActive ? 0.58 : 0.38;
+      const tipR = camPt(rf + blLen, rr - 0.08, ru + 0.16);
+      const tipL = camPt(lf + blLen * 0.85, lr + 0.08, lu + 0.14);
+      append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], tipR[0], tipR[1], tipR[2], 0.026, 0.068, 0.35, [0.68, 0.66, 0.76, 1], 0.5);
+      append3DBeam(additiveCubes, hR[0], hR[1], hR[2], tipR[0], tipR[1], tipR[2], 0.052, 0.092, 0.35, [0.65, 0.32, 1.0, 0.45], 1);
+      if (toggleActive) {
+        append3DBeam(opaqueCubes, hL[0], hL[1], hL[2], tipL[0], tipL[1], tipL[2], 0.026, 0.068, -0.35, [0.68, 0.66, 0.76, 1], 0.5);
+      }
+    } else if (charMeta.id === "kenjaku_p") {
+      // Swirling Extracted Curse Orb above left hand + Playful Cloud section in right
+      const orb = camPt(lf + 0.12, lr + 0.04, lu + 0.15);
+      pushInst(opaqueCubes, orb[0], orb[1], orb[2], 0.075, 0.075, 0.075, cyaw + performance.now() * 0.004, cpitch, 0.4, 0.05, 0.02, 0.09, 1, 1);
+      append3DRing(additiveCubes, orb[0], orb[1], orb[2], fwd[0], fwd[1], fwd[2], 0.095, 0.018, [0.82, 0.25, 1.0, 0.85], 10, performance.now() * 0.008);
+      const tipR = camPt(rf + 0.45, rr - 0.10, ru + 0.20);
+      append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], tipR[0], tipR[1], tipR[2], 0.040, 0.040, 0.2, [0.76, 0.14, 0.24, 1], 0.3);
+    } else if (charMeta.id === "maki") {
+      // Split Soul Katana (fur guard + jade soul-cutting blade)
+      const guard = camPt(rf + 0.05, rr - 0.01, ru + 0.03);
+      const tip = camPt(rf + 0.64, rr - 0.17, ru + 0.35);
+      pushInst(opaqueCubes, guard[0], guard[1], guard[2], 0.095, 0.095, 0.045, cyaw, cpitch, 0, 0.95, 0.94, 0.92, 1, 0.2);
+      append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.022, 0.048, 0.3, [0.16, 0.18, 0.22, 1], 0.4);
+      append3DBeam(additiveCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.050, 0.082, 0.3, [0.25, 0.98, 0.58, 0.52], 1);
+    } else if (charMeta.id === "nobara") {
+      // Jujutsu Iron Hammer (Right) + Orbiting Glowing Cursed Nails (Left)
+      const hShaft = camPt(rf + 0.30, rr - 0.05, ru + 0.20);
+      const hHeadA = camPt(rf + 0.35, rr - 0.11, ru + 0.17);
+      const hHeadB = camPt(rf + 0.25, rr + 0.01, ru + 0.23);
+      append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], hShaft[0], hShaft[1], hShaft[2], 0.028, 0.028, 0, [0.36, 0.22, 0.14, 1], 0);
+      append3DBeam(opaqueCubes, hHeadA[0], hHeadA[1], hHeadA[2], hHeadB[0], hHeadB[1], hHeadB[2], 0.062, 0.062, 0, [0.72, 0.75, 0.82, 1], 0.4);
+      const spin = performance.now() * 0.005;
+      for (let k = 0; k < 3; k++) {
+        const a = spin + (k * TAU) / 3;
+        const nA = camPt(lf + 0.08, lr + Math.cos(a) * 0.09, lu + 0.11 + Math.sin(a) * 0.07);
+        const nB = camPt(lf + 0.22, lr + Math.cos(a) * 0.09, lu + 0.11 + Math.sin(a) * 0.07);
+        append3DBeam(opaqueCubes, nA[0], nA[1], nA[2], nB[0], nB[1], nB[2], 0.016, 0.016, 0, [0.88, 0.90, 0.96, 1], 0.7);
+        append3DBeam(additiveCubes, nA[0], nA[1], nA[2], nB[0], nB[1], nB[2], 0.036, 0.036, 0, [1.0, 0.32, 0.62, 0.65], 1);
+      }
+    } else if (charMeta.id === "inumaki") {
+      // Snake & Fangs Cursed Speech Violet Seal Ring
+      const seal = camPt(0.72, 0, -0.08);
+      append3DRing(additiveCubes, seal[0], seal[1], seal[2], fwd[0], fwd[1], fwd[2], 0.11, 0.016, [0.78, 0.48, 1.0, 0.68], 12, performance.now() * 0.004);
+    } else if (charMeta.id === "uraume") {
+      // Subzero Frost Crystals around hands
+      const fTip = camPt(rf + 0.22, rr - 0.04, ru + 0.10);
+      append3DBeam(additiveCubes, hR[0], hR[1], hR[2], fTip[0], fTip[1], fTip[2], 0.045, 0.045, performance.now() * 0.006, [0.48, 0.94, 1.0, 0.65], 1);
+      append3DRing(additiveCubes, hL[0], hL[1], hL[2], fwd[0], fwd[1], fwd[2], 0.095, 0.016, [0.55, 0.95, 1.0, 0.65], 8, -performance.now() * 0.005);
+    } else if (charMeta.id === "higuruma") {
+      if (toggleActive) {
+        // Golden Blazing Cross Executioner's Sword!
+        const tip = camPt(rf + 0.68, rr - 0.14, ru + 0.36);
+        const cA = camPt(rf + 0.18, rr - 0.19, ru + 0.12);
+        const cB = camPt(rf + 0.18, rr + 0.09, ru + 0.06);
+        append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.042, 0.058, 0.25, [1.0, 0.95, 0.62, 1], 1.0);
+        append3DBeam(additiveCubes, hR[0], hR[1], hR[2], tip[0], tip[1], tip[2], 0.095, 0.115, 0.25, [1.0, 0.88, 0.28, 0.78], 1);
+        append3DBeam(opaqueCubes, cA[0], cA[1], cA[2], cB[0], cB[1], cB[2], 0.045, 0.045, 0, [1.0, 0.94, 0.55, 1], 1.0);
+        append3DBeam(additiveCubes, cA[0], cA[1], cA[2], cB[0], cB[1], cB[2], 0.088, 0.088, 0, [1.0, 0.85, 0.25, 0.72], 1);
+      } else {
+        // Judge's Gavel
+        const gTop = camPt(rf + 0.36, rr - 0.06, ru + 0.22);
+        const gL = camPt(rf + 0.42, rr - 0.14, ru + 0.19);
+        const gR = camPt(rf + 0.30, rr + 0.02, ru + 0.25);
+        append3DBeam(opaqueCubes, hR[0], hR[1], hR[2], gTop[0], gTop[1], gTop[2], 0.028, 0.028, 0, [0.34, 0.20, 0.12, 1], 0);
+        append3DBeam(opaqueCubes, gL[0], gL[1], gL[2], gR[0], gR[1], gR[2], 0.075, 0.075, 0, [0.42, 0.24, 0.14, 1], 0.2);
+        append3DBeam(additiveCubes, gL[0], gL[1], gL[2], gR[0], gR[1], gR[2], 0.085, 0.085, 0, [1.0, 0.85, 0.28, 0.32], 1);
+      }
+    } else if (charMeta.id === "mahoraga_p") {
+      // Forearm-mounted Golden Sword of Extermination
+      const sBack = camPt(rf - 0.10, rr + 0.04, ru - 0.05);
+      const sTip = camPt(rf + 0.68, rr - 0.10, ru + 0.24);
+      append3DBeam(opaqueCubes, sBack[0], sBack[1], sBack[2], sTip[0], sTip[1], sTip[2], 0.036, 0.082, 0.25, [0.98, 0.92, 0.65, 1], 0.9);
+      append3DBeam(additiveCubes, sBack[0], sBack[1], sBack[2], sTip[0], sTip[1], sTip[2], 0.078, 0.135, 0.25, [1.0, 0.86, 0.28, 0.58], 1);
     }
 
     if (toggleActive || animMode) {
@@ -940,12 +1165,24 @@
       this.dx = dx; this.dy = dy; this.dz = dz;
       this.speed = 19.5;
       this.age = 0;
-      this.life = 3.1;
+      this.life = 3.5;
       this.tickAcc = 0;
+      this.consumed = false;
     }
     update(dt, g) {
+      if (this.consumed) return false;
       this.age += dt;
-      this.speed = Math.max(3.6, this.speed * (1 - 1.35 * dt));
+      this.speed = Math.max(4.4, this.speed * (1 - 1.22 * dt));
+      // Gentle telekinetic steering when Gojo aims while Blue is active!
+      if (g.aimFwd) {
+        const curDist = Math.max(6.0, Math.min(24.0, Math.hypot(this.x - g.camX, this.y - g.camY, this.z - g.camZ)));
+        const tx = g.camX + g.aimFwd[0] * curDist;
+        const ty = g.camY + g.aimFwd[1] * curDist;
+        const tz = g.camZ + g.aimFwd[2] * curDist;
+        this.x += (tx - this.x) * Math.min(1, 2.8 * dt);
+        this.y += (ty - this.y) * Math.min(1, 2.8 * dt);
+        this.z += (tz - this.z) * Math.min(1, 2.8 * dt);
+      }
       this.x += this.dx * this.speed * dt;
       this.y += this.dy * this.speed * dt;
       this.z += this.dz * this.speed * dt;
@@ -1045,6 +1282,13 @@
         this.x += this.dx * this.speed * sub;
         this.y += this.dy * this.speed * sub;
         this.z += this.dz * this.speed * sub;
+        // Check Mid-Air Fusion with any active BlueOrb -> 200% UNRESTRICTED HOLLOW PURPLE!
+        const hitBlue = g.blueOrbs && g.blueOrbs.find((b) => !b.consumed && Math.hypot(b.x - this.x, b.y - this.y, b.z - this.z) < 3.9);
+        if (hitBlue) {
+          hitBlue.consumed = true;
+          this._fuseHollowPurpleNuke(g, (this.x + hitBlue.x) * 0.5, (this.y + hitBlue.y) * 0.5, (this.z + hitBlue.z) * 0.5);
+          return false;
+        }
         const fl = g.world.getFloorHeight(this.x, this.z);
         const hitEnemy = g.enemies.some((e) => e.alive && (e.x - this.x) ** 2 + (e.y + 1 - this.y) ** 2 + (e.z - this.z) ** 2 < 2.2);
         const outBounds = Math.abs(this.x) > ARENA_HALF_SIZE - 0.5 || Math.abs(this.z) > ARENA_HALF_SIZE - 0.5;
@@ -1054,6 +1298,30 @@
         }
       }
       return true;
+    }
+    _fuseHollowPurpleNuke(g, fx, fy, fz) {
+      g.sounds.play("purple_launch", 1.15);
+      g.sounds.play("thunder", 1.0);
+      g.sounds.play("structure_break", 1.0);
+      g.addShake(1.0);
+      g.showBanner("200% HOLLOW PURPLE!", "BLUE + RED MID-AIR UNRESTRICTED FUSION NUKE!", [215, 115, 255]);
+      g.world.carveFloor(fx, fz, 15.5, 3.2, [0.34, 0.08, 0.52], true, 18);
+      g.world.damageHousesSphere(fx, fy, fz, 16.5, 999, "erase", [this.dx, 0, this.dz], [0.82, 0.25, 1.0, 0.96]);
+      g.damageEnemiesRadius(fx, fy, fz, 18.0, 999, 44, "purple");
+      g.spheres.push(new ShockwaveSphere(fx, fy, fz, 1.5, 19.5, [0.76, 0.20, 1.0], 0.52));
+      g.spheres.push(new ShockwaveSphere(fx, fy, fz, 0.8, 12.5, [0.32, 0.72, 1.0], 0.38));
+      g.rings.push(new RingWave3D(fx, fy, fz, 0, 1, 0, 1.5, 22.0, 0.36, [0.88, 0.42, 1.0], 0.52, 22));
+      g.rings.push(new RingWave3D(fx, fy, fz, 0.35, 0.85, 0.25, 1.2, 17.5, 0.26, [0.35, 0.78, 1.0], 0.44, 18));
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * TAU + rand(-0.15, 0.15);
+        const cols = [[0.82, 0.25, 1.0, 0.96], [0.22, 0.72, 1.0, 0.95], [1.0, 0.22, 0.42, 0.95]];
+        g.bolts.push(new LightningBolt3D(
+          fx, fy, fz,
+          fx + Math.cos(a) * rand(8, 16), fy + rand(-2, 10), fz + Math.sin(a) * rand(8, 16),
+          { thickness: 0.2, duration: 0.32, glow: cols[k % 3] }
+        ));
+      }
+      g.purples.push(new HollowPurpleProjectile(fx, Math.max(1.6, fy), fz, this.dx, this.dy, this.dz));
     }
     _explode(g) {
       g.sounds.play("red_blast", 0.95);
@@ -1310,6 +1578,24 @@
     update(dt, g) {
       this.age += dt;
       if (this.age >= this.life) return false;
+      // Homing scent-lock onto nearest alive enemy ahead!
+      let bestE = null, bestD = 18.5;
+      for (const e of g.enemies) {
+        if (!e.alive || this.hitSet.has(e)) continue;
+        const ex = e.x - this.x, ez = e.z - this.z;
+        const d = Math.hypot(ex, ez);
+        if (d < bestD && (ex * this.dx + ez * this.dz) > -2.0) {
+          bestD = d;
+          bestE = e;
+        }
+      }
+      if (bestE) {
+        const wantH = Math.atan2(bestE.z - this.z, bestE.x - this.x);
+        const diff = ((wantH - this.h + Math.PI * 3) % TAU) - Math.PI;
+        this.h += diff * Math.min(1, 7.5 * dt);
+        this.dx = Math.cos(this.h);
+        this.dz = Math.sin(this.h);
+      }
       this.x += this.dx * this.speed * dt;
       this.z += this.dz * this.speed * dt;
       if (Math.abs(this.x) > ARENA_HALF_SIZE || Math.abs(this.z) > ARENA_HALF_SIZE) return false;
@@ -1318,12 +1604,13 @@
 
       for (const e of g.enemies) {
         if (!e.alive || this.hitSet.has(e)) continue;
-        if (Math.hypot(e.x - this.x, e.z - this.z) <= 3.0) {
+        if (Math.hypot(e.x - this.x, e.z - this.z) <= 3.2) {
           this.hitSet.add(e);
-          e.takeDamage(210);
-          e.applyImpulse(this.dx * 22, 9, this.dz * 22, 0.8);
+          e.takeDamage(225);
+          e.applyImpulse(this.dx * 22, 9.5, this.dz * 22, 0.85);
           g.sounds.play("slash", 0.85);
-          g.slashes.push(new SlashBlade3D(e.x, e.y + 1.1, e.z, this.dx, 0.1, this.dz, { width: 3.8, speed: 12, life: 0.18, glow: [0.65, 0.2, 1.0] }));
+          g.slashes.push(new SlashBlade3D(e.x, e.y + 1.1, e.z, this.dx, 0.1, this.dz, { roll: 0.55, width: 4.2, speed: 12, life: 0.2, glow: [0.65, 0.2, 1.0] }));
+          g.slashes.push(new SlashBlade3D(e.x, e.y + 1.1, e.z, this.dx, 0.1, this.dz, { roll: -0.55, width: 4.2, speed: 12, life: 0.2, glow: [0.65, 0.2, 1.0] }));
           if (!e.alive) g.onEnemyDefeated(e, "shadow");
         }
       }
@@ -1379,9 +1666,18 @@
           g.world.carveFloor(this.x, this.z, 9.6, 2.5, [0.08, 0.26, 0.42], true, 15);
           this.y = g.world.getFloorHeight(this.x, this.z);
           g.world.damageHousesSphere(this.x, this.y + 1.5, this.z, 9.2, 280, "repel");
-          g.rings.push(new RingWave3D(this.x, this.y + 0.3, this.z, 0, 1, 0, 1.2, 14.5, 0.26, [0.35, 0.82, 1.0], 0.38, 18));
-          g.spheres.push(new ShockwaveSphere(this.x, this.y + 1.0, this.z, 1.0, 10.5, [0.25, 0.78, 1.0], 0.34));
-          g.damageEnemiesRadius(this.x, this.y + 1.0, this.z, 11.0, 320, 30, "blue");
+          g.rings.push(new RingWave3D(this.x, this.y + 0.3, this.z, 0, 1, 0, 1.2, 17.5, 0.32, [0.28, 0.84, 1.0], 0.44, 20));
+          g.rings.push(new RingWave3D(this.x, this.y + 0.9, this.z, 0, 1, 0, 0.9, 13.5, 0.22, [0.58, 0.94, 1.0], 0.36, 18));
+          g.spheres.push(new ShockwaveSphere(this.x, this.y + 1.0, this.z, 1.0, 11.5, [0.25, 0.78, 1.0], 0.36));
+          for (let k = 0; k < 22; k++) {
+            const a = (k / 22) * TAU;
+            g.sparks.push(new SparkParticle(
+              this.x + Math.cos(a) * 2.2, this.y + 0.9, this.z + Math.sin(a) * 2.2,
+              Math.cos(a) * rand(12, 22), rand(4, 9), Math.sin(a) * rand(12, 22),
+              0.22, [0.35, 0.85, 1.0, 0.92], 0.55, true, 2.4
+            ));
+          }
+          g.damageEnemiesRadius(this.x, this.y + 1.0, this.z, 14.5, 340, 36, "blue");
         }
         return true;
       }
@@ -1604,6 +1900,327 @@
     }
   }
 
+  // ---------- New v11 3D Technique Constructs ----------
+  class CursedNailProjectile {
+    constructor(x, y, z, dx, dy, dz, hairpinDelay = 0.34) {
+      this.x = x; this.y = y; this.z = z;
+      const l = Math.max(1e-6, Math.hypot(dx, dy, dz));
+      this.dx = dx / l; this.dy = dy / l; this.dz = dz / l;
+      this.speed = 58;
+      this.embedded = false;
+      this.fuse = hairpinDelay;
+      this.age = 0;
+      this.targetEnemy = null;
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (!this.embedded) {
+        this.x += this.dx * this.speed * dt;
+        this.y += this.dy * this.speed * dt;
+        this.z += this.dz * this.speed * dt;
+        const fl = g.world.getFloorHeight(this.x, this.z);
+        for (const e of g.enemies) {
+          if (e.alive && Math.hypot(e.x - this.x, e.y + 1.0 * e.scale - this.y, e.z - this.z) < 1.55) {
+            this.embedded = true;
+            this.targetEnemy = e;
+            e.takeDamage(55);
+            break;
+          }
+        }
+        if (!this.embedded && (this.y <= fl + 0.15 || g.pointHitsHouse(this.x, this.y, this.z, 0.25) || this.age > 0.9 || Math.abs(this.x) > ARENA_HALF_SIZE - 0.5 || Math.abs(this.z) > ARENA_HALF_SIZE - 0.5)) {
+          this.y = Math.max(fl + 0.15, this.y);
+          this.embedded = true;
+          g.sounds.play("slash", 0.55, 0.18);
+        }
+        return true;
+      }
+      if (this.targetEnemy && this.targetEnemy.alive) {
+        this.x = this.targetEnemy.x;
+        this.y = this.targetEnemy.y + 1.1 * this.targetEnemy.scale;
+        this.z = this.targetEnemy.z;
+      }
+      this.fuse -= dt;
+      if (this.fuse <= 0) {
+        // Hairpin Detonation!
+        g.sounds.play("black_flash", 0.72, 0.08);
+        g.addShake(0.28);
+        const fl = g.world.getFloorHeight(this.x, this.z);
+        g.rings.push(new RingWave3D(this.x, this.y, this.z, 0, 1, 0, 0.3, 5.6, 0.16, [1.0, 0.30, 0.62], 0.26));
+        g.spheres.push(new ShockwaveSphere(this.x, this.y, this.z, 0.4, 4.6, [0.35, 0.75, 1.0], 0.22));
+        g.bolts.push(new LightningBolt3D(this.x, fl, this.z, this.x + rand(-1.5, 1.5), this.y + 5.5, this.z + rand(-1.5, 1.5), { thickness: 0.14, duration: 0.2, glow: [1.0, 0.28, 0.58, 0.95] }));
+        if (this.y - fl < 3.8) g.world.carveFloor(this.x, this.z, 3.6, 1.1, [0.28, 0.08, 0.18], true, 8);
+        g.world.damageHousesSphere(this.x, this.y, this.z, 4.5, 155, "repel");
+        g.damageEnemiesRadius(this.x, this.y, this.z, 5.2, 165, 20, "purple");
+        return false;
+      }
+      return true;
+    }
+    append(opaqueCubes, opaqueSpheres, additiveCubes, additiveSpheres, glowLights) {
+      const bx = this.x - this.dx * 0.65, by = this.y - this.dy * 0.65, bz = this.z - this.dz * 0.65;
+      append3DBeam(opaqueCubes, bx, by, bz, this.x, this.y, this.z, 0.07, 0.07, 0, [0.88, 0.90, 0.96, 1], 0.9);
+      const pulse = this.embedded ? 0.16 + 0.09 * Math.sin(this.age * 48) : 0.13;
+      append3DBeam(additiveCubes, bx, by, bz, this.x, this.y, this.z, pulse, pulse, this.age * 12, [1.0, 0.28, 0.58, 0.88], 1);
+      if (this.embedded) {
+        append3DRing(additiveCubes, this.x, this.y, this.z, 0, 1, 0, 0.55 + (0.34 - this.fuse) * 2.2, 0.05, [0.38, 0.82, 1.0, 0.85], 10, this.age * 14);
+      }
+      glowLights.push([[this.x, this.y, this.z], [1.0, 0.30, 0.62], 26]);
+    }
+  }
+
+  class IceGlacier3D {
+    constructor(x, z, floorY, scale = 1.0, life = 2.1) {
+      this.x = x; this.z = z;
+      this.y = floorY;
+      this.scale = scale;
+      this.life = life;
+      this.age = 0;
+      this.spires = [];
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * TAU + rand(-0.3, 0.3);
+        const dist = i === 0 ? 0 : rand(0.55, 1.35) * scale;
+        this.spires.push({
+          ox: Math.cos(ang) * dist,
+          oz: Math.sin(ang) * dist,
+          h: (i === 0 ? rand(3.6, 4.6) : rand(2.1, 3.3)) * scale,
+          w: (i === 0 ? 0.82 : 0.56) * scale,
+          yaw: ang,
+          pitch: i === 0 ? rand(-0.08, 0.08) : 0.26,
+        });
+      }
+    }
+    update(dt, g) {
+      this.age += dt;
+      // Freeze & slow enemies caught in the glacier!
+      for (const e of g.enemies) {
+        if (!e.alive) continue;
+        if (Math.hypot(e.x - this.x, e.z - this.z) <= 2.9 * this.scale) {
+          e.vx *= 0.6;
+          e.vz *= 0.6;
+          e.ragdollTimer = Math.max(e.ragdollTimer, 0.15);
+          e.takeDamage(32 * dt);
+          if (!e.alive) g.onEnemyDefeated(e, "teal");
+        }
+      }
+      if (this.age >= this.life) {
+        g.sounds.play("structure_break", 0.65, 0.16);
+        g.rings.push(new RingWave3D(this.x, this.y + 0.5, this.z, 0, 1, 0, 0.4, 4.8 * this.scale, 0.15, [0.48, 0.94, 1.0], 0.24));
+        g.damageEnemiesRadius(this.x, this.y + 1.2, this.z, 4.2 * this.scale, 125, 16, "teal");
+        return false;
+      }
+      return true;
+    }
+    append(opaqueCubes, opaqueSpheres, additiveCubes, additiveSpheres, glowLights) {
+      const grow = Math.min(1, this.age / 0.14);
+      const fade = this.age > this.life - 0.25 ? (this.life - this.age) / 0.25 : 1.0;
+      for (const sp of this.spires) {
+        const hh = sp.h * grow;
+        const bx = this.x + sp.ox, bz = this.z + sp.oz;
+        const tx = bx + Math.cos(sp.yaw) * Math.sin(sp.pitch) * hh;
+        const tz = bz + Math.sin(sp.yaw) * Math.sin(sp.pitch) * hh;
+        const ty = this.y + Math.cos(sp.pitch) * hh;
+        append3DBeam(opaqueCubes, bx, this.y - 0.2, bz, tx, ty, tz, sp.w * fade, sp.w * fade, 0.4, [0.72, 0.94, 1.0, 1], 0.55);
+        append3DBeam(additiveCubes, bx, this.y - 0.2, bz, tx, ty * 1.04, tz, sp.w * 1.35 * fade, sp.w * 1.35 * fade, 0.4, [0.35, 0.90, 1.0, 0.48 * fade], 1);
+      }
+      glowLights.push([[this.x, this.y + 1.8, this.z], [0.42, 0.92, 1.0], 38 * fade]);
+    }
+  }
+
+  class BodyRepelSerpent {
+    constructor(x, y, z, dx, dy, dz) {
+      this.x = x; this.y = y; this.z = z;
+      const l = Math.max(1e-6, Math.hypot(dx, dy, dz));
+      this.dx = dx / l; this.dy = dy / l; this.dz = dz / l;
+      this.speed = 38;
+      this.life = 1.45;
+      this.age = 0;
+      this.trail = [];
+      for (let i = 0; i < 8; i++) this.trail.push([x - this.dx * i * 0.65, y - this.dy * i * 0.65, z - this.dz * i * 0.65]);
+    }
+    update(dt, g) {
+      this.age += dt;
+      this.x += this.dx * this.speed * dt;
+      this.y += this.dy * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      const fl = g.world.getFloorHeight(this.x, this.z);
+      if (this.y < fl + 0.95) {
+        this.y = fl + 0.95;
+        if (this.dy < 0) this.dy = 0;
+      }
+      this.trail.unshift([this.x, this.y + Math.sin(this.age * 24) * 0.32, this.z]);
+      if (this.trail.length > 8) this.trail.pop();
+      g.world.damageHousesSphere(this.x, this.y, this.z, 3.2, 195, "repel");
+      const hitE = g.enemies.find((e) => e.alive && Math.hypot(e.x - this.x, e.y + 1.0 - this.y, e.z - this.z) < 2.6);
+      if (hitE || this.age >= this.life || Math.abs(this.x) > ARENA_HALF_SIZE - 1 || Math.abs(this.z) > ARENA_HALF_SIZE - 1) {
+        g.sounds.play("red_blast", 0.85, 0.08);
+        g.addShake(0.55);
+        g.world.carveFloor(this.x, this.z, 6.4, 1.8, [0.22, 0.14, 0.34], true, 12);
+        g.rings.push(new RingWave3D(this.x, this.y, this.z, 0, 1, 0, 0.6, 8.8, 0.2, [0.68, 0.36, 1.0], 0.3));
+        g.spheres.push(new ShockwaveSphere(this.x, this.y, this.z, 0.6, 7.2, [0.62, 0.28, 0.98], 0.28));
+        g.damageEnemiesRadius(this.x, this.y, this.z, 7.8, 295, 28, "purple");
+        return false;
+      }
+      return true;
+    }
+    append(opaqueCubes, opaqueSpheres, additiveCubes, additiveSpheres, glowLights) {
+      for (let i = 0; i < this.trail.length; i++) {
+        const p = this.trail[i];
+        const s = (1.15 - i * 0.09);
+        pushInst(opaqueSpheres, p[0], p[1], p[2], s, s * 0.88, s, STATIC_YAW, 0, 0, 0.68, 0.62, 0.72, 1, 0.25);
+        pushInst(additiveSpheres, p[0], p[1], p[2], s * 1.45, s * 1.45, s * 1.45, STATIC_YAW, 0, 0, 0.65, 0.28, 1.0, 0.45, 2.0);
+      }
+      glowLights.push([[this.x, this.y, this.z], [0.68, 0.32, 1.0], 48]);
+    }
+  }
+
+  class TrainDoors3D {
+    constructor(x, y, z, h) {
+      this.x = x; this.y = y; this.z = z;
+      this.h = h;
+      this.age = 0;
+      this.slamTime = 0.22;
+      this.life = 0.85;
+      this.slammed = false;
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (!this.slammed && this.age >= this.slamTime) {
+        this.slammed = true;
+        g.sounds.play("structure_break", 1.0);
+        g.sounds.play("black_flash", 0.82);
+        g.addShake(0.62);
+        g.world.carveFloor(this.x, this.z, 6.2, 1.8, [0.06, 0.32, 0.20], true, 12);
+        g.world.damageHousesSphere(this.x, this.y + 1.8, this.z, 7.0, 290, "repel");
+        g.rings.push(new RingWave3D(this.x, this.y + 0.4, this.z, 0, 1, 0, 0.6, 9.5, 0.24, [0.22, 0.98, 0.62], 0.32));
+        g.damageEnemiesRadius(this.x, this.y + 1.2, this.z, 7.5, 315, 26, "teal");
+      }
+      return this.age < this.life;
+    }
+    append(opaqueCubes, opaqueSpheres, additiveCubes, additiveSpheres, glowLights) {
+      const p = Math.min(1, this.age / this.slamTime);
+      const ease = p * p;
+      const gap = 3.4 * (1 - ease) + 0.72;
+      const fade = this.age > 0.62 ? (this.life - this.age) / 0.23 : 1.0;
+      for (const side of [-1, 1]) {
+        const [wx, wy, wz] = localToWorld(this.x, this.y, this.z, this.h, side * gap, 1.95, 0);
+        pushInst(opaqueCubes, wx, wy, wz, 1.38, 3.8 * fade, 0.32, this.h, 0, 0, 0.14, 0.72, 0.48, 1, 0.35);
+        // Gold Window & Caution Stripe
+        const [gx, gy, gz] = localToWorld(this.x, this.y, this.z, this.h, side * gap, 2.45, 0);
+        pushInst(opaqueCubes, gx, gy, gz, 0.78, 1.15 * fade, 0.36, this.h, 0, 0, 0.98, 0.88, 0.32, 1, 0.9);
+        pushInst(additiveCubes, wx, wy, wz, 1.56, 3.95 * fade, 0.48, this.h, 0, 0, 0.22, 0.98, 0.62, 0.42 * fade, 1);
+      }
+      glowLights.push([[this.x, this.y + 2.0, this.z], [0.22, 0.98, 0.62], 58 * fade]);
+    }
+  }
+
+  class BloodBuzzsaw {
+    constructor(x, y, z, dx, dy, dz) {
+      this.x = x; this.y = y; this.z = z;
+      const l = Math.max(1e-6, Math.hypot(dx, dy, dz));
+      this.dx = dx / l; this.dy = dy / l; this.dz = dz / l;
+      this.speed = 34;
+      this.age = 0;
+      this.life = 1.35;
+      this.tickAcc = 0;
+    }
+    update(dt, g) {
+      this.age += dt;
+      this.speed = Math.max(2.5, this.speed * (1 - 2.1 * dt));
+      this.x += this.dx * this.speed * dt;
+      this.y += this.dy * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      const fl = g.world.getFloorHeight(this.x, this.z);
+      if (this.y < fl + 1.15) this.y = fl + 1.15;
+      this.tickAcc += dt;
+      if (this.tickAcc >= 0.11) {
+        this.tickAcc = 0;
+        g.sounds.play("slash", 0.55, 0.12);
+        g.world.damageHousesSphere(this.x, this.y, this.z, 3.6, 85, "erase", [this.dx, this.dy, this.dz], [0.98, 0.10, 0.24, 0.9]);
+        g.damageEnemiesRadius(this.x, this.y, this.z, 3.9, 68, 8, "red");
+      }
+      if (this.age >= this.life) {
+        g.rings.push(new RingWave3D(this.x, this.y, this.z, 0, 1, 0, 0.5, 5.8, 0.18, [1.0, 0.14, 0.28], 0.24));
+        g.damageEnemiesRadius(this.x, this.y, this.z, 5.2, 130, 20, "red");
+        return false;
+      }
+      return true;
+    }
+    append(opaqueCubes, opaqueSpheres, additiveCubes, additiveSpheres, glowLights) {
+      const spin = this.age * 28;
+      append3DRing(additiveCubes, this.x, this.y, this.z, 0.15, 0.95, 0.1, 2.35, 0.14, [1.0, 0.12, 0.26, 0.95], 16, spin);
+      append3DRing(additiveCubes, this.x, this.y, this.z, -0.15, 0.95, -0.1, 1.55, 0.11, [1.0, 0.72, 0.78, 0.9], 12, -spin * 1.4);
+      for (let k = 0; k < 4; k++) {
+        const a = spin + (k * Math.PI) / 2;
+        append3DBeam(additiveCubes, this.x - Math.cos(a) * 2.4, this.y, this.z - Math.sin(a) * 2.4, this.x + Math.cos(a) * 2.4, this.y, this.z + Math.sin(a) * 2.4, 0.1, 0.1, 0, [1.0, 0.2, 0.34, 0.85], 1);
+      }
+      glowLights.push([[this.x, this.y, this.z], [1.0, 0.12, 0.25], 54]);
+    }
+  }
+
+  class UzumakiSpiral {
+    constructor(tx, tz, floorY, nx, nz) {
+      this.x = tx; this.z = tz;
+      this.floorY = floorY;
+      this.y = floorY + 5.8;
+      this.nx = nx; this.nz = nz;
+      this.age = 0;
+      this.chargeDur = 0.48;
+      this.life = 1.25;
+      this.fired = false;
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (!this.fired && this.age >= this.chargeDur) {
+        this.fired = true;
+        g.sounds.play("purple_launch", 1.0);
+        g.sounds.play("structure_break", 0.95);
+        g.addShake(0.95);
+        g.world.carveFloor(this.x, this.z, 12.0, 2.9, [0.22, 0.05, 0.28], true, 17);
+        this.floorY = g.world.getFloorHeight(this.x, this.z);
+        g.world.damageHousesSphere(this.x, this.floorY + 2.5, this.z, 12.5, 480, "erase", [0, -1, 0], [0.85, 0.18, 0.65, 0.95]);
+        g.damageEnemiesRadius(this.x, this.floorY + 1.5, this.z, 13.5, 460, 38, "purple");
+        g.spheres.push(new ShockwaveSphere(this.x, this.floorY + 1.2, this.z, 1.4, 15.5, [0.78, 0.16, 0.95], 0.42));
+        g.rings.push(new RingWave3D(this.x, this.floorY + 0.35, this.z, 0, 1, 0, 1.2, 17.5, 0.3, [0.95, 0.25, 0.68], 0.44, 20));
+        spawnBlackFlashBolts(g.bolts, this.x, this.floorY + 1.8, this.z, 12, 11.5);
+      }
+      return this.age < this.life;
+    }
+    append(opaqueCubes, opaqueSpheres, additiveCubes, additiveSpheres, glowLights) {
+      const fade = this.age > 0.85 ? (this.life - this.age) / 0.4 : 1.0;
+      const spin = this.age * 14;
+      pushInst(opaqueSpheres, this.x, this.y, this.z, 2.6 * fade, 2.6 * fade, 2.6 * fade, STATIC_YAW, 0, 0, 0.03, 0.01, 0.05, 1, 1);
+      for (let k = 1; k <= 4; k++) {
+        const rr = (1.1 + k * 0.92) * fade;
+        const col = k % 2 === 0 ? [0.98, 0.22, 0.55, 0.88 * fade] : [0.75, 0.20, 1.0, 0.88 * fade];
+        append3DRing(additiveCubes, this.x, this.y, this.z, this.nx, 0.2, this.nz, rr, 0.14, col, 16, spin * (k % 2 ? 1 : -1));
+      }
+      if (this.fired) {
+        append3DBeam(additiveCubes, this.x, this.y, this.z, this.x, this.floorY, this.z, 2.2 * fade, 2.2 * fade, spin, [1.0, 0.85, 0.96, 0.92 * fade], 1);
+        append3DBeam(additiveCubes, this.x, this.y, this.z, this.x, this.floorY, this.z, 4.4 * fade, 4.4 * fade, -spin, [0.82, 0.16, 0.95, 0.65 * fade], 1);
+      }
+      glowLights.push([[this.x, this.y - 2, this.z], [0.85, 0.22, 0.95], 150 * fade]);
+    }
+  }
+
+  class NyoiStaffBeacon {
+    constructor(x, z, floorY) {
+      this.x = x; this.z = z;
+      this.y = floorY;
+      this.age = 0;
+      this.life = 6.5;
+    }
+    update(dt) {
+      this.age += dt;
+      return this.age < this.life;
+    }
+    append(opaqueCubes, opaqueSpheres, additiveCubes, additiveSpheres, glowLights) {
+      const fade = this.age > this.life - 0.5 ? (this.life - this.age) / 0.5 : 1.0;
+      append3DBeam(opaqueCubes, this.x, this.y, this.z, this.x, this.y + 2.5, this.z, 0.11, 0.11, 0, [0.42, 0.24, 0.16, 1], 0.4);
+      append3DBeam(additiveCubes, this.x, this.y, this.z, this.x, this.y + 2.6, this.z, 0.24, 0.24, this.age * 10, [0.22, 0.94, 1.0, 0.72 * fade], 1);
+      append3DRing(additiveCubes, this.x, this.y + 0.18, this.z, 0, 1, 0, 1.15 + 0.2 * Math.sin(this.age * 10), 0.08, [0.28, 0.95, 1.0, 0.85 * fade], 12, this.age * 6);
+      glowLights.push([[this.x, this.y + 1.6, this.z], [0.22, 0.94, 1.0], 42 * fade]);
+    }
+  }
+
   // ---------- Domain Expansions ----------
   class ActiveDomain {
     constructor(kind, cx, cy, cz) {
@@ -1635,6 +2252,10 @@
       if (this.kind === "thunder_arena") return [0.52, 1.15, 1.35];
       if (this.kind === "iron_mountain") return [1.45, 0.62, 0.25];
       if (this.kind === "jackpot_fever") return [0.48, 1.35, 0.88];
+      if (this.kind === "self_embodiment") return [0.78, 0.56, 1.35];
+      if (this.kind === "womb_profusion") return [1.18, 0.45, 1.25];
+      if (this.kind === "deadly_sentencing") return [1.28, 1.12, 0.58];
+      if (this.kind === "ice_age") return [0.62, 1.22, 1.42];
       return [0.82, 0.80, 1.30];
     }
     update(dt, g) {
@@ -1749,6 +2370,57 @@
           g.damageEnemiesRadius(this.cx, this.cy + 1.0, this.cz, 11.5, 85, 18, "teal");
           g.sounds.play("infinity_toggle", 0.5, 0.2);
         }
+      } else if (this.kind === "self_embodiment") {
+        // Self-Embodiment of Perfection: Touching every soul in the palm of Mahito's hands!
+        this.tendrilAcc += dt;
+        if (this.tendrilAcc >= 0.24) {
+          this.tendrilAcc = 0;
+          for (const e of g.enemies) {
+            if (!e.alive || Math.hypot(e.x - this.cx, e.z - this.cz) > r) continue;
+            g.rings.push(new RingWave3D(e.x, e.y + 1.0, e.z, 0, 1, 0, 0.3, 2.8, 0.14, [0.72, 0.38, 1.0], 0.22));
+            e.takeDamage(56);
+            if (!e.alive) g.onEnemyDefeated(e, "purple");
+          }
+          g.sounds.play("slash", 0.45, 0.14);
+        }
+      } else if (this.kind === "womb_profusion") {
+        // Womb Profusion: Open-Barrier Anti-Gravity Cursed Totem Slam!
+        this.tendrilAcc += dt;
+        if (this.tendrilAcc >= 0.34) {
+          this.tendrilAcc = 0;
+          g.sounds.play("blue_cast", 0.62, 0.16);
+          g.rings.push(new RingWave3D(this.cx, this.cy + 0.35, this.cz, 0, 1, 0, r * 0.92, 1.2, 0.24, [0.85, 0.24, 1.0], 0.3, 22));
+          g.world.carveFloor(this.cx + rand(-8, 8), this.cz + rand(-8, 8), 4.5, 1.1, [0.24, 0.06, 0.32], true, 8);
+          for (const e of g.enemies) {
+            if (!e.alive || Math.hypot(e.x - this.cx, e.z - this.cz) > r) continue;
+            e.takeDamage(68);
+            e.applyImpulse(0, -14, 0, 0.35);
+            if (!e.alive) g.onEnemyDefeated(e, "purple");
+          }
+        }
+      } else if (this.kind === "deadly_sentencing") {
+        // Deadly Sentencing: Judgeman Confiscation & Death Penalty!
+        this.tendrilAcc += dt;
+        if (this.tendrilAcc >= 0.35) {
+          this.tendrilAcc = 0;
+          g.rings.push(new RingWave3D(this.cx, this.cy + 0.25, this.cz, 0, 1, 0, 1.0, r * 0.9, 0.18, [1.0, 0.86, 0.28], 0.32, 20));
+          for (const e of g.enemies) {
+            if (!e.alive || Math.hypot(e.x - this.cx, e.z - this.cz) > r) continue;
+            e.takeDamage(45);
+            if (!e.alive) g.onEnemyDefeated(e, "flame");
+          }
+        }
+      } else if (this.kind === "ice_age") {
+        // Uraume Frost Calm Ice Age: Spawns 3D Crystal Glaciers across the domain!
+        this.tendrilAcc += dt;
+        if (this.tendrilAcc >= 0.26) {
+          this.tendrilAcc = 0;
+          const a = rand(0, TAU), dist = rand(3.5, Math.max(4.5, r - 3));
+          const tx = this.cx + Math.cos(a) * dist, tz = this.cz + Math.sin(a) * dist;
+          const gy = g.world.getFloorHeight(tx, tz);
+          if (g.constructs) g.constructs.push(new IceGlacier3D(tx, tz, gy, 1.1, 1.8));
+          g.damageEnemiesRadius(tx, gy + 1.0, tz, 4.8, 78, 12, "teal");
+        }
       }
       return true;
     }
@@ -1836,6 +2508,57 @@
         append3DRing(additiveCubes, this.cx, this.cy + 0.22, this.cz, 0, 1, 0, 10.5, 0.22, [0.22, 0.98, 0.62, 0.9], 22, this.age * 5);
         append3DRing(additiveCubes, this.cx, this.cy + 1.8, this.cz, 0.2, 0.95, 0.1, 2.4, 0.12, [1.0, 0.88, 0.28, 0.9], 16, -this.age * 7);
         glowLights.push([[this.cx, this.cy + 2.5, this.cz], [0.22, 0.98, 0.62], 160]);
+      } else if (this.kind === "self_embodiment") {
+        const d2 = r * 2;
+        pushInst(opaqueSpheres, this.cx, this.cy, this.cz, d2, d2, d2, STATIC_YAW, 0, 0, 0.025, 0.015, 0.045, 1, 1.0);
+        // Giant Interlocking Soul Hands Cathedral
+        for (let k = 0; k < 12; k++) {
+          const ang = (k / 12) * TAU + this.age * 0.2;
+          const px = this.cx + Math.cos(ang) * 7.5;
+          const pz = this.cz + Math.sin(ang) * 7.5;
+          append3DBeam(opaqueCubes, px, this.cy, pz, this.cx + Math.cos(ang) * 3.2, this.cy + 8.5, this.cz + Math.sin(ang) * 3.2, 0.72, 0.72, ang, [0.72, 0.68, 0.78, 1], 0.2);
+          for (let f = -1; f <= 1; f++) {
+            append3DBeam(opaqueCubes, this.cx + Math.cos(ang) * 3.2, this.cy + 8.5, this.cz + Math.sin(ang) * 3.2, this.cx + Math.cos(ang + f * 0.2) * 1.2, this.cy + 11.2, this.cz + Math.sin(ang + f * 0.2) * 1.2, 0.28, 0.28, 0, [0.78, 0.74, 0.84, 1], 0.3);
+          }
+        }
+        append3DRing(additiveCubes, this.cx, this.cy + 0.2, this.cz, 0, 1, 0, r * 0.92, 0.2, [0.68, 0.36, 1.0, 0.85], 24, this.age * 1.5);
+        glowLights.push([[this.cx, this.cy + 7, this.cz], [0.68, 0.36, 1.0], 175]);
+      } else if (this.kind === "womb_profusion") {
+        // Towering Cursed Spirit Totem Pillar
+        const rise = (1 - Math.min(1, this.age / 0.45)) * -10.0;
+        const oy = this.cy + rise;
+        pushInst(opaqueCubes, this.cx, oy + 5.5, this.cz, 3.8, 11.0, 3.8, STATIC_YAW, 0, 0, 0.12, 0.05, 0.14, 1, 0.1);
+        for (let lv = 0; lv < 5; lv++) {
+          const ly = oy + 1.8 + lv * 2.1;
+          for (let s = 0; s < 4; s++) {
+            const a = (s * Math.PI) / 2 + lv * 0.4;
+            pushInst(opaqueCubes, this.cx + Math.cos(a) * 2.1, ly, this.cz + Math.sin(a) * 2.1, 1.35, 1.25, 1.35, a, 0, 0, 0.62, 0.48, 0.56, 1, 0.2);
+            pushInst(additiveCubes, this.cx + Math.cos(a) * 2.5, ly, this.cz + Math.sin(a) * 2.5, 0.55, 0.32, 0.55, a, 0, 0, 0.92, 0.22, 0.95, 0.85, 1);
+          }
+        }
+        append3DRing(additiveCubes, this.cx, this.cy + 0.22, this.cz, 0, 1, 0, r * 0.95, 0.22, [0.85, 0.22, 0.98, 0.85], 24, -this.age * 2);
+        glowLights.push([[this.cx, oy + 6.5, this.cz], [0.85, 0.22, 0.98], 190]);
+      } else if (this.kind === "deadly_sentencing") {
+        // Courtroom Barrier + Towering Judgeman & Golden Scales of Justice
+        append3DRing(additiveCubes, this.cx, this.cy + 0.2, this.cz, 0, 1, 0, r * 0.95, 0.2, [1.0, 0.86, 0.28, 0.88], 24, this.age);
+        const jy = this.cy + 6.5;
+        pushInst(opaqueCubes, this.cx, jy - 1.5, this.cz, 2.6, 5.5, 2.2, STATIC_YAW, 0, 0, 0.08, 0.08, 0.11, 1, 0.2);
+        const tilt = Math.sin(this.age * 2.2) * 0.18;
+        const lx = this.cx - 4.2, rx = this.cx + 4.2;
+        append3DBeam(opaqueCubes, lx, jy + 2.2 - tilt * 3, this.cz, rx, jy + 2.2 + tilt * 3, this.cz, 0.22, 0.22, 0, [0.98, 0.84, 0.25, 1], 1);
+        append3DRing(additiveCubes, lx, jy + 0.5 - tilt * 3, this.cz, 0, 1, 0, 1.55, 0.12, [1.0, 0.88, 0.32, 0.9], 14, this.age * 3);
+        append3DRing(additiveCubes, rx, jy + 0.5 + tilt * 3, this.cz, 0, 1, 0, 1.55, 0.12, [1.0, 0.88, 0.32, 0.9], 14, -this.age * 3);
+        // Courtroom Guillotine/Podium Pillars
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * TAU;
+          const px = this.cx + Math.cos(a) * (r * 0.72), pz = this.cz + Math.sin(a) * (r * 0.72);
+          append3DBeam(opaqueCubes, px, this.cy, pz, px, this.cy + 4.2, pz, 0.55, 0.55, 0, [0.28, 0.20, 0.14, 1], 0.1);
+        }
+        glowLights.push([[this.cx, jy + 2, this.cz], [1.0, 0.86, 0.30], 175]);
+      } else if (this.kind === "ice_age") {
+        append3DRing(additiveCubes, this.cx, this.cy + 0.22, this.cz, 0, 1, 0, r * 0.95, 0.22, [0.45, 0.94, 1.0, 0.9], 24, this.age * 2);
+        append3DRing(additiveCubes, this.cx, this.cy + 9.5, this.cz, 0, 1, 0, r * 0.55, 0.18, [0.68, 0.96, 1.0, 0.82], 20, -this.age * 3);
+        glowLights.push([[this.cx, this.cy + 5.5, this.cz], [0.45, 0.94, 1.0], 185]);
       }
     }
   }
@@ -1868,6 +2591,13 @@
     EMWaveProjectile,
     SupernovaOrb,
     MaximumMeteor,
+    CursedNailProjectile,
+    IceGlacier3D,
+    BodyRepelSerpent,
+    TrainDoors3D,
+    BloodBuzzsaw,
+    UzumakiSpiral,
+    NyoiStaffBeacon,
     ActiveDomain,
   };
 })();

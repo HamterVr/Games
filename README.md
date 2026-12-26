@@ -5,7 +5,7 @@ Live site: **https://hamtervr.github.io/Games/**
 A zero-build static arcade storefront hosting HTML browser games created with Antigravity, organized into 4 clean genres (**Tycoon**, **Sandbox**, **Action**, and **Simulation**).
 
 ## Included Games (11)
-- **JUJUTSU KAISEN 3D SANDBOX** (`games/jjk-sandbox/`) — 3D WebGL2 cursed-energy sandbox with **12 playable characters** in a compact scrollable side menu, *Maximum: Meteor*, *Boogie Woogie* position-swap, *Mahoraga* boss battles, God Mode `[V]`, Anime Slow-Mo `[T]` & destructible town.
+- **JUJUTSU KAISEN 3D SANDBOX** (`games/jjk-sandbox/`) — 3D WebGL2 cursed-energy sandbox with **20 playable characters** in a compact searchable side menu, steerable *Lapse: Blue* + *Red* mid-air **200% Hollow Purple** fusion, *World-Cutting Slash*, *Executioner's Sword* instant-kill, *Maximum: Uzumaki*, *Straw Doll: Resonance*, 4-hit `[F]` M1 combos, God Mode `[V]`, Anime Slow-Mo `[T]` & destructible town.
 - **CHAOS: OVERLOAD** (`games/chaos/`) — 3D WebGL first-person physics arena with **Spider-Man 3D pendulum web-swinging**, walkable & magnet-throwable **Sky Noodles**, 5 Chaos Runners, 6 weapons, UFO Mothership boss & 35 random events.
 - **SUNDEW VALLEY** (`games/sundew-valley/`) — Easy 1-click 2D farming & ranching sim with 5 Farmer characters, Town Delivery Orders, 10 real-time crops, Giant Pumpkins, 6 pasture animals & Auto-Harvesters.
 - **SKYBLOCK FACTORY** (`games/skyblock-factory/`) — Streamlined sky-island conveyor tycoon with 4 Foreman characters, `2× Overclock`, Warp Teleporters, 1-click Auto-Connect, 9 islands & 9 ore tiers.

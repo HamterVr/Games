@@ -415,9 +415,10 @@
     recordPlay(game.id);
     setBarCollapsed(false);
 
+    const launchUrl = game.id === "__local__" ? game.path : `${game.path}${game.path.includes("?") ? "" : "?v=13"}`;
     if (playerTitle) playerTitle.textContent = game.title;
     if (playerCategory) playerCategory.textContent = game.category || "HTML5";
-    if (btnNewTab) btnNewTab.href = game.path;
+    if (btnNewTab) btnNewTab.href = launchUrl;
     if (btnCopyShareLink) {
       btnCopyShareLink.style.display = game.id === "__local__" ? "none" : "";
     }
@@ -426,7 +427,7 @@
         game.controls || "Mouse & Keyboard supported — click inside the game viewport to focus.";
     }
 
-    frame.src = game.path;
+    frame.src = launchUrl;
     overlay.classList.remove("hidden");
     document.body.style.overflow = "hidden";
 

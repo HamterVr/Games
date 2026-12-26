@@ -1292,14 +1292,18 @@
   torso.castShadow = true;
   scoutModel.add(torso);
 
+  const headPivot = new THREE.Group();
+  headPivot.position.set(0, 1.52, 0);
+  scoutModel.add(headPivot);
+
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.32), skinMat);
-  head.position.y = 1.69;
+  head.position.y = 0.17;
   head.castShadow = true;
-  scoutModel.add(head);
+  headPivot.add(head);
 
   const hair = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.22, 0.35), hairMat);
-  hair.position.set(0, 1.78, -0.02);
-  scoutModel.add(hair);
+  hair.position.set(0, 0.26, -0.02);
+  headPivot.add(hair);
 
   // Iconic Survey Corps Green Mantle + Dynamic Billowing Cape!
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.24, 10), cloakMat);
@@ -1382,10 +1386,10 @@
   // 7. DUAL-HOOK ODM GEAR PHYSICS, WIRE RENDERERS & STEAM JET PARTICLES
   // =========================================================================
   const SPAWN_POINTS = [
-    { name: "Inner Plaza", pos: new THREE.Vector3(-38, 1.0, 22), yaw: Math.PI },
-    { name: "55m Outer Wall", pos: new THREE.Vector3(0, WALL_HEIGHT + 5.6, DISTRICT_RADIUS - 4), yaw: Math.PI },
-    { name: "Giant Forest", pos: new THREE.Vector3(112, 1.0, -25), yaw: -Math.PI * 0.5 },
-    { name: "Clocktower Peak", pos: new THREE.Vector3(TOWER_X, 44.0, TOWER_Z + 6.5), yaw: 0 },
+    { name: "Inner Plaza", pos: new THREE.Vector3(-38, 1.0, 22), yaw: 0 },
+    { name: "55m Outer Wall", pos: new THREE.Vector3(0, WALL_HEIGHT + 5.6, DISTRICT_RADIUS - 4), yaw: 0 },
+    { name: "Giant Forest", pos: new THREE.Vector3(112, 1.0, -25), yaw: Math.PI * 0.5 },
+    { name: "Clocktower Peak", pos: new THREE.Vector3(TOWER_X, 44.0, TOWER_Z + 6.5), yaw: Math.PI },
   ];
   let spawnIdx = 0;
 
@@ -1393,6 +1397,7 @@
     pos: SPAWN_POINTS[0].pos.clone(),
     vel: new THREE.Vector3(),
     yaw: SPAWN_POINTS[0].yaw,
+    modelYaw: Math.PI - SPAWN_POINTS[0].yaw,
     pitch: -0.08,
     radius: 0.45,
     height: 1.85,
@@ -1470,13 +1475,22 @@
   }
 
   function getHipWorldPos(side, out = new THREE.Vector3()) {
-    const rightX = Math.cos(player.yaw);
-    const rightZ = Math.sin(player.yaw);
+    // Matches Scout's actual 3D rotated left/right hip wire drums at every angle
+    const sy = player.modelYaw;
+    const localX = -side * 0.30;
+    const localZ = 0.05;
     return out.set(
-      player.pos.x + rightX * side * 0.34,
+      player.pos.x + localX * Math.cos(sy) + localZ * Math.sin(sy),
       player.pos.y + 0.95,
-      player.pos.z + rightZ * side * 0.34
+      player.pos.z - localX * Math.sin(sy) + localZ * Math.cos(sy)
     );
+  }
+
+  function lerpAngle(cur, target, t) {
+    let diff = ((target - cur + Math.PI) % (Math.PI * 2));
+    if (diff < 0) diff += Math.PI * 2;
+    diff -= Math.PI;
+    return cur + diff * t;
   }
 
   function getLookDir(yawOffset = 0, pitchOffset = 0) {
@@ -1490,24 +1504,22 @@
   function findSmartHookTarget(side) {
     const eyeY = player.pos.y + 1.62;
     const ox = camera.position.x, oy = camera.position.y, oz = camera.position.z;
-    // Try slight natural hip spread first, then center ray, then wider fan assist
     const offsets = [
-      [side * 0.045, 0.0],
+      [side * 0.04, 0.0],
       [0, 0],
-      [side * 0.11, 0.03],
-      [side * 0.17, 0.06],
+      [side * 0.10, 0.03],
+      [side * 0.16, 0.06],
       [side * 0.08, -0.04],
     ];
     for (const [yo, po] of offsets) {
       const dir = getLookDir(yo, po);
-      const hit = raycastGrapple(ox, oy, oz, dir.x, dir.y, dir.z, 145, false);
-      if (hit && hit.point.distanceTo(player.pos) <= 138) {
+      const hit = raycastGrapple(ox, oy, oz, dir.x, dir.y, dir.z, 175, false);
+      if (hit && hit.point.distanceTo(player.pos) <= 168) {
         return hit;
       }
     }
-    // Fallback check directly from player eye
     const dir = getLookDir(side * 0.04, 0);
-    return raycastGrapple(player.pos.x, eyeY, player.pos.z, dir.x, dir.y, dir.z, 138, false);
+    return raycastGrapple(player.pos.x, eyeY, player.pos.z, dir.x, dir.y, dir.z, 168, false);
   }
 
   function fireHook(hook) {
@@ -1548,13 +1560,20 @@
 
     if (hook.state === "flying") {
       hook.flyTime += dt;
-      const step = 250 * dt;
+      const step = 340 * dt;
       const rem = hook.tip.distanceTo(hook.target);
       if (rem <= step) {
         hook.tip.copy(hook.target);
         if (hook.willLatch) {
           hook.state = "anchored";
-          hook.ropeLen = Math.max(2.5, hip.distanceTo(hook.tip));
+          hook.ropeLen = Math.max(2.2, hip.distanceTo(hook.tip));
+          // Crisp upward liftoff hop when latching from ground or low descent!
+          if (player.onGround) {
+            player.vel.y = Math.max(player.vel.y, 7.2);
+            player.onGround = false;
+          } else if (player.vel.y < -4) {
+            player.vel.y *= 0.45;
+          }
           audio.playHookLatch();
           // Metallic Anchor Sparks!
           for (let s = 0; s < 5; s++) {
@@ -1657,6 +1676,7 @@
     player.pos.copy(sp.pos);
     player.vel.set(0, 0, 0);
     player.yaw = sp.yaw;
+    player.modelYaw = Math.PI - sp.yaw;
     player.pitch = -0.08;
     document.getElementById("spawnLbl").textContent = sp.name;
   }
@@ -1701,24 +1721,29 @@
         if (!player.infiniteGas) player.gas = Math.max(0, player.gas - 8);
         player.spinTimer = 0.44;
         const look = getLookDir();
-        player.vel.addScaledVector(look, 15.5);
-        player.vel.y = Math.max(player.vel.y + 3.5, 5.5);
+        player.vel.addScaledVector(look, 18.5);
+        player.vel.y = Math.max(player.vel.y + 4.8, 7.2);
         audio.playGasBurst();
       }
     } else if (e.code === "Space" && pointerLocked) {
       if (player.onGround) {
-        player.vel.y = 10.5;
+        player.vel.y = 12.2;
         player.onGround = false;
         audio.playStep(true);
       } else if (player.onWall) {
         // Parkour Wall-Kick!
-        player.vel.addScaledVector(player.wallNormal, 11.5);
-        player.vel.y = Math.max(player.vel.y, 12.5);
+        player.vel.addScaledVector(player.wallNormal, 13.0);
+        player.vel.y = Math.max(player.vel.y, 14.2);
         player.onWall = false;
         audio.playStep(true);
       } else if (leftHook.state === "anchored" || rightHook.state === "anchored") {
         // Upward Winch Vault impulse!
-        player.vel.y += 7.5;
+        player.vel.y = Math.max(player.vel.y + 8.5, 10.5);
+        audio.playGasBurst();
+      } else if (player.infiniteGas || player.gas >= 5) {
+        // Mid-air Gas Updraft Hop when gliding unhooked!
+        if (!player.infiniteGas) player.gas = Math.max(0, player.gas - 5);
+        player.vel.y = Math.max(player.vel.y + 7.2, 8.8);
         audio.playGasBurst();
       }
     }
@@ -1861,25 +1886,44 @@
 
     if (player.onGround && !anyAnchored) {
       // Crisp Ground Running
-      const runSpd = wantBoost ? 14.5 : 9.6;
+      const runSpd = wantBoost ? 15.5 : 10.2;
       const wish = new THREE.Vector3()
         .addScaledVector(fwdFlat, moveF)
         .addScaledVector(rightFlat, moveR);
       if (wish.lengthSq() > 0.01) wish.normalize().multiplyScalar(runSpd);
-      const accel = 14 * dt;
+      const accel = 15 * dt;
       player.vel.x += (wish.x - player.vel.x) * Math.min(1, accel);
       player.vel.z += (wish.z - player.vel.z) * Math.min(1, accel);
-      player.vel.y -= 25 * dt;
+      player.vel.y -= 20 * dt;
     } else {
-      // Gravity (slightly lighter during active ODM gas boost / wall-run)
-      let grav = 24.5;
+      // Floaty, Aerodynamic ODM Gliding & Swing Gravity!
+      const curHorizSpd = Math.hypot(player.vel.x, player.vel.z);
+      const glideFactor = Math.min(1, curHorizSpd / 26); // 0..1 aerodynamic wing/cloak lift
+      let grav = 13.5 * (1 - glideFactor * 0.52); // drops smoothly to ~6.5 m/s² while gliding fast!
+
+      if (gasBoosting) {
+        grav *= 0.22; // Iceburst gas jet counteracts almost all gravity
+      } else if (keys.Space && player.vel.y < 0) {
+        grav *= 0.48; // Holding Space spreads cloak for floaty air-glide
+      }
       if (player.onWall && moveF > 0) {
-        // Wall-Run upward / glide along masonry & Giant Trees!
-        grav = 7.5;
-        player.vel.y = Math.max(player.vel.y, 4.2);
-        player.vel.addScaledVector(fwdFlat, 16 * dt);
+        // Effortless Wall-Run upward / along masonry & Giant Trees!
+        grav = 3.5;
+        player.vel.y = Math.max(player.vel.y, 5.8);
+        player.vel.addScaledVector(fwdFlat, 18 * dt);
       }
       player.vel.y -= grav * dt;
+
+      // Aerodynamic Pitch Soaring: looking upward at speed converts glide momentum into lift!
+      if (!anyAnchored && curHorizSpd > 6) {
+        const pitchLift = Math.max(-0.2, lookDir.y) * curHorizSpd * 0.42;
+        player.vel.y += pitchLift * dt;
+        // Soft sink-rate cushion when gliding fast so you sail across wide plazas
+        const maxSink = (keys.Space || gasBoosting) ? -3.8 : -11.5 + glideFactor * 5.0;
+        if (player.vel.y < maxSink) {
+          player.vel.y += (maxSink - player.vel.y) * Math.min(1, 5.5 * dt);
+        }
+      }
 
       // ODM Dual/Single Hook Winch, Pendulum Tension & Levi Orbital Strafing!
       const activeHooks = [];
@@ -1887,7 +1931,6 @@
       if (rightAnchored) activeHooks.push(rightHook);
 
       if (activeHooks.length > 0) {
-        // Compute combined pull centroid (if both hooks anchored, pulls straight down the bisector!)
         const centroid = new THREE.Vector3();
         for (const hk of activeHooks) centroid.add(hk.tip);
         centroid.divideScalar(activeHooks.length);
@@ -1897,48 +1940,50 @@
         const dist = Math.max(0.5, toAnchor.length());
         const dirToAnchor = toAnchor.clone().divideScalar(dist);
 
-        // 1. High-torque ODM Winch Pull Force (stronger with Shift Gas or Dual Hooks!)
+        // 1. Snappy, buoyant ODM Winch Pull + Upward Swoop Arc Assist!
         const dualBonus = activeHooks.length === 2 ? 1.28 : 1.0;
-        const reelPull = (gasBoosting ? 46 : keys.Space ? 36 : 25) * dualBonus;
+        const reelPull = (gasBoosting ? 56 : keys.Space ? 46 : 36) * dualBonus;
         player.vel.addScaledVector(dirToAnchor, reelPull * dt);
+        if (centroid.y >= player.pos.y - 1.0) {
+          player.vel.y += (gasBoosting ? 7.5 : 5.6) * dt;
+        }
 
         // 2. Orbital Strafe (A/D curves sideways around towers & Giant Trees!) + W/S Pitch Drive
         if (moveR !== 0) {
-          // Tangent horizontal direction perpendicular to anchor vector
-          const tangent = new THREE.Vector3(-dirToAnchor.z, 0.12, dirToAnchor.x).normalize();
-          // Keep sign consistent with camera right vector
+          const tangent = new THREE.Vector3(-dirToAnchor.z, 0.16, dirToAnchor.x).normalize();
           const sign = tangent.dot(rightFlat) >= 0 ? 1 : -1;
-          player.vel.addScaledVector(tangent, sign * moveR * (gasBoosting ? 34 : 24) * dt);
+          player.vel.addScaledVector(tangent, sign * moveR * (gasBoosting ? 38 : 28) * dt);
         }
         if (moveF !== 0) {
-          player.vel.addScaledVector(lookDir, moveF * 18 * dt);
+          player.vel.addScaledVector(lookDir, moveF * 22 * dt);
         }
 
         // 3. Individual Taut Cable Pendulum Constraint & Winch Shortening
         for (const hk of activeHooks) {
-          const reelSpeed = gasBoosting ? 30 : keys.Space ? 22 : moveF > 0 ? 14 : 4;
-          hk.ropeLen = Math.max(2.2, Math.min(hk.ropeLen, playerCenter.distanceTo(hk.tip)) - reelSpeed * dt);
+          const reelSpeed = gasBoosting ? 34 : keys.Space ? 26 : moveF > 0 ? 17 : 6;
+          hk.ropeLen = Math.max(2.0, Math.min(hk.ropeLen, playerCenter.distanceTo(hk.tip)) - reelSpeed * dt);
 
           const toTip = new THREE.Vector3().subVectors(hk.tip, playerCenter);
           const tipDist = toTip.length();
           if (tipDist > hk.ropeLen && tipDist > 0.1) {
             const n = toTip.divideScalar(tipDist);
-            // Cancel outward radial velocity -> converts drop straight into pendulum swing speed!
             const outwardVel = -player.vel.dot(n);
             if (outwardVel > 0) {
-              player.vel.addScaledVector(n, outwardVel * 0.96);
+              player.vel.addScaledVector(n, outwardVel * 1.02);
             }
           }
         }
       } else {
-        // Free-flight air control + pure Iceburst Gas Jet propulsion
-        player.vel.addScaledVector(fwdFlat, moveF * 13 * dt);
-        player.vel.addScaledVector(rightFlat, moveR * 13 * dt);
+        // Responsive Free-Flight Air Gliding Steering
+        player.vel.addScaledVector(lookDir, Math.max(0, moveF) * 17 * dt);
+        if (moveF < 0) player.vel.addScaledVector(fwdFlat, moveF * 13 * dt);
+        player.vel.addScaledVector(rightFlat, moveR * 17 * dt);
       }
 
       // Direct Rear Iceburst Gas Thrust Nozzle
       if (gasBoosting) {
-        player.vel.addScaledVector(lookDir, (anyAnchored ? 22 : 28) * dt);
+        player.vel.addScaledVector(lookDir, (anyAnchored ? 26 : 34) * dt);
+        player.vel.y += 4.2 * dt;
         puffTimer -= dt;
         if (puffTimer <= 0) {
           puffTimer = 0.025;
@@ -1954,11 +1999,10 @@
         }
       }
 
-      // Aerodynamic drag + soft terminal speed cap (~165 km/h = 46 m/s)
-      const airDrag = Math.pow(0.92, dt * 60 / 60);
-      player.vel.multiplyScalar(1 - 0.14 * dt);
+      // Low aerodynamic drag so swing momentum glides far across the city!
+      player.vel.multiplyScalar(1 - 0.052 * dt);
       const spd = player.vel.length();
-      if (spd > 48) player.vel.multiplyScalar(48 / spd);
+      if (spd > 56) player.vel.multiplyScalar(56 / spd);
     }
 
     // Integrate Position & Solve World Collisions
@@ -1992,27 +2036,43 @@
 
   function updateScoutAndCamera(dt, timeSec) {
     const spd = player.vel.length();
-    const anyAnchored = leftHook.state === "anchored" || rightHook.state === "anchored";
+    const horizSpd = Math.hypot(player.vel.x, player.vel.z);
+    const lookDir = getLookDir();
+    // ExactThree.js Y-rotation for local +Z model to face camera lookDir (sin(yaw), 0, -cos(yaw)):
+    const lookYaw = Math.atan2(lookDir.x, lookDir.z); // === Math.PI - player.yaw
 
-    // Update 3D Scout Position & Dynamic Aerial Bank/Lean
+    // Update 3D Scout Position & Responsive Camera-Facing Orientation!
     scoutGroup.position.copy(player.pos);
-    let targetYaw = player.yaw + Math.PI;
-    if (spd > 3.5 && !player.onGround) {
-      targetYaw = Math.atan2(-player.vel.x, player.vel.z);
+    let desiredBodyYaw = lookYaw;
+    if (player.onGround && horizSpd > 1.8) {
+      // On ground: blend toward run direction when strafing, while head still looks straight at camera aim!
+      const moveYaw = Math.atan2(player.vel.x, player.vel.z);
+      desiredBodyYaw = lerpAngle(lookYaw, moveYaw, 0.45);
     }
-    scoutGroup.rotation.y = targetYaw;
+    player.modelYaw = lerpAngle(player.modelYaw, desiredBodyYaw, Math.min(1, 22 * dt));
+    scoutGroup.rotation.y = player.modelYaw;
 
-    // Forward aerodynamic pitch + Corkscrew spin!
+    // Head always tracks exact camera aim yaw & vertical look pitch!
+    let headYawDiff = ((lookYaw - player.modelYaw + Math.PI) % (Math.PI * 2));
+    if (headYawDiff < 0) headYawDiff += Math.PI * 2;
+    headYawDiff -= Math.PI;
+    headPivot.rotation.y = Math.max(-0.75, Math.min(0.75, headYawDiff));
+    headPivot.rotation.x = Math.max(-0.65, Math.min(0.65, -player.pitch * 0.65));
+
+    // Forward aerodynamic pitch (tilts up/down with camera aim in midair!) + Corkscrew spin!
     if (player.spinTimer > 0) {
       player.spinTimer = Math.max(0, player.spinTimer - dt);
       const p = 1 - player.spinTimer / 0.44;
       scoutModel.rotation.z = p * Math.PI * 2;
-      scoutModel.rotation.x = 0.55;
+      scoutModel.rotation.x = 0.48 - player.pitch * 0.45;
     } else {
-      const airLean = player.onGround ? 0 : Math.min(0.65, spd * 0.018);
-      scoutModel.rotation.x += (airLean - scoutModel.rotation.x) * Math.min(1, 10 * dt);
-      const turnBank = ((keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0)) * (player.onGround ? 0.05 : 0.36);
-      scoutModel.rotation.z += (turnBank - scoutModel.rotation.z) * Math.min(1, 8 * dt);
+      const airLean = player.onGround
+        ? Math.min(0.14, horizSpd * 0.012)
+        : Math.max(-0.45, Math.min(0.82, spd * 0.016 - player.pitch * 0.52));
+      scoutModel.rotation.x += (airLean - scoutModel.rotation.x) * Math.min(1, 11 * dt);
+      const strafeInput = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+      const turnBank = strafeInput * (player.onGround ? 0.06 : 0.40);
+      scoutModel.rotation.z += (turnBank - scoutModel.rotation.z) * Math.min(1, 9 * dt);
     }
 
     // Limb & Billowing Survey Corps Cloak Animation
@@ -2043,7 +2103,6 @@
     camera.fov += (targetFov - camera.fov) * Math.min(1, 8 * dt);
     camera.updateProjectionMatrix();
 
-    const lookDir = getLookDir();
     if (player.thirdPerson) {
       const distBack = 5.4 + Math.min(2.2, spd * 0.05);
       const shoulderRight = new THREE.Vector3(Math.cos(player.yaw), 0, Math.sin(player.yaw));

@@ -4,7 +4,8 @@ Live site: **https://hamtervr.github.io/Games/**
 
 A zero-build static arcade storefront hosting HTML browser games created with Antigravity, organized into 4 clean genres (**Tycoon**, **Sandbox**, **Action**, and **Simulation**).
 
-## Included Games (11)
+## Included Games (12)
+- **WINGS OF FREEDOM: 3D ODM SANDBOX** (`games/aot-odm/`) — 3D Attack on Titan ODM Gear & Wall District sandbox featuring independent Left/Right hip grapple hooks, Iceburst Gas thrust, pendulum & orbital swing physics, a 55-meter perimeter Wall & gatehouse, sunken canal bridges, 48m Clocktower, 75m Forest of Giant Trees, and switchable Golden Sunset / Morning / Moonlit Night lighting (`[L]`).
 - **JUJUTSU KAISEN 3D SANDBOX** (`games/jjk-sandbox/`) — 3D WebGL2 cursed-energy sandbox with **20 playable characters** in a compact searchable side menu, steerable *Lapse: Blue* + *Red* mid-air **200% Hollow Purple** fusion, *World-Cutting Slash*, *Executioner's Sword* instant-kill, *Maximum: Uzumaki*, *Straw Doll: Resonance*, 4-hit `[F]` M1 combos, God Mode `[V]`, Anime Slow-Mo `[T]` & destructible town.
 - **CHAOS: OVERLOAD** (`games/chaos/`) — 3D WebGL first-person physics arena with **Spider-Man 3D pendulum web-swinging**, walkable & magnet-throwable **Sky Noodles**, 5 Chaos Runners, 6 weapons, UFO Mothership boss & 35 random events.
 - **SUNDEW VALLEY** (`games/sundew-valley/`) — Easy 1-click 2D farming & ranching sim with 5 Farmer characters, Town Delivery Orders, 10 real-time crops, Giant Pumpkins, 6 pasture animals & Auto-Harvesters.

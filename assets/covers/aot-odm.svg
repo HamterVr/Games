@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172c56"/>
+      <stop offset="48%" stop-color="#b95835"/>
+      <stop offset="82%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="sunHalo" cx="54%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
+      <stop offset="28%" stop-color="#fbbf24" stop-opacity="0.52"/>
+      <stop offset="68%" stop-color="#ea580c" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#172c56" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b5344"/>
+      <stop offset="100%" stop-color="#2c221e"/>
+    </linearGradient>
+    <linearGradient id="steamGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Golden Shiganshina Sunset Sky & Solar Halo -->
+  <rect width="800" height="450" fill="url(#sunsetSky)"/>
+  <rect width="800" height="450" fill="url(#sunHalo)"/>
+  <circle cx="432" cy="236" r="34" fill="#fffbeb" opacity="0.92"/>
+
+  <!-- High Sunlit Cirrus Clouds -->
+  <g fill="#fed7aa" opacity="0.26">
+    <ellipse cx="185" cy="88" rx="115" ry="14"/>
+    <ellipse cx="615" cy="72" rx="135" ry="16"/>
+    <ellipse cx="470" cy="118" rx="92" ry="10"/>
+  </g>
+
+  <!-- Distant Forest of Giant Trees Silhouettes on Right -->
+  <g fill="#3f2a21" opacity="0.72">
+    <rect x="652" y="95" width="18" height="190"/>
+    <ellipse cx="661" cy="92" rx="44" ry="20" fill="#233d29"/>
+    <rect x="706" y="72" width="22" height="215"/>
+    <ellipse cx="717" cy="68" rx="52" ry="24" fill="#1d3523"/>
+  </g>
+
+  <!-- Colossal 50-Meter Perimeter Wall & Bastion Towers Across Horizon -->
+  <g fill="url(#wallGrad)">
+    <rect x="0" y="218" width="800" height="96"/>
+    <rect x="118" y="198" width="46" height="116" fill="#4a372d"/>
+    <rect x="378" y="194" width="62" height="120" fill="#4a372d"/>
+    <rect x="596" y="200" width="46" height="114" fill="#4a372d"/>
+    <!-- Arched District Gatehouse Opening -->
+    <path d="M394,314 L394,258 A15,15 0 0,1 424,258 L424,314 Z" fill="#fde68a" opacity="0.78"/>
+  </g>
+
+  <!-- Diagonal Golden God-Rays Over the Wall -->
+  <g fill="#fef3c7" opacity="0.13">
+    <polygon points="420,218 250,450 325,450 445,218"/>
+    <polygon points="448,218 475,450 565,450 478,218"/>
+  </g>
+
+  <!-- Left & Right Foreground Bavarian Half-Timbered Rooftops (Perspective Canyon) -->
+  <!-- Left Tall House & Chimney -->
+  <g>
+    <polygon points="0,145 168,212 168,450 0,450" fill="#d6c29f" stroke="#2d1c12" stroke-width="4"/>
+    <!-- Fachwerk Timber Beams -->
+    <line x1="0" y1="245" x2="168" y2="288" stroke="#362115" stroke-width="6"/>
+    <line x1="88" y1="180" x2="88" y2="450" stroke="#362115" stroke-width="6"/>
+    <line x1="88" y1="268" x2="168" y2="212" stroke="#362115" stroke-width="5"/>
+    <!-- Warm Glowing Tavern Windows -->
+    <rect x="34" y="285" width="26" height="36" fill="#fbbf24" stroke="#29180e" stroke-width="3"/>
+    <rect x="112" y="305" width="24" height="34" fill="#f59e0b" stroke="#29180e" stroke-width="3"/>
+    <!-- Steep Terracotta Gabled Roof & Brick Chimney -->
+    <polygon points="-10,145 92,68 184,214 168,214" fill="#8f2d1e" stroke="#45140c" stroke-width="3"/>
+    <rect x="122" y="114" width="22" height="46" fill="#473c38" stroke="#261f1d" stroke-width="2.5"/>
+  </g>
+
+  <!-- Right Clocktower & Sloped Bavarian Roofs -->
+  <g>
+    <rect x="642" y="124" width="82" height="326" fill="#bfa888" stroke="#2e1d13" stroke-width="3.5"/>
+    <polygon points="634,124 683,46 732,124" fill="#2f3b4c" stroke="#1e293b" stroke-width="3"/>
+    <circle cx="683" cy="164" r="17" fill="#fef08a" stroke="#362115" stroke-width="3.5"/>
+    <!-- Foreground Right House -->
+    <polygon points="576,262 800,192 800,450 576,450" fill="#cbb494" stroke="#2e1d13" stroke-width="4"/>
+    <polygon points="564,264 715,142 810,192" fill="#9a3422" stroke="#45140c" stroke-width="3"/>
+    <rect x="615" y="314" width="26" height="36" fill="#fbbf24" stroke="#29180e" stroke-width="3"/>
+  </g>
+
+  <!-- Central Canal Reflection Strip at Street Level -->
+  <polygon points="368,314 436,314 498,450 296,450" fill="#f59e0b" opacity="0.45"/>
+
+  <!-- Dual Taut ODM Steel Grapple Wires Anchored to Left Chimney & Right Clocktower! -->
+  <line x1="382" y1="266" x2="134" y2="128" stroke="#e2e8f0" stroke-width="2.4"/>
+  <line x1="418" y1="262" x2="646" y2="152" stroke="#e2e8f0" stroke-width="2.4"/>
+  <!-- Anchor Latch Sparks -->
+  <circle cx="134" cy="128" r="6" fill="#fde047"/>
+  <circle cx="646" cy="152" r="6" fill="#fde047"/>
+
+  <!-- High-Velocity Iceburst Gas Vapor Ribbon & Shockwave Ring Behind Scout -->
+  <path d="M180,435 Q285,365 398,274" fill="none" stroke="url(#steamGrad)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M210,445 Q305,375 398,274" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+  <ellipse cx="366" cy="304" rx="34" ry="13" transform="rotate(-38 366 304)" fill="none" stroke="#e0f2fe" stroke-width="3" opacity="0.82"/>
+
+  <!-- Soaring Survey Corps Scout Silhouette (Green Cloak + Dual Ultrahard Steel Blades!) -->
+  <g transform="translate(402,258) rotate(-18)">
+    <!-- Hip ODM Scabbards & Gas Canisters -->
+    <rect x="-26" y="4" width="10" height="34" rx="2" transform="rotate(28)" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="16" y="4" width="10" height="34" rx="2" transform="rotate(-28)" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+    <!-- Legs -->
+    <line x1="-7" y1="16" x2="-16" y2="46" stroke="#e5dfd3" stroke-width="7" stroke-linecap="round"/>
+    <line x1="8" y1="16" x2="14" y2="42" stroke="#291b12" stroke-width="7" stroke-linecap="round"/>
+    <!-- Billowing Forest-Green Survey Corps Cloak -->
+    <path d="M-16,-14 C-38,10 -44,34 -20,42 C-4,34 12,38 30,34 C28,12 22,-6 14,-14 Z" fill="#164e32" stroke="#0b2919" stroke-width="2"/>
+    <!-- Head & Hood -->
+    <circle cx="2" cy="-22" r="10" fill="#1c1917"/>
+    <!-- Outstretched Arms & Gleaming Paired ODM Steel Blades -->
+    <line x1="-14" y1="-10" x2="-38" y2="-24" stroke="#6b442a" stroke-width="6" stroke-linecap="round"/>
+    <line x1="16" y1="-10" x2="42" y2="-22" stroke="#6b442a" stroke-width="6" stroke-linecap="round"/>
+    <line x1="-38" y1="-24" x2="-82" y2="-44" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="42" y1="-22" x2="88" y2="-40" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

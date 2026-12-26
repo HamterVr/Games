@@ -180,12 +180,12 @@
     <div class="hook-pill" id="leftHookPill">◀ L-HOOK [Q / LMB]</div>
     <div class="gas-wrap">
       <div class="gas-top">
-        <span>SPACE: GAS JET</span>
+        <span>SPACE: 360° GAS JET</span>
         <span id="gasPctLbl">100%</span>
       </div>
       <div class="gas-track"><div id="gasFill"></div></div>
     </div>
-    <div class="launch-pill" id="launchPill">🚀 LAUNCH [SHIFT]</div>
+    <div class="launch-pill" id="launchPill">🚀 JET ×2 [SHIFT]</div>
     <div class="hook-pill" id="rightHookPill">[E / RMB] R-HOOK ▶</div>
     <div class="speed-box">
       <div id="speedVal">0</div>
@@ -197,12 +197,12 @@
     <div class="crest-pill">⚔️ SURVEY CORPS • COLOSSAL 115M THREE WALLS</div>
     <h1>WINGS OF FREEDOM</h1>
     <div class="ov-sub">
-      Roblox-AoT style ODM Launch &amp; Gas controls across the towering 115-meter Walls Maria, Rose &amp; Sina — upgraded Survey Corps Scout rig with billowing Wings of Freedom cloak and 3D relief PBR textures.
+      360° Omnidirectional ODM Jet Launch &amp; Gas Vectoring across the towering 115-meter Walls Maria, Rose &amp; Sina — aim up, down, or anywhere to launch, power-dive, and swing!
     </div>
     <div class="ov-cta">CLICK TO DEPLOY ODM GEAR</div>
     <div class="ctrl-grid">
-      <div class="ctrl-card"><b>Shift (Press)</b><br/>ODM Impulse Launch Burst (Ground Catapult / Air Slingshot!)</div>
-      <div class="ctrl-card"><b>Space (Hold in Air / Tap Ground)</b><br/>Continuous Compressed Gas Jet (Ground: Jump / Wall-Kick)</div>
+      <div class="ctrl-card"><b>Shift (2 Charges • Aim Anywhere!)</b><br/>360° Omnidirectional Jet Launch — Up, Down, Dive or Snap-Turn!</div>
+      <div class="ctrl-card"><b>Space (Hold in Air / Tap Ground)</b><br/>360° Aimed Continuous Gas Jet (Ground: Jump / Wall-Kick)</div>
       <div class="ctrl-card"><b>Q or Left-Click (Hold)</b><br/>Fire &amp; Reel Left Hip Grapple Cable</div>
       <div class="ctrl-card"><b>E or Right-Click (Hold)</b><br/>Fire &amp; Reel Right Hip Grapple Cable</div>
       <div class="ctrl-card"><b>WASD</b><br/>Run • Rooftop Boot-Slide • Lateral Cable Orbit (A/D)</div>
@@ -370,6 +370,34 @@
       osc.connect(g).connect(this.ctx.destination);
       osc.start(t);
       osc.stop(t + 0.09);
+    }
+
+    playDiveImpact(intensity = 1.0) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const sub = this.ctx.createOscillator();
+      const sg = this.ctx.createGain();
+      sub.type = "triangle";
+      sub.frequency.setValueAtTime(125, t);
+      sub.frequency.exponentialRampToValueAtTime(28, t + 0.28);
+      sg.gain.setValueAtTime(0.28 * intensity, t);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+      sub.connect(sg).connect(this.ctx.destination);
+      sub.start(t);
+      sub.stop(t + 0.31);
+
+      const nSrc = this.ctx.createBufferSource();
+      nSrc.buffer = this.noiseBuf;
+      const nf = this.ctx.createBiquadFilter();
+      nf.type = "lowpass";
+      nf.frequency.setValueAtTime(1100, t);
+      nf.frequency.exponentialRampToValueAtTime(240, t + 0.24);
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.22 * intensity, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      nSrc.connect(nf).connect(ng).connect(this.ctx.destination);
+      nSrc.start(t);
+      nSrc.stop(t + 0.27);
     }
 
     updateContinuous(speedMps, gasActive, reelingActive) {
@@ -1680,20 +1708,79 @@
   scoutModel.add(turbineRim);
 
   const jetFlameMat = new THREE.MeshBasicMaterial({
-    color: "#bae6fd",
+    color: "#38bdf8",
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const jetCone = new THREE.Mesh(new THREE.ConeGeometry(0.20, 1.35, 12, 1, true), jetFlameMat);
+  const jetCone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.55, 12, 1, true), jetFlameMat);
   jetCone.rotation.x = -Math.PI * 0.5;
-  jetCone.position.set(0, 0.92, -1.0);
+  jetCone.position.set(0, 0.92, -1.08);
   scoutModel.add(jetCone);
 
+  const jetCoreMat = new THREE.MeshBasicMaterial({
+    color: "#ffffff",
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const jetCoreCone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.95, 10, 1, true), jetCoreMat);
+  jetCoreCone.rotation.x = -Math.PI * 0.5;
+  jetCoreCone.position.set(0, 0.92, -0.78);
+  scoutModel.add(jetCoreCone);
+
+  // High-Speed Blade Slipstream Wind Ribbons + Soaring Wall Falcons for Atmospheric Scale!
+  function createSlipRibbon() {
+    const segs = 12;
+    const pts = new Float32Array((segs + 1) * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
+    const mat = new THREE.LineBasicMaterial({
+      color: "#e0f2fe",
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+    });
+    const line = new THREE.Line(geo, mat);
+    line.frustumCulled = false;
+    scene.add(line);
+    return { segs, pts, geo, mat, line, history: [] };
+  }
+  const leftRibbon = createSlipRibbon();
+  const rightRibbon = createSlipRibbon();
+
+  const skyBirds = [];
+  const birdMat = new THREE.MeshBasicMaterial({ color: "#1e293b", side: THREE.DoubleSide });
+  const wingGeo = new THREE.PlaneGeometry(1.35, 0.42);
+  wingGeo.translate(0.68, 0, 0);
+  for (let b = 0; b < 26; b++) {
+    const bg = new THREE.Group();
+    const lw = new THREE.Mesh(wingGeo, birdMat);
+    const rw = new THREE.Mesh(wingGeo, birdMat);
+    rw.scale.x = -1;
+    lw.rotation.x = Math.PI * 0.5;
+    rw.rotation.x = Math.PI * 0.5;
+    bg.add(lw, rw);
+    const ringR = b < 11 ? R_MARIA + (b % 3 - 1) * 75 : b < 19 ? R_ROSE + (b % 3 - 1) * 55 : R_SINA + 40;
+    scene.add(bg);
+    skyBirds.push({
+      group: bg, lw, rw,
+      cx: b < 7 ? 0 : (Math.cos(b * 2.1) * 40),
+      cz: b < 7 ? SHIG_Z : 0,
+      orbitR: b < 7 ? 95 + (b % 4) * 32 : ringR,
+      alt: 92 + (b % 6) * 14,
+      ang: (b / 26) * Math.PI * 2,
+      angSpd: (0.045 + (b % 5) * 0.012) * (b % 2 === 0 ? 1 : -1),
+      phase: b * 1.7,
+    });
+  }
+
   // =========================================================================
-  // 7. ROBLOX-AOT STYLE ODM LAUNCH ([SHIFT]) + SPACE GAS JET + SMOOTH PHYSICS
+  // 7. 360° OMNIDIRECTIONAL ODM JET LAUNCH ([SHIFT]) + AIMED SPACE GAS JET
   // =========================================================================
   const SPAWN_POINTS = [
     { name: "Shiganshina", pos: new THREE.Vector3(-24, 0.1, 1010), yaw: 0 },
@@ -1704,7 +1791,8 @@
   let spawnIdx = 0;
 
   const GRAVITY = 17.2;
-  const LAUNCH_COOLDOWN = 1.15;
+  const MAX_LAUNCH_CHARGES = 2;
+  const LAUNCH_RECHARGE_TIME = 1.05;
 
   const player = {
     pos: SPAWN_POINTS[0].pos.clone(),
@@ -1722,9 +1810,12 @@
     gas: 100,
     infiniteGas: false,
     thirdPerson: true,
-    launchCd: 0,
+    launchCharges: MAX_LAUNCH_CHARGES,
+    launchRechargeTimer: 0,
     launchSpinTimer: 0,
-    airTime: 0, // Separates ground-jump Space tap from midair Hold-Space Gas Jet!
+    lastLaunchPitch: 0,
+    camShake: 0,
+    airTime: 0,
     walkPhase: 0,
     stepAcc: 0,
     peakKmh: 0,
@@ -1889,58 +1980,113 @@
     }
   }
 
-  // ROBLOX-AOT STYLE [SHIFT] ODM IMPULSE LAUNCH!
-  function triggerShiftLaunch() {
-    if (player.launchCd > 0) return;
-    if (!player.infiniteGas && player.gas < 7) return;
+  function spawnGroundSlamRing(pos, intensity = 1.0) {
+    const mat = new THREE.MeshBasicMaterial({
+      color: "#fde68a",
+      transparent: true,
+      opacity: 0.78 * intensity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const ring = new THREE.Mesh(ringGeo, mat);
+    ring.position.set(pos.x, pos.y + 0.12, pos.z);
+    ring.rotation.x = Math.PI * 0.5;
+    scene.add(ring);
+    shockRings.push({ mesh: ring, age: 0, life: 0.36 });
 
-    player.launchCd = LAUNCH_COOLDOWN;
-    player.launchSpinTimer = 0.42;
-    if (!player.infiniteGas) player.gas = Math.max(0, player.gas - 8);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const spd = (5 + Math.random() * 7) * intensity;
+      spawnGasPuff(
+        new THREE.Vector3(pos.x, pos.y + 0.14, pos.z),
+        new THREE.Vector3(Math.cos(a) * spd, 1.2 + Math.random() * 3.0, Math.sin(a) * spd),
+        1.15 * intensity,
+        i % 3 === 0
+      );
+    }
+  }
 
+  // Compute 3D Aimed Jet Vector: Follows Full 3D Crosshair Pitch (Up, Down, Anywhere!) + Optional A/D/S Steering
+  function getAimedJetDir() {
     const lookDir = getLookDir();
-    const fwdFlat = new THREE.Vector3(Math.sin(player.yaw), 0, -Math.cos(player.yaw));
-    const leftAnchored = leftHook.state === "anchored";
-    const rightAnchored = rightHook.state === "anchored";
-    const anyAnchored = leftAnchored || rightAnchored;
+    const rightFlat = new THREE.Vector3(Math.cos(player.yaw), 0, Math.sin(player.yaw));
+    const moveF = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    const moveR = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
 
-    let launchDir;
+    const dir = new THREE.Vector3();
+    if (moveF < 0) {
+      // Holding S launches/jets backward along reversed look vector!
+      dir.copy(lookDir).multiplyScalar(-0.88).addScaledVector(rightFlat, moveR * 0.55);
+    } else if (moveR !== 0) {
+      // Holding A or D blends 3D look direction (preserving full up/down pitch!) with crisp lateral bank
+      dir.copy(lookDir).multiplyScalar(moveF > 0 ? 0.85 : 0.62).addScaledVector(rightFlat, moveR * 0.72);
+    } else {
+      // Pure 100% 3D crosshair aim — straight down (-90°), straight up (+90°), or anywhere!
+      dir.copy(lookDir);
+    }
+    if (dir.lengthSq() < 1e-5) dir.copy(lookDir);
+    return dir.normalize();
+  }
+
+  // 360° OMNIDIRECTIONAL [SHIFT] ODM IMPULSE LAUNCH (Aim Down, Up, or Anywhere!)
+  function triggerShiftLaunch() {
+    if (player.launchCharges <= 0) return;
+    if (!player.infiniteGas && player.gas < 6) return;
+
+    player.launchCharges--;
+    if (player.launchRechargeTimer <= 0) player.launchRechargeTimer = LAUNCH_RECHARGE_TIME;
+    player.launchSpinTimer = 0.42;
+    player.camShake = Math.max(player.camShake, 0.24);
+    if (!player.infiniteGas) player.gas = Math.max(0, player.gas - 7);
+
+    const launchDir = getAimedJetDir();
+
     if (player.onGround) {
-      // Ground ODM Catapult Launch: Blasts you off the street/rooftop straight into aerial grapple height!
       player.onGround = false;
       player.airTime = 0.2;
-      launchDir = new THREE.Vector3(lookDir.x, Math.max(0.42, Math.min(0.75, lookDir.y + 0.45)), lookDir.z).normalize();
-      player.vel.addScaledVector(launchDir, 26.5);
-      player.vel.y = Math.max(player.vel.y, 12.8);
-    } else if (anyAnchored) {
-      // Hooked ODM Slingshot Launch: Explosive impulse toward anchor + look aim!
-      const centroid = new THREE.Vector3();
-      let cnt = 0;
-      if (leftAnchored) { centroid.add(leftHook.tip); cnt++; }
-      if (rightAnchored) { centroid.add(rightHook.tip); cnt++; }
-      centroid.divideScalar(cnt);
-      const toC = centroid.sub(new THREE.Vector3(player.pos.x, player.pos.y + 0.95, player.pos.z));
-      if (toC.y < 0) toC.y = 0;
-      toC.normalize();
-      launchDir = toC.multiplyScalar(0.55).addScaledVector(lookDir, 0.45).normalize();
-      if (launchDir.y < 0.08) launchDir.y = 0.08;
-      launchDir.normalize();
-      player.vel.addScaledVector(launchDir, 25.0);
-    } else {
-      // Midair Unhooked Impulse Burst: Forward/level launch (capped above 125m Wall height so you never fly to space!)
-      const maxUp = player.pos.y > WALL_H + 10 ? 0.0 : 0.24;
-      launchDir = new THREE.Vector3(fwdFlat.x, Math.max(0.06, Math.min(maxUp, lookDir.y)), fwdFlat.z).normalize();
-      if (player.vel.y < 0) player.vel.y *= 0.25; // Cancels downward drop cleanly!
-      player.vel.addScaledVector(launchDir, 23.5);
+      // On ground, only lift slightly if aiming nearly flat/down so you lift cleanly off cobblestones;
+      // aiming steeply up rockets straight up, aiming forward skims fast across streets!
+      if (launchDir.y < 0.14) {
+        launchDir.y = 0.16;
+        launchDir.normalize();
+      }
+    }
+
+    player.lastLaunchPitch = Math.asin(Math.max(-1, Math.min(1, launchDir.y)));
+
+    // Cancel velocity opposing your new 3D launch vector & tighten sideways drift so midair redirects snap cleanly!
+    const along = player.vel.dot(launchDir);
+    const ortho = player.vel.clone().addScaledVector(launchDir, -along);
+    player.vel.copy(ortho.multiplyScalar(0.45));
+    if (along > 0) {
+      player.vel.addScaledVector(launchDir, along * 0.78);
+    }
+    player.vel.addScaledVector(launchDir, 29.5);
+
+    // Soft sky ceiling guard way above the 145m Royal Citadel (275m)
+    if (player.pos.y > 275 && player.vel.y > 0) {
+      player.vel.y *= 0.2;
+    }
+
+    // If hooked & launching downward or away from an overhead anchor, feed instant cable slack so the rope never blocks your dive!
+    const playerCenter = new THREE.Vector3(player.pos.x, player.pos.y + 0.95, player.pos.z);
+    for (const hk of [leftHook, rightHook]) {
+      if (hk.state === "anchored") {
+        const toTip = new THREE.Vector3().subVectors(hk.tip, playerCenter);
+        const dist = toTip.length();
+        if (dist > 0.2 && launchDir.dot(toTip) < dist * 0.15) {
+          hk.ropeLen = Math.max(hk.ropeLen, dist + 18);
+        }
+      }
     }
 
     const spd = player.vel.length();
-    if (spd > 56) player.vel.multiplyScalar(56 / spd);
+    if (spd > 62) player.vel.multiplyScalar(62 / spd);
 
     const nozzleWorld = new THREE.Vector3(
-      player.pos.x - Math.sin(player.yaw) * 0.35,
-      player.pos.y + 0.95,
-      player.pos.z + Math.cos(player.yaw) * 0.35
+      player.pos.x - launchDir.x * 0.35,
+      player.pos.y + 0.95 - launchDir.y * 0.25,
+      player.pos.z - launchDir.z * 0.35
     );
     spawnLaunchShockwave(nozzleWorld, launchDir);
     audio.playShiftLaunch();
@@ -2136,6 +2282,8 @@
   // =========================================================================
   const colScratch = [];
   function resolveWorldCollisions() {
+    const wasOnGround = player.onGround;
+    const impactDownSpeed = -player.vel.y;
     player.onGround = false;
     player.onWall = false;
     const r = player.radius;
@@ -2168,7 +2316,7 @@
       const penTop = b.maxY - player.pos.y;
       const penBot = (player.pos.y + h) - b.minY;
 
-      // Smooth Ledge Auto-Mantle: If swinging/vaulting near the top lip of a roof or Wall (< 1.45m), step cleanly onto it!
+      // Smooth Ledge Auto-Mantle: Step cleanly onto rooftops or 115m Wall lips (< 1.45m)
       if (penTop >= -0.08 && penTop < 1.45 && player.vel.y <= 5.5 && (penTop <= Math.min(penLeft, penRight, penFront, penBack) + 0.55)) {
         player.pos.y = b.maxY;
         if (player.vel.y < 0) player.vel.y = 0;
@@ -2203,6 +2351,12 @@
     }
 
     if (player.onGround) {
+      if (!wasOnGround && impactDownSpeed > 16.5) {
+        const power = Math.min(1.5, impactDownSpeed / 24);
+        player.camShake = Math.max(player.camShake, 0.28 * power);
+        spawnGroundSlamRing(player.pos, power);
+        audio.playDiveImpact(Math.min(1.2, power));
+      }
       player.canWallKick = true;
       player.wallRunStamina = 1.35;
       player.airTime = 0;
@@ -2211,7 +2365,14 @@
 
   let puffTimer = 0;
   function stepPhysics(dt) {
-    player.launchCd = Math.max(0, player.launchCd - dt);
+    if (player.launchCharges < MAX_LAUNCH_CHARGES) {
+      player.launchRechargeTimer -= dt;
+      if (player.launchRechargeTimer <= 0) {
+        player.launchCharges++;
+        player.launchRechargeTimer = player.launchCharges < MAX_LAUNCH_CHARGES ? LAUNCH_RECHARGE_TIME : 0;
+      }
+    }
+    player.camShake = Math.max(0, player.camShake - dt * 1.4);
     if (!player.onGround) player.airTime += dt;
 
     leftHook.aimCandidate = findSmartHookTarget(-1);
@@ -2220,6 +2381,7 @@
     const fwdFlat = new THREE.Vector3(Math.sin(player.yaw), 0, -Math.cos(player.yaw));
     const rightFlat = new THREE.Vector3(Math.cos(player.yaw), 0, Math.sin(player.yaw));
     const lookDir = getLookDir();
+    const aimedJetDir = getAimedJetDir();
 
     const moveF = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     const moveR = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
@@ -2228,20 +2390,20 @@
     const rightAnchored = rightHook.state === "anchored";
     const anyAnchored = leftAnchored || rightAnchored;
 
-    // SPACE IS NOW CONTINUOUS ODM GAS JET!
-    const wantGas = !!keys.Space && (anyAnchored || (!player.onGround && player.airTime > 0.14));
+    // SPACE = 360° OMNIDIRECTIONAL CONTINUOUS GAS JET (Aim Up, Down, or Anywhere!)
+    const wantGas = !!keys.Space && (anyAnchored || (!player.onGround && player.airTime > 0.12));
     const hasGas = player.infiniteGas || player.gas > 0.4;
     const gasActive = wantGas && hasGas;
 
     if (gasActive && !player.infiniteGas) {
-      player.gas = Math.max(0, player.gas - (anyAnchored ? 10.5 : 22.0) * dt);
+      player.gas = Math.max(0, player.gas - (anyAnchored ? 10.0 : 19.5) * dt);
     } else if (player.onGround) {
-      player.gas = Math.min(100, player.gas + 36 * dt);
+      player.gas = Math.min(100, player.gas + 40 * dt);
     }
 
     // Spin ODM Hip Winch Drums Visually When Cables Are Moving!
-    if (leftHook.state !== "idle") winchDrums[1].rotation.x += dt * (gasActive ? 34 : 20);
-    if (rightHook.state !== "idle") winchDrums[0].rotation.x += dt * (gasActive ? 34 : 20);
+    if (leftHook.state !== "idle") winchDrums[1].rotation.x += dt * (gasActive ? 36 : 20);
+    if (rightHook.state !== "idle") winchDrums[0].rotation.x += dt * (gasActive ? 36 : 20);
 
     const SUBSTEPS = 4;
     const sdt = dt / SUBSTEPS;
@@ -2249,14 +2411,14 @@
     for (let step = 0; step < SUBSTEPS; step++) {
       if (player.onGround && !anyAnchored) {
         const curHoriz = Math.hypot(player.vel.x, player.vel.z);
-        const runSpd = 10.5;
+        const runSpd = 10.8;
         const wishX = fwdFlat.x * moveF + rightFlat.x * moveR;
         const wishZ = fwdFlat.z * moveF + rightFlat.z * moveR;
         const wLen = Math.hypot(wishX, wishZ);
 
         if (curHoriz > runSpd + 3.0 && wLen > 0.01) {
           // Polished ODM Rooftop Boot-Slide: Skim smoothly across rooftops retaining high swing momentum!
-          const slideFriction = Math.max(0, 1 - 1.9 * sdt);
+          const slideFriction = Math.max(0, 1 - 1.75 * sdt);
           player.vel.x *= slideFriction;
           player.vel.z *= slideFriction;
         } else {
@@ -2272,7 +2434,7 @@
 
         if (player.onWall && moveF > 0 && player.wallRunStamina > 0) {
           player.wallRunStamina = Math.max(0, player.wallRunStamina - sdt);
-          player.vel.y = Math.max(player.vel.y, 7.0);
+          player.vel.y = Math.max(player.vel.y, 7.2);
           player.vel.addScaledVector(fwdFlat, 15.5 * sdt);
         }
 
@@ -2288,20 +2450,21 @@
           centroid.divideScalar(activeHooks.length);
 
           const toCentroid = new THREE.Vector3().subVectors(centroid, playerCenter);
-          if (toCentroid.y < 0) toCentroid.y = 0;
+          if (!gasActive && toCentroid.y < 0) toCentroid.y = 0;
           const cDist = toCentroid.length();
 
           if (cDist > 0.35) {
             const cDir = toCentroid.divideScalar(cDist);
             const dualMult = activeHooks.length === 2 ? 1.28 : 1.0;
-            // Base cable winch pull + Hold-Space Full Gas Jet Overdrive!
-            const pullAccel = (gasActive ? 50.0 : 31.0) * dualMult;
-            player.vel.addScaledVector(cDir, pullAccel * sdt);
 
             if (gasActive) {
-              const levelLook = new THREE.Vector3(lookDir.x, Math.max(0, lookDir.y * 0.65), lookDir.z).normalize();
-              const steerDir = cDir.clone().multiplyScalar(0.68).addScaledVector(levelLook, 0.32).normalize();
-              player.vel.addScaledVector(steerDir, 22.0 * sdt);
+              // 360° Aimed Hook + Gas Jet Vectoring: Aim down to power-dive into a huge pendulum arc, or aim up to rocket skyward!
+              const divingAway = aimedJetDir.dot(cDir) < 0.05 && aimedJetDir.y < -0.15;
+              const winchPull = (divingAway ? 14.0 : 38.0) * dualMult;
+              player.vel.addScaledVector(cDir, winchPull * sdt);
+              player.vel.addScaledVector(aimedJetDir, 30.0 * sdt);
+            } else {
+              player.vel.addScaledVector(cDir, 31.0 * dualMult * sdt);
             }
 
             if (moveR !== 0) {
@@ -2318,8 +2481,9 @@
             const curCenter = new THREE.Vector3(player.pos.x, player.pos.y + 0.95, player.pos.z);
             const toTip = new THREE.Vector3().subVectors(hk.tip, curCenter);
             const curDist = toTip.length();
-            const reelRate = gasActive ? 35 : moveF < 0 ? 2 : 16;
-            hk.ropeLen = Math.max(1.8, Math.min(hk.ropeLen, curDist + 0.15) - reelRate * sdt);
+            const jetDivingDown = gasActive && aimedJetDir.y < -0.25 && aimedJetDir.dot(toTip) < 0;
+            const reelRate = jetDivingDown ? -12 : gasActive ? 32 : moveF < 0 ? 2 : 16;
+            hk.ropeLen = Math.max(1.8, Math.min(205, Math.min(hk.ropeLen, curDist + (jetDivingDown ? 4.0 : 0.15)) - reelRate * sdt));
 
             if (curDist > hk.ropeLen && curDist > 0.2 && toTip.y > 0.1) {
               const n = toTip.divideScalar(curDist);
@@ -2332,33 +2496,37 @@
             }
           }
         } else {
-          // Unhooked Midair Control & Space Gas Glide
+          // Unhooked Midair Control & 360° Omnidirectional Space Gas Jet!
           player.vel.addScaledVector(fwdFlat, moveF * 9.5 * sdt);
           player.vel.addScaledVector(rightFlat, moveR * 9.5 * sdt);
 
-          // Hold Space in midair (unhooked): Smooth forward gas propulsion (with slight descent cushion, zero infinite sky-climb!)
           if (gasActive) {
-            player.vel.addScaledVector(fwdFlat, 23.0 * sdt);
-            if (player.vel.y < -4.5) {
-              player.vel.y += 9.5 * sdt; // Cushions steep drops into a sleek shallow glide!
+            // Thrusts directly in whatever 3D direction you aim (up, down, vertical dive, skyward climb, or lateral bank!)
+            const jetThrust = aimedJetDir.y > 0 ? 29.5 : 32.5;
+            player.vel.addScaledVector(aimedJetDir, jetThrust * sdt);
+            if (player.pos.y > 275 && player.vel.y > 0) {
+              player.vel.y -= 28 * sdt;
             }
           }
         }
 
         const spd = player.vel.length();
-        const drag = (0.032 + spd * 0.00085) * sdt;
+        const drag = (0.030 + spd * 0.00078) * sdt;
         player.vel.multiplyScalar(Math.max(0, 1 - drag));
-        if (spd > 56) player.vel.multiplyScalar(56 / spd);
+        if (spd > 62) player.vel.multiplyScalar(62 / spd);
       }
 
       player.pos.addScaledVector(player.vel, sdt);
       resolveWorldCollisions();
     }
 
-    // Glowing Rear Turbine Cone & Pressurized Gas Vapor Plume!
-    const jetPower = player.launchSpinTimer > 0.15 ? 1.0 : gasActive ? 0.78 : 0.0;
-    jetFlameMat.opacity += (jetPower - jetFlameMat.opacity) * Math.min(1, 18 * dt);
-    jetCone.scale.set(0.85 + Math.random() * 0.3, 0.8 + jetPower * 0.7 + Math.random() * 0.25, 0.85 + Math.random() * 0.3);
+    // Dual-Stage White-Core + Cyan Mach-Diamond Rear Turbine Flame!
+    const jetPower = player.launchSpinTimer > 0.12 ? 1.0 : gasActive ? 0.84 : 0.0;
+    jetFlameMat.opacity += (jetPower - jetFlameMat.opacity) * Math.min(1, 20 * dt);
+    jetCoreMat.opacity += (jetPower * 0.95 - jetCoreMat.opacity) * Math.min(1, 22 * dt);
+    const flicker = 0.88 + Math.random() * 0.28;
+    jetCone.scale.set(flicker, 0.85 + jetPower * 0.78 + Math.random() * 0.22, flicker);
+    jetCoreCone.scale.set(0.85 + Math.random() * 0.2, 0.85 + jetPower * 0.65, 0.85 + Math.random() * 0.2);
 
     const horizSpd = Math.hypot(player.vel.x, player.vel.z);
     const bootSliding = player.onGround && horizSpd > 14.5;
@@ -2366,7 +2534,7 @@
     if (gasActive || player.launchSpinTimer > 0 || (anyAnchored && Math.abs(moveR) > 0 && hasGas) || bootSliding) {
       puffTimer -= dt;
       if (puffTimer <= 0) {
-        puffTimer = 0.024;
+        puffTimer = 0.022;
         if (bootSliding) {
           spawnGasPuff(
             new THREE.Vector3(player.pos.x + (Math.random() - 0.5) * 0.35, player.pos.y + 0.08, player.pos.z),
@@ -2375,15 +2543,16 @@
             true
           );
         } else {
+          const jetVec = gasActive ? aimedJetDir : lookDir;
           const nozzlePos = new THREE.Vector3(
-            player.pos.x - Math.sin(player.yaw) * 0.36,
-            player.pos.y + 0.92,
-            player.pos.z + Math.cos(player.yaw) * 0.36
+            player.pos.x - jetVec.x * 0.38,
+            player.pos.y + 0.92 - jetVec.y * 0.25,
+            player.pos.z - jetVec.z * 0.38
           );
-          const exhaustVel = player.vel.clone().multiplyScalar(0.15).addScaledVector(lookDir, -9.5).add(
+          const exhaustVel = player.vel.clone().multiplyScalar(0.15).addScaledVector(jetVec, -10.5).add(
             new THREE.Vector3((Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 2.2)
           );
-          spawnGasPuff(nozzlePos, exhaustVel, player.launchSpinTimer > 0 ? 1.3 : gasActive ? 1.1 : 0.7, false);
+          spawnGasPuff(nozzlePos, exhaustVel, player.launchSpinTimer > 0 ? 1.35 : gasActive ? 1.15 : 0.7, false);
         }
       }
     }
@@ -2431,21 +2600,51 @@
     headPivot.rotation.y = Math.max(-0.7, Math.min(0.7, headYawDiff));
     headPivot.rotation.x = Math.max(-0.6, Math.min(0.6, -player.pitch * 0.6));
 
-    // Shift Launch 360° Corkscrew Drill Spin vs Upright Symmetrical Gliding!
+    // Shift Launch 360° Corkscrew Drill Spin + Full 3D Aerial Dive/Climb Body Pitch Alignment!
+    const jettingNow = !!keys.Space && !player.onGround && (player.infiniteGas || player.gas > 0.4);
     if (player.launchSpinTimer > 0) {
       player.launchSpinTimer = Math.max(0, player.launchSpinTimer - dt);
       const p = 1 - player.launchSpinTimer / 0.42;
-      scoutModel.rotation.x = 0.45;
+      // Tilt body directly into the 3D launch trajectory (dives head-first when aimed down, rockets up when aimed skyward!)
+      scoutModel.rotation.x = Math.max(-0.65, Math.min(1.25, 0.42 - player.lastLaunchPitch * 0.85));
       scoutModel.rotation.z = p * Math.PI * 2;
     } else {
-      const airLean = player.onGround
-        ? Math.min(0.12, horizSpd * 0.01)
-        : Math.max(-0.22, Math.min(0.28, horizSpd * 0.008 - player.vel.y * 0.006));
-      scoutModel.rotation.x += (airLean - scoutModel.rotation.x) * Math.min(1, 12 * dt);
+      let airLean;
+      if (player.onGround) {
+        airLean = Math.min(0.12, horizSpd * 0.01);
+      } else if (jettingNow) {
+        // Align Scout body smoothly with 3D aimed jet pitch (head-first falcon dive when aiming down, heroic arch when climbing!)
+        airLean = Math.max(-0.55, Math.min(1.15, 0.34 - player.pitch * 0.82));
+      } else {
+        const velPitch = spd > 3 ? (player.vel.y / spd) : 0;
+        airLean = Math.max(-0.32, Math.min(0.88, horizSpd * 0.008 - velPitch * 0.68));
+      }
+      scoutModel.rotation.x += (airLean - scoutModel.rotation.x) * Math.min(1, 13 * dt);
 
       const strafeInput = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-      const turnBank = strafeInput * (player.onGround ? 0.03 : 0.16);
+      const turnBank = strafeInput * (player.onGround ? 0.03 : 0.18);
       scoutModel.rotation.z += (turnBank - scoutModel.rotation.z) * Math.min(1, 11 * dt);
+    }
+
+    // Update High-Speed Blade Slipstream Ribbons!
+    const sy = player.modelYaw;
+    for (const [rib, lx] of [[leftRibbon, 0.52], [rightRibbon, -0.52]]) {
+      const tipPos = new THREE.Vector3(
+        player.pos.x + lx * Math.cos(sy) + 0.38 * Math.sin(sy),
+        player.pos.y + 1.05,
+        player.pos.z - lx * Math.sin(sy) + 0.38 * Math.cos(sy)
+      );
+      rib.history.unshift(tipPos);
+      if (rib.history.length > rib.segs + 1) rib.history.pop();
+      for (let i = 0; i <= rib.segs; i++) {
+        const pt = rib.history[Math.min(i, rib.history.length - 1)];
+        rib.pts[i * 3] = pt.x;
+        rib.pts[i * 3 + 1] = pt.y;
+        rib.pts[i * 3 + 2] = pt.z;
+      }
+      rib.geo.attributes.position.needsUpdate = true;
+      const targetRibOp = (!player.thirdPerson || spd < 15) ? 0.0 : Math.min(0.55, (spd - 15) / 28);
+      rib.mat.opacity += (targetRibOp - rib.mat.opacity) * Math.min(1, 12 * dt);
     }
 
     if (player.onGround) {
@@ -2519,10 +2718,19 @@
         smoothCamPos.lerp(ideal, Math.min(1, 20 * dt));
       }
       camera.position.copy(smoothCamPos);
+      if (player.camShake > 0.001) {
+        camera.position.x += (Math.random() - 0.5) * player.camShake;
+        camera.position.y += (Math.random() - 0.5) * player.camShake;
+        camera.position.z += (Math.random() - 0.5) * player.camShake;
+      }
       const focus = new THREE.Vector3(player.pos.x, player.pos.y + 1.55, player.pos.z).addScaledVector(lookDir, 24);
       camera.lookAt(focus);
     } else {
-      camera.position.set(player.pos.x, player.pos.y + 1.66, player.pos.z);
+      camera.position.set(
+        player.pos.x + (Math.random() - 0.5) * player.camShake * 0.6,
+        player.pos.y + 1.66 + (Math.random() - 0.5) * player.camShake * 0.6,
+        player.pos.z + (Math.random() - 0.5) * player.camShake * 0.6
+      );
       camera.lookAt(
         camera.position.x + lookDir.x * 24,
         camera.position.y + lookDir.y * 24,
@@ -2586,15 +2794,29 @@
     }
 
     const cx = w * 0.5, cy = h * 0.5;
-    fxCtx.strokeStyle = "rgba(255, 251, 235, 0.85)";
-    fxCtx.lineWidth = 1.8;
+    const jetHudActive = (!!keys.Space && !player.onGround && (player.infiniteGas || player.gas > 0.4)) || player.launchSpinTimer > 0;
+    fxCtx.strokeStyle = jetHudActive ? "rgba(56, 189, 248, 0.96)" : "rgba(255, 251, 235, 0.88)";
+    fxCtx.lineWidth = jetHudActive ? 2.2 : 1.8;
     fxCtx.beginPath();
-    fxCtx.arc(cx, cy, 4, 0, Math.PI * 2);
-    fxCtx.moveTo(cx - 13, cy); fxCtx.lineTo(cx - 7, cy);
-    fxCtx.moveTo(cx + 7, cy); fxCtx.lineTo(cx + 13, cy);
-    fxCtx.moveTo(cx, cy - 13); fxCtx.lineTo(cx, cy - 7);
-    fxCtx.moveTo(cx, cy + 7); fxCtx.lineTo(cx, cy + 13);
+    fxCtx.arc(cx, cy, jetHudActive ? 5.5 : 4, 0, Math.PI * 2);
+    fxCtx.moveTo(cx - 14, cy); fxCtx.lineTo(cx - 7, cy);
+    fxCtx.moveTo(cx + 7, cy); fxCtx.lineTo(cx + 14, cy);
+    fxCtx.moveTo(cx, cy - 14); fxCtx.lineTo(cx, cy - 7);
+    fxCtx.moveTo(cx, cy + 7); fxCtx.lineTo(cx, cy + 14);
     fxCtx.stroke();
+
+    // Subtle 3D Pitch Aim Chevron around Crosshair (shows steep dive vs climb aim!)
+    if (Math.abs(player.pitch) > 0.16) {
+      const dirSign = player.pitch > 0 ? -1 : 1; // up on screen when pitching up, down when diving
+      const chevY = cy + dirSign * 21;
+      fxCtx.strokeStyle = player.pitch < -0.35 ? "rgba(251, 191, 36, 0.82)" : "rgba(125, 211, 252, 0.82)";
+      fxCtx.lineWidth = 1.8;
+      fxCtx.beginPath();
+      fxCtx.moveTo(cx - 6, chevY - dirSign * 4);
+      fxCtx.lineTo(cx, chevY);
+      fxCtx.lineTo(cx + 6, chevY - dirSign * 4);
+      fxCtx.stroke();
+    }
 
     for (const [hk, lbl, col] of [
       [leftHook, "L", "#38bdf8"],
@@ -2606,6 +2828,21 @@
       if (!sc) continue;
 
       const latched = hk.state === "anchored";
+      const distM = Math.round(targetPt.distanceTo(player.pos));
+
+      // Subtle tactical lead-line from crosshair to smart grapple lock
+      if (!latched) {
+        fxCtx.save();
+        fxCtx.strokeStyle = lbl === "L" ? "rgba(56, 189, 248, 0.22)" : "rgba(251, 191, 36, 0.22)";
+        fxCtx.setLineDash([4, 5]);
+        fxCtx.lineWidth = 1.1;
+        fxCtx.beginPath();
+        fxCtx.moveTo(cx, cy);
+        fxCtx.lineTo(sc[0], sc[1]);
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
       const sz = latched ? 9 : 7;
       fxCtx.save();
       fxCtx.translate(sc[0], sc[1]);
@@ -2622,7 +2859,7 @@
       fxCtx.font = "800 10px 'Segoe UI', system-ui, sans-serif";
       fxCtx.fillStyle = latched ? "#fef08a" : col;
       fxCtx.textAlign = "center";
-      fxCtx.fillText(lbl, 0, -sz - 4);
+      fxCtx.fillText(`${lbl} • ${distM}m`, 0, -sz - 4);
       fxCtx.restore();
     }
 
@@ -2664,12 +2901,15 @@
     rPill.textContent = rightHook.state === "anchored" ? "R-ANCHORED ▶" : rightHook.aimCandidate ? "[E/RMB] R-READY ▶" : "[E/RMB] R-HOOK ▶";
 
     const launchEl = document.getElementById("launchPill");
-    if (player.launchCd > 0) {
+    if (player.launchCharges <= 0) {
       launchEl.className = "launch-pill cd";
-      launchEl.textContent = `🚀 ${player.launchCd.toFixed(1)}s [SHIFT]`;
+      launchEl.textContent = `🚀 ${player.launchRechargeTimer.toFixed(1)}s [SHIFT]`;
+    } else if (player.launchCharges < MAX_LAUNCH_CHARGES) {
+      launchEl.className = "launch-pill";
+      launchEl.textContent = `🚀 JET ×1 (${player.launchRechargeTimer.toFixed(1)}s)`;
     } else {
       launchEl.className = "launch-pill";
-      launchEl.textContent = "🚀 LAUNCH [SHIFT]";
+      launchEl.textContent = `🚀 JET ×${player.launchCharges} [SHIFT]`;
     }
 
     const gasPct = player.infiniteGas ? 100 : Math.round(player.gas);
@@ -2704,6 +2944,19 @@
 
     for (let i = 0; i < windmillRotors.length; i++) {
       windmillRotors[i].rotation.z = timeSec * 0.55 + i;
+    }
+
+    for (let i = 0; i < skyBirds.length; i++) {
+      const b = skyBirds[i];
+      const a = b.ang + timeSec * b.angSpd;
+      const nx = b.cx + Math.cos(a) * b.orbitR;
+      const nz = b.cz + Math.sin(a) * b.orbitR;
+      const ny = b.alt + Math.sin(timeSec * 1.3 + b.phase) * 3.5;
+      b.group.position.set(nx, ny, nz);
+      b.group.rotation.y = -a + (b.angSpd > 0 ? 0 : Math.PI);
+      const flap = Math.sin(timeSec * 7.2 + b.phase) * 0.48;
+      b.lw.rotation.z = flap;
+      b.rw.rotation.z = -flap;
     }
 
     // Update 3D Shift-Launch Shockwave Rings

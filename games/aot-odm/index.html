@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WINGS OF FREEDOM — 3D ODM Gear &amp; Wall District Sandbox</title>
+<title>ATTACK ON TITAN — The Three Walls &amp; Grounded 3D ODM Gear</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
@@ -20,66 +20,66 @@
   #overlay {
     position: fixed; inset: 0; z-index: 10;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 42%, rgba(28, 22, 18, 0.58), rgba(9, 11, 17, 0.86));
+    background: radial-gradient(circle at 50% 42%, rgba(28, 20, 15, 0.56), rgba(8, 10, 16, 0.88));
     backdrop-filter: blur(6px);
     color: #f8fafc; text-align: center; padding: 24px; cursor: pointer;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.2s ease;
   }
   #overlay.hidden { display: none !important; }
   .crest-pill {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 5px 14px; border-radius: 999px;
-    background: rgba(20, 83, 45, 0.72);
+    background: rgba(20, 83, 45, 0.78);
     border: 1px solid rgba(134, 239, 172, 0.55);
     color: #dcfce7; font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em;
     text-transform: uppercase; margin-bottom: 10px;
   }
   #overlay h1 {
-    margin: 0; font-size: clamp(36px, 6vw, 68px); font-weight: 900;
+    margin: 0; font-size: clamp(34px, 5.8vw, 64px); font-weight: 900;
     letter-spacing: 0.08em; text-transform: uppercase;
     color: #fef3c7;
-    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.75), 0 0 40px rgba(251, 191, 36, 0.28);
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.8), 0 0 38px rgba(245, 158, 11, 0.28);
   }
   .ov-sub {
-    margin-top: 6px; font-size: 14.5px; color: #cbd5e1; max-width: 620px; line-height: 1.5;
+    margin-top: 8px; font-size: 14px; color: #cbd5e1; max-width: 650px; line-height: 1.5;
   }
   .ov-cta {
-    margin-top: 20px; padding: 12px 30px; border-radius: 10px;
-    background: linear-gradient(135deg, #d97706, #b45309);
+    margin-top: 18px; padding: 12px 30px; border-radius: 10px;
+    background: linear-gradient(135deg, #d97706, #9a3412);
     border: 1.5px solid #fcd34d; color: #fffbeb;
-    font-size: 15px; font-weight: 800; letter-spacing: 0.08em;
+    font-size: 14.5px; font-weight: 800; letter-spacing: 0.08em;
     box-shadow: 0 12px 30px rgba(217, 119, 6, 0.42);
   }
   .ctrl-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 9px; width: min(760px, 94vw); margin-top: 22px; text-align: left;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 9px; width: min(760px, 94vw); margin-top: 20px; text-align: left;
   }
   .ctrl-card {
     padding: 9px 12px; border-radius: 9px;
-    background: rgba(15, 20, 30, 0.76);
+    background: rgba(13, 17, 26, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    font-size: 12.5px; color: #e2e8f0; line-height: 1.35;
+    font-size: 12px; color: #e2e8f0; line-height: 1.38;
   }
   .ctrl-card b { color: #fbbf24; }
 
-  /* Minimal Top-Left & Bottom ODM Telemetry HUD */
+  /* Top-Left District & Three-Walls Telemetry */
   #topHud {
     position: fixed; top: 14px; left: 16px; z-index: 4;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .hud-card {
     padding: 9px 14px; border-radius: 10px;
-    background: rgba(12, 16, 24, 0.72);
-    border: 1px solid rgba(251, 191, 36, 0.34);
+    background: rgba(12, 16, 24, 0.76);
+    border: 1px solid rgba(251, 191, 36, 0.36);
     backdrop-filter: blur(8px);
     color: #f1f5f9; font-size: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
   }
   .hud-title {
-    font-weight: 900; font-size: 12.5px; letter-spacing: 0.1em; color: #fde68a;
-    margin-bottom: 3px;
+    font-weight: 900; font-size: 12px; letter-spacing: 0.11em; color: #fde68a;
+    margin-bottom: 4px; text-transform: uppercase;
   }
-  .hud-row { display: flex; gap: 12px; color: #cbd5e1; font-weight: 600; font-size: 11.5px; }
+  .hud-row { display: flex; gap: 13px; color: #cbd5e1; font-weight: 600; font-size: 11.5px; }
   .hud-row span b { color: #fff; }
 
   #topRightTools {
@@ -88,7 +88,7 @@
   }
   .tool-pill {
     padding: 7px 12px; border-radius: 999px;
-    background: rgba(12, 16, 24, 0.8);
+    background: rgba(12, 16, 24, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: #f1f5f9; font-size: 11.5px; font-weight: 700;
     cursor: pointer; backdrop-filter: blur(8px);
@@ -102,11 +102,11 @@
     position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
     z-index: 4; display: flex; align-items: center; gap: 14px;
     padding: 10px 18px; border-radius: 14px;
-    background: rgba(10, 14, 22, 0.76);
+    background: rgba(10, 14, 22, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.16);
     backdrop-filter: blur(10px);
     pointer-events: none;
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
   }
   .hook-pill {
     display: flex; align-items: center; gap: 7px;
@@ -114,13 +114,13 @@
     background: rgba(255, 255, 255, 0.05);
     border: 1.5px solid rgba(148, 163, 184, 0.3);
     font-size: 11.5px; font-weight: 800; color: #94a3b8;
-    min-width: 118px; justify-content: center;
+    min-width: 122px; justify-content: center;
     transition: all 0.1s;
   }
-  .hook-pill.ready { border-color: rgba(56, 189, 248, 0.55); color: #e0f2fe; }
+  .hook-pill.ready { border-color: rgba(56, 189, 248, 0.6); color: #e0f2fe; }
   .hook-pill.latched {
-    border-color: #fbbf24; background: rgba(251, 191, 36, 0.18);
-    color: #fef3c7; box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+    border-color: #fbbf24; background: rgba(251, 191, 36, 0.2);
+    color: #fef3c7; box-shadow: 0 0 14px rgba(251, 191, 36, 0.38);
   }
   .gas-wrap { width: 210px; }
   .gas-top {
@@ -138,9 +138,7 @@
     box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
     transition: width 0.08s linear;
   }
-  .speed-box {
-    text-align: right; min-width: 82px;
-  }
+  .speed-box { text-align: right; min-width: 82px; }
   #speedVal { font-size: 22px; font-weight: 900; color: #fef3c7; line-height: 1; font-variant-numeric: tabular-nums; }
   .speed-unit { font-size: 10px; font-weight: 800; color: #94a3b8; letter-spacing: 0.08em; }
 </style>
@@ -151,27 +149,27 @@
 
   <div id="topHud">
     <div class="hud-card">
-      <div class="hud-title">⚔️ SHIGANSHINA WALL DISTRICT &amp; GIANT FOREST</div>
+      <div class="hud-title" id="ringHeader">⚔️ WALL MARIA • SHIGANSHINA BASTION DISTRICT</div>
       <div class="hud-row">
         <span>Altitude: <b id="altLbl">0 m</b></span>
         <span>Top Speed: <b id="peakLbl">0 km/h</b></span>
-        <span>Zone: <b id="zoneLbl">Inner Plaza</b></span>
+        <span>Sector: <b id="zoneLbl">Shiganshina South Gate</b></span>
       </div>
     </div>
   </div>
 
   <div id="topRightTools">
-    <button type="button" class="tool-pill" id="btnLighting" title="Cycle Lighting Preset (L)">🌅 Light: <b id="lightLbl">Golden Sunset</b> [L]</button>
+    <button type="button" class="tool-pill" id="btnTeleport" title="Warp between Wall Maria, Wall Rose & Wall Sina (T)">🧭 District: <b id="spawnLbl">Shiganshina</b> [T]</button>
+    <button type="button" class="tool-pill" id="btnLighting" title="Cycle Time of Day Lighting (L)">🌅 Light: <b id="lightLbl">Golden Sunset</b> [L]</button>
     <button type="button" class="tool-pill" id="btnCamera" title="Switch 3rd / 1st Person Camera (V)">🎥 Cam: <b id="camLbl">3rd Person</b> [V]</button>
-    <button type="button" class="tool-pill" id="btnGasMode" title="Toggle Infinite Iceburst Gas (G)">💨 Gas: <b id="gasModeLbl">Infinite</b> [G]</button>
-    <button type="button" class="tool-pill" id="btnTeleport" title="Teleport between Clocktower, 50m Wall & Giant Forest (T)">🧭 Spawn: <b id="spawnLbl">Plaza</b> [T]</button>
+    <button type="button" class="tool-pill" id="btnGasMode" title="Toggle Infinite / Standard Gas Tanks (G)">💨 Gas: <b id="gasModeLbl">Standard</b> [G]</button>
   </div>
 
   <div id="bottomHud">
     <div class="hook-pill" id="leftHookPill">◀ L-HOOK [Q / LMB]</div>
     <div class="gas-wrap">
       <div class="gas-top">
-        <span>ICEBURST GAS</span>
+        <span>COMPRESSED GAS</span>
         <span id="gasPctLbl">100%</span>
       </div>
       <div class="gas-track"><div id="gasFill"></div></div>
@@ -184,19 +182,19 @@
   </div>
 
   <div id="overlay">
-    <div class="crest-pill">🕊️ SURVEY CORPS • OMNI-DIRECTIONAL MOBILITY SANDBOX</div>
+    <div class="crest-pill">⚔️ WALL MARIA • WALL ROSE • WALL SINA</div>
     <h1>WINGS OF FREEDOM</h1>
     <div class="ov-sub">
-      Soar through a sunlit 50-meter Wall District, sunken canal bridges, towering Clocktower, and 75-meter Forest of Giant Trees with dual-anchor ODM Gear physics.
+      Lore-accurate Three Concentric 50-Meter Walls — swing through narrow Shiganshina alleys, cross the Royal Canal &amp; Aqueducts into Trost Garrison HQ at Wall Rose, and reach the Royal Citadel inside Wall Sina using grounded cable-driven ODM physics.
     </div>
-    <div class="ov-cta">CLICK ANYWHERE TO LAUNCH ODM GEAR</div>
+    <div class="ov-cta">CLICK TO DEPLOY ODM GEAR</div>
     <div class="ctrl-grid">
-      <div class="ctrl-card"><b>Q or Left-Click (Hold)</b><br/>Fire &amp; Anchor Left Hip Hook</div>
-      <div class="ctrl-card"><b>E or Right-Click (Hold)</b><br/>Fire &amp; Anchor Right Hip Hook</div>
-      <div class="ctrl-card"><b>Shift (Hold)</b><br/>Iceburst Gas Thrust &amp; Fast Reel</div>
-      <div class="ctrl-card"><b>Space</b><br/>Jump • Wall-Kick • Winch Vault</div>
-      <div class="ctrl-card"><b>WASD</b><br/>Run • Wall-Run • Midair Orbit Strafe</div>
-      <div class="ctrl-card"><b>F</b> Corkscrew Boost • <b>L</b> Lighting • <b>V</b> POV • <b>T</b> Warp</div>
+      <div class="ctrl-card"><b>Q or Left-Click (Hold)</b><br/>Fire &amp; Swing on Left Hip Cable</div>
+      <div class="ctrl-card"><b>E or Right-Click (Hold)</b><br/>Fire &amp; Swing on Right Hip Cable</div>
+      <div class="ctrl-card"><b>Space (While Hooked)</b><br/>Reel Winch Toward Anchor (Ground: Jump)</div>
+      <div class="ctrl-card"><b>Shift (Hold)</b><br/>Gas Reel Boost (Unhooked: Horizontal Burst)</div>
+      <div class="ctrl-card"><b>A / D (While Hooked)</b><br/>Lateral Gas Strafe &amp; Pendulum Orbit</div>
+      <div class="ctrl-card"><b>T</b> Warp Walls • <b>L</b> Lighting • <b>V</b> POV • <b>G</b> Gas Mode</div>
     </div>
   </div>
 
@@ -205,7 +203,7 @@
   import * as THREE from "three";
 
   // =========================================================================
-  // 1. PROCEDURAL WEBAUDIO ODM SOUND SYNTHESIZER (Hooks, Winch, Gas Jet, Wind)
+  // 1. PROCEDURAL WEBAUDIO ODM SOUND SYNTHESIZER
   // =========================================================================
   class ODMAudio {
     constructor() {
@@ -225,7 +223,6 @@
       if (!AC) return;
       this.ctx = new AC();
 
-      // Shared white/pink noise buffer for wind & compressed gas steam
       const len = this.ctx.sampleRate * 2;
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = buf.getChannelData(0);
@@ -239,7 +236,6 @@
       }
       this.noiseBuf = buf;
 
-      // Continuous Rushing Wind Loop
       const windSrc = this.ctx.createBufferSource();
       windSrc.buffer = buf;
       windSrc.loop = true;
@@ -252,19 +248,17 @@
       windSrc.connect(this.windFilter).connect(this.windGain).connect(this.ctx.destination);
       windSrc.start();
 
-      // Continuous Iceburst Gas Nozzle Loop
       const gasSrc = this.ctx.createBufferSource();
       gasSrc.buffer = buf;
       gasSrc.loop = true;
       const gasFilter = this.ctx.createBiquadFilter();
       gasFilter.type = "highpass";
-      gasFilter.frequency.value = 1350;
+      gasFilter.frequency.value = 1400;
       this.gasGain = this.ctx.createGain();
       this.gasGain.gain.value = 0.0;
       gasSrc.connect(gasFilter).connect(this.gasGain).connect(this.ctx.destination);
       gasSrc.start();
 
-      // Continuous Wire Spooling / Winch Whir
       this.winchOsc = this.ctx.createOscillator();
       this.winchOsc.type = "triangle";
       this.winchOsc.frequency.value = 220;
@@ -277,46 +271,45 @@
     playHookFire(side = -1) {
       if (!this.ctx) return;
       const t = this.ctx.currentTime;
-      // Pneumatic piston thwip + metallic wire zing
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(side < 0 ? 520 : 580, t);
-      osc.frequency.exponentialRampToValueAtTime(1480, t + 0.07);
-      osc.frequency.exponentialRampToValueAtTime(360, t + 0.16);
-      gain.gain.setValueAtTime(0.15, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+      osc.frequency.setValueAtTime(side < 0 ? 520 : 590, t);
+      osc.frequency.exponentialRampToValueAtTime(1520, t + 0.065);
+      osc.frequency.exponentialRampToValueAtTime(340, t + 0.15);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
       osc.connect(gain).connect(this.ctx.destination);
       osc.start(t);
-      osc.stop(t + 0.18);
+      osc.stop(t + 0.17);
 
       const nSrc = this.ctx.createBufferSource();
       nSrc.buffer = this.noiseBuf;
       const nf = this.ctx.createBiquadFilter();
       nf.type = "bandpass";
-      nf.frequency.value = 2400;
+      nf.frequency.value = 2500;
       const ng = this.ctx.createGain();
-      ng.gain.setValueAtTime(0.18, t);
-      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      ng.gain.setValueAtTime(0.17, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.10);
       nSrc.connect(nf).connect(ng).connect(this.ctx.destination);
       nSrc.start(t);
-      nSrc.stop(t + 0.12);
+      nSrc.stop(t + 0.11);
     }
 
     playHookLatch() {
       if (!this.ctx) return;
       const t = this.ctx.currentTime;
-      for (const freq of [1180, 1760, 2420]) {
+      for (const freq of [1240, 1860, 2520]) {
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, t);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.09);
-        g.gain.setValueAtTime(0.09, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.085);
+        g.gain.setValueAtTime(0.085, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
         osc.connect(g).connect(this.ctx.destination);
         osc.start(t);
-        osc.stop(t + 0.11);
+        osc.stop(t + 0.10);
       }
     }
 
@@ -327,14 +320,14 @@
       nSrc.buffer = this.noiseBuf;
       const nf = this.ctx.createBiquadFilter();
       nf.type = "bandpass";
-      nf.frequency.setValueAtTime(1900, t);
-      nf.frequency.exponentialRampToValueAtTime(750, t + 0.24);
+      nf.frequency.setValueAtTime(1950, t);
+      nf.frequency.exponentialRampToValueAtTime(760, t + 0.22);
       const ng = this.ctx.createGain();
-      ng.gain.setValueAtTime(0.24, t);
-      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      ng.gain.setValueAtTime(0.22, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
       nSrc.connect(nf).connect(ng).connect(this.ctx.destination);
       nSrc.start(t);
-      nSrc.stop(t + 0.26);
+      nSrc.stop(t + 0.24);
     }
 
     playStep(hard = false) {
@@ -343,9 +336,9 @@
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(hard ? 145 : 115, t);
-      osc.frequency.exponentialRampToValueAtTime(46, t + 0.07);
-      g.gain.setValueAtTime(hard ? 0.14 : 0.07, t);
+      osc.frequency.setValueAtTime(hard ? 145 : 112, t);
+      osc.frequency.exponentialRampToValueAtTime(45, t + 0.07);
+      g.gain.setValueAtTime(hard ? 0.14 : 0.065, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
       osc.connect(g).connect(this.ctx.destination);
       osc.start(t);
@@ -355,19 +348,19 @@
     updateContinuous(speedMps, gasActive, reelingActive) {
       if (!this.ctx) return;
       const t = this.ctx.currentTime;
-      const spdNorm = Math.min(1, Math.max(0, (speedMps - 5) / 38));
+      const spdNorm = Math.min(1, Math.max(0, (speedMps - 6) / 38));
       this.windGain.gain.setTargetAtTime(spdNorm * 0.22, t, 0.06);
       this.windFilter.frequency.setTargetAtTime(220 + spdNorm * 950, t, 0.06);
       this.gasGain.gain.setTargetAtTime(gasActive ? 0.17 : 0.0, t, 0.04);
-      this.winchGain.gain.setTargetAtTime(reelingActive ? 0.038 : 0.0, t, 0.05);
-      this.winchOsc.frequency.setTargetAtTime(240 + speedMps * 11, t, 0.05);
+      this.winchGain.gain.setTargetAtTime(reelingActive ? 0.042 : 0.0, t, 0.05);
+      this.winchOsc.frequency.setTargetAtTime(230 + speedMps * 12, t, 0.05);
     }
   }
 
   const audio = new ODMAudio();
 
   // =========================================================================
-  // 2. RENDERER, SCENE & PROCEDURAL PBR TEXTURES
+  // 2. RENDERER, SCENE & PROCEDURAL PBR ARCHITECTURAL TEXTURES
   // =========================================================================
   const sceneCanvas = document.getElementById("sceneCanvas");
   const fxCanvas = document.getElementById("fxCanvas");
@@ -383,7 +376,7 @@
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.25, 1600);
+  const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.3, 2200);
 
   function makeCanvasTexture(w, h, drawFn, repeatX = 1, repeatY = 1) {
     const c = document.createElement("canvas");
@@ -399,144 +392,141 @@
     return tex;
   }
 
-  // Cobblestone & Meadow Plaza Texture
+  // Cobblestone District Pavement
   const cobbleTex = makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#5f5b54";
+    ctx.fillStyle = "#5b564f";
     ctx.fillRect(0, 0, w, h);
     for (let row = 0; row < 16; row++) {
       const y = row * 16;
       const off = (row % 2) * 12;
       for (let col = 0; col < 12; col++) {
         const x = (col * 24 + off) % w;
-        const v = 98 + ((row * 31 + col * 17) % 34);
-        ctx.fillStyle = `rgb(${v},${v - 3},${v - 8})`;
+        const v = 94 + ((row * 31 + col * 17) % 34);
+        ctx.fillStyle = `rgb(${v},${v - 4},${v - 9})`;
         ctx.beginPath();
         ctx.roundRect(x + 1.5, y + 1.5, 21, 13, 4);
         ctx.fill();
       }
     }
-  }, 65, 65);
+  }, 45, 45);
 
-  // Bavarian Half-Timbered (Fachwerk) Plaster & Oak Beam Facade Texture
-  function createFachwerkTexture(plasterHex, timberHex) {
+  // Pastoral Inner-Wall Farmland / Meadow Turf (Between Maria, Rose & Sina)
+  const meadowTex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#5c743e";
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) {
+      const x = (i * 79) % w, y = (i * 137) % h;
+      ctx.fillStyle = i % 3 === 0 ? "rgba(130,155,75,0.22)" : "rgba(55,80,38,0.22)";
+      ctx.fillRect(x, y, 10, 10);
+    }
+  }, 80, 80);
+
+  // Bavarian / Nördlingen Half-Timbered (Fachwerk) Plaster & Timber Facades
+  function createFachwerkTexture(plasterHex, timberHex, nobleStone = false) {
     return makeCanvasTexture(256, 256, (ctx, w, h) => {
       ctx.fillStyle = plasterHex;
       ctx.fillRect(0, 0, w, h);
-      // Subtle plaster grain
-      for (let i = 0; i < 420; i++) {
-        ctx.fillStyle = i % 2 ? "rgba(255,255,255,0.035)" : "rgba(60,40,20,0.04)";
-        ctx.fillRect((i * 73) % w, (i * 139) % h, 8, 8);
+      if (nobleStone) {
+        // Wall Sina Classical Ashlar Stonework
+        ctx.strokeStyle = "rgba(70,65,58,0.24)";
+        ctx.lineWidth = 2;
+        for (let r = 0; r < 8; r++) {
+          ctx.beginPath(); ctx.moveTo(0, r * 32); ctx.lineTo(w, r * 32); ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = timberHex;
+        ctx.fillRect(0, 0, w, 12);
+        ctx.fillRect(0, 82, w, 10);
+        ctx.fillRect(0, 166, w, 10);
+        ctx.fillRect(0, 246, w, 10);
+        for (const vx of [0, 82, 166, 246]) ctx.fillRect(vx, 0, 10, h);
+        ctx.strokeStyle = timberHex;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(10, 82); ctx.lineTo(44, 12);
+        ctx.moveTo(246, 82); ctx.lineTo(212, 12);
+        ctx.moveTo(10, 166); ctx.lineTo(44, 92);
+        ctx.moveTo(246, 166); ctx.lineTo(212, 92);
+        ctx.stroke();
       }
-      ctx.fillStyle = timberHex;
-      // Outer frame & floor joists
-      ctx.fillRect(0, 0, w, 14);
-      ctx.fillRect(0, 122, w, 12);
-      ctx.fillRect(0, 244, w, 12);
-      ctx.fillRect(0, 0, 12, h);
-      ctx.fillRect(122, 0, 12, h);
-      ctx.fillRect(244, 0, 12, h);
-      // Diagonal Fachwerk braces
-      ctx.strokeStyle = timberHex;
-      ctx.lineWidth = 9;
-      ctx.beginPath();
-      ctx.moveTo(12, 122); ctx.lineTo(64, 14);
-      ctx.moveTo(244, 122); ctx.lineTo(192, 14);
-      ctx.moveTo(12, 244); ctx.lineTo(64, 134);
-      ctx.moveTo(244, 244); ctx.lineTo(192, 134);
-      ctx.stroke();
-
-      // Warm paned medieval windows
-      for (const wy of [38, 158]) {
-        for (const wx of [54, 174]) {
-          ctx.fillStyle = "#241914";
-          ctx.fillRect(wx - 4, wy - 4, 36, 46);
-          const grd = ctx.createLinearGradient(wx, wy, wx, wy + 38);
-          grd.addColorStop(0, "#4b5563");
-          grd.addColorStop(1, "#f59e0b");
+      // Multi-story Recessed Arch/Pane Windows
+      for (const wy of [22, 104, 188]) {
+        for (const wx of [28, 112, 196]) {
+          ctx.fillStyle = "#231914";
+          ctx.fillRect(wx - 3, wy - 3, 34, 48);
+          const grd = ctx.createLinearGradient(wx, wy, wx, wy + 42);
+          grd.addColorStop(0, "#3b4656");
+          grd.addColorStop(1, "#eab308");
           ctx.fillStyle = grd;
-          ctx.fillRect(wx, wy, 28, 38);
-          ctx.fillStyle = "#241914";
-          ctx.fillRect(wx + 12.5, wy, 3, 38);
-          ctx.fillRect(wx, wy + 17.5, 28, 3);
+          ctx.fillRect(wx, wy, 28, 42);
+          ctx.fillStyle = "#231914";
+          ctx.fillRect(wx + 12.5, wy, 3, 42);
+          ctx.fillRect(wx, wy + 19.5, 28, 3);
         }
       }
     }, 1, 1);
   }
 
-  const facadeCream = createFachwerkTexture("#e8dcc4", "#3b2618");
-  const facadeOchre = createFachwerkTexture("#dfc59b", "#352216");
-  const facadeSand = createFachwerkTexture("#d9d0c1", "#422d1f");
+  const facadeCream = createFachwerkTexture("#e7dac2", "#3b2517", false);
+  const facadeOchre = createFachwerkTexture("#dcc196", "#352115", false);
+  const facadeSina = createFachwerkTexture("#eae6dc", "#57534e", true);
 
-  // Terracotta Shingle Roof Texture
-  const roofRedTex = makeCanvasTexture(128, 128, (ctx, w, h) => {
-    ctx.fillStyle = "#8c3322";
+  const roofTerracottaTex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#8f3220";
     ctx.fillRect(0, 0, w, h);
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
-        const shade = ((r * 13 + c * 7) % 24) - 12;
-        ctx.fillStyle = `rgb(${152 + shade},${56 + Math.floor(shade * 0.5)},${36 + Math.floor(shade * 0.4)})`;
-        ctx.beginPath();
-        ctx.roundRect(c * 16 + 1, r * 16 + 1, 14, 15, [0, 0, 5, 5]);
-        ctx.fill();
-      }
-    }
-  }, 3, 2);
-
-  const roofSlateTex = makeCanvasTexture(128, 128, (ctx, w, h) => {
-    ctx.fillStyle = "#364152";
-    ctx.fillRect(0, 0, w, h);
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const s = ((r * 19 + c * 11) % 18) - 9;
-        ctx.fillStyle = `rgb(${58 + s},${69 + s},${86 + s})`;
+        const s = ((r * 13 + c * 7) % 24) - 12;
+        ctx.fillStyle = `rgb(${154 + s},${56 + Math.floor(s * 0.5)},${35 + Math.floor(s * 0.4)})`;
         ctx.fillRect(c * 16 + 1, r * 16 + 1, 14, 14);
       }
     }
   }, 3, 2);
 
-  // Colossal 55m Wall Masonry Texture
+  const roofSlateTex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#313d4f";
+    ctx.fillRect(0, 0, w, h);
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const s = ((r * 19 + c * 11) % 18) - 9;
+        ctx.fillStyle = `rgb(${52 + s},${65 + s},${84 + s})`;
+        ctx.fillRect(c * 16 + 1, r * 16 + 1, 14, 14);
+      }
+    }
+  }, 3, 2);
+
+  // Colossal Hardened Titan-Stone Wall Masonry Texture
   const wallStoneTex = makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#8f897d";
+    ctx.fillStyle = "#918a7e";
     ctx.fillRect(0, 0, w, h);
     for (let r = 0; r < 8; r++) {
       const y = r * 32;
       const off = (r % 2) * 32;
       for (let c = 0; c < 5; c++) {
         const x = (c * 64 + off) % w;
-        const v = 132 + ((r * 23 + c * 19) % 26);
-        ctx.fillStyle = `rgb(${v},${v - 5},${v - 14})`;
+        const v = 134 + ((r * 23 + c * 19) % 24);
+        ctx.fillStyle = `rgb(${v},${v - 5},${v - 13})`;
         ctx.fillRect(x + 2, y + 2, 60, 28);
       }
     }
-    // Subtle weathering streaks
+    // Vertical buttress weathering
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "rgba(40,55,35,0.18)");
-    g.addColorStop(0.5, "rgba(0,0,0,0)");
-    g.addColorStop(1, "rgba(35,30,24,0.22)");
+    g.addColorStop(0, "rgba(45,52,38,0.22)");
+    g.addColorStop(0.45, "rgba(0,0,0,0)");
+    g.addColorStop(1, "rgba(32,28,22,0.26)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
-  }, 4, 3);
-
-  // Giant Redwood Bark Texture
-  const barkTex = makeCanvasTexture(128, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#4d3222";
-    ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 42; i++) {
-      const x = (i * 19) % w;
-      ctx.fillStyle = i % 2 ? "#3a2417" : "#5e3e2b";
-      ctx.fillRect(x, 0, 5, h);
-    }
-  }, 3, 6);
+  }, 3, 3);
 
   // =========================================================================
-  // 3. ATMOSPHERIC SKY DOME SHADER & DYNAMIC LIGHTING PRESETS ([L])
+  // 3. ATMOSPHERIC SKY DOME SHADER & DYNAMIC LIGHTING ([L])
   // =========================================================================
   const skyUniforms = {
-    uTopColor: { value: new THREE.Color("#1f3b6e") },
-    uHorizonColor: { value: new THREE.Color("#f6a964") },
+    uTopColor: { value: new THREE.Color("#1d396b") },
+    uHorizonColor: { value: new THREE.Color("#f3a15f") },
     uGroundColor: { value: new THREE.Color("#3a2b24") },
-    uSunDir: { value: new THREE.Vector3(0.62, 0.27, -0.73).normalize() },
-    uSunColor: { value: new THREE.Color("#fff1c4") },
+    uSunDir: { value: new THREE.Vector3(0.60, 0.30, -0.74).normalize() },
+    uSunColor: { value: new THREE.Color("#fff0c2") },
     uTime: { value: 0 },
   };
 
@@ -573,19 +563,15 @@
         vec3 d = normalize(vWorldDir);
         float h = clamp(d.y, 0.0, 1.0);
         vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.52));
-        if (d.y < 0.0) {
-          col = mix(uHorizonColor, uGroundColor, clamp(-d.y * 3.0, 0.0, 1.0));
-        }
+        if (d.y < 0.0) col = mix(uHorizonColor, uGroundColor, clamp(-d.y * 3.0, 0.0, 1.0));
 
-        // Mie Sun Halo & Crisp Solar Disc
         float sunAmt = max(dot(d, normalize(uSunDir)), 0.0);
         col += uSunColor * pow(sunAmt, 7.0) * 0.34;
         col += uSunColor * pow(sunAmt, 64.0) * 0.65;
         col += vec3(1.0, 0.98, 0.92) * smoothstep(0.9985, 0.9996, sunAmt) * 2.2;
 
-        // High-altitude sunlit cirrus clouds
         if (d.y > 0.04) {
-          vec2 uv = d.xz / (d.y + 0.18) * 1.35 + vec2(uTime * 0.008, uTime * 0.003);
+          vec2 uv = d.xz / (d.y + 0.18) * 1.35 + vec2(uTime * 0.007, uTime * 0.003);
           float c = noise(uv * 2.2) * 0.6 + noise(uv * 5.0) * 0.3 + noise(uv * 10.0) * 0.1;
           float cloudMask = smoothstep(0.54, 0.84, c) * smoothstep(0.04, 0.25, d.y);
           vec3 cloudCol = mix(uHorizonColor * 1.08, uSunColor * 1.15, pow(sunAmt, 2.0));
@@ -595,20 +581,20 @@
       }
     `,
   });
-  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1250, 32, 20), skyMat);
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1850, 32, 20), skyMat);
   scene.add(skyDome);
 
-  scene.fog = new THREE.FogExp2("#e59f67", 0.00165);
+  scene.fog = new THREE.FogExp2("#e29862", 0.00095);
 
-  const hemiLight = new THREE.HemisphereLight("#ffe4c4", "#3d485c", 0.82);
+  const hemiLight = new THREE.HemisphereLight("#ffe2c0", "#3d485c", 0.84);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight("#ffcf87", 2.95);
+  const sunLight = new THREE.DirectionalLight("#ffcf87", 3.0);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
   sunLight.shadow.camera.near = 10;
-  sunLight.shadow.camera.far = 640;
-  const shHalf = 190;
+  sunLight.shadow.camera.far = 700;
+  const shHalf = 185;
   sunLight.shadow.camera.left = -shHalf;
   sunLight.shadow.camera.right = shHalf;
   sunLight.shadow.camera.top = shHalf;
@@ -617,95 +603,41 @@
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  // Cool sky fill bounce light from opposite azimuth
   const bounceLight = new THREE.DirectionalLight("#7aa7ff", 0.62);
-  bounceLight.position.set(-120, 90, 140);
+  bounceLight.position.set(-140, 100, 160);
   scene.add(bounceLight);
 
-  // Diagonal Volumetric Sun-Shaft Beams streaming over the 55m Wall
-  const sunShaftMat = new THREE.MeshBasicMaterial({
-    color: "#ffd38a",
-    transparent: true,
-    opacity: 0.055,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
+  const lanternWindowMat = new THREE.MeshStandardMaterial({
+    color: "#fef08a",
+    emissive: new THREE.Color("#f59e0b"),
+    emissiveIntensity: 1.35,
+    roughness: 0.3,
   });
-  const sunShaftGroup = new THREE.Group();
-  for (let i = 0; i < 9; i++) {
-    const beamGeo = new THREE.ConeGeometry(22 + (i % 3) * 8, 220, 10, 1, true);
-    const beam = new THREE.Mesh(beamGeo, sunShaftMat);
-    beam.position.set(-110 + i * 28, 72, -110 + (i % 3) * 45);
-    beam.rotation.z = -0.58;
-    beam.rotation.x = 0.35;
-    sunShaftGroup.add(beam);
-  }
-  scene.add(sunShaftGroup);
 
   const LIGHTING_PRESETS = [
     {
       name: "Golden Sunset",
-      sunDir: new THREE.Vector3(0.62, 0.28, -0.73).normalize(),
-      topCol: "#1e3a6e",
-      horCol: "#f29d5c",
-      fogCol: "#df9660",
-      fogDensity: 0.00165,
-      sunCol: "#ffc978",
-      sunInt: 3.05,
-      hemiSky: "#ffd9b3",
-      hemiGnd: "#394256",
-      hemiInt: 0.82,
-      bounceCol: "#6d98f5",
-      bounceInt: 0.62,
-      shaftOp: 0.055,
-      exposure: 1.08,
-      lanternEmissive: 1.4,
+      sunDir: new THREE.Vector3(0.60, 0.30, -0.74).normalize(),
+      topCol: "#1e3a6e", horCol: "#f29d5c", fogCol: "#df9660", fogDensity: 0.00095,
+      sunCol: "#ffc978", sunInt: 3.05, hemiSky: "#ffd9b3", hemiGnd: "#394256", hemiInt: 0.84,
+      bounceCol: "#6d98f5", bounceInt: 0.62, exposure: 1.08, lanternEmissive: 1.35,
     },
     {
-      name: "Scout Morning",
-      sunDir: new THREE.Vector3(0.45, 0.68, -0.58).normalize(),
-      topCol: "#2563eb",
-      horCol: "#bae6fd",
-      fogCol: "#b8dcf5",
-      fogDensity: 0.0013,
-      sunCol: "#fff7dc",
-      sunInt: 2.85,
-      hemiSky: "#e0f2fe",
-      hemiGnd: "#4b5563",
-      hemiInt: 0.95,
-      bounceCol: "#93c5fd",
-      bounceInt: 0.55,
-      shaftOp: 0.032,
-      exposure: 1.04,
-      lanternEmissive: 0.35,
+      name: "Paradis Noon",
+      sunDir: new THREE.Vector3(0.42, 0.72, -0.55).normalize(),
+      topCol: "#2563eb", horCol: "#bae6fd", fogCol: "#b8dcf5", fogDensity: 0.00075,
+      sunCol: "#fff7dc", sunInt: 2.9, hemiSky: "#e0f2fe", hemiGnd: "#4b5563", hemiInt: 0.96,
+      bounceCol: "#93c5fd", bounceInt: 0.55, exposure: 1.04, lanternEmissive: 0.35,
     },
     {
       name: "Moonlit Night",
       sunDir: new THREE.Vector3(-0.48, 0.56, -0.67).normalize(),
-      topCol: "#060b19",
-      horCol: "#1a2b4c",
-      fogCol: "#13203b",
-      fogDensity: 0.0019,
-      sunCol: "#a5c4ff",
-      sunInt: 1.25,
-      hemiSky: "#3b5998",
-      hemiGnd: "#111827",
-      hemiInt: 0.55,
-      bounceCol: "#fbbf24",
-      bounceInt: 0.34,
-      shaftOp: 0.018,
-      exposure: 1.15,
-      lanternEmissive: 3.4,
+      topCol: "#060b19", horCol: "#1a2b4c", fogCol: "#13203b", fogDensity: 0.0012,
+      sunCol: "#a5c4ff", sunInt: 1.28, hemiSky: "#3b5998", hemiGnd: "#111827", hemiInt: 0.56,
+      bounceCol: "#fbbf24", bounceInt: 0.35, exposure: 1.15, lanternEmissive: 3.4,
     },
   ];
-
   let lightingIdx = 0;
-  const lanternWindowMat = new THREE.MeshStandardMaterial({
-    color: "#fef08a",
-    emissive: new THREE.Color("#f59e0b"),
-    emissiveIntensity: 1.4,
-    roughness: 0.3,
-  });
 
   function applyLightingPreset(idx) {
     lightingIdx = (idx + LIGHTING_PRESETS.length) % LIGHTING_PRESETS.length;
@@ -723,77 +655,108 @@
     hemiLight.intensity = p.hemiInt;
     bounceLight.color.set(p.bounceCol);
     bounceLight.intensity = p.bounceInt;
-    sunShaftMat.color.set(p.sunCol);
-    sunShaftMat.opacity = p.shaftOp;
     renderer.toneMappingExposure = p.exposure;
     lanternWindowMat.emissiveIntensity = p.lanternEmissive;
     document.getElementById("lightLbl").textContent = p.name;
   }
 
   // =========================================================================
-  // 4. COLLISION & GRAPPLE GEOMETRY REGISTRY (Fast Ray + AABB / Cylinder Math)
+  // 4. SPATIAL-HASHED COLLISION & ODM GRAPPLE RAYCASTER (>120 FPS Across 3 Walls)
   // =========================================================================
-  // Every solid structure registers either an AABB box or vertical Cylinder so
-  // both player movement/wall-running AND 135m ODM hook raycasts run at >120 FPS!
-  const boxColliders = []; // { minX, maxX, minY, maxY, minZ, maxZ, grapple: true }
-  const cylColliders = []; // { cx, cz, r, minY, maxY, grapple: true }
+  const GRID_CELL = 44;
+  const boxColliders = [];
+  const spatialGrid = new Map();
+  let queryStamp = 1;
 
-  function addBoxCollider(cx, cy, cz, sx, sy, sz, grapple = true) {
-    boxColliders.push({
+  function cellKey(ix, iz) {
+    return (ix << 16) ^ (iz & 0xffff);
+  }
+
+  function addBoxCollider(cx, cy, cz, sx, sy, sz, grapple = true, isSupply = false) {
+    const b = {
       minX: cx - sx * 0.5, maxX: cx + sx * 0.5,
       minY: cy - sy * 0.5, maxY: cy + sy * 0.5,
       minZ: cz - sz * 0.5, maxZ: cz + sz * 0.5,
       grapple,
-    });
+      isSupply,
+      stamp: 0,
+    };
+    boxColliders.push(b);
+    const ix0 = Math.floor(b.minX / GRID_CELL), ix1 = Math.floor(b.maxX / GRID_CELL);
+    const iz0 = Math.floor(b.minZ / GRID_CELL), iz1 = Math.floor(b.maxZ / GRID_CELL);
+    for (let ix = ix0; ix <= ix1; ix++) {
+      for (let iz = iz0; iz <= iz1; iz++) {
+        const k = cellKey(ix, iz);
+        let arr = spatialGrid.get(k);
+        if (!arr) { arr = []; spatialGrid.set(k, arr); }
+        arr.push(b);
+      }
+    }
+    return b;
   }
 
-  function addCylCollider(cx, cz, r, minY, maxY, grapple = true) {
-    cylColliders.push({ cx, cz, r, minY, maxY, grapple });
+  function queryNearbyBoxes(minX, maxX, minZ, maxZ, out = []) {
+    out.length = 0;
+    const stamp = ++queryStamp;
+    const ix0 = Math.floor(minX / GRID_CELL), ix1 = Math.floor(maxX / GRID_CELL);
+    const iz0 = Math.floor(minZ / GRID_CELL), iz1 = Math.floor(maxZ / GRID_CELL);
+    for (let ix = ix0; ix <= ix1; ix++) {
+      for (let iz = iz0; iz <= iz1; iz++) {
+        const arr = spatialGrid.get(cellKey(ix, iz));
+        if (!arr) continue;
+        for (let i = 0; i < arr.length; i++) {
+          const b = arr[i];
+          if (b.stamp !== stamp) {
+            b.stamp = stamp;
+            out.push(b);
+          }
+        }
+      }
+    }
+    return out;
   }
 
-  // Fast analytical raycast against all boxes, cylinders & ground
+  const rayBoxScratch = [];
   function raycastGrapple(ox, oy, oz, dx, dy, dz, maxDist = 140, allowGround = false) {
+    const ex = ox + dx * maxDist, ez = oz + dz * maxDist;
+    const boxes = queryNearbyBoxes(Math.min(ox, ex) - 2, Math.max(ox, ex) + 2, Math.min(oz, ez) - 2, Math.max(oz, ez) + 2, rayBoxScratch);
+
     let bestT = maxDist;
     let hitNormal = null;
 
-    // 1. AABB Slabs
-    for (let i = 0; i < boxColliders.length; i++) {
-      const b = boxColliders[i];
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
       if (!b.grapple) continue;
       let tmin = 0.25, tmax = bestT;
       let nx = 0, ny = 0, nz = 0;
 
-      // X slab
       if (Math.abs(dx) < 1e-7) {
         if (ox < b.minX || ox > b.maxX) continue;
       } else {
         const inv = 1 / dx;
-        let t1 = (b.minX - ox) * inv, t2 = (b.maxX - ox) * inv;
-        let s = -1;
+        let t1 = (b.minX - ox) * inv, t2 = (b.maxX - ox) * inv, s = -1;
         if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; s = 1; }
         if (t1 > tmin) { tmin = t1; nx = s; ny = 0; nz = 0; }
         if (t2 < tmax) tmax = t2;
         if (tmin > tmax) continue;
       }
-      // Y slab
+
       if (Math.abs(dy) < 1e-7) {
         if (oy < b.minY || oy > b.maxY) continue;
       } else {
         const inv = 1 / dy;
-        let t1 = (b.minY - oy) * inv, t2 = (b.maxY - oy) * inv;
-        let s = -1;
+        let t1 = (b.minY - oy) * inv, t2 = (b.maxY - oy) * inv, s = -1;
         if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; s = 1; }
         if (t1 > tmin) { tmin = t1; nx = 0; ny = s; nz = 0; }
         if (t2 < tmax) tmax = t2;
         if (tmin > tmax) continue;
       }
-      // Z slab
+
       if (Math.abs(dz) < 1e-7) {
         if (oz < b.minZ || oz > b.maxZ) continue;
       } else {
         const inv = 1 / dz;
-        let t1 = (b.minZ - oz) * inv, t2 = (b.maxZ - oz) * inv;
-        let s = -1;
+        let t1 = (b.minZ - oz) * inv, t2 = (b.maxZ - oz) * inv, s = -1;
         if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; s = 1; }
         if (t1 > tmin) { tmin = t1; nx = 0; ny = 0; nz = s; }
         if (t2 < tmax) tmax = t2;
@@ -803,29 +766,6 @@
       if (tmin < bestT && tmin > 0.25) {
         bestT = tmin;
         hitNormal = [nx, ny, nz];
-      }
-    }
-
-    // 2. Vertical Cylinders (Giant Trees & Towers)
-    const a = dx * dx + dz * dz;
-    if (a > 1e-7) {
-      for (let i = 0; i < cylColliders.length; i++) {
-        const c = cylColliders[i];
-        if (!c.grapple) continue;
-        const fx = ox - c.cx, fz = oz - c.cz;
-        const b = 2 * (fx * dx + fz * dz);
-        const cc = fx * fx + fz * fz - c.r * c.r;
-        const disc = b * b - 4 * a * cc;
-        if (disc < 0) continue;
-        const t = (-b - Math.sqrt(disc)) / (2 * a);
-        if (t > 0.25 && t < bestT) {
-          const hy = oy + dy * t;
-          if (hy >= c.minY && hy <= c.maxY) {
-            bestT = t;
-            const hx = ox + dx * t, hz = oz + dz * t;
-            hitNormal = [(hx - c.cx) / c.r, 0, (hz - c.cz) / c.r];
-          }
-        }
       }
     }
 
@@ -846,62 +786,65 @@
   }
 
   // =========================================================================
-  // 5. BUILD THE ATTACK ON TITAN MAP (55m Wall, Canal, Town, Clocktower, Forest)
+  // 5. LORE-ACCURATE THREE CONCENTRIC WALLS MAP (WALLS MARIA, ROSE & SINA)
   // =========================================================================
-  const DISTRICT_RADIUS = 265;
-  const WALL_HEIGHT = 55;
+  // Concentric Kingdom Geometry (Centered on Royal Citadel at (0, 0)):
+  // - WALL SINA  : R = 138m (Height 52m) -> Innermost Royal Capital Mitras / Stohess
+  // - WALL ROSE  : R = 310m (Height 52m) -> Middle Ring & Trost Garrison HQ District (+Z)
+  // - WALL MARIA : R = 480m (Height 52m) -> Outer Ring
+  // - SHIGANSHINA BASTION: Outward-protruding semicircular Gate District on South Wall Maria
+  //   centered at (0, +515), R = 112m (extending out to Z = +627m with Outer & Inner Gates!)
+  // - CENTRAL ROYAL CANAL: Flows straight along X = 0 through arched water-gates in all 3 Walls!
 
-  // Materials
-  const cobbleMat = new THREE.MeshStandardMaterial({ map: cobbleTex, roughness: 0.88, metalness: 0.04 });
-  const grassMat = new THREE.MeshStandardMaterial({ color: "#4f6d3a", roughness: 0.92 });
-  const stoneMat = new THREE.MeshStandardMaterial({ map: wallStoneTex, roughness: 0.86, metalness: 0.05 });
-  const darkStoneMat = new THREE.MeshStandardMaterial({ color: "#585652", roughness: 0.84 });
-  const facadeMats = [
-    new THREE.MeshStandardMaterial({ map: facadeCream, roughness: 0.82 }),
-    new THREE.MeshStandardMaterial({ map: facadeOchre, roughness: 0.82 }),
-    new THREE.MeshStandardMaterial({ map: facadeSand, roughness: 0.82 }),
-  ];
-  const roofMats = [
-    new THREE.MeshStandardMaterial({ map: roofRedTex, roughness: 0.76 }),
-    new THREE.MeshStandardMaterial({ map: roofSlateTex, roughness: 0.74 }),
-  ];
-  const timberMat = new THREE.MeshStandardMaterial({ color: "#3b2517", roughness: 0.86 });
-  const barkMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.9 });
-  const canopyMat = new THREE.MeshStandardMaterial({ color: "#2d5a32", roughness: 0.85 });
-  const canopyLightMat = new THREE.MeshStandardMaterial({ color: "#3f743b", roughness: 0.85 });
+  const R_SINA = 138;
+  const R_ROSE = 310;
+  const R_MARIA = 480;
+  const SHIG_Z = 480;
+  const SHIG_R = 126;
+  const WALL_H = 52;
+  const CANAL_HALF_W = 10.5;
 
-  // 5A. Ground & Sunken Canal Trench (Canal runs along X = -18..+18 across Z!)
-  const CANAL_HALF_W = 11.5;
-  const leftGround = new THREE.Mesh(new THREE.BoxGeometry(340, 4, 600), cobbleMat);
-  leftGround.position.set(-170 - CANAL_HALF_W, -2, 0);
-  leftGround.receiveShadow = true;
-  scene.add(leftGround);
+  const cobbleMat = new THREE.MeshStandardMaterial({ map: cobbleTex, roughness: 0.88 });
+  const meadowMat = new THREE.MeshStandardMaterial({ map: meadowTex, roughness: 0.94 });
+  const mariaStoneMat = new THREE.MeshStandardMaterial({ map: wallStoneTex, roughness: 0.86 });
+  const sinaStoneMat = new THREE.MeshStandardMaterial({ map: wallStoneTex, color: "#ece6da", roughness: 0.78 });
+  const darkStoneMat = new THREE.MeshStandardMaterial({ color: "#55524d", roughness: 0.84 });
+  const supplyTankMat = new THREE.MeshStandardMaterial({ color: "#38bdf8", roughness: 0.35, metalness: 0.65 });
 
-  const rightGround = new THREE.Mesh(new THREE.BoxGeometry(340, 4, 600), cobbleMat);
-  rightGround.position.set(170 + CANAL_HALF_W, -2, 0);
-  rightGround.receiveShadow = true;
-  scene.add(rightGround);
+  const facadeCreamMat = new THREE.MeshStandardMaterial({ map: facadeCream, roughness: 0.82 });
+  const facadeOchreMat = new THREE.MeshStandardMaterial({ map: facadeOchre, roughness: 0.82 });
+  const facadeSinaMat = new THREE.MeshStandardMaterial({ map: facadeSina, roughness: 0.78 });
+  const roofRedMat = new THREE.MeshStandardMaterial({ map: roofTerracottaTex, roughness: 0.76 });
+  const roofSlateMat = new THREE.MeshStandardMaterial({ map: roofSlateTex, roughness: 0.74 });
 
-  // Forest Meadow Patch in East Outskirts (X: 95..245)
-  const forestMeadow = new THREE.Mesh(new THREE.CircleGeometry(108, 32), grassMat);
-  forestMeadow.rotation.x = -Math.PI / 2;
-  forestMeadow.position.set(145, 0.03, -25);
-  forestMeadow.receiveShadow = true;
-  scene.add(forestMeadow);
-
-  // Canal Masonry Walls & Animated Reflective Water Shader
-  const canalBed = new THREE.Mesh(new THREE.BoxGeometry(CANAL_HALF_W * 2 + 4, 1, 560), darkStoneMat);
-  canalBed.position.set(0, -4.0, 0);
-  scene.add(canalBed);
-
+  // 5A. World Terrain & Sunken Royal River Canal (Split Left/Right of X = 0)
   for (const side of [-1, 1]) {
-    const quay = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.4, 540), stoneMat);
-    quay.position.set(side * (CANAL_HALF_W + 1.1), -1.9, 0);
-    quay.receiveShadow = true;
-    quay.castShadow = true;
+    const meadow = new THREE.Mesh(new THREE.BoxGeometry(1100, 4, 1550), meadowMat);
+    meadow.position.set(side * (550 + CANAL_HALF_W), -2.04, 70);
+    meadow.receiveShadow = true;
+    scene.add(meadow);
+
+    // Paved Cobblestone Urban Aprons (Wall Sina Interior, Trost District, Shiganshina District & Royal Highway)
+    const sinaPave = new THREE.Mesh(new THREE.BoxGeometry(132, 0.12, 272), cobbleMat);
+    sinaPave.position.set(side * (66 + CANAL_HALF_W), 0.01, 0);
+    sinaPave.receiveShadow = true;
+    scene.add(sinaPave);
+
+    const highwayPave = new THREE.Mesh(new THREE.BoxGeometry(92, 0.12, 635), cobbleMat);
+    highwayPave.position.set(side * (46 + CANAL_HALF_W), 0.02, 315);
+    highwayPave.receiveShadow = true;
+    scene.add(highwayPave);
+
+    const quay = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.4, 1340), mariaStoneMat);
+    quay.position.set(side * (CANAL_HALF_W + 1.1), -1.9, 50);
+    quay.castShadow = true; quay.receiveShadow = true;
     scene.add(quay);
-    addBoxCollider(side * (CANAL_HALF_W + 1.1), -1.9, 0, 2.2, 4.4, 540, true);
+    addBoxCollider(side * (CANAL_HALF_W + 1.1), -1.9, 50, 2.2, 4.4, 1340, true);
   }
+
+  const canalBed = new THREE.Mesh(new THREE.BoxGeometry(CANAL_HALF_W * 2 + 4, 1, 1340), darkStoneMat);
+  canalBed.position.set(0, -4.1, 50);
+  scene.add(canalBed);
 
   const waterUniforms = {
     uTime: { value: 0 },
@@ -928,348 +871,362 @@
       uniform vec3 uSkyCol;
       void main() {
         vec2 p = vWorldPos.xz * 0.35;
-        float w1 = sin(p.x * 2.3 + uTime * 2.2) * cos(p.y * 1.9 - uTime * 1.6);
-        float w2 = sin((p.x + p.y) * 3.7 - uTime * 2.8);
+        float w1 = sin(p.x * 2.3 + uTime * 2.1) * cos(p.y * 1.8 - uTime * 1.5);
+        float w2 = sin((p.x + p.y) * 3.5 - uTime * 2.6);
         vec3 n = normalize(vec3((w1 + w2) * 0.08, 1.0, (w1 - w2) * 0.08));
         vec3 v = normalize(cameraPosition - vWorldPos);
         float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-        vec3 baseWater = vec3(0.08, 0.22, 0.28);
-        vec3 refl = mix(baseWater, uSkyCol * 0.72, clamp(fres * 0.85 + 0.15, 0.0, 1.0));
+        vec3 refl = mix(vec3(0.08, 0.22, 0.28), uSkyCol * 0.72, clamp(fres * 0.85 + 0.15, 0.0, 1.0));
         vec3 h = normalize(normalize(uSunDir) + v);
-        float spec = pow(max(dot(n, h), 0.0), 96.0);
-        refl += uSunCol * spec * 1.4;
+        refl += uSunCol * pow(max(dot(n, h), 0.0), 96.0) * 1.35;
         gl_FragColor = vec4(refl, 0.92);
       }
     `,
   });
-  const canalWater = new THREE.Mesh(new THREE.PlaneGeometry(CANAL_HALF_W * 2, 540), waterMat);
+  const canalWater = new THREE.Mesh(new THREE.PlaneGeometry(CANAL_HALF_W * 2, 1340), waterMat);
   canalWater.rotation.x = -Math.PI / 2;
-  canalWater.position.y = -2.2;
+  canalWater.position.set(0, -2.2, 50);
   scene.add(canalWater);
 
-  // 4 Stone Arched Canal Bridges (You can grapple & fly right underneath them!)
-  for (const bz of [-155, -58, 58, 155]) {
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(CANAL_HALF_W * 2 + 6, 1.3, 10.5), stoneMat);
+  // 5B. Instanced Geometry Accumulators (Renders Hundreds of Structures in <35 Draw Calls!)
+  const instQueues = {
+    wallMaria: [],
+    wallSina: [],
+    bastionDark: [],
+    bodyCream: [],
+    bodyOchre: [],
+    bodySina: [],
+    roofRed: [],
+    roofSlate: [],
+    chimney: [],
+    winGlow: [],
+    supplyTank: [],
+  };
+
+  function pushTransform(list, x, y, z, sx, sy, sz, rotY = 0) {
+    list.push({ x, y, z, sx, sy, sz, rotY });
+  }
+
+  // Build a 52-Meter Fortified Concentric Wall Ring with Exact Cardinal Gatehouses & Canal Water-Gates!
+  function buildConcentricWall(radius, segments, centerZ, fullCircle, matQueue, isWallMaria = false) {
+    // Offset full circles by half a segment so i = 0, N/4, N/2, 3N/4 land DEAD-ON East, South, West, North!
+    const arcStart = fullCircle ? -Math.PI / segments : 0;
+    const totalArc = fullCircle ? Math.PI * 2 : Math.PI;
+
+    for (let i = 0; i < segments; i++) {
+      const a0 = arcStart + (i / segments) * totalArc;
+      const a1 = arcStart + ((i + 1) / segments) * totalArc;
+      const midA = (a0 + a1) * 0.5;
+      const chord = 2 * radius * Math.sin(totalArc / (2 * segments)) + 4.0;
+      const wx = Math.cos(midA) * radius;
+      const wz = centerZ + Math.sin(midA) * radius;
+      const wallRotY = -midA + Math.PI * 0.5;
+      const tangentX = Math.cos(midA + Math.PI * 0.5);
+      const tangentZ = Math.sin(midA + Math.PI * 0.5);
+
+      const isCardinalNS = Math.abs(wx) < 6.0;
+      const isCardinalEW = fullCircle && Math.abs(wz - centerZ) < 6.0;
+
+      if (isWallMaria && wz > 430 && Math.abs(wx) < SHIG_R - 10 && !isCardinalNS) {
+        pushTransform(matQueue, wx, WALL_H * 0.5, wz, chord, WALL_H, 15.5, wallRotY);
+        addBoxCollider(wx, WALL_H * 0.5, wz, Math.max(18, chord * 0.9), WALL_H, 18, true);
+        continue;
+      }
+
+      if (isCardinalNS || isCardinalEW) {
+        // Exact 31m-wide x 30m-tall Open Arched Gatehouse & Canal Water-Gate Tunnel!
+        const openHalf = 15.5;
+        const wingW = Math.max(12, (chord - openHalf * 2) * 0.5 + 4);
+        for (const side of [-1, 1]) {
+          const offset = openHalf + wingW * 0.5;
+          const gx = wx + tangentX * side * offset;
+          const gz = wz + tangentZ * side * offset;
+          pushTransform(matQueue, gx, WALL_H * 0.5, gz, wingW, WALL_H, 18, wallRotY);
+          const boxX = isCardinalNS ? wingW : 18;
+          const boxZ = isCardinalNS ? 18 : wingW;
+          addBoxCollider(gx, WALL_H * 0.5, gz, boxX, WALL_H, boxZ, true);
+
+          // Flanking Gatehouse Bastion Towers
+          const tx = wx + tangentX * side * (openHalf + 3.5);
+          const tz = wz + tangentZ * side * (openHalf + 3.5);
+          pushTransform(instQueues.bastionDark, tx, (WALL_H + 6) * 0.5, tz, 9, WALL_H + 6, 21, wallRotY);
+          addBoxCollider(tx, (WALL_H + 6) * 0.5, tz, isCardinalNS ? 9 : 21, WALL_H + 6, isCardinalNS ? 21 : 9, true);
+        }
+        // Overhead Gatehouse Crown Lintel (open from y = 0..30m!)
+        const lintelH = WALL_H - 30;
+        pushTransform(matQueue, wx, 30 + lintelH * 0.5, wz, openHalf * 2 + 8, lintelH, 20, wallRotY);
+        addBoxCollider(wx, 30 + lintelH * 0.5, wz, isCardinalNS ? openHalf * 2 + 8 : 20, lintelH, isCardinalNS ? 20 : openHalf * 2 + 8, true);
+      } else {
+        pushTransform(matQueue, wx, WALL_H * 0.5, wz, chord, WALL_H, 15.5, wallRotY);
+        for (const s of [-0.33, 0, 0.33]) {
+          const bx = wx + tangentX * (s * chord);
+          const bz = wz + tangentZ * (s * chord);
+          addBoxCollider(bx, WALL_H * 0.5, bz, Math.max(17, chord * 0.36), WALL_H, Math.max(17, chord * 0.36), true);
+        }
+      }
+
+      // Buttress Bastion Tower + Wall-Top Garrison Cannon + Gas Supply Tank
+      const bx = Math.cos(a0) * radius;
+      const bz = centerZ + Math.sin(a0) * radius;
+      if (Math.abs(bx) > 22 && (!fullCircle || Math.abs(bz - centerZ) > 22)) {
+        pushTransform(instQueues.bastionDark, bx, (WALL_H + 4) * 0.5, bz, 17, WALL_H + 4, 17, -a0);
+        addBoxCollider(bx, (WALL_H + 4) * 0.5, bz, 17, WALL_H + 4, 17, true);
+        pushTransform(instQueues.bastionDark, bx, WALL_H + 4.8, bz, 5.2, 1.1, 1.2, -a0);
+        if (i % 2 === 0) {
+          pushTransform(instQueues.supplyTank, bx + 3.2, WALL_H + 5.0, bz, 2.4, 2.0, 2.4, 0);
+          addBoxCollider(bx + 3.2, WALL_H + 5.0, bz, 4.5, 4.0, 4.5, false, true);
+        }
+      }
+    }
+  }
+
+  // Build All Three Lore-Accurate Concentric Walls + Shiganshina Outer Bastion Ring!
+  buildConcentricWall(R_SINA, 20, 0, true, instQueues.wallSina, false);
+  buildConcentricWall(R_ROSE, 28, 0, true, instQueues.wallMaria, false);
+  buildConcentricWall(R_MARIA, 36, 0, true, instQueues.wallMaria, true);
+  // Shiganshina Protruding Outer Semicircle Bastion attached directly to South Wall Maria!
+  buildConcentricWall(SHIG_R, 15, SHIG_Z, false, instQueues.wallMaria, false);
+
+  // 5C. Stone Arched Bridges Across the Royal River Canal (From Shiganshina all the way to Wall Sina!)
+  for (const bz of [-85, 0, 85, 190, 258, 365, 435, 530, 585]) {
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(CANAL_HALF_W * 2 + 6, 1.3, 10), mariaStoneMat);
     deck.position.set(0, 1.15, bz);
     deck.castShadow = true; deck.receiveShadow = true;
     scene.add(deck);
-    addBoxCollider(0, 1.15, bz, CANAL_HALF_W * 2 + 6, 1.3, 10.5, true);
+    addBoxCollider(0, 1.15, bz, CANAL_HALF_W * 2 + 6, 1.3, 10, true);
 
     for (const side of [-1, 1]) {
-      // Parapet rails + Bridge Lantern Pillars
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(CANAL_HALF_W * 2 + 4, 1.1, 0.7), darkStoneMat);
-      rail.position.set(0, 2.25, bz + side * 4.8);
-      rail.castShadow = true;
-      scene.add(rail);
-
-      // Approach Ramps
-      const ramp = new THREE.Mesh(new THREE.BoxGeometry(7, 1.2, 10.5), stoneMat);
-      ramp.position.set(side * (CANAL_HALF_W + 6), 0.45, bz);
+      const ramp = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.1, 10), mariaStoneMat);
+      ramp.position.set(side * (CANAL_HALF_W + 5.5), 0.45, bz);
       ramp.rotation.z = -side * 0.14;
       ramp.receiveShadow = true;
       scene.add(ramp);
-      addBoxCollider(side * (CANAL_HALF_W + 6), 0.35, bz, 7, 1.1, 10.5, false);
+      addBoxCollider(side * (CANAL_HALF_W + 5.5), 0.35, bz, 6.5, 1.1, 10, false);
 
-      // Tall Bridge Pylons (great grapple targets along the canal!)
-      for (const px of [-CANAL_HALF_W - 1.5, CANAL_HALF_W + 1.5]) {
-        const pylon = new THREE.Mesh(new THREE.BoxGeometry(1.6, 8.5, 1.6), stoneMat);
-        pylon.position.set(px, 4.25, bz + side * 4.8);
-        pylon.castShadow = true;
-        scene.add(pylon);
-        addBoxCollider(px, 4.25, bz + side * 4.8, 1.6, 8.5, 1.6, true);
-
-        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.1, 0.85), lanternWindowMat);
-        lamp.position.set(px, 8.9, bz + side * 4.8);
-        scene.add(lamp);
+      // Tall 14m Stone Bridge Arch Towers (Awesome mid-canal grapple anchors!)
+      for (const sz of [-4.5, 4.5]) {
+        pushTransform(instQueues.bastionDark, side * (CANAL_HALF_W + 1.6), 7.0, bz + sz, 1.8, 14.0, 1.8, 0);
+        addBoxCollider(side * (CANAL_HALF_W + 1.6), 7.0, bz + sz, 1.8, 14.0, 1.8, true);
+        pushTransform(instQueues.winGlow, side * (CANAL_HALF_W + 1.6), 14.4, bz + sz, 0.9, 1.1, 0.9, 0);
       }
     }
   }
 
-  // 5B. Colossal 55-Meter Perimeter Wall (16-sided Fortress Ring + South Gatehouse + Wall-Top Cannons)
-  const WALL_SEGMENTS = 16;
-  for (let i = 0; i < WALL_SEGMENTS; i++) {
-    const a0 = (i / WALL_SEGMENTS) * Math.PI * 2;
-    const a1 = ((i + 1) / WALL_SEGMENTS) * Math.PI * 2;
-    const midA = (a0 + a1) * 0.5;
-    const chord = 2 * DISTRICT_RADIUS * Math.sin(Math.PI / WALL_SEGMENTS) + 6;
-    const wx = Math.cos(midA) * DISTRICT_RADIUS;
-    const wz = Math.sin(midA) * DISTRICT_RADIUS;
-    const isGateSeg = i === 4; // South Gate at +Z
+  // 5D. Iconic Anime Landmarks Across the Three Walls
+  // 1) TROST GARRISON HEADQUARTERS FORTRESS (Just inside Wall Rose at (-44, +245))
+  const TROST_HQ = { x: -46, z: 248 };
+  const hqKeep = new THREE.Mesh(new THREE.BoxGeometry(38, 26, 28), mariaStoneMat);
+  hqKeep.position.set(TROST_HQ.x, 13, TROST_HQ.z);
+  hqKeep.castShadow = true; hqKeep.receiveShadow = true;
+  scene.add(hqKeep);
+  addBoxCollider(TROST_HQ.x, 13, TROST_HQ.z, 38, 26, 28, true);
 
-    if (isGateSeg) {
-      // Iconic Arched Gatehouse Tunnel you can fly straight through!
-      for (const side of [-1, 1]) {
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(chord * 0.36, WALL_HEIGHT, 18), stoneMat);
-        wing.position.set(wx + side * chord * 0.32, WALL_HEIGHT * 0.5, wz);
-        wing.castShadow = true; wing.receiveShadow = true;
-        scene.add(wing);
-        addBoxCollider(wx + side * chord * 0.32, WALL_HEIGHT * 0.5, wz, chord * 0.36, WALL_HEIGHT, 18, true);
-      }
-      // Upper Gatehouse Crown above 24m archway
-      const lintelH = WALL_HEIGHT - 24;
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(chord * 0.34, lintelH, 22), stoneMat);
-      lintel.position.set(wx, 24 + lintelH * 0.5, wz);
-      lintel.castShadow = true; lintel.receiveShadow = true;
-      scene.add(lintel);
-      addBoxCollider(wx, 24 + lintelH * 0.5, wz, chord * 0.34, lintelH, 22, true);
-    } else {
-      const seg = new THREE.Mesh(new THREE.BoxGeometry(chord, WALL_HEIGHT, 16), stoneMat);
-      seg.position.set(wx, WALL_HEIGHT * 0.5, wz);
-      seg.rotation.y = -midA + Math.PI * 0.5;
-      seg.castShadow = true;
-      seg.receiveShadow = true;
-      scene.add(seg);
+  const hqUpper = new THREE.Mesh(new THREE.BoxGeometry(24, 14, 18), facadeCreamMat);
+  hqUpper.position.set(TROST_HQ.x, 33, TROST_HQ.z);
+  hqUpper.castShadow = true;
+  scene.add(hqUpper);
+  addBoxCollider(TROST_HQ.x, 33, TROST_HQ.z, 24, 14, 18, true);
 
-      // Register axis-aligned approximation boxes along segment for crisp grapple & wall-running
-      for (let s = -2; s <= 2; s++) {
-        const t = (s / 5) * chord;
-        const tx = wx + Math.cos(midA + Math.PI * 0.5) * t;
-        const tz = wz + Math.sin(midA + Math.PI * 0.5) * t;
-        addBoxCollider(tx, WALL_HEIGHT * 0.5, tz, 24, WALL_HEIGHT, 20, true);
-      }
+  for (const sx of [-17, 17]) {
+    for (const sz of [-12, 12]) {
+      pushTransform(instQueues.bastionDark, TROST_HQ.x + sx, 21, TROST_HQ.z + sz, 8.5, 42, 8.5, 0);
+      addBoxCollider(TROST_HQ.x + sx, 21, TROST_HQ.z + sz, 8.5, 42, 8.5, true);
     }
-
-    // Colossal Buttress Bastion Tower at each Wall vertex + Garrison Cannon
-    const bx = Math.cos(a0) * (DISTRICT_RADIUS - 4);
-    const bz = Math.sin(a0) * (DISTRICT_RADIUS - 4);
-    const bastion = new THREE.Mesh(new THREE.BoxGeometry(20, WALL_HEIGHT + 5, 20), darkStoneMat);
-    bastion.position.set(bx, (WALL_HEIGHT + 5) * 0.5, bz);
-    bastion.castShadow = true; bastion.receiveShadow = true;
-    scene.add(bastion);
-    addBoxCollider(bx, (WALL_HEIGHT + 5) * 0.5, bz, 20, WALL_HEIGHT + 5, 20, true);
-
-    // Wall-mounted Artillery Cannon on top of Bastion
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 5.5, 8), darkStoneMat);
-    barrel.rotation.z = Math.PI * 0.5;
-    barrel.rotation.y = -a0;
-    barrel.position.set(bx, WALL_HEIGHT + 6.1, bz);
-    scene.add(barrel);
   }
+  // HQ Rooftop Gas Supply Depot
+  pushTransform(instQueues.supplyTank, TROST_HQ.x, 27.2, TROST_HQ.z + 11, 5.0, 2.2, 2.6, 0);
+  addBoxCollider(TROST_HQ.x, 27.2, TROST_HQ.z + 11, 7.0, 4.0, 5.0, false, true);
 
-  // 5C. Central Plaza Landmark: Fountain + Towering 48m Scout Bell Clocktower!
-  const PLAZA_X = -38, PLAZA_Z = 0;
-  const fountainRing = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 9.2, 1.4, 20), stoneMat);
-  fountainRing.position.set(PLAZA_X, 0.7, PLAZA_Z);
-  fountainRing.receiveShadow = true; fountainRing.castShadow = true;
-  scene.add(fountainRing);
-  addCylCollider(PLAZA_X, PLAZA_Z, 9.0, 0, 1.5, true);
+  // Iconic Trost Sealing Boulder beside Trost Outer Gate!
+  const trostBoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(9.5, 1), darkStoneMat);
+  trostBoulder.position.set(28, 8.2, 290);
+  trostBoulder.castShadow = true; trostBoulder.receiveShadow = true;
+  scene.add(trostBoulder);
+  addBoxCollider(28, 8.2, 290, 16, 16, 16, true);
 
-  const fountainSpire = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.8, 6.5, 10), stoneMat);
-  fountainSpire.position.set(PLAZA_X, 3.25, PLAZA_Z);
-  fountainSpire.castShadow = true;
-  scene.add(fountainSpire);
+  // 2) ROYAL PARLIAMENT CITADEL & TWIN CATHEDRAL INSIDE WALL SINA ((-38, -10))
+  const CITADEL = { x: -42, z: -8 };
+  const palaceBase = new THREE.Mesh(new THREE.BoxGeometry(44, 32, 36), sinaStoneMat);
+  palaceBase.position.set(CITADEL.x, 16, CITADEL.z);
+  palaceBase.castShadow = true; palaceBase.receiveShadow = true;
+  scene.add(palaceBase);
+  addBoxCollider(CITADEL.x, 16, CITADEL.z, 44, 32, 36, true);
 
-  // Towering 48-Meter Cathedral / Clocktower at (-38, -26)
-  const TOWER_X = -38, TOWER_Z = -26;
-  const towerBase = new THREE.Mesh(new THREE.BoxGeometry(13, 34, 13), stoneMat);
-  towerBase.position.set(TOWER_X, 17, TOWER_Z);
-  towerBase.castShadow = true; towerBase.receiveShadow = true;
-  scene.add(towerBase);
-  addBoxCollider(TOWER_X, 17, TOWER_Z, 13, 34, 13, true);
+  const palaceTower = new THREE.Mesh(new THREE.BoxGeometry(18, 34, 18), facadeSinaMat);
+  palaceTower.position.set(CITADEL.x, 49, CITADEL.z);
+  palaceTower.castShadow = true;
+  scene.add(palaceTower);
+  addBoxCollider(CITADEL.x, 49, CITADEL.z, 18, 34, 18, true);
 
-  const belfry = new THREE.Mesh(new THREE.BoxGeometry(10.5, 9, 10.5), facadeMats[0]);
-  belfry.position.set(TOWER_X, 38.5, TOWER_Z);
-  belfry.castShadow = true;
-  scene.add(belfry);
-  addBoxCollider(TOWER_X, 38.5, TOWER_Z, 10.5, 9, 10.5, true);
+  const royalSpire = new THREE.Mesh(new THREE.ConeGeometry(12, 20, 4), roofSlateMat);
+  royalSpire.position.set(CITADEL.x, 76, CITADEL.z);
+  royalSpire.rotation.y = Math.PI * 0.25;
+  royalSpire.castShadow = true;
+  scene.add(royalSpire);
+  addBoxCollider(CITADEL.x, 73, CITADEL.z, 12, 14, 12, true);
 
-  // Glowing Clock Dials on all 4 sides
-  for (let d = 0; d < 4; d++) {
-    const ang = (d * Math.PI) / 2;
-    const dial = new THREE.Mesh(new THREE.CircleGeometry(2.4, 16), lanternWindowMat);
-    dial.position.set(TOWER_X + Math.sin(ang) * 5.32, 39.0, TOWER_Z + Math.cos(ang) * 5.32);
-    dial.rotation.y = ang;
-    scene.add(dial);
-  }
-
-  const spire = new THREE.Mesh(new THREE.ConeGeometry(7.6, 15, 4), roofMats[1]);
-  spire.position.set(TOWER_X, 50.5, TOWER_Z);
-  spire.rotation.y = Math.PI * 0.25;
-  spire.castShadow = true;
-  scene.add(spire);
-  addBoxCollider(TOWER_X, 48, TOWER_Z, 7.5, 10, 7.5, true);
-
-  // Military Supply HQ Keep in North District (-48, -118)
-  const HQ_X = -52, HQ_Z = -118;
-  const hqMain = new THREE.Mesh(new THREE.BoxGeometry(36, 24, 26), stoneMat);
-  hqMain.position.set(HQ_X, 12, HQ_Z);
-  hqMain.castShadow = true; hqMain.receiveShadow = true;
-  scene.add(hqMain);
-  addBoxCollider(HQ_X, 12, HQ_Z, 36, 24, 26, true);
-  for (const sx of [-16, 16]) {
-    for (const sz of [-11, 11]) {
-      const tur = new THREE.Mesh(new THREE.BoxGeometry(8, 34, 8), darkStoneMat);
-      tur.position.set(HQ_X + sx, 17, HQ_Z + sz);
-      tur.castShadow = true; tur.receiveShadow = true;
-      scene.add(tur);
-      addBoxCollider(HQ_X + sx, 17, HQ_Z + sz, 8, 34, 8, true);
+  // 3) ELDIA STONE AQUEDUCTS & WATCHTOWER CORRIDORS (Connecting Shiganshina -> Wall Maria -> Trost -> Wall Sina!)
+  // So you NEVER run out of tall 30m grapple anchors when crossing between the Three Walls!
+  for (let az = 148; az <= 472; az += 28) {
+    // Skip right on Wall Rose ring
+    if (Math.abs(az - R_ROSE) < 16) continue;
+    for (const side of [-1, 1]) {
+      // Flanking 32m Royal Aqueduct / Signal Watchtower Pillars along the Canal & Highway!
+      const px = side * 26;
+      pushTransform(instQueues.wallMaria, px, 16, az, 5.5, 32, 5.5, 0);
+      addBoxCollider(px, 16, az, 5.5, 32, 5.5, true);
+      // Overhead Aqueduct Span Beam connecting successive pillars!
+      pushTransform(instQueues.bastionDark, px, 31, az - 14, 4.2, 3.6, 28, 0);
+      addBoxCollider(px, 31, az - 14, 4.2, 3.6, 28, true);
     }
   }
 
-  // 5D. 92 Bavarian Half-Timbered District Houses (Varied Heights, Gabled Roofs, Chimneys!)
-  // Deterministic PRNG so the street layout is crisp & reproducible
-  let seed = 4219;
+  // East & West Cross-Ring Aqueducts + Pastoral Windmills between Wall Sina and Wall Rose
+  for (const dir of [-1, 1]) {
+    for (let ax = 152; ax <= 298; ax += 28) {
+      pushTransform(instQueues.wallMaria, dir * ax, 15, 0, 5.5, 30, 5.5, 0);
+      addBoxCollider(dir * ax, 15, 0, 5.5, 30, 5.5, true);
+      pushTransform(instQueues.bastionDark, dir * (ax - 14), 29, 0, 28, 3.5, 4.2, 0);
+      addBoxCollider(dir * (ax - 14), 29, 0, 28, 3.5, 4.2, true);
+    }
+  }
+
+  // 5E. Procedural Bavarian & Royal Townships (Shiganshina, Trost & Wall Sina Capital)
+  let seed = 9187;
   const sRand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
   const sRange = (a, b) => a + sRand() * (b - a);
 
-  const chimneyInstances = [];
-  const windowGlowInstances = [];
-
-  function buildHouse(x, z, w, d, h, rotY, facadeIdx, roofIdx) {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), facadeMats[facadeIdx]);
-    body.position.set(x, h * 0.5, z);
-    body.rotation.y = rotY;
-    body.castShadow = true;
-    body.receiveShadow = true;
-    scene.add(body);
-
+  function addTownHouse(x, z, w, d, h, rotY, style = "bavarian") {
     const bw = Math.abs(Math.cos(rotY)) * w + Math.abs(Math.sin(rotY)) * d;
     const bd = Math.abs(Math.sin(rotY)) * w + Math.abs(Math.cos(rotY)) * d;
+
+    const bodyQ = style === "sina" ? instQueues.bodySina : sRand() < 0.55 ? instQueues.bodyCream : instQueues.bodyOchre;
+    pushTransform(bodyQ, x, h * 0.5, z, w, h, d, rotY);
     addBoxCollider(x, h * 0.5, z, bw, h, bd, true);
 
-    // Pitched Gabled Roof Prism (Triangular Extrusion via 4-sided Cylinder / Prism!)
-    const roofH = sRange(4.2, 6.8);
-    const roofGeo = new THREE.ConeGeometry(Math.max(w, d) * 0.76, roofH, 4);
-    const roof = new THREE.Mesh(roofGeo, roofMats[roofIdx]);
-    roof.position.set(x, h + roofH * 0.5 - 0.1, z);
-    roof.rotation.y = rotY + Math.PI * 0.25;
-    roof.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
-    roof.castShadow = true;
-    roof.receiveShadow = true;
-    scene.add(roof);
-    addBoxCollider(x, h + roofH * 0.36, z, bw * 0.72, roofH * 0.72, bd * 0.72, true);
+    const roofH = sRange(4.8, 7.6);
+    const roofQ = style === "sina" ? instQueues.roofSlate : sRand() < 0.85 ? instQueues.roofRed : instQueues.roofSlate;
+    pushTransform(roofQ, x, h + roofH * 0.5 - 0.1, z, w * 0.76, roofH, d * 0.76, rotY + Math.PI * 0.25);
+    addBoxCollider(x, h + roofH * 0.38, z, bw * 0.74, roofH * 0.75, bd * 0.74, true);
 
-    // Brick Chimney on Rooftop (Signature AoT grapple anchor!)
-    const cx = x + (sRand() - 0.5) * bw * 0.45;
-    const cz = z + (sRand() - 0.5) * bd * 0.45;
-    const cy = h + roofH * 0.65;
-    chimneyInstances.push({ x: cx, y: cy, z: cz });
-    addBoxCollider(cx, cy, cz, 1.4, 3.6, 1.4, true);
+    // Tall Rooftop Brick Chimney (Prime ODM Anchor!)
+    const cx = x + (sRand() - 0.5) * bw * 0.42;
+    const cz = z + (sRand() - 0.5) * bd * 0.42;
+    const cy = h + roofH * 0.72;
+    pushTransform(instQueues.chimney, cx, cy, cz, 1.5, 4.2, 1.5, 0);
+    addBoxCollider(cx, cy, cz, 1.6, 4.2, 1.6, true);
 
-    // Warm Glowing Ground-Floor Tavern/Home Window
-    windowGlowInstances.push({ x, y: 3.1, z: z + bd * 0.505 });
-    windowGlowInstances.push({ x, y: Math.min(h - 2.2, 8.2), z: z - bd * 0.505 });
+    // Warm Lantern Windows
+    pushTransform(instQueues.winGlow, x, Math.min(h - 2, 4.2), z + bd * 0.51, 1.5, 1.9, 0.16, 0);
+    pushTransform(instQueues.winGlow, x, Math.min(h - 2, 10.5), z - bd * 0.51, 1.5, 1.9, 0.16, 0);
   }
 
-  // Generate street blocks on West Side (Main Shiganshina Town) & South-West / North-East Quarters
-  for (let gx = -205; gx <= 205; gx += 25) {
-    for (let gz = -205; gz <= 205; gz += 24) {
-      const distCenter = Math.hypot(gx, gz);
-      if (distCenter > DISTRICT_RADIUS - 34) continue; // Keep clear inside Wall apron
-      if (Math.abs(gx) < CANAL_HALF_W + 13) continue; // Keep canal boulevards open
-      if (Math.abs(gz) < 12) continue; // Main East-West Cross-Avenue
-      if (Math.hypot(gx - PLAZA_X, gz - PLAZA_Z) < 25) continue; // Central Fountain Plaza
-      if (Math.hypot(gx - TOWER_X, gz - TOWER_Z) < 18) continue; // Clocktower
-      if (Math.hypot(gx - HQ_X, gz - HQ_Z) < 30) continue; // HQ Keep
-      if (Math.hypot(gx - 145, gz + 25) < 96) continue; // Reserved for Giant Forest Grove!
+  // 1) SHIGANSHINA DISTRICT (Dense, Narrow 9m Street Alleys inside the Wall Maria South Bastion!)
+  // Z: 488..592, X: -104..+104
+  for (let gx = -100; gx <= 100; gx += 19) {
+    for (let gz = 494; gz <= 592; gz += 19) {
+      if (Math.hypot(gx, gz - SHIG_Z) > SHIG_R - 17) continue;
+      if (Math.abs(gx) < CANAL_HALF_W + 9) continue; // Central Canal & Towpath
+      if (Math.abs(gx - 22) < 7) continue; // East Main Street
+      if (Math.abs(gx + 22) < 7) continue; // West Main Street
+      if (Math.abs(gz - 545) < 7) continue; // Market Cross-Street
+      const w = sRange(11.5, 14.2);
+      const d = sRange(11.5, 14.2);
+      const h = sRange(17.5, 28.5); // Tall anime-accurate 4-5 story Shiganshina canyon buildings!
+      addTownHouse(gx + sRange(-1.2, 1.2), gz + sRange(-1.2, 1.2), w, d, h, sRand() < 0.5 ? 0 : Math.PI * 0.5, "bavarian");
+    }
+  }
+  // Shiganshina Bell Tower & Gas Supply Tank
+  pushTransform(instQueues.wallMaria, 34, 22, 548, 8.5, 44, 8.5, 0);
+  addBoxCollider(34, 22, 548, 8.5, 44, 8.5, true);
+  pushTransform(instQueues.roofSlate, 34, 49, 548, 7.2, 11, 7.2, Math.PI * 0.25);
+  pushTransform(instQueues.supplyTank, -22, 1.1, 555, 2.8, 2.2, 2.8, 0);
+  addBoxCollider(-22, 1.1, 555, 5.0, 3.6, 5.0, false, true);
 
-      // Leave occasional alley courtyards
-      if (sRand() < 0.14) continue;
-
-      const jx = gx + sRange(-3.2, 3.2);
-      const jz = gz + sRange(-3.0, 3.0);
-      const w = sRange(10.5, 15.5);
-      const d = sRange(10.5, 15.5);
-      const h = sRange(12.5, 27.5);
-      const rotY = sRand() < 0.5 ? 0 : Math.PI * 0.5;
-      buildHouse(jx, jz, w, d, h, rotY, Math.floor(sRand() * 3), sRand() < 0.76 ? 0 : 1);
+  // 2) TROST GARRISON DISTRICT (Inside Wall Rose South Sector: Z = 165..296, X = -115..+115)
+  for (let gx = -108; gx <= 108; gx += 21) {
+    for (let gz = 168; gz <= 292; gz += 21) {
+      if (Math.hypot(gx, gz) > R_ROSE - 19) continue;
+      if (Math.abs(gx) < CANAL_HALF_W + 10) continue;
+      if (Math.hypot(gx - TROST_HQ.x, gz - TROST_HQ.z) < 32) continue;
+      if (Math.hypot(gx - 28, gz - 290) < 20) continue; // Trost Boulder Plaza
+      if (Math.abs(gz - 228) < 8) continue;
+      const w = sRange(12, 15.5);
+      const d = sRange(12, 15.5);
+      const h = sRange(18, 29);
+      addTownHouse(gx + sRange(-1.5, 1.5), gz + sRange(-1.5, 1.5), w, d, h, sRand() < 0.5 ? 0 : Math.PI * 0.5, "bavarian");
     }
   }
 
-  // Instanced Rooftop Chimneys
-  const chimMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.35, 3.6, 1.35), darkStoneMat, chimneyInstances.length);
-  chimMesh.castShadow = true;
-  const dummy = new THREE.Object3D();
-  chimneyInstances.forEach((c, idx) => {
-    dummy.position.set(c.x, c.y, c.z);
-    dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    chimMesh.setMatrixAt(idx, dummy.matrix);
-  });
-  scene.add(chimMesh);
-
-  // Instanced Warm Lantern Windows across all District Houses
-  const winGlowMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.5, 1.8, 0.14), lanternWindowMat, windowGlowInstances.length);
-  windowGlowInstances.forEach((w, idx) => {
-    dummy.position.set(w.x, w.y, w.z);
-    dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    winGlowMesh.setMatrixAt(idx, dummy.matrix);
-  });
-  scene.add(winGlowMesh);
-
-  // 5E. Forest of Giant Trees Grove (East District Outskirts — 28 Towering 62m-78m Redwoods!)
-  for (let t = 0; t < 28; t++) {
-    const ang = t * 2.39996;
-    const rad = 14 + Math.sqrt(t / 28) * 82;
-    const tx = 145 + Math.cos(ang) * rad;
-    const tz = -25 + Math.sin(ang) * rad;
-    if (Math.hypot(tx, tz) > DISTRICT_RADIUS - 28 || tx < CANAL_HALF_W + 18) continue;
-
-    const treeH = sRange(60, 78);
-    const trunkR = sRange(2.8, 4.2);
-
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(trunkR * 0.62, trunkR * 1.18, treeH, 12), barkMat);
-    trunk.position.set(tx, treeH * 0.5, tz);
-    trunk.castShadow = true;
-    trunk.receiveShadow = true;
-    scene.add(trunk);
-    addCylCollider(tx, tz, trunkR * 0.9, 0, treeH, true);
-
-    // High Horizontal Boughs (Walkable & Grappleable just like the anime!)
-    for (let b = 0; b < 3; b++) {
-      const by = treeH * (0.42 + b * 0.16);
-      const ba = ang + b * 2.1;
-      const bLen = sRange(9, 14);
-      const bx = tx + Math.cos(ba) * (trunkR + bLen * 0.42);
-      const bz = tz + Math.sin(ba) * (trunkR + bLen * 0.42);
-      const branch = new THREE.Mesh(new THREE.BoxGeometry(bLen, 1.5, 2.2), timberMat);
-      branch.position.set(bx, by, bz);
-      branch.rotation.y = -ba;
-      branch.castShadow = true; branch.receiveShadow = true;
-      scene.add(branch);
-      addBoxCollider(bx, by, bz, Math.abs(Math.cos(ba)) * bLen + 2.2, 1.5, Math.abs(Math.sin(ba)) * bLen + 2.2, true);
-    }
-
-    // Layered Crown Foliage Canopies
-    for (let c = 0; c < 2; c++) {
-      const cr = trunkR * (3.6 - c * 0.8);
-      const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(cr, 1), c === 0 ? canopyMat : canopyLightMat);
-      canopy.position.set(tx, treeH - 3 + c * 6.5, tz);
-      canopy.scale.y = 0.62;
-      canopy.castShadow = true;
-      scene.add(canopy);
+  // 3) ROYAL CAPITAL MITRAS / STOHESS (Inside Wall Sina: R < 120m — Grand 24m-36m Noble Buildings!)
+  for (let gx = -108; gx <= 108; gx += 22) {
+    for (let gz = -108; gz <= 108; gz += 22) {
+      if (Math.hypot(gx, gz) > R_SINA - 19) continue;
+      if (Math.abs(gx) < CANAL_HALF_W + 10) continue;
+      if (Math.abs(gz) < 10) continue; // Grand East-West Royal Boulevard
+      if (Math.hypot(gx - CITADEL.x, gz - CITADEL.z) < 36) continue;
+      const w = sRange(13, 16.5);
+      const d = sRange(13, 16.5);
+      const h = sRange(22, 35);
+      addTownHouse(gx + sRange(-1.2, 1.2), gz + sRange(-1.2, 1.2), w, d, h, sRand() < 0.5 ? 0 : Math.PI * 0.5, "sina");
     }
   }
 
-  // 5F. Floating Sunlit Dust / Pollen Motes Across the District
-  const MOTE_COUNT = 550;
+  // Materialize All InstancedMesh Batches
+  const boxUnitGeo = new THREE.BoxGeometry(1, 1, 1);
+  const coneUnitGeo = new THREE.ConeGeometry(1, 1, 4);
+
+  function flushInstancedBatch(list, geo, mat, castShadow = true, receiveShadow = true) {
+    if (!list.length) return;
+    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    mesh.castShadow = castShadow;
+    mesh.receiveShadow = receiveShadow;
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i];
+      dummy.position.set(it.x, it.y, it.z);
+      dummy.rotation.set(0, it.rotY, 0);
+      dummy.scale.set(it.sx, it.sy, it.sz);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    scene.add(mesh);
+  }
+
+  flushInstancedBatch(instQueues.wallMaria, boxUnitGeo, mariaStoneMat);
+  flushInstancedBatch(instQueues.wallSina, boxUnitGeo, sinaStoneMat);
+  flushInstancedBatch(instQueues.bastionDark, boxUnitGeo, darkStoneMat);
+  flushInstancedBatch(instQueues.bodyCream, boxUnitGeo, facadeCreamMat);
+  flushInstancedBatch(instQueues.bodyOchre, boxUnitGeo, facadeOchreMat);
+  flushInstancedBatch(instQueues.bodySina, boxUnitGeo, facadeSinaMat);
+  flushInstancedBatch(instQueues.roofRed, coneUnitGeo, roofRedMat);
+  flushInstancedBatch(instQueues.roofSlate, coneUnitGeo, roofSlateMat);
+  flushInstancedBatch(instQueues.chimney, boxUnitGeo, darkStoneMat);
+  flushInstancedBatch(instQueues.winGlow, boxUnitGeo, lanternWindowMat, false, false);
+  flushInstancedBatch(instQueues.supplyTank, boxUnitGeo, supplyTankMat);
+
+  // Floating Sunlit Atmospheric Dust Motes (Follows Player Neighborhood)
+  const MOTE_COUNT = 420;
   const moteGeo = new THREE.BufferGeometry();
   const motePos = new Float32Array(MOTE_COUNT * 3);
   for (let i = 0; i < MOTE_COUNT; i++) {
-    motePos[i * 3] = (Math.random() - 0.5) * 360;
-    motePos[i * 3 + 1] = 1 + Math.random() * 68;
-    motePos[i * 3 + 2] = (Math.random() - 0.5) * 360;
+    motePos[i * 3] = (Math.random() - 0.5) * 240;
+    motePos[i * 3 + 1] = 1 + Math.random() * 58;
+    motePos[i * 3 + 2] = (Math.random() - 0.5) * 240;
   }
   moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
-  const moteMat = new THREE.PointsMaterial({
-    color: "#fde68a",
-    size: 0.45,
-    transparent: true,
-    opacity: 0.65,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const motes = new THREE.Points(moteGeo, moteMat);
+  const motes = new THREE.Points(
+    moteGeo,
+    new THREE.PointsMaterial({ color: "#fde68a", size: 0.42, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
   scene.add(motes);
 
   // =========================================================================
-  // 6. 3D SURVEY CORPS SCOUT RIG (Green Cloak, ODM Scabbards, Dual Blades)
+  // 6. 3D SURVEY CORPS SCOUT MODEL (Camera-Facing Yaw + Head Aim Tracking)
   // =========================================================================
   const scoutGroup = new THREE.Group();
   scene.add(scoutGroup);
@@ -1286,7 +1243,6 @@
   const steelMat = new THREE.MeshStandardMaterial({ color: "#cbd5e1", roughness: 0.25, metalness: 0.88 });
   const rigDarkMat = new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.4, metalness: 0.7 });
 
-  // Torso, Head, Hair
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.64, 0.26), jacketMat);
   torso.position.y = 1.18;
   torso.castShadow = true;
@@ -1305,7 +1261,6 @@
   hair.position.set(0, 0.26, -0.02);
   headPivot.add(hair);
 
-  // Iconic Survey Corps Green Mantle + Dynamic Billowing Cape!
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.24, 10), cloakMat);
   collar.position.y = 1.44;
   scoutModel.add(collar);
@@ -1319,20 +1274,17 @@
   capeMesh.castShadow = true;
   capePivot.add(capeMesh);
 
-  // Arms + Ultrahard Steel ODM Blades
   const leftArmPivot = new THREE.Group();
-  leftArmPivot.position.set(-0.32, 1.42, 0);
+  leftArmPivot.position.set(0.32, 1.42, 0);
   const rightArmPivot = new THREE.Group();
-  rightArmPivot.position.set(0.32, 1.42, 0);
+  rightArmPivot.position.set(-0.32, 1.42, 0);
   scoutModel.add(leftArmPivot, rightArmPivot);
 
-  for (const [piv, s] of [[leftArmPivot, -1], [rightArmPivot, 1]]) {
+  for (const piv of [leftArmPivot, rightArmPivot]) {
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.56, 0.15), jacketMat);
     arm.position.y = -0.24;
     arm.castShadow = true;
     piv.add(arm);
-
-    // Paired ODM Box-Cutter Steel Blade
     const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.22), rigDarkMat);
     hilt.position.set(0, -0.52, 0.08);
     piv.add(hilt);
@@ -1341,11 +1293,10 @@
     piv.add(blade);
   }
 
-  // Legs & Knee-High Riding Boots
   const leftLegPivot = new THREE.Group();
-  leftLegPivot.position.set(-0.13, 0.86, 0);
+  leftLegPivot.position.set(0.13, 0.86, 0);
   const rightLegPivot = new THREE.Group();
-  rightLegPivot.position.set(0.13, 0.86, 0);
+  rightLegPivot.position.set(-0.13, 0.86, 0);
   scoutModel.add(leftLegPivot, rightLegPivot);
 
   for (const piv of [leftLegPivot, rightLegPivot]) {
@@ -1359,7 +1310,6 @@
     piv.add(boot);
   }
 
-  // Hip ODM Scabbards, Iceburst Gas Cylinders & Rear Exhaust Turbine!
   for (const side of [-1, 1]) {
     const scabbard = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.18, 0.86), rigDarkMat);
     scabbard.position.set(side * 0.34, 0.82, -0.05);
@@ -1371,7 +1321,6 @@
     tank.position.set(side * 0.35, 0.94, -0.06);
     scoutModel.add(tank);
 
-    // Wire Winch Drum
     const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.09, 12), steelMat);
     drum.rotation.z = Math.PI * 0.5;
     drum.position.set(side * 0.28, 0.95, 0.05);
@@ -1383,43 +1332,46 @@
   scoutModel.add(rearTurbine);
 
   // =========================================================================
-  // 7. DUAL-HOOK ODM GEAR PHYSICS, WIRE RENDERERS & STEAM JET PARTICLES
+  // 7. GROUNDED, AUTHENTIC CABLE-DRIVEN ODM GEAR PHYSICS (ZERO SKY-FLY BUGS!)
   // =========================================================================
+  // Lore-accurate Spawn Sectors across the Three Walls:
   const SPAWN_POINTS = [
-    { name: "Inner Plaza", pos: new THREE.Vector3(-38, 1.0, 22), yaw: 0 },
-    { name: "55m Outer Wall", pos: new THREE.Vector3(0, WALL_HEIGHT + 5.6, DISTRICT_RADIUS - 4), yaw: 0 },
-    { name: "Giant Forest", pos: new THREE.Vector3(112, 1.0, -25), yaw: Math.PI * 0.5 },
-    { name: "Clocktower Peak", pos: new THREE.Vector3(TOWER_X, 44.0, TOWER_Z + 6.5), yaw: Math.PI },
+    { name: "Shiganshina", pos: new THREE.Vector3(-22, 0.1, 584), yaw: 0 }, // Facing North toward Wall Maria Inner Gate!
+    { name: "Wall Maria Crest", pos: new THREE.Vector3(-26, WALL_H + 4.2, R_MARIA), yaw: 0 }, // 52m atop Wall Maria overlooking Trost & Sina!
+    { name: "Trost HQ (Wall Rose)", pos: new THREE.Vector3(-22, 0.1, 286), yaw: 0 }, // Trost Boulevard facing Garrison HQ & Wall Rose!
+    { name: "Mitras (Wall Sina)", pos: new THREE.Vector3(22, 0.1, 96), yaw: 0 }, // Royal Capital inside Wall Sina facing Royal Spire!
   ];
   let spawnIdx = 0;
+
+  const GRAVITY = 23.0; // Real grounded gravity at all times — no anti-gravity floating!
 
   const player = {
     pos: SPAWN_POINTS[0].pos.clone(),
     vel: new THREE.Vector3(),
     yaw: SPAWN_POINTS[0].yaw,
     modelYaw: Math.PI - SPAWN_POINTS[0].yaw,
-    pitch: -0.08,
+    pitch: 0.06,
     radius: 0.45,
     height: 1.85,
-    onGround: false,
+    onGround: true,
     onWall: false,
+    canWallKick: false,
+    wallRunStamina: 1.2, // Capped wall-run duration; must hook structures to climb 52m Walls!
     wallNormal: new THREE.Vector3(),
     gas: 100,
-    infiniteGas: true,
+    infiniteGas: false, // Standard Refillable Gas by default (auto-refills on rooftops/depots; [G] toggles Infinite)
     thirdPerson: true,
-    spinTimer: 0,
     walkPhase: 0,
     stepAcc: 0,
     peakKmh: 0,
   };
 
   function createHookState(side) {
-    // 14-segment dynamic 3D cable so flying hooks show realistic whip wave!
     const segs = 14;
     const pts = new Float32Array((segs + 1) * 3);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
-    const mat = new THREE.LineBasicMaterial({ color: "#e2e8f0", transparent: true, opacity: 0.92 });
+    const mat = new THREE.LineBasicMaterial({ color: "#e2e8f0", transparent: true, opacity: 0.94 });
     const line = new THREE.Line(geo, mat);
     line.frustumCulled = false;
     line.visible = false;
@@ -1437,45 +1389,41 @@
       flyDir: new THREE.Vector3(),
       ropeLen: 0,
       flyTime: 0,
-      segs,
-      pts,
-      geo,
-      line,
-      dart,
-      aimCandidate: null, // Smart reticle candidate { point, dist }
+      segs, pts, geo, line, dart,
+      aimCandidate: null,
     };
   }
 
   const leftHook = createHookState(-1);
   const rightHook = createHookState(1);
 
-  // Iceburst Gas Steam Puffs & Anchor Impact Sparks Pool
   const vfxPuffs = [];
-  const puffGeo = new THREE.IcosahedronGeometry(0.32, 1);
-  const puffMat = new THREE.MeshBasicMaterial({
-    color: "#f1f5f9",
-    transparent: true,
-    opacity: 0.55,
-    depthWrite: false,
-  });
+  const puffGeo = new THREE.IcosahedronGeometry(0.30, 1);
+  const puffBaseMat = new THREE.MeshBasicMaterial({ color: "#f1f5f9", transparent: true, opacity: 0.5, depthWrite: false });
   const sparkMat = new THREE.MeshBasicMaterial({ color: "#fde047" });
 
   function spawnGasPuff(pos, vel, scale = 1.0, isSpark = false) {
-    const m = new THREE.Mesh(puffGeo, isSpark ? sparkMat : puffMat.clone());
+    const m = new THREE.Mesh(puffGeo, isSpark ? sparkMat : puffBaseMat.clone());
     m.position.copy(pos);
-    m.scale.setScalar(isSpark ? 0.22 : scale * (0.65 + Math.random() * 0.5));
+    m.scale.setScalar(isSpark ? 0.22 : scale * (0.6 + Math.random() * 0.45));
     scene.add(m);
     vfxPuffs.push({
       mesh: m,
       vel: vel.clone(),
       age: 0,
-      life: isSpark ? 0.22 : 0.42 + Math.random() * 0.22,
+      life: isSpark ? 0.20 : 0.36 + Math.random() * 0.18,
       isSpark,
     });
   }
 
+  function lerpAngle(cur, target, t) {
+    let diff = ((target - cur + Math.PI) % (Math.PI * 2));
+    if (diff < 0) diff += Math.PI * 2;
+    diff -= Math.PI;
+    return cur + diff * t;
+  }
+
   function getHipWorldPos(side, out = new THREE.Vector3()) {
-    // Matches Scout's actual 3D rotated left/right hip wire drums at every angle
     const sy = player.modelYaw;
     const localX = -side * 0.30;
     const localZ = 0.05;
@@ -1486,13 +1434,6 @@
     );
   }
 
-  function lerpAngle(cur, target, t) {
-    let diff = ((target - cur + Math.PI) % (Math.PI * 2));
-    if (diff < 0) diff += Math.PI * 2;
-    diff -= Math.PI;
-    return cur + diff * t;
-  }
-
   function getLookDir(yawOffset = 0, pitchOffset = 0) {
     const y = player.yaw + yawOffset;
     const p = player.pitch + pitchOffset;
@@ -1500,26 +1441,24 @@
     return new THREE.Vector3(Math.sin(y) * cp, Math.sin(p), -Math.cos(y) * cp).normalize();
   }
 
-  // Smart ODM Target Finder: scans exact aim ray + subtle lateral cone for Left/Right hip hooks!
   function findSmartHookTarget(side) {
-    const eyeY = player.pos.y + 1.62;
     const ox = camera.position.x, oy = camera.position.y, oz = camera.position.z;
     const offsets = [
-      [side * 0.04, 0.0],
+      [side * 0.038, 0.0],
       [0, 0],
-      [side * 0.10, 0.03],
-      [side * 0.16, 0.06],
-      [side * 0.08, -0.04],
+      [side * 0.09, 0.025],
+      [side * 0.14, 0.05],
     ];
     for (const [yo, po] of offsets) {
       const dir = getLookDir(yo, po);
-      const hit = raycastGrapple(ox, oy, oz, dir.x, dir.y, dir.z, 175, false);
-      if (hit && hit.point.distanceTo(player.pos) <= 168) {
+      const hit = raycastGrapple(ox, oy, oz, dir.x, dir.y, dir.z, 142, false);
+      if (hit && hit.point.distanceTo(player.pos) <= 135 && hit.point.y > 0.6) {
         return hit;
       }
     }
-    const dir = getLookDir(side * 0.04, 0);
-    return raycastGrapple(player.pos.x, eyeY, player.pos.z, dir.x, dir.y, dir.z, 168, false);
+    const dir = getLookDir(side * 0.035, 0);
+    const hit = raycastGrapple(player.pos.x, player.pos.y + 1.6, player.pos.z, dir.x, dir.y, dir.z, 135, false);
+    return (hit && hit.point.y > 0.6) ? hit : null;
   }
 
   function fireHook(hook) {
@@ -1535,11 +1474,10 @@
       hook.flyTime = 0;
       hook.willLatch = true;
     } else {
-      // Shoot unlatched wire forward briefly and retract cleanly
-      const dir = getLookDir(hook.side * 0.05, 0);
+      const dir = getLookDir(hook.side * 0.04, 0);
       hook.state = "flying";
       hook.tip.copy(hip);
-      hook.target.copy(hip).addScaledVector(dir, 55);
+      hook.target.copy(hip).addScaledVector(dir, 46);
       hook.flyDir.copy(dir);
       hook.flyTime = 0;
       hook.willLatch = false;
@@ -1560,27 +1498,26 @@
 
     if (hook.state === "flying") {
       hook.flyTime += dt;
-      const step = 340 * dt;
+      const step = 360 * dt;
       const rem = hook.tip.distanceTo(hook.target);
       if (rem <= step) {
         hook.tip.copy(hook.target);
         if (hook.willLatch) {
           hook.state = "anchored";
-          hook.ropeLen = Math.max(2.2, hip.distanceTo(hook.tip));
-          // Crisp upward liftoff hop when latching from ground or low descent!
-          if (player.onGround) {
-            player.vel.y = Math.max(player.vel.y, 7.2);
+          hook.ropeLen = Math.max(1.8, hip.distanceTo(hook.tip));
+          player.canWallKick = true;
+          player.wallRunStamina = 1.2;
+          // Small realistic liftoff step only if currently standing on ground and hooking an elevated structure
+          if (player.onGround && hook.tip.y > player.pos.y + 3.0) {
+            player.vel.y = Math.max(player.vel.y, 4.5);
             player.onGround = false;
-          } else if (player.vel.y < -4) {
-            player.vel.y *= 0.45;
           }
           audio.playHookLatch();
-          // Metallic Anchor Sparks!
           for (let s = 0; s < 5; s++) {
             spawnGasPuff(
               hook.tip,
-              new THREE.Vector3((Math.random() - 0.5) * 10, 2 + Math.random() * 7, (Math.random() - 0.5) * 10),
-              0.25,
+              new THREE.Vector3((Math.random() - 0.5) * 9, 2 + Math.random() * 6, (Math.random() - 0.5) * 9),
+              0.24,
               true
             );
           }
@@ -1593,30 +1530,27 @@
       }
     }
 
-    // Populate cable vertices (with sinusoidal whip wave while flying, razor-taut when anchored!)
-    const whipAmp = hook.state === "flying" ? 0.55 * Math.exp(-hook.flyTime * 10) : 0;
+    const whipAmp = hook.state === "flying" ? 0.5 * Math.exp(-hook.flyTime * 11) : 0;
     for (let i = 0; i <= hook.segs; i++) {
       const t = i / hook.segs;
       let wx = hip.x + (hook.tip.x - hip.x) * t;
       let wy = hip.y + (hook.tip.y - hip.y) * t;
       let wz = hip.z + (hook.tip.z - hip.z) * t;
       if (whipAmp > 0.005) {
-        const wave = Math.sin(t * Math.PI * 3 - hook.flyTime * 45) * Math.sin(t * Math.PI) * whipAmp;
-        wy += wave;
+        wy += Math.sin(t * Math.PI * 3 - hook.flyTime * 46) * Math.sin(t * Math.PI) * whipAmp;
       }
       hook.pts[i * 3] = wx;
       hook.pts[i * 3 + 1] = wy;
       hook.pts[i * 3 + 2] = wz;
     }
     hook.geo.attributes.position.needsUpdate = true;
-
     hook.dart.position.copy(hook.tip);
     hook.dart.lookAt(hip);
     hook.dart.rotateX(-Math.PI * 0.5);
   }
 
   // =========================================================================
-  // 8. INPUT HANDLING & POINTER LOCK
+  // 8. INPUT HANDLING (NO MID-AIR JUMP EXPLOIT!)
   // =========================================================================
   const keys = {};
   let pointerLocked = false;
@@ -1677,7 +1611,8 @@
     player.vel.set(0, 0, 0);
     player.yaw = sp.yaw;
     player.modelYaw = Math.PI - sp.yaw;
-    player.pitch = -0.08;
+    player.pitch = 0.05;
+    player.gas = 100;
     document.getElementById("spawnLbl").textContent = sp.name;
   }
 
@@ -1693,10 +1628,10 @@
     document.getElementById("gasModeLbl").textContent = player.infiniteGas ? "Infinite" : "Standard";
   }
 
+  document.getElementById("btnTeleport").addEventListener("click", (e) => { e.stopPropagation(); cycleSpawn(); });
   document.getElementById("btnLighting").addEventListener("click", (e) => { e.stopPropagation(); applyLightingPreset(lightingIdx + 1); });
   document.getElementById("btnCamera").addEventListener("click", (e) => { e.stopPropagation(); toggleCameraMode(); });
   document.getElementById("btnGasMode").addEventListener("click", (e) => { e.stopPropagation(); toggleGasMode(); });
-  document.getElementById("btnTeleport").addEventListener("click", (e) => { e.stopPropagation(); cycleSpawn(); });
 
   window.addEventListener("keydown", (e) => {
     keys[e.code] = true;
@@ -1715,36 +1650,19 @@
       toggleGasMode();
     } else if (e.code === "KeyT") {
       cycleSpawn();
-    } else if (e.code === "KeyF" && pointerLocked) {
-      // ODM Corkscrew Spin Boost!
-      if (player.infiniteGas || player.gas >= 8) {
-        if (!player.infiniteGas) player.gas = Math.max(0, player.gas - 8);
-        player.spinTimer = 0.44;
-        const look = getLookDir();
-        player.vel.addScaledVector(look, 18.5);
-        player.vel.y = Math.max(player.vel.y + 4.8, 7.2);
-        audio.playGasBurst();
-      }
     } else if (e.code === "Space" && pointerLocked) {
+      // STRICTLY GROUNDED JUMP OR SINGLE WALL-KICK — ZERO MID-AIR SKY JUMPING!
       if (player.onGround) {
-        player.vel.y = 12.2;
+        player.vel.y = 10.6;
         player.onGround = false;
+        player.canWallKick = true;
         audio.playStep(true);
-      } else if (player.onWall) {
-        // Parkour Wall-Kick!
-        player.vel.addScaledVector(player.wallNormal, 13.0);
-        player.vel.y = Math.max(player.vel.y, 14.2);
+      } else if (player.onWall && player.canWallKick) {
+        player.canWallKick = false; // Max 1 wall-kick until touching ground or latching a hook!
+        player.vel.addScaledVector(player.wallNormal, 10.5);
+        player.vel.y = Math.max(player.vel.y, 10.8);
         player.onWall = false;
         audio.playStep(true);
-      } else if (leftHook.state === "anchored" || rightHook.state === "anchored") {
-        // Upward Winch Vault impulse!
-        player.vel.y = Math.max(player.vel.y + 8.5, 10.5);
-        audio.playGasBurst();
-      } else if (player.infiniteGas || player.gas >= 5) {
-        // Mid-air Gas Updraft Hop when gliding unhooked!
-        if (!player.infiniteGas) player.gas = Math.max(0, player.gas - 5);
-        player.vel.y = Math.max(player.vel.y + 7.2, 8.8);
-        audio.playGasBurst();
       }
     }
   });
@@ -1756,15 +1674,15 @@
   });
 
   // =========================================================================
-  // 9. PLAYER & COLLISION SOLVER + ODM PENDULUM / REEL / ORBITAL PHYSICS
+  // 9. SUB-STEPPED PENDULUM, WINCH & COLLISION PHYSICS
   // =========================================================================
+  const colScratch = [];
   function resolveWorldCollisions() {
     player.onGround = false;
     player.onWall = false;
     const r = player.radius;
     const h = player.height;
 
-    // Ground plane (except inside Sunken Canal X in [-CANAL_HALF_W, CANAL_HALF_W])
     const inCanal = Math.abs(player.pos.x) < CANAL_HALF_W;
     const floorY = inCanal ? -2.15 : 0.0;
     if (player.pos.y <= floorY) {
@@ -1773,12 +1691,18 @@
       player.onGround = true;
     }
 
-    // Box Colliders (Roofs, Walls, Bridges, 55m Wall, Clocktower)
-    for (let i = 0; i < boxColliders.length; i++) {
-      const b = boxColliders[i];
+    const nearby = queryNearbyBoxes(player.pos.x - r - 1, player.pos.x + r + 1, player.pos.z - r - 1, player.pos.z + r + 1, colScratch);
+    for (let i = 0; i < nearby.length; i++) {
+      const b = nearby[i];
       if (player.pos.x + r <= b.minX || player.pos.x - r >= b.maxX) continue;
       if (player.pos.z + r <= b.minZ || player.pos.z - r >= b.maxZ) continue;
-      if (player.pos.y + h <= b.minY || player.pos.y >= b.maxY + 0.05) continue;
+      if (player.pos.y + h <= b.minY || player.pos.y >= b.maxY + 0.06) continue;
+
+      if (b.isSupply) {
+        // Instant Compressed Gas Resupply at Supply Crates!
+        player.gas = 100;
+        continue;
+      }
 
       const penLeft = (player.pos.x + r) - b.minX;
       const penRight = b.maxX - (player.pos.x - r);
@@ -1787,8 +1711,7 @@
       const penTop = b.maxY - player.pos.y;
       const penBot = (player.pos.y + h) - b.minY;
 
-      // Landing on rooftop / bridge / 55m Wall top
-      if (penTop >= -0.05 && penTop < 1.15 && player.vel.y <= 2.5 && penTop <= Math.min(penLeft, penRight, penFront, penBack)) {
+      if (penTop >= -0.06 && penTop < 1.05 && player.vel.y <= 2.2 && penTop <= Math.min(penLeft, penRight, penFront, penBack)) {
         player.pos.y = b.maxY;
         if (player.vel.y < 0) player.vel.y = 0;
         player.onGround = true;
@@ -1800,7 +1723,6 @@
         continue;
       }
 
-      // Horizontal wall contact -> smooth wall-slide & wall-running!
       const minH = Math.min(penLeft, penRight, penFront, penBack);
       if (minH === penLeft) {
         player.pos.x = b.minX - r;
@@ -1822,45 +1744,14 @@
       if (!player.onGround) player.onWall = true;
     }
 
-    // Cylinder Colliders (Giant Trees & Fountain)
-    for (let i = 0; i < cylColliders.length; i++) {
-      const c = cylColliders[i];
-      if (player.pos.y + h <= c.minY || player.pos.y >= c.maxY + 0.05) continue;
-      const dx = player.pos.x - c.cx, dz = player.pos.z - c.cz;
-      const dist = Math.hypot(dx, dz);
-      const minDist = c.r + r;
-      if (dist < minDist) {
-        if (c.maxY - player.pos.y < 0.9 && player.vel.y <= 0) {
-          player.pos.y = c.maxY;
-          player.vel.y = 0;
-          player.onGround = true;
-        } else if (dist > 1e-4) {
-          const nx = dx / dist, nz = dz / dist;
-          player.pos.x = c.cx + nx * minDist;
-          player.pos.z = c.cz + nz * minDist;
-          const vn = player.vel.x * nx + player.vel.z * nz;
-          if (vn < 0) {
-            player.vel.x -= nx * vn;
-            player.vel.z -= nz * vn;
-          }
-          player.wallNormal.set(nx, 0, nz);
-          if (!player.onGround) player.onWall = true;
-        }
-      }
-    }
-
-    // Outer boundary safety inside Wall ring
-    const rad = Math.hypot(player.pos.x, player.pos.z);
-    if (rad > DISTRICT_RADIUS + 18) {
-      const s = (DISTRICT_RADIUS + 18) / rad;
-      player.pos.x *= s;
-      player.pos.z *= s;
+    if (player.onGround) {
+      player.canWallKick = true;
+      player.wallRunStamina = 1.2;
     }
   }
 
   let puffTimer = 0;
   function stepPhysics(dt) {
-    // Refresh live Left/Right Smart Anchor Candidates
     leftHook.aimCandidate = findSmartHookTarget(-1);
     rightHook.aimCandidate = findSmartHookTarget(1);
 
@@ -1870,153 +1761,155 @@
 
     const moveF = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     const moveR = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-    const wantBoost = !!(keys.ShiftLeft || keys.ShiftRight);
-    const hasGas = player.infiniteGas || player.gas > 0.5;
-    const gasBoosting = wantBoost && hasGas && (!player.onGround || leftHook.state === "anchored" || rightHook.state === "anchored");
-
-    if (gasBoosting && !player.infiniteGas) {
-      player.gas = Math.max(0, player.gas - 14 * dt);
-    } else if (player.onGround || !wantBoost) {
-      player.gas = Math.min(100, player.gas + (player.onGround ? 26 : 5) * dt);
-    }
+    const wantGas = !!(keys.ShiftLeft || keys.ShiftRight);
+    const wantReel = !!keys.Space || wantGas;
 
     const leftAnchored = leftHook.state === "anchored";
     const rightAnchored = rightHook.state === "anchored";
     const anyAnchored = leftAnchored || rightAnchored;
 
-    if (player.onGround && !anyAnchored) {
-      // Crisp Ground Running
-      const runSpd = wantBoost ? 15.5 : 10.2;
-      const wish = new THREE.Vector3()
-        .addScaledVector(fwdFlat, moveF)
-        .addScaledVector(rightFlat, moveR);
-      if (wish.lengthSq() > 0.01) wish.normalize().multiplyScalar(runSpd);
-      const accel = 15 * dt;
-      player.vel.x += (wish.x - player.vel.x) * Math.min(1, accel);
-      player.vel.z += (wish.z - player.vel.z) * Math.min(1, accel);
-      player.vel.y -= 20 * dt;
-    } else {
-      // Floaty, Aerodynamic ODM Gliding & Swing Gravity!
-      const curHorizSpd = Math.hypot(player.vel.x, player.vel.z);
-      const glideFactor = Math.min(1, curHorizSpd / 26); // 0..1 aerodynamic wing/cloak lift
-      let grav = 13.5 * (1 - glideFactor * 0.52); // drops smoothly to ~6.5 m/s² while gliding fast!
+    const hasGas = player.infiniteGas || player.gas > 0.4;
+    const gasActive = wantGas && hasGas && (!player.onGround || anyAnchored);
 
-      if (gasBoosting) {
-        grav *= 0.22; // Iceburst gas jet counteracts almost all gravity
-      } else if (keys.Space && player.vel.y < 0) {
-        grav *= 0.48; // Holding Space spreads cloak for floaty air-glide
-      }
-      if (player.onWall && moveF > 0) {
-        // Effortless Wall-Run upward / along masonry & Giant Trees!
-        grav = 3.5;
-        player.vel.y = Math.max(player.vel.y, 5.8);
-        player.vel.addScaledVector(fwdFlat, 18 * dt);
-      }
-      player.vel.y -= grav * dt;
-
-      // Aerodynamic Pitch Soaring: looking upward at speed converts glide momentum into lift!
-      if (!anyAnchored && curHorizSpd > 6) {
-        const pitchLift = Math.max(-0.2, lookDir.y) * curHorizSpd * 0.42;
-        player.vel.y += pitchLift * dt;
-        // Soft sink-rate cushion when gliding fast so you sail across wide plazas
-        const maxSink = (keys.Space || gasBoosting) ? -3.8 : -11.5 + glideFactor * 5.0;
-        if (player.vel.y < maxSink) {
-          player.vel.y += (maxSink - player.vel.y) * Math.min(1, 5.5 * dt);
-        }
-      }
-
-      // ODM Dual/Single Hook Winch, Pendulum Tension & Levi Orbital Strafing!
-      const activeHooks = [];
-      if (leftAnchored) activeHooks.push(leftHook);
-      if (rightAnchored) activeHooks.push(rightHook);
-
-      if (activeHooks.length > 0) {
-        const centroid = new THREE.Vector3();
-        for (const hk of activeHooks) centroid.add(hk.tip);
-        centroid.divideScalar(activeHooks.length);
-
-        const playerCenter = new THREE.Vector3(player.pos.x, player.pos.y + 0.95, player.pos.z);
-        const toAnchor = new THREE.Vector3().subVectors(centroid, playerCenter);
-        const dist = Math.max(0.5, toAnchor.length());
-        const dirToAnchor = toAnchor.clone().divideScalar(dist);
-
-        // 1. Snappy, buoyant ODM Winch Pull + Upward Swoop Arc Assist!
-        const dualBonus = activeHooks.length === 2 ? 1.28 : 1.0;
-        const reelPull = (gasBoosting ? 56 : keys.Space ? 46 : 36) * dualBonus;
-        player.vel.addScaledVector(dirToAnchor, reelPull * dt);
-        if (centroid.y >= player.pos.y - 1.0) {
-          player.vel.y += (gasBoosting ? 7.5 : 5.6) * dt;
-        }
-
-        // 2. Orbital Strafe (A/D curves sideways around towers & Giant Trees!) + W/S Pitch Drive
-        if (moveR !== 0) {
-          const tangent = new THREE.Vector3(-dirToAnchor.z, 0.16, dirToAnchor.x).normalize();
-          const sign = tangent.dot(rightFlat) >= 0 ? 1 : -1;
-          player.vel.addScaledVector(tangent, sign * moveR * (gasBoosting ? 38 : 28) * dt);
-        }
-        if (moveF !== 0) {
-          player.vel.addScaledVector(lookDir, moveF * 22 * dt);
-        }
-
-        // 3. Individual Taut Cable Pendulum Constraint & Winch Shortening
-        for (const hk of activeHooks) {
-          const reelSpeed = gasBoosting ? 34 : keys.Space ? 26 : moveF > 0 ? 17 : 6;
-          hk.ropeLen = Math.max(2.0, Math.min(hk.ropeLen, playerCenter.distanceTo(hk.tip)) - reelSpeed * dt);
-
-          const toTip = new THREE.Vector3().subVectors(hk.tip, playerCenter);
-          const tipDist = toTip.length();
-          if (tipDist > hk.ropeLen && tipDist > 0.1) {
-            const n = toTip.divideScalar(tipDist);
-            const outwardVel = -player.vel.dot(n);
-            if (outwardVel > 0) {
-              player.vel.addScaledVector(n, outwardVel * 1.02);
-            }
-          }
-        }
-      } else {
-        // Responsive Free-Flight Air Gliding Steering
-        player.vel.addScaledVector(lookDir, Math.max(0, moveF) * 17 * dt);
-        if (moveF < 0) player.vel.addScaledVector(fwdFlat, moveF * 13 * dt);
-        player.vel.addScaledVector(rightFlat, moveR * 17 * dt);
-      }
-
-      // Direct Rear Iceburst Gas Thrust Nozzle
-      if (gasBoosting) {
-        player.vel.addScaledVector(lookDir, (anyAnchored ? 26 : 34) * dt);
-        player.vel.y += 4.2 * dt;
-        puffTimer -= dt;
-        if (puffTimer <= 0) {
-          puffTimer = 0.025;
-          const nozzlePos = new THREE.Vector3(
-            player.pos.x - Math.sin(player.yaw) * 0.35,
-            player.pos.y + 0.92,
-            player.pos.z + Math.cos(player.yaw) * 0.35
-          );
-          const exhaustVel = lookDir.clone().multiplyScalar(-9).add(
-            new THREE.Vector3((Math.random() - 0.5) * 2.5, (Math.random() - 0.5) * 2.5, (Math.random() - 0.5) * 2.5)
-          );
-          spawnGasPuff(nozzlePos, exhaustVel, anyAnchored ? 1.15 : 0.95, false);
-        }
-      }
-
-      // Low aerodynamic drag so swing momentum glides far across the city!
-      player.vel.multiplyScalar(1 - 0.052 * dt);
-      const spd = player.vel.length();
-      if (spd > 56) player.vel.multiplyScalar(56 / spd);
+    // Gas consumption & rooftop replenishment
+    if (gasActive && !player.infiniteGas) {
+      // Unhooked emergency gas burst costs 2.4x more gas than efficient cable-assisted ODM flight!
+      player.gas = Math.max(0, player.gas - (anyAnchored ? 11.5 : 27.0) * dt);
+    } else if (player.onGround) {
+      player.gas = Math.min(100, player.gas + 32 * dt);
     }
 
-    // Integrate Position & Solve World Collisions
-    player.pos.addScaledVector(player.vel, dt);
-    resolveWorldCollisions();
+    // 4x Sub-Stepped Physics Integration for Rock-Solid Taut Pendulum Cables & Collision!
+    const SUBSTEPS = 4;
+    const sdt = dt / SUBSTEPS;
 
-    // Update Cable Meshes & Audio
+    for (let step = 0; step < SUBSTEPS; step++) {
+      if (player.onGround && !anyAnchored) {
+        const runSpd = wantGas ? 13.5 : 9.2;
+        const wishX = fwdFlat.x * moveF + rightFlat.x * moveR;
+        const wishZ = fwdFlat.z * moveF + rightFlat.z * moveR;
+        const wLen = Math.hypot(wishX, wishZ);
+        const tx = wLen > 0.01 ? (wishX / wLen) * runSpd : 0;
+        const tz = wLen > 0.01 ? (wishZ / wLen) * runSpd : 0;
+        const acc = Math.min(1, 16 * sdt);
+        player.vel.x += (tx - player.vel.x) * acc;
+        player.vel.z += (tz - player.vel.z) * acc;
+        player.vel.y -= GRAVITY * sdt;
+      } else {
+        // 1. REAL GRAVITY ALWAYS PULLS YOU DOWN (No floating into the sky!)
+        player.vel.y -= GRAVITY * sdt;
+
+        // Brief capped wall-run ONLY while wallRunStamina lasts (must use hooks to scale 52m Walls!)
+        if (player.onWall && moveF > 0 && player.wallRunStamina > 0) {
+          player.wallRunStamina = Math.max(0, player.wallRunStamina - sdt);
+          player.vel.y = Math.max(player.vel.y, 6.2);
+          player.vel.addScaledVector(fwdFlat, 14 * sdt);
+        }
+
+        const activeHooks = [];
+        if (leftAnchored) activeHooks.push(leftHook);
+        if (rightAnchored) activeHooks.push(rightHook);
+
+        if (activeHooks.length > 0) {
+          // 2. CABLE-DRIVEN ODM SWING & WINCH PHYSICS
+          const playerCenter = new THREE.Vector3(player.pos.x, player.pos.y + 0.95, player.pos.z);
+
+          // Combined anchor vector
+          const centroid = new THREE.Vector3();
+          for (const hk of activeHooks) centroid.add(hk.tip);
+          centroid.divideScalar(activeHooks.length);
+
+          const toCentroid = new THREE.Vector3().subVectors(centroid, playerCenter);
+          const cDist = Math.max(0.4, toCentroid.length());
+          const cDir = toCentroid.divideScalar(cDist);
+
+          // A. Winch Reel-In Force (Holding a hook ALWAYS engages cable pull toward the physical anchor — never above it into empty sky!)
+          const dualMult = activeHooks.length === 2 ? 1.30 : 1.0;
+          const pullAccel = (gasActive ? 48.0 : keys.Space ? 38.0 : 28.0) * dualMult;
+          player.vel.addScaledVector(cDir, pullAccel * sdt);
+
+          // B. Gas Boost Thrust while Hooked (steers slightly along lookDir but anchored to cable arc)
+          if (gasActive) {
+            const steerDir = cDir.clone().multiplyScalar(0.72).addScaledVector(lookDir, 0.28).normalize();
+            player.vel.addScaledVector(steerDir, 18.0 * sdt);
+          }
+
+          // C. Lateral Orbital Gas Strafe (A / D swings tangentially around towers & down alleys)
+          if (moveR !== 0) {
+            const tangent = new THREE.Vector3(-cDir.z, 0, cDir.x);
+            if (tangent.lengthSq() > 1e-4) {
+              tangent.normalize();
+              const sign = tangent.dot(rightFlat) >= 0 ? 1 : -1;
+              player.vel.addScaledVector(tangent, sign * moveR * (gasActive ? 30 : 22) * sdt);
+            }
+          }
+
+          // D. Zero-Stretch Taut Pendulum Rope Constraint per Hook!
+          for (const hk of activeHooks) {
+            const curDist = playerCenter.distanceTo(hk.tip);
+            const reelRate = gasActive ? 36 : keys.Space ? 26 : moveF < 0 ? 2 : 16;
+            hk.ropeLen = Math.max(1.8, Math.min(hk.ropeLen, curDist + 0.12) - reelRate * sdt);
+
+            if (curDist > hk.ropeLen && curDist > 0.1) {
+              const n = new THREE.Vector3().subVectors(hk.tip, playerCenter).divideScalar(curDist);
+              // Position correction keeps cable strictly taut (real circular pendulum arc!)
+              const stretch = curDist - hk.ropeLen;
+              player.pos.addScaledVector(n, stretch * 0.85);
+              // Cancel outward radial velocity -> converts gravity drop cleanly into tangential swing speed!
+              const radialOut = -player.vel.dot(n);
+              if (radialOut > 0) {
+                player.vel.addScaledVector(n, radialOut * 1.01);
+              }
+            }
+          }
+        } else {
+          // 3. UNHOOKED IN MID-AIR: Pure Ballistic Arc!
+          // Subtle horizontal air control
+          player.vel.addScaledVector(fwdFlat, moveF * 7.5 * sdt);
+          player.vel.addScaledVector(rightFlat, moveR * 7.5 * sdt);
+
+          // Unhooked Shift Gas Burst: STRICTLY HORIZONTAL / FORWARD (Y clamped <= 0 so you CANNOT fly upward without hooks!)
+          if (gasActive) {
+            const horizJet = new THREE.Vector3(lookDir.x, Math.min(0, lookDir.y), lookDir.z);
+            if (horizJet.lengthSq() > 1e-4) horizJet.normalize();
+            player.vel.addScaledVector(horizJet, 19.0 * sdt);
+          }
+        }
+
+        // Realistic quadratic + linear air drag & terminal speed cap (~180 km/h = 50 m/s)
+        const spd = player.vel.length();
+        const drag = (0.045 + spd * 0.0012) * sdt;
+        player.vel.multiplyScalar(Math.max(0, 1 - drag));
+        if (spd > 50) player.vel.multiplyScalar(50 / spd);
+      }
+
+      player.pos.addScaledVector(player.vel, sdt);
+      resolveWorldCollisions();
+    }
+
+    // Gas Exhaust Steam Trail VFX
+    if (gasActive || (anyAnchored && Math.abs(moveR) > 0 && hasGas)) {
+      puffTimer -= dt;
+      if (puffTimer <= 0) {
+        puffTimer = 0.026;
+        const nozzlePos = new THREE.Vector3(
+          player.pos.x - Math.sin(player.yaw) * 0.35,
+          player.pos.y + 0.92,
+          player.pos.z + Math.cos(player.yaw) * 0.35
+        );
+        const exhaustVel = player.vel.clone().multiplyScalar(0.15).addScaledVector(lookDir, -8.5).add(
+          new THREE.Vector3((Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 2.2)
+        );
+        spawnGasPuff(nozzlePos, exhaustVel, gasActive ? 1.1 : 0.7, false);
+      }
+    }
+
     updateHookCableMesh(leftHook, dt);
     updateHookCableMesh(rightHook, dt);
 
     const curSpeed = player.vel.length();
-    audio.updateContinuous(curSpeed, gasBoosting, anyAnchored);
+    audio.updateContinuous(curSpeed, gasActive, anyAnchored && (wantReel || curSpeed > 8));
 
-    // Footstep SFX while running on roofs / cobbles / walls
     const horizSpd = Math.hypot(player.vel.x, player.vel.z);
     if ((player.onGround || player.onWall) && horizSpd > 2.2) {
       player.walkPhase += dt * horizSpd * 1.15;
@@ -2029,97 +1922,82 @@
   }
 
   // =========================================================================
-  // 10. SCOUT ANIMATION, CAMERA RIG & 2D HUD RETICLES / SPEED LINES
+  // 10. SCOUT ORIENTATION, CAMERA & THREE-WALLS HUD
   // =========================================================================
-  let smoothCamPos = new THREE.Vector3(-38, 4, 28);
+  let smoothCamPos = new THREE.Vector3();
   let camInitialized = false;
 
   function updateScoutAndCamera(dt, timeSec) {
     const spd = player.vel.length();
     const horizSpd = Math.hypot(player.vel.x, player.vel.z);
     const lookDir = getLookDir();
-    // ExactThree.js Y-rotation for local +Z model to face camera lookDir (sin(yaw), 0, -cos(yaw)):
-    const lookYaw = Math.atan2(lookDir.x, lookDir.z); // === Math.PI - player.yaw
+    const lookYaw = Math.atan2(lookDir.x, lookDir.z); // Exact camera-facing Y rotation
 
-    // Update 3D Scout Position & Responsive Camera-Facing Orientation!
     scoutGroup.position.copy(player.pos);
     let desiredBodyYaw = lookYaw;
     if (player.onGround && horizSpd > 1.8) {
-      // On ground: blend toward run direction when strafing, while head still looks straight at camera aim!
       const moveYaw = Math.atan2(player.vel.x, player.vel.z);
-      desiredBodyYaw = lerpAngle(lookYaw, moveYaw, 0.45);
+      desiredBodyYaw = lerpAngle(lookYaw, moveYaw, 0.42);
     }
     player.modelYaw = lerpAngle(player.modelYaw, desiredBodyYaw, Math.min(1, 22 * dt));
     scoutGroup.rotation.y = player.modelYaw;
 
-    // Head always tracks exact camera aim yaw & vertical look pitch!
+    // Head tracks exact camera yaw & vertical pitch
     let headYawDiff = ((lookYaw - player.modelYaw + Math.PI) % (Math.PI * 2));
     if (headYawDiff < 0) headYawDiff += Math.PI * 2;
     headYawDiff -= Math.PI;
     headPivot.rotation.y = Math.max(-0.75, Math.min(0.75, headYawDiff));
     headPivot.rotation.x = Math.max(-0.65, Math.min(0.65, -player.pitch * 0.65));
 
-    // Forward aerodynamic pitch (tilts up/down with camera aim in midair!) + Corkscrew spin!
-    if (player.spinTimer > 0) {
-      player.spinTimer = Math.max(0, player.spinTimer - dt);
-      const p = 1 - player.spinTimer / 0.44;
-      scoutModel.rotation.z = p * Math.PI * 2;
-      scoutModel.rotation.x = 0.48 - player.pitch * 0.45;
-    } else {
-      const airLean = player.onGround
-        ? Math.min(0.14, horizSpd * 0.012)
-        : Math.max(-0.45, Math.min(0.82, spd * 0.016 - player.pitch * 0.52));
-      scoutModel.rotation.x += (airLean - scoutModel.rotation.x) * Math.min(1, 11 * dt);
-      const strafeInput = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-      const turnBank = strafeInput * (player.onGround ? 0.06 : 0.40);
-      scoutModel.rotation.z += (turnBank - scoutModel.rotation.z) * Math.min(1, 9 * dt);
-    }
+    // Aerodynamic flight lean & lateral pendulum banking
+    const airLean = player.onGround
+      ? Math.min(0.14, horizSpd * 0.012)
+      : Math.max(-0.4, Math.min(0.78, spd * 0.016 - player.pitch * 0.42));
+    scoutModel.rotation.x += (airLean - scoutModel.rotation.x) * Math.min(1, 11 * dt);
+    const strafeInput = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const turnBank = strafeInput * (player.onGround ? 0.06 : 0.42);
+    scoutModel.rotation.z += (turnBank - scoutModel.rotation.z) * Math.min(1, 9 * dt);
 
-    // Limb & Billowing Survey Corps Cloak Animation
     if (player.onGround) {
       const sw = Math.sin(player.walkPhase) * Math.min(0.7, spd * 0.06);
       leftLegPivot.rotation.x = sw;
       rightLegPivot.rotation.x = -sw;
       leftArmPivot.rotation.x = -sw * 0.7;
       rightArmPivot.rotation.x = sw * 0.7;
-      leftArmPivot.rotation.z = -0.12;
-      rightArmPivot.rotation.z = 0.12;
+      leftArmPivot.rotation.z = 0.12;
+      rightArmPivot.rotation.z = -0.12;
     } else {
-      // Swept-back ODM Flight Stance with Dual Blades poised!
       leftLegPivot.rotation.x += (-0.38 - leftLegPivot.rotation.x) * Math.min(1, 8 * dt);
       rightLegPivot.rotation.x += (-0.22 - rightLegPivot.rotation.x) * Math.min(1, 8 * dt);
-      leftArmPivot.rotation.x += (-0.52 - leftArmPivot.rotation.x) * Math.min(1, 8 * dt);
-      rightArmPivot.rotation.x += (-0.52 - rightArmPivot.rotation.x) * Math.min(1, 8 * dt);
-      leftArmPivot.rotation.z = -0.35;
-      rightArmPivot.rotation.z = 0.35;
+      leftArmPivot.rotation.x += (-0.50 - leftArmPivot.rotation.x) * Math.min(1, 8 * dt);
+      rightArmPivot.rotation.x += (-0.50 - rightArmPivot.rotation.x) * Math.min(1, 8 * dt);
+      leftArmPivot.rotation.z = 0.34;
+      rightArmPivot.rotation.z = -0.34;
     }
 
-    // Dynamic Cloak Flutter
     const flutter = Math.sin(timeSec * (8 + spd * 0.7)) * (0.06 + Math.min(0.22, spd * 0.006));
-    capePivot.rotation.x = 0.18 + Math.min(1.08, spd * 0.032) + flutter;
+    capePivot.rotation.x = 0.18 + Math.min(1.05, spd * 0.032) + flutter;
 
-    // Dynamic FOV Warp with Speed (72° -> 96°)
-    const targetFov = 72 + Math.min(24, Math.max(0, spd - 8) * 0.68);
+    const targetFov = 72 + Math.min(23, Math.max(0, spd - 9) * 0.65);
     camera.fov += (targetFov - camera.fov) * Math.min(1, 8 * dt);
     camera.updateProjectionMatrix();
 
     if (player.thirdPerson) {
-      const distBack = 5.4 + Math.min(2.2, spd * 0.05);
+      const distBack = 5.3 + Math.min(2.2, spd * 0.048);
       const shoulderRight = new THREE.Vector3(Math.cos(player.yaw), 0, Math.sin(player.yaw));
       const ideal = new THREE.Vector3(player.pos.x, player.pos.y + 1.72, player.pos.z)
         .addScaledVector(shoulderRight, 0.42)
         .addScaledVector(lookDir, -distBack);
 
-      // Keep camera above ground & clear of walls
       const backHit = raycastGrapple(
-        player.pos.x, player.pos.y + 1.65, player.pos.z,
+        player.pos.x, player.pos.y + 1.62, player.pos.z,
         -lookDir.x, -lookDir.y, -lookDir.z,
         distBack, true
       );
       if (backHit && backHit.dist < distBack) {
-        const safeD = Math.max(1.2, backHit.dist - 0.45);
+        const safeD = Math.max(1.15, backHit.dist - 0.45);
         ideal.set(player.pos.x, player.pos.y + 1.72, player.pos.z)
-          .addScaledVector(shoulderRight, 0.3)
+          .addScaledVector(shoulderRight, 0.28)
           .addScaledVector(lookDir, -safeD);
       }
       ideal.y = Math.max(0.45, ideal.y);
@@ -2142,18 +2020,22 @@
       );
     }
 
-    // Keep Directional Shadow Frustum centered on player for crisp shadows everywhere!
+    // Keep shadow frustum & dust motes centered around player across all 3 Walls!
     const sDir = skyUniforms.uSunDir.value;
     sunLight.target.position.set(player.pos.x, 0, player.pos.z);
     sunLight.position.set(
-      player.pos.x + sDir.x * 260,
-      Math.max(70, sDir.y * 260),
-      player.pos.z + sDir.z * 260
+      player.pos.x + sDir.x * 250,
+      Math.max(75, sDir.y * 250),
+      player.pos.z + sDir.z * 250
     );
     skyDome.position.copy(camera.position);
+    motes.position.set(
+      Math.floor(player.pos.x / 120) * 120,
+      Math.sin(timeSec * 0.5) * 0.8,
+      Math.floor(player.pos.z / 120) * 120
+    );
   }
 
-  // Project 3D world point onto 2D HUD canvas
   const projTmp = new THREE.Vector3();
   function worldToScreen(pt) {
     projTmp.copy(pt).project(camera);
@@ -2172,17 +2054,16 @@
     const kmh = Math.round(spd * 3.6);
     if (kmh > player.peakKmh) player.peakKmh = kmh;
 
-    // 1. Anime Radial Wind Speed-Lines at High Velocity (>62 km/h)
-    if (kmh > 62) {
-      const alpha = Math.min(0.45, (kmh - 62) / 110);
+    if (kmh > 68) {
+      const alpha = Math.min(0.44, (kmh - 68) / 110);
       const cx = w * 0.5, cy = h * 0.5;
       const maxR = Math.hypot(cx, cy);
       fxCtx.strokeStyle = `rgba(255, 250, 240, ${alpha})`;
       fxCtx.lineWidth = 1.6;
       fxCtx.beginPath();
-      for (let i = 0; i < 38; i++) {
-        const ang = (i / 38) * Math.PI * 2 + Math.sin(i * 17.3 + Math.floor(timeSec * 24)) * 0.06;
-        const r0 = maxR * (0.48 + ((i * 29) % 18) * 0.015);
+      for (let i = 0; i < 36; i++) {
+        const ang = (i / 36) * Math.PI * 2 + Math.sin(i * 17.3 + Math.floor(timeSec * 24)) * 0.06;
+        const r0 = maxR * (0.50 + ((i * 29) % 18) * 0.014);
         const r1 = maxR * 1.04;
         fxCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
         fxCtx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
@@ -2190,7 +2071,7 @@
       fxCtx.stroke();
     }
 
-    // 2. Center Aim Crosshair
+    // Center Crosshair
     const cx = w * 0.5, cy = h * 0.5;
     fxCtx.strokeStyle = "rgba(255, 251, 235, 0.85)";
     fxCtx.lineWidth = 1.8;
@@ -2202,16 +2083,12 @@
     fxCtx.moveTo(cx, cy + 7); fxCtx.lineTo(cx, cy + 13);
     fxCtx.stroke();
 
-    // 3. Smart Dual-Hook 3D Projected Anchor Reticles (L & R Diamonds!)
+    // Dual Projected L & R Smart ODM Anchor Reticles
     for (const [hk, lbl, col] of [
       [leftHook, "L", "#38bdf8"],
       [rightHook, "R", "#fbbf24"],
     ]) {
-      const targetPt = hk.state === "anchored"
-        ? hk.tip
-        : hk.aimCandidate
-        ? hk.aimCandidate.point
-        : null;
+      const targetPt = hk.state === "anchored" ? hk.tip : hk.aimCandidate ? hk.aimCandidate.point : null;
       if (!targetPt) continue;
       const sc = worldToScreen(targetPt);
       if (!sc) continue;
@@ -2223,10 +2100,7 @@
       fxCtx.strokeStyle = latched ? "#fde047" : col;
       fxCtx.lineWidth = latched ? 2.4 : 1.6;
       fxCtx.beginPath();
-      fxCtx.moveTo(0, -sz);
-      fxCtx.lineTo(sz, 0);
-      fxCtx.lineTo(0, sz);
-      fxCtx.lineTo(-sz, 0);
+      fxCtx.moveTo(0, -sz); fxCtx.lineTo(sz, 0); fxCtx.lineTo(0, sz); fxCtx.lineTo(-sz, 0);
       fxCtx.closePath();
       fxCtx.stroke();
       if (latched) {
@@ -2240,17 +2114,35 @@
       fxCtx.restore();
     }
 
-    // 4. DOM Telemetry Updates
+    // Lore-Accurate Three-Walls Ring & District Detection
+    const rCenter = Math.hypot(player.pos.x, player.pos.z);
+    const rShig = Math.hypot(player.pos.x, player.pos.z - SHIG_Z);
+    let ringTitle = "⚔️ WALL MARIA • OUTER TERRITORY";
+    let sector = "Outer Plains";
+
+    if (rShig <= SHIG_R + 12 && player.pos.z > R_MARIA - 12) {
+      ringTitle = "⚔️ WALL MARIA • SHIGANSHINA BASTION DISTRICT";
+      sector = player.pos.y >= 48 ? "Wall Maria 52m Crest" : "Shiganshina Streets";
+    } else if (rCenter <= R_SINA + 10) {
+      ringTitle = "👑 WALL SINA • MITRAS ROYAL CAPITAL";
+      sector = player.pos.y >= 48 ? "Wall Sina 52m Crest" : "Royal Citadel District";
+    } else if (rCenter <= R_ROSE + 10) {
+      ringTitle = "🛡️ WALL ROSE • TROST GARRISON RING";
+      sector = player.pos.y >= 48
+        ? "Wall Rose 52m Crest"
+        : player.pos.z > 155
+        ? "Trost Garrison District"
+        : "Wall Rose Aqueducts";
+    } else if (rCenter <= R_MARIA + 12) {
+      ringTitle = "⚔️ WALL MARIA • INTERIOR HIGHWAY & AQUEDUCTS";
+      sector = player.pos.y >= 48 ? "Wall Maria 52m Crest" : "Maria–Rose Royal Road";
+    }
+
+    document.getElementById("ringHeader").textContent = ringTitle;
+    document.getElementById("zoneLbl").textContent = sector;
     document.getElementById("speedVal").textContent = kmh;
     document.getElementById("altLbl").textContent = `${Math.max(0, Math.round(player.pos.y))} m`;
     document.getElementById("peakLbl").textContent = `${player.peakKmh} km/h`;
-
-    let zone = "Shiganshina Streets";
-    if (player.pos.y >= 46 && Math.hypot(player.pos.x, player.pos.z) > DISTRICT_RADIUS - 30) zone = "55m Outer Wall Top";
-    else if (Math.hypot(player.pos.x - 145, player.pos.z + 25) < 96) zone = "Forest of Giant Trees";
-    else if (Math.abs(player.pos.x) < CANAL_HALF_W + 6) zone = "Central Canal Waterway";
-    else if (Math.hypot(player.pos.x - TOWER_X, player.pos.z - TOWER_Z) < 26) zone = "Bell Clocktower Plaza";
-    document.getElementById("zoneLbl").textContent = zone;
 
     const lPill = document.getElementById("leftHookPill");
     lPill.className = "hook-pill" + (leftHook.state === "anchored" ? " latched" : leftHook.aimCandidate ? " ready" : "");
@@ -2266,7 +2158,7 @@
   }
 
   // =========================================================================
-  // 11. RESIZE & MAIN LOOP
+  // 11. RESIZE & MAIN ANIMATION LOOP
   // =========================================================================
   function onResize() {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -2288,12 +2180,8 @@
 
     skyUniforms.uTime.value = timeSec;
     waterUniforms.uTime.value = timeSec;
+    motes.rotation.y = timeSec * 0.01;
 
-    // Gentle drift on floating golden dust motes
-    motes.rotation.y = timeSec * 0.012;
-    motes.position.y = Math.sin(timeSec * 0.5) * 0.8;
-
-    // Update Gas Steam & Spark VFX
     for (let i = vfxPuffs.length - 1; i >= 0; i--) {
       const p = vfxPuffs[i];
       p.age += dt;
@@ -2306,8 +2194,8 @@
       p.mesh.position.addScaledVector(p.vel, dt);
       const u = p.age / p.life;
       if (!p.isSpark) {
-        p.mesh.scale.multiplyScalar(1 + 2.8 * dt);
-        p.mesh.material.opacity = 0.5 * (1 - u);
+        p.mesh.scale.multiplyScalar(1 + 2.6 * dt);
+        p.mesh.material.opacity = 0.48 * (1 - u);
       } else {
         p.vel.y -= 18 * dt;
       }

@@ -6,114 +6,100 @@
       <stop offset="82%" stop-color="#f59e0b"/>
       <stop offset="100%" stop-color="#fde68a"/>
     </linearGradient>
-    <radialGradient id="sunHalo" cx="54%" cy="54%" r="44%">
+    <radialGradient id="sunHalo" cx="50%" cy="46%" r="46%">
       <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
       <stop offset="28%" stop-color="#fbbf24" stop-opacity="0.52"/>
       <stop offset="68%" stop-color="#ea580c" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#172c56" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#6b5344"/>
+    <linearGradient id="wallMariaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6e5646"/>
       <stop offset="100%" stop-color="#2c221e"/>
     </linearGradient>
     <linearGradient id="steamGrad" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.74"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.96"/>
     </linearGradient>
   </defs>
 
-  <!-- Golden Shiganshina Sunset Sky & Solar Halo -->
+  <!-- Paradis Sunset Sky -->
   <rect width="800" height="450" fill="url(#sunsetSky)"/>
   <rect width="800" height="450" fill="url(#sunHalo)"/>
-  <circle cx="432" cy="236" r="34" fill="#fffbeb" opacity="0.92"/>
+  <circle cx="400" cy="196" r="32" fill="#fffbeb" opacity="0.92"/>
 
-  <!-- High Sunlit Cirrus Clouds -->
+  <!-- High Cirrus Clouds -->
   <g fill="#fed7aa" opacity="0.26">
-    <ellipse cx="185" cy="88" rx="115" ry="14"/>
-    <ellipse cx="615" cy="72" rx="135" ry="16"/>
-    <ellipse cx="470" cy="118" rx="92" ry="10"/>
+    <ellipse cx="175" cy="84" rx="115" ry="13"/>
+    <ellipse cx="625" cy="72" rx="135" ry="15"/>
   </g>
 
-  <!-- Distant Forest of Giant Trees Silhouettes on Right -->
-  <g fill="#3f2a21" opacity="0.72">
-    <rect x="652" y="95" width="18" height="190"/>
-    <ellipse cx="661" cy="92" rx="44" ry="20" fill="#233d29"/>
-    <rect x="706" y="72" width="22" height="215"/>
-    <ellipse cx="717" cy="68" rx="52" ry="24" fill="#1d3523"/>
+  <!-- WALL 3 (INNERMOST): WALL SINA & ROYAL PARLIAMENT CITADEL SPIRE IN DISTANCE -->
+  <g opacity="0.72" fill="#8c6d58">
+    <polygon points="392,162 400,126 408,162" fill="#475569"/>
+    <rect x="384" y="162" width="32" height="42" fill="#e7e5e4"/>
+    <rect x="240" y="194" width="320" height="24" fill="#a89078"/>
   </g>
 
-  <!-- Colossal 50-Meter Perimeter Wall & Bastion Towers Across Horizon -->
-  <g fill="url(#wallGrad)">
-    <rect x="0" y="218" width="800" height="96"/>
-    <rect x="118" y="198" width="46" height="116" fill="#4a372d"/>
-    <rect x="378" y="194" width="62" height="120" fill="#4a372d"/>
-    <rect x="596" y="200" width="46" height="114" fill="#4a372d"/>
-    <!-- Arched District Gatehouse Opening -->
-    <path d="M394,314 L394,258 A15,15 0 0,1 424,258 L424,314 Z" fill="#fde68a" opacity="0.78"/>
+  <!-- WALL 2 (MIDDLE): WALL ROSE & TROST BASTIONS -->
+  <g opacity="0.86" fill="#735a49">
+    <rect x="110" y="210" width="580" height="36"/>
+    <rect x="235" y="202" width="28" height="44" fill="#5c4638"/>
+    <rect x="537" y="202" width="28" height="44" fill="#5c4638"/>
+    <path d="M388,246 L388,224 A12,12 0 0,1 412,224 L412,246 Z" fill="#fde68a" opacity="0.7"/>
   </g>
 
-  <!-- Diagonal Golden God-Rays Over the Wall -->
-  <g fill="#fef3c7" opacity="0.13">
-    <polygon points="420,218 250,450 325,450 445,218"/>
-    <polygon points="448,218 475,450 565,450 478,218"/>
+  <!-- WALL 1 (FOREGROUND FORTRESS): WALL MARIA 50m RING & INNER SHIGANSHINA GATE -->
+  <g fill="url(#wallMariaGrad)">
+    <rect x="0" y="238" width="800" height="78"/>
+    <rect x="112" y="220" width="44" height="96" fill="#4a372d"/>
+    <rect x="358" y="216" width="84" height="100" fill="#4a372d"/>
+    <rect x="644" y="220" width="44" height="96" fill="#4a372d"/>
+    <path d="M384,316 L384,260 A16,16 0 0,1 416,260 L416,316 Z" fill="#fde68a" opacity="0.85"/>
   </g>
 
-  <!-- Left & Right Foreground Bavarian Half-Timbered Rooftops (Perspective Canyon) -->
-  <!-- Left Tall House & Chimney -->
+  <!-- Foreground Narrow Shiganshina Half-Timbered Houses & Steep Red Roofs -->
   <g>
-    <polygon points="0,145 168,212 168,450 0,450" fill="#d6c29f" stroke="#2d1c12" stroke-width="4"/>
-    <!-- Fachwerk Timber Beams -->
-    <line x1="0" y1="245" x2="168" y2="288" stroke="#362115" stroke-width="6"/>
+    <polygon points="0,142 172,214 172,450 0,450" fill="#d6c29f" stroke="#2d1c12" stroke-width="4"/>
+    <line x1="0" y1="246" x2="172" y2="288" stroke="#362115" stroke-width="6"/>
     <line x1="88" y1="180" x2="88" y2="450" stroke="#362115" stroke-width="6"/>
-    <line x1="88" y1="268" x2="168" y2="212" stroke="#362115" stroke-width="5"/>
-    <!-- Warm Glowing Tavern Windows -->
-    <rect x="34" y="285" width="26" height="36" fill="#fbbf24" stroke="#29180e" stroke-width="3"/>
-    <rect x="112" y="305" width="24" height="34" fill="#f59e0b" stroke="#29180e" stroke-width="3"/>
-    <!-- Steep Terracotta Gabled Roof & Brick Chimney -->
-    <polygon points="-10,145 92,68 184,214 168,214" fill="#8f2d1e" stroke="#45140c" stroke-width="3"/>
-    <rect x="122" y="114" width="22" height="46" fill="#473c38" stroke="#261f1d" stroke-width="2.5"/>
+    <line x1="88" y1="268" x2="172" y2="214" stroke="#362115" stroke-width="5"/>
+    <rect x="34" y="286" width="26" height="36" fill="#fbbf24" stroke="#29180e" stroke-width="3"/>
+    <rect x="114" y="306" width="24" height="34" fill="#f59e0b" stroke="#29180e" stroke-width="3"/>
+    <polygon points="-10,142 94,66 186,214 172,214" fill="#8f2d1e" stroke="#45140c" stroke-width="3"/>
+    <rect x="124" y="112" width="22" height="46" fill="#473c38" stroke="#261f1d" stroke-width="2.5"/>
   </g>
 
-  <!-- Right Clocktower & Sloped Bavarian Roofs -->
   <g>
-    <rect x="642" y="124" width="82" height="326" fill="#bfa888" stroke="#2e1d13" stroke-width="3.5"/>
-    <polygon points="634,124 683,46 732,124" fill="#2f3b4c" stroke="#1e293b" stroke-width="3"/>
-    <circle cx="683" cy="164" r="17" fill="#fef08a" stroke="#362115" stroke-width="3.5"/>
-    <!-- Foreground Right House -->
-    <polygon points="576,262 800,192 800,450 576,450" fill="#cbb494" stroke="#2e1d13" stroke-width="4"/>
-    <polygon points="564,264 715,142 810,192" fill="#9a3422" stroke="#45140c" stroke-width="3"/>
-    <rect x="615" y="314" width="26" height="36" fill="#fbbf24" stroke="#29180e" stroke-width="3"/>
+    <polygon points="628,214 800,142 800,450 628,450" fill="#cbb494" stroke="#2e1d13" stroke-width="4"/>
+    <line x1="628" y1="288" x2="800" y2="246" stroke="#362115" stroke-width="6"/>
+    <line x1="712" y1="180" x2="712" y2="450" stroke="#362115" stroke-width="6"/>
+    <polygon points="614,214 706,66 810,142 800,142" fill="#9a3422" stroke="#45140c" stroke-width="3"/>
+    <rect x="654" y="112" width="22" height="46" fill="#473c38" stroke="#261f1d" stroke-width="2.5"/>
+    <rect x="662" y="306" width="24" height="34" fill="#fbbf24" stroke="#29180e" stroke-width="3"/>
   </g>
 
-  <!-- Central Canal Reflection Strip at Street Level -->
-  <polygon points="368,314 436,314 498,450 296,450" fill="#f59e0b" opacity="0.45"/>
+  <!-- Central Royal Canal Waterway Aligned Through All Three Wall Gates -->
+  <polygon points="372,316 428,316 492,450 308,450" fill="#f59e0b" opacity="0.46"/>
 
-  <!-- Dual Taut ODM Steel Grapple Wires Anchored to Left Chimney & Right Clocktower! -->
-  <line x1="382" y1="266" x2="134" y2="128" stroke="#e2e8f0" stroke-width="2.4"/>
-  <line x1="418" y1="262" x2="646" y2="152" stroke="#e2e8f0" stroke-width="2.4"/>
-  <!-- Anchor Latch Sparks -->
-  <circle cx="134" cy="128" r="6" fill="#fde047"/>
-  <circle cx="646" cy="152" r="6" fill="#fde047"/>
+  <!-- Dual Taut ODM Cables Anchored to Opposing Shiganshina Rooftop Chimneys -->
+  <line x1="382" y1="274" x2="136" y2="128" stroke="#e2e8f0" stroke-width="2.4"/>
+  <line x1="418" y1="270" x2="664" y2="128" stroke="#e2e8f0" stroke-width="2.4"/>
+  <circle cx="136" cy="128" r="6" fill="#fde047"/>
+  <circle cx="664" cy="128" r="6" fill="#fde047"/>
 
-  <!-- High-Velocity Iceburst Gas Vapor Ribbon & Shockwave Ring Behind Scout -->
-  <path d="M180,435 Q285,365 398,274" fill="none" stroke="url(#steamGrad)" stroke-width="22" stroke-linecap="round"/>
-  <path d="M210,445 Q305,375 398,274" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
-  <ellipse cx="366" cy="304" rx="34" ry="13" transform="rotate(-38 366 304)" fill="none" stroke="#e0f2fe" stroke-width="3" opacity="0.82"/>
+  <!-- Compressed Gas Trail Behind Scout -->
+  <path d="M196,438 Q295,368 398,282" fill="none" stroke="url(#steamGrad)" stroke-width="20" stroke-linecap="round"/>
+  <path d="M225,446 Q315,378 398,282" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" opacity="0.9"/>
 
-  <!-- Soaring Survey Corps Scout Silhouette (Green Cloak + Dual Ultrahard Steel Blades!) -->
-  <g transform="translate(402,258) rotate(-18)">
-    <!-- Hip ODM Scabbards & Gas Canisters -->
+  <!-- Soaring Survey Corps Scout (Green Cloak + Paired ODM Steel Blades) -->
+  <g transform="translate(400,266) rotate(-14)">
     <rect x="-26" y="4" width="10" height="34" rx="2" transform="rotate(28)" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
     <rect x="16" y="4" width="10" height="34" rx="2" transform="rotate(-28)" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
-    <!-- Legs -->
     <line x1="-7" y1="16" x2="-16" y2="46" stroke="#e5dfd3" stroke-width="7" stroke-linecap="round"/>
     <line x1="8" y1="16" x2="14" y2="42" stroke="#291b12" stroke-width="7" stroke-linecap="round"/>
-    <!-- Billowing Forest-Green Survey Corps Cloak -->
     <path d="M-16,-14 C-38,10 -44,34 -20,42 C-4,34 12,38 30,34 C28,12 22,-6 14,-14 Z" fill="#164e32" stroke="#0b2919" stroke-width="2"/>
-    <!-- Head & Hood -->
     <circle cx="2" cy="-22" r="10" fill="#1c1917"/>
-    <!-- Outstretched Arms & Gleaming Paired ODM Steel Blades -->
     <line x1="-14" y1="-10" x2="-38" y2="-24" stroke="#6b442a" stroke-width="6" stroke-linecap="round"/>
     <line x1="16" y1="-10" x2="42" y2="-22" stroke="#6b442a" stroke-width="6" stroke-linecap="round"/>
     <line x1="-38" y1="-24" x2="-82" y2="-44" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>

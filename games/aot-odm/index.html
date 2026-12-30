@@ -277,6 +277,100 @@
     text-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
   }
   .speed-unit { font-size: 10px; font-weight: 800; color: #fbbf24; letter-spacing: 0.08em; }
+
+  /* [L] Survey Corps / Marley Black-Market Shop Modal */
+  #shopModal {
+    position: fixed; inset: 0; z-index: 25;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, rgba(15, 23, 42, 0.78), rgba(4, 7, 14, 0.94));
+    backdrop-filter: blur(10px);
+    padding: 20px; color: #f8fafc;
+  }
+  #shopModal.hidden { display: none !important; }
+  .shop-panel {
+    width: min(720px, 95vw); max-height: 90vh; overflow-y: auto;
+    border-radius: 16px; padding: 22px 24px;
+    background: linear-gradient(165deg, rgba(16, 23, 38, 0.96), rgba(8, 11, 20, 0.98));
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .shop-head {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.25); padding-bottom: 12px; margin-bottom: 16px;
+  }
+  .shop-title {
+    font-family: "Cinzel", Georgia, serif; font-size: 22px; font-weight: 900;
+    letter-spacing: 0.1em; color: #fef3c7; margin: 0;
+  }
+  .shop-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  .shop-close {
+    padding: 7px 14px; border-radius: 8px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #e2e8f0; font-weight: 800; font-size: 12px;
+  }
+  .shop-close:hover { border-color: #fbbf24; color: #fef3c7; }
+  .serum-card {
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+    padding: 16px 18px; border-radius: 13px;
+    background: linear-gradient(135deg, rgba(88, 28, 135, 0.28), rgba(15, 23, 42, 0.85));
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .serum-icon {
+    width: 68px; height: 68px; border-radius: 14px; flex-shrink: 0;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.28), rgba(30, 41, 59, 0.9));
+    border: 1px solid rgba(253, 224, 71, 0.5);
+    display: flex; align-items: center; justify-content: center; font-size: 34px;
+  }
+  .serum-info { flex: 1; min-width: 220px; }
+  .serum-badge {
+    display: inline-block; padding: 2px 9px; border-radius: 99px;
+    background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.6);
+    color: #a7f3d0; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; margin-bottom: 5px;
+  }
+  .serum-name { font-family: "Cinzel", serif; font-size: 18px; font-weight: 900; color: #fef3c7; }
+  .serum-desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; margin-top: 4px; }
+  .serum-buy-btn {
+    padding: 12px 22px; border-radius: 10px; cursor: pointer;
+    font-family: "Cinzel", serif; font-size: 13.5px; font-weight: 900; letter-spacing: 0.1em;
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    border: 1.5px solid #fef08a; color: #fffbeb;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+    transition: transform 0.12s ease;
+  }
+  .serum-buy-btn:hover { transform: translateY(-2px) scale(1.02); }
+  .rarity-title {
+    margin: 18px 0 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.16em;
+    color: #fcd34d; text-transform: uppercase;
+  }
+  .rarity-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 7px;
+  }
+  .r-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 11px; border-radius: 8px; font-size: 11.5px;
+    background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.09);
+    color: #94a3b8;
+  }
+  .r-item.active-pool {
+    background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.7); color: #ecfdf5;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
+  }
+  .r-pct { font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 800; }
+
+  /* Shifter Status Pill on HUD */
+  .shifter-pill {
+    padding: 5px 11px; border-radius: 10px;
+    border: 1.5px solid rgba(251, 191, 36, 0.65);
+    background: linear-gradient(135deg, rgba(180, 83, 9, 0.32), rgba(6, 78, 59, 0.32));
+    font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 800;
+    color: #fef3c7; text-align: center; min-width: 126px;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.28);
+    pointer-events: auto; cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.14s ease;
+  }
+  .shifter-pill:hover { transform: translateY(-1px); border-color: #fef08a; }
+  .shifter-pill.hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -304,14 +398,53 @@
 
   <!-- Top-Right Quick Controls -->
   <div id="topRightTools">
+    <button type="button" class="tool-pill" id="btnShop" title="Open Supply & Titan Serum Shop (L)" style="border-color:#fbbf24;background:rgba(120,53,15,0.45);">🧪 <b>Shop</b> [L]</button>
     <button type="button" class="tool-pill" id="btnTeleport" title="Warp across Shiganshina, Outer Titan Plains & Three Walls (T)">🧭 <b id="spawnLbl">Shiganshina</b> [T]</button>
-    <button type="button" class="tool-pill" id="btnLighting" title="Cycle 5 Anime Time-of-Day Presets (L)">🌅 <b id="lightLbl">Shiganshina Sunset</b> [L]</button>
+    <button type="button" class="tool-pill" id="btnLighting" title="Cycle 5 Anime Time-of-Day Presets (K)">🌅 <b id="lightLbl">Shiganshina Sunset</b> [K]</button>
     <button type="button" class="tool-pill" id="btnBloom" title="Toggle HDR Cinema Bloom (B)">✨ Bloom: <b id="bloomLbl">ON</b> [B]</button>
     <button type="button" class="tool-pill" id="btnCamera" title="Switch 3rd / 1st Person Camera (V)">🎥 <b id="camLbl">3rd Person</b> [V]</button>
     <button type="button" class="tool-pill" id="btnGasMode" title="Toggle Infinite / Standard Gas Tanks (G)">💨 Gas: <b id="gasModeLbl">Standard</b> [G]</button>
   </div>
 
   <div id="bannerToast">⚔️ TITAN NAPE SEVERED!</div>
+
+  <!-- [L] Supply & Titan Serum Shop Modal -->
+  <div id="shopModal" class="hidden" role="dialog" aria-modal="true">
+    <div class="shop-panel">
+      <div class="shop-head">
+        <div>
+          <h2 class="shop-title">⚗️ SURVEY CORPS REQUISITION SHOP</h2>
+          <div class="shop-sub">Press <b>[L]</b> anytime to open or close • Air-drops directly in front of your Scout</div>
+        </div>
+        <button type="button" class="shop-close" id="btnCloseShop">✕ CLOSE [L]</button>
+      </div>
+
+      <div class="serum-card">
+        <div class="serum-icon">💉</div>
+        <div class="serum-info">
+          <span class="serum-badge">FREE • AIR-DROP SUPPLY CRATE</span>
+          <div class="serum-name">Titan Serum</div>
+          <div class="serum-desc">
+            Drops an iron-bound Marleyan spinal-fluid supply box from the sky right in front of you. Open the box, take out the glass syringe, and inject yourself to awaken one of the <b>Nine Titans</b>!
+          </div>
+        </div>
+        <button type="button" class="serum-buy-btn" id="btnOrderSerum">📦 DROP SERUM (FREE)</button>
+      </div>
+
+      <div class="rarity-title">⚡ THE NINE TITANS — WEAKEST TO STRONGEST &amp; RARITIES</div>
+      <div class="rarity-grid">
+        <div class="r-item"><span>1. Cart Titan (Common)</span><span class="r-pct">32.0%</span></div>
+        <div class="r-item"><span>2. Jaw Titan (Uncommon)</span><span class="r-pct">24.0%</span></div>
+        <div class="r-item"><span>3. Female Titan (Rare)</span><span class="r-pct">16.0%</span></div>
+        <div class="r-item"><span>4. Armored Titan (Rare)</span><span class="r-pct">12.0%</span></div>
+        <div class="r-item"><span>5. Beast Titan (Epic)</span><span class="r-pct">8.0%</span></div>
+        <div class="r-item active-pool"><span>★ 6. Attack Titan (Mythic)</span><span class="r-pct" style="color:#34d399;">5.0% • ACTIVE</span></div>
+        <div class="r-item"><span>7. War Hammer (Legendary)</span><span class="r-pct" style="color:#fbbf24;">2.0%</span></div>
+        <div class="r-item"><span>8. Colossal Titan (Legendary)</span><span class="r-pct" style="color:#f97316;">0.9%</span></div>
+        <div class="r-item" style="border-color:rgba(244,63,94,0.45);color:#fda4af;"><span>9. Founding Titan (Super Rare)</span><span class="r-pct" style="color:#fb7185;">0.1%</span></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Bottom Mechanical ODM Rig HUD -->
   <div id="bottomHud">
@@ -322,16 +455,16 @@
 
     <div class="gas-core">
       <div class="gas-top">
-        <span>SPACE • 360° GAS TURBINE</span>
+        <span id="coreTitleLbl">SPACE • 360° GAS TURBINE</span>
         <span id="gasPctLbl">100%</span>
       </div>
       <div class="gas-track">
         <div id="gasFill"></div>
         <div class="gas-ticks"></div>
       </div>
-      <div class="action-subrow">
+      <div class="action-subrow" id="actionSubRow">
         <span><b>[L-CLICK]</b> Slice  <b>[R-CLICK]</b> Spin</span>
-        <span><b>[X]</b> Flare</span>
+        <span><b>[L]</b> Shop  <b>[X]</b> Flare</span>
       </div>
     </div>
 
@@ -342,6 +475,8 @@
       </div>
       <span id="launchStatusLbl">SHIFT JET ×2</span>
     </div>
+
+    <div class="shifter-pill hidden" id="shifterPill">⚡ [C] SHIFT TITAN</div>
 
     <div class="hook-pill" id="rightHookPill">
       <span class="hook-key">KEY [E]</span>
@@ -363,20 +498,20 @@
       <!-- White Right Wing -->
       <path d="M62 28 C80 20 98 25 98 38 C86 37 74 40 64 46 C82 43 95 48 94 58 C83 56 73 58 64 63 C79 63 89 68 86 76 C77 74 69 75 63 79 L70 96 L58 86 Z" fill="#f8fafc"/>
     </svg>
-    <div class="crest-pill">⚔️ SURVEY CORPS • OUTER WALL EXPEDITION</div>
+    <div class="crest-pill">⚔️ SURVEY CORPS • NINE TITANS AWAKENING</div>
     <h1>WINGS OF FREEDOM</h1>
     <div class="ov-divider"></div>
     <div class="ov-sub">
-      Venture beyond the colossal 115-meter Walls Maria, Rose &amp; Sina to hunt roaming Pure Titans across the outer ruins — grapple directly onto Titans and click to sever their Hands, Eyes, Legs, and Nape!
+      Press <b>[L]</b> to open the Shop and air-drop a free <b>Titan Serum</b> box! Open the crate, inject the spinal fluid, and transform in a golden lightning strike into the 15-Meter <b>Attack Titan</b> — or shift &amp; unshift anytime with <b>[C]</b>!
     </div>
     <div class="ov-cta">DEPLOY ODM GEAR</div>
     <div class="ctrl-grid">
-      <div class="ctrl-card"><b>Left-Click (Slice) • Right-Click (Spin)</b><br/>Dual-Blade Slash &amp; Levi Whirlwind Spin — Cut Hands, Eyes, Legs &amp; Nape!</div>
+      <div class="ctrl-card"><b>L (Shop • Free Titan Serum!)</b><br/>Air-Drop Serum Box → Open Crate [F] → Inject → Awaken Attack Titan!</div>
+      <div class="ctrl-card"><b>C (Shift / Unshift) • R (Titan Roar)</b><br/>Strike Golden Lightning to Shift into 15m Attack Titan or Eject from Nape!</div>
+      <div class="ctrl-card"><b>Left-Click &amp; Right-Click</b><br/>Scout: Blade Slice &amp; Levi Spin • Attack Titan: 3-Hit Combo &amp; Hardened Smash!</div>
       <div class="ctrl-card"><b>Q (Left Hook) &amp; E (Right Hook)</b><br/>Fire &amp; High-Torque Reel ODM Cables onto Walls, Houses, Crags &amp; Titans!</div>
-      <div class="ctrl-card"><b>Shift (×2 Charges • Aim 360°)</b><br/>Omnidirectional Sonic Jet Launch — Rocket Up, Power-Dive, or Snap-Turn</div>
-      <div class="ctrl-card"><b>Space (Hold in Air / Tap Ground)</b><br/>360° Vectoring Gas Turbine (Ground: Jump / Masonry Wall-Kick)</div>
-      <div class="ctrl-card"><b>WASD • X (Signal Flare)</b><br/>Sprint • Rooftop Boot-Slide • Lateral Cable Orbit (A/D) • Smoke Flares</div>
-      <div class="ctrl-card"><b>T</b> Warp (Outer Titans!) • <b>L</b> 5 Skies • <b>B</b> Bloom • <b>V</b> POV • <b>G</b> Gas</div>
+      <div class="ctrl-card"><b>Shift (Jet ×2 / Titan Sprint) • Space</b><br/>360° Aimed Jet Launch &amp; Gas Turbine (Titan: Berserk Sprint &amp; Colossal Leap)</div>
+      <div class="ctrl-card"><b>T</b> Warp (Outer Titans!) • <b>K</b> 5 Skies • <b>B</b> Bloom • <b>V</b> POV • <b>G</b> Gas</div>
     </div>
   </div>
 
@@ -610,6 +745,61 @@
       nSrc.connect(nf).connect(ng).connect(this.ctx.destination);
       nSrc.start(t);
       nSrc.stop(t + (isFatal ? 0.80 : 0.40));
+    }
+
+    // Iconic Anime Titan-Shifter Lightning Thunderclap & Attack Titan Berserk Roar!
+    playTitanShiftLightning() {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      // Electric crack + seismic sub-bass drop
+      const sub = this.ctx.createOscillator();
+      const sg = this.ctx.createGain();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(190, t);
+      sub.frequency.exponentialRampToValueAtTime(26, t + 1.15);
+      sg.gain.setValueAtTime(0.45, t);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+      sub.connect(sg).connect(this.ctx.destination);
+      sub.start(t);
+      sub.stop(t + 1.22);
+
+      const crack = this.ctx.createBufferSource();
+      crack.buffer = this.noiseBuf;
+      const cf = this.ctx.createBiquadFilter();
+      cf.type = "bandpass";
+      cf.frequency.setValueAtTime(2800, t);
+      cf.frequency.exponentialRampToValueAtTime(320, t + 0.95);
+      const cg = this.ctx.createGain();
+      cg.gain.setValueAtTime(0.42, t);
+      cg.gain.exponentialRampToValueAtTime(0.001, t + 1.0);
+      crack.connect(cf).connect(cg).connect(this.ctx.destination);
+      crack.start(t);
+      crack.stop(t + 1.05);
+
+      this.playAttackTitanRoar(0.18);
+    }
+
+    playAttackTitanRoar(delay = 0) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime + delay;
+      for (const [freq, det] of [[155, 0], [312, 12], [92, -8]]) {
+        const osc = this.ctx.createOscillator();
+        const lp = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.detune.value = det;
+        osc.frequency.setValueAtTime(freq * 0.85, t);
+        osc.frequency.linearRampToValueAtTime(freq * 1.18, t + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.62, t + 1.25);
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(950, t);
+        lp.frequency.exponentialRampToValueAtTime(420, t + 1.25);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.30);
+        osc.connect(lp).connect(g).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 1.32);
+      }
     }
 
     playStep(hard = false) {
@@ -2193,6 +2383,26 @@
   addBoxCollider(0, 1.35, 1140, CANAL_HALF_W * 2 + 10, 1.7, 13, true);
   addGasSupplyDepot(-24, 0.05, 1125, 0.2);
 
+  // Upgraded Map Set-Piece: Survey Corps Forward Expedition Encampment & Mitras Royal Obelisk Plaza!
+  for (const [tx, tz, rot] of [[-36, 1098, 0.25], [-46, 1114, -0.15], [36, 1102, -0.22], [46, 1118, 0.18]]) {
+    // Pitched Canvas Expedition Command Tent + Timber Ridgepoles + Glowing Camp Brazier
+    pushTransform(instQueues.gableSlate, tx, 2.2, tz, 6.2, 4.4, 7.8, rot);
+    pushTransform(instQueues.timber, tx, 2.1, tz, 0.25, 4.2, 8.2, rot);
+    addBoxCollider(tx, 2.2, tz, 6.2, 4.4, 7.8, true, false, rot, true);
+  }
+  for (const side of [-1, 1]) {
+    addStreetLamp(side * 28, 1106, true);
+    // Wooden Expedition Supply Wagons & Split-Rail Horse Hitching Corrals
+    pushTransform(instQueues.timber, side * 33, 1.1, 1128, 3.0, 1.4, 5.6, side * 0.18);
+    pushTransform(instQueues.gableRed, side * 33, 2.4, 1128, 3.1, 1.5, 5.4, side * 0.18);
+    addBoxCollider(side * 33, 1.6, 1128, 3.2, 3.0, 5.6, true, false, side * 0.18);
+  }
+  // Royal Mitras Marble Obelisk Monument (Wall Sina Plaza)
+  pushTransform(instQueues.wallSina, 42, 3.0, 82, 7.5, 6.0, 7.5, 0);
+  pushTransform(instQueues.wallSina, 42, 16.0, 82, 3.2, 20.0, 3.2, 0);
+  pushTransform(instQueues.spireSlate, 42, 28.5, 82, 3.0, 5.0, 3.0, Math.PI * 0.25);
+  addBoxCollider(42, 14.0, 82, 7.5, 28.0, 7.5, true);
+
   // Sculpted Granite Crags, Ruined Expedition Watchtowers & Abandoned Outposts (Grapple Anchors Outside the Walls!)
   const outerAnchorSpots = [
     [-78, 1145, "tower", 36], [82, 1155, "tower", 38],
@@ -2509,6 +2719,16 @@
     headPivot.add(brow);
   }
 
+  // Shifter Crimson Post-Ejection Under-Eye Marks (appear after unshifting from Attack Titan!)
+  const shifterScarMat = new THREE.MeshBasicMaterial({ color: "#991b1b", transparent: true, opacity: 0.0 });
+  for (const s of [-1, 1]) {
+    for (let m = 0; m < 3; m++) {
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.042, 0.018), shifterScarMat);
+      mark.position.set(s * (0.046 + m * 0.018), 0.165, 0.156);
+      headPivot.add(mark);
+    }
+  }
+
   const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.66), hairMat);
   hairCrown.position.set(0, 0.225, -0.01);
   hairCrown.rotation.x = -0.18;
@@ -2630,6 +2850,31 @@
       elbow.add(notch);
     }
   }
+
+  // Glowing Glass & Brass Titan Serum Syringe Held in Scout's Right Hand Before Injection!
+  const handSyringeGroup = new THREE.Group();
+  handSyringeGroup.position.set(0, -0.28, 0.12);
+  handSyringeGroup.visible = false;
+  const serumFluidMat = new THREE.MeshStandardMaterial({
+    color: "#fde047",
+    emissive: new THREE.Color("#f59e0b"),
+    emissiveIntensity: 2.4,
+    roughness: 0.15,
+    transparent: true,
+    opacity: 0.92,
+  });
+  const syrBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.22, 10), serumFluidMat);
+  syrBarrel.rotation.x = Math.PI * 0.5;
+  handSyringeGroup.add(syrBarrel);
+  const syrPlunger = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 8), brassMat);
+  syrPlunger.rotation.x = Math.PI * 0.5;
+  syrPlunger.position.z = -0.14;
+  handSyringeGroup.add(syrPlunger);
+  const syrNeedle = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.002, 0.12, 6), steelMat);
+  syrNeedle.rotation.x = Math.PI * 0.5;
+  syrNeedle.position.z = 0.16;
+  handSyringeGroup.add(syrNeedle);
+  elbowPivots[1].add(handSyringeGroup);
 
   // Articulated 2-Joint Legs (Hip -> Thigh w/ Holster Straps -> Bending Knee -> Flared Riding Boot!)
   const leftLegPivot = new THREE.Group();
@@ -2841,8 +3086,16 @@
   // 6B. ROAMING PURE TITANS OUTSIDE THE WALLS (CUT HANDS, EYES, LEGS & NAPE!)
   // =========================================================================
   const pureTitans = [];
-  const titanSkinTones = ["#e4b293", "#dba483", "#ebbfa4", "#d19879", "#e0ac8d"];
-  const titanHairTones = ["#1a1615", "#3b2416", "#4f3723", "#262322", "#5c3a21"];
+  const titanSkinTones = ["#e4b293", "#d99f7e", "#edd4be", "#c98d6d", "#e0ac8d", "#dfc0a8", "#cf9678"];
+  const titanHairTones = ["#171413", "#3b2416", "#573c24", "#262629", "#6b4423", "#42332b"];
+  // 5 Distinct Pure Titan Body Build Archetypes (Lanky, Pot-Bellied, Broad-Hulk, Big-Headed, Classic)!
+  const TITAN_BUILDS = [
+    { name: "Lanky", torsoW: 0.84, torsoD: 0.72, shoulW: 0.90, armLen: 1.18, legThick: 0.86, headMul: 1.04, belly: 0.0 },
+    { name: "Pot-Bellied", torsoW: 1.24, torsoD: 1.08, shoulW: 1.06, armLen: 0.95, legThick: 1.16, headMul: 1.02, belly: 1.0 },
+    { name: "Broad-Hulk", torsoW: 1.32, torsoD: 0.92, shoulW: 1.22, armLen: 1.06, legThick: 1.14, headMul: 0.96, belly: 0.0 },
+    { name: "Big-Head", torsoW: 0.94, torsoD: 0.82, shoulW: 0.94, armLen: 1.02, legThick: 0.94, headMul: 1.36, belly: 0.35 },
+    { name: "Muscular", torsoW: 1.08, torsoD: 0.84, shoulW: 1.08, armLen: 1.02, legThick: 1.04, headMul: 1.06, belly: 0.0 },
+  ];
   const titanWoundMat = new THREE.MeshStandardMaterial({
     color: "#991b1b",
     emissive: new THREE.Color("#dc2626"),
@@ -2869,7 +3122,10 @@
 
   function createPureTitan(spawnX, spawnZ, heightM, idx) {
     const u = heightM / 10.0;
-    const isAbnormal = idx % 4 === 2; // 25% of outer Titans are erratic Abnormal sprinters!
+    const isAbnormal = idx % 4 === 2;
+    const build = TITAN_BUILDS[idx % TITAN_BUILDS.length];
+    const hairStyle = (idx * 3 + 1) % 6; // 0:LongShaggy, 1:WildSpiky, 2:BobCut, 3:BaldingFringe, 4:Bearded, 5:Bald!
+
     const skinMatT = new THREE.MeshStandardMaterial({
       color: titanSkinTones[idx % titanSkinTones.length],
       roughness: 0.72,
@@ -2904,7 +3160,7 @@
     root.add(bodyRoot);
 
     const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.95 * u, 0.86 * u, 1.15 * u, 14), muscleShadeMat);
-    pelvis.scale.set(1.14, 1, 0.76);
+    pelvis.scale.set(1.12 * build.torsoW, 1, 0.76 * build.torsoD);
     pelvis.castShadow = true;
     bodyRoot.add(pelvis);
 
@@ -2914,13 +3170,21 @@
 
     const abdomen = new THREE.Mesh(new THREE.CylinderGeometry(1.08 * u, 0.92 * u, 1.55 * u, 14), skinMatT);
     abdomen.position.y = 0.75 * u;
-    abdomen.scale.set(1.16, 1, 0.78);
+    abdomen.scale.set(1.15 * build.torsoW, 1, 0.78 * build.torsoD);
     abdomen.castShadow = true;
     torsoPivot.add(abdomen);
 
+    if (build.belly > 0.1) {
+      const bellyMesh = new THREE.Mesh(new THREE.SphereGeometry(1.08 * u * (0.75 + build.belly * 0.32), 14, 12), skinMatT);
+      bellyMesh.position.set(0, 0.82 * u, 0.42 * u * build.torsoD);
+      bellyMesh.scale.set(1.08, 0.95, 0.92);
+      bellyMesh.castShadow = true;
+      torsoPivot.add(bellyMesh);
+    }
+
     const chest = new THREE.Mesh(new THREE.CylinderGeometry(1.32 * u, 1.06 * u, 1.85 * u, 16), skinMatT);
     chest.position.y = 2.25 * u;
-    chest.scale.set(1.22, 1, 0.80);
+    chest.scale.set(1.20 * build.shoulW, 1, 0.80 * build.torsoD);
     chest.castShadow = true;
     torsoPivot.add(chest);
 
@@ -2979,7 +3243,7 @@
     torsoPivot.add(napeGash);
 
     // Uncanny Oversized Anime Titan Head, Articulated Roaring Jaw, Ears & Sliceable EYES!
-    const headScale = ((heightM <= 7 ? 1.30 : 1.06) + (idx % 3) * 0.09) * u;
+    const headScale = ((heightM <= 7 ? 1.24 : 1.02) * build.headMul) * u;
     const tHead = new THREE.Group();
     tHead.position.set(0, 3.88 * u, 0.10 * u);
     torsoPivot.add(tHead);
@@ -2990,8 +3254,9 @@
     skull.castShadow = true;
     tHead.add(skull);
 
+    const earScale = 0.85 + (idx % 4) * 0.22;
     for (const s of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.14 * headScale, 0.36 * headScale, 0.24 * headScale), muscleShadeMat);
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.14 * headScale, 0.36 * earScale * headScale, 0.24 * headScale), muscleShadeMat);
       ear.position.set(s * 0.86 * headScale, 0.68 * headScale, 0.02 * headScale);
       tHead.add(ear);
     }
@@ -3000,7 +3265,8 @@
     browRidge.position.set(0, 0.92 * headScale, 0.72 * headScale);
     tHead.add(browRidge);
 
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.18 * headScale, 0.48 * headScale, 5), muscleShadeMat);
+    const noseScale = 0.82 + ((idx * 3) % 5) * 0.14;
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.18 * noseScale * headScale, 0.48 * noseScale * headScale, 5), muscleShadeMat);
     nose.position.set(0, 0.68 * headScale, 0.94 * headScale);
     nose.rotation.x = 0.25;
     tHead.add(nose);
@@ -3053,28 +3319,43 @@
     eyeSlashScar.visible = false;
     eyesNode.add(eyeSlashScar);
 
-    if (idx % 5 !== 4) {
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.97 * headScale, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMatT);
-      crown.position.set(0, 0.79 * headScale, -0.03 * headScale);
-      crown.rotation.x = -0.22;
-      tHead.add(crown);
-
-      const lockLen = idx % 2 === 0 ? 1.05 : 0.65;
-      for (let lk = 0; lk < 9; lk++) {
-        const la = -2.2 + (lk / 8) * 4.4;
-        const lock = new THREE.Mesh(new THREE.ConeGeometry(0.24 * headScale, lockLen * headScale, 5), hairMatT);
-        lock.position.set(Math.sin(la) * 0.86 * headScale, 0.42 * headScale, Math.cos(la) * 0.82 * headScale);
-        lock.rotation.x = Math.PI;
+    // 6 Distinct Pure Titan Hair & Facial-Hair Variants!
+    if (hairStyle !== 5) {
+      if (hairStyle !== 3) {
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(0.97 * headScale, 16, 12, 0, Math.PI * 2, 0, Math.PI * (hairStyle === 2 ? 0.52 : 0.64)), hairMatT);
+        crown.position.set(0, 0.80 * headScale, -0.03 * headScale);
+        crown.rotation.x = -0.20;
+        tHead.add(crown);
+      }
+      const lockCount = hairStyle === 1 ? 13 : 9;
+      const lockLen = hairStyle === 0 ? 1.25 : hairStyle === 1 ? 0.92 : 0.58;
+      for (let lk = 0; lk < lockCount; lk++) {
+        const la = -2.35 + (lk / (lockCount - 1)) * 4.7;
+        const lock = new THREE.Mesh(new THREE.ConeGeometry(0.23 * headScale, lockLen * headScale, 5), hairMatT);
+        lock.position.set(Math.sin(la) * 0.87 * headScale, (hairStyle === 3 ? 0.55 : 0.44) * headScale, Math.cos(la) * 0.83 * headScale);
+        lock.rotation.x = hairStyle === 1 ? (Math.PI * 0.72) : Math.PI;
+        lock.rotation.z = hairStyle === 1 ? -Math.sin(la) * 0.55 : 0;
         tHead.add(lock);
+      }
+      if (hairStyle === 4) {
+        // Full Shaggy Bearded & Mustached Titan Variant!
+        const beard = new THREE.Mesh(new THREE.ConeGeometry(0.56 * headScale, 0.82 * headScale, 7), hairMatT);
+        beard.position.set(0, -0.28 * headScale, 0.46 * headScale);
+        beard.rotation.x = Math.PI;
+        jawPivot.add(beard);
+        const stache = new THREE.Mesh(new THREE.BoxGeometry(0.76 * headScale, 0.14 * headScale, 0.22 * headScale), hairMatT);
+        stache.position.set(0, 0.46 * headScale, 0.90 * headScale);
+        tHead.add(stache);
       }
     }
 
-    // Articulated Left & Right Arms + Severable HANDS!
+    // Articulated Left & Right Arms (scaled by build.shoulW & build.armLen) + Severable HANDS!
     const armData = [];
     for (const side of [1, -1]) {
       const shoul = new THREE.Group();
-      shoul.position.set(side * 1.72 * u, 3.05 * u, 0);
+      shoul.position.set(side * 1.72 * build.shoulW * u, 3.05 * u, 0);
       torsoPivot.add(shoul);
+      shoul.scale.y = build.armLen;
 
       const delt = new THREE.Mesh(new THREE.SphereGeometry(0.56 * u, 12, 10), muscleShadeMat);
       shoul.add(delt);
@@ -3125,7 +3406,8 @@
     const legData = [];
     for (const side of [1, -1]) {
       const hipP = new THREE.Group();
-      hipP.position.set(side * 0.68 * u, -0.15 * u, 0);
+      hipP.position.set(side * 0.68 * build.torsoW * u, -0.15 * u, 0);
+      hipP.scale.set(build.legThick, 1, build.legThick);
       bodyRoot.add(hipP);
 
       const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * u, 0.48 * u, 2.45 * u, 12), skinMatT);
@@ -3168,6 +3450,7 @@
       idx,
       heightM,
       isAbnormal,
+      buildName: build.name,
       u,
       root,
       bodyRoot,
@@ -3535,10 +3818,33 @@
           ti.attackTimer = 0;
         } else if (ti.attackTimer < 0.36 && ti.attackTimer > 0.10 && !ti.didSwipeCheck) {
           arm.handGrp.getWorldPosition(titanWorldScratch);
-          const dHand = titanWorldScratch.distanceTo(new THREE.Vector3(player.pos.x, player.pos.y + 1.0, player.pos.z));
-          if (dHand < 2.4 * u + 1.3) {
+          const targetHitY = player.pos.y + (player.isTitanShifted ? 8.2 : 1.0);
+          const hitPad = player.isTitanShifted ? 3.1 : 1.3;
+          const dHand = titanWorldScratch.distanceTo(new THREE.Vector3(player.pos.x, targetHitY, player.pos.z));
+          if (dHand < 2.4 * u + hitPad) {
             ti.didSwipeCheck = true;
-            if (player.slashTimer > 0) {
+            if (player.isTitanShifted) {
+              // Titan-on-Titan Clash! Attack Titan shrugs off grabs and counter-shatters if punching!
+              if (player.titanPunchTimer > 0) {
+                if (ti.attackArmIdx === 0) ti.leftHandCutTimer = 14.0;
+                else ti.rightHandCutTimer = 14.0;
+                arm.handGrp.visible = false;
+                arm.stump.visible = true;
+                ti.flinchTimer = 0.65;
+                ti.attackTimer = 0;
+                player.camShake = Math.max(player.camShake, 0.32);
+                spawnLaunchShockwave(titanWorldScratch, getLookDir(), "#34d399");
+                spawnBloodBurst(titanWorldScratch, 20, 1.3);
+                audio.playDiveImpact(1.0);
+              } else {
+                const pushDir = new THREE.Vector3(dxP, 0, dzP).normalize();
+                player.vel.x += pushDir.x * 10;
+                player.vel.z += pushDir.z * 10;
+                player.camShake = Math.max(player.camShake, 0.24);
+                spawnBloodBurst(titanWorldScratch, 10, 0.9);
+                audio.playDiveImpact(0.75);
+              }
+            } else if (player.slashTimer > 0) {
               // Counter-Parry! Slicing right as a Titan reaches severs its hand off mid-swing!
               if (ti.attackArmIdx === 0) ti.leftHandCutTimer = 14.0;
               else ti.rightHandCutTimer = 14.0;
@@ -3713,6 +4019,23 @@
     grabbedArmIdx: 0,
     grabTimer: 0,
     grabImmunity: 0,
+    // Nine Titans Serum & Playable 15m Attack Titan Shifter State!
+    serumHolding: false,
+    injectTimer: 0,
+    unlockedShifter: null,
+    isTitanShifted: false,
+    shiftCooldown: 0,
+    shifterScarTimer: 0,
+    titanPunchTimer: 0,
+    titanPunchDuration: 0.42,
+    titanPunchCombo: 0,
+    titanPunchHeavy: false,
+    titanPunchHitSet: new Set(),
+    titanHardeningTimer: 0,
+    titanRoarTimer: 0,
+    titanAirSlamActive: false,
+    titanSteamAcc: 0,
+    shiftFlashAlpha: 0,
     lastLaunchPitch: 0,
     camShake: 0,
     airTime: 0,
@@ -3722,12 +4045,1060 @@
   };
 
   let toastTimeout = null;
-  function showBannerToast(msg) {
+  function showBannerToast(msg, durationMs = 2100) {
     const el = document.getElementById("bannerToast");
     el.textContent = msg;
     el.classList.add("show");
     if (toastTimeout) clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => el.classList.remove("show"), 1900);
+    toastTimeout = setTimeout(() => el.classList.remove("show"), durationMs);
+  }
+
+  // =========================================================================
+  // 7B. SKY-DROP TITAN SERUM BOX, INJECTION & LORE-ACCURATE 15M ATTACK TITAN!
+  // =========================================================================
+  const NINE_TITANS_POOL = [
+    { rank: 1, name: "Cart Titan", rarity: "Common", pct: "32.0%" },
+    { rank: 2, name: "Jaw Titan", rarity: "Uncommon", pct: "24.0%" },
+    { rank: 3, name: "Female Titan", rarity: "Rare", pct: "16.0%" },
+    { rank: 4, name: "Armored Titan", rarity: "Rare", pct: "12.0%" },
+    { rank: 5, name: "Beast Titan", rarity: "Epic", pct: "8.0%" },
+    { rank: 6, name: "Attack Titan", rarity: "Mythic", pct: "5.0%", active: true },
+    { rank: 7, name: "War Hammer Titan", rarity: "Legendary", pct: "2.0%" },
+    { rank: 8, name: "Colossal Titan", rarity: "Legendary", pct: "0.9%" },
+    { rank: 9, name: "Founding Titan", rarity: "Super Rare", pct: "0.1%" },
+  ];
+
+  // 1) 3D Iron-Bound Marleyan Titan Serum Sky-Drop Supply Crate + Parachute + Hinged Velvet Lid + Interior Syringe!
+  const serumCrate = {
+    state: "none", // "none" | "falling" | "closed" | "opened" | "empty"
+    pos: new THREE.Vector3(),
+    groundY: 0,
+    vy: 0,
+    lidAngle: 0,
+    smokeAcc: 0,
+    group: new THREE.Group(),
+    lidPivot: new THREE.Group(),
+    chuteGroup: new THREE.Group(),
+    syringeInside: new THREE.Group(),
+    beaconMat: new THREE.MeshBasicMaterial({ color: "#fbbf24" }),
+    beamMat: new THREE.MeshBasicMaterial({
+      color: "#fbbf24",
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+    beamMesh: null,
+  };
+  {
+    serumCrate.group.visible = false;
+    scene.add(serumCrate.group);
+
+    // 28m Vertical Golden Supply Beacon Pillar (makes air-dropped box easy to spot anywhere!)
+    serumCrate.beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.52, 28, 12, 1, true), serumCrate.beamMat);
+    serumCrate.beamMesh.position.y = 14.5;
+    serumCrate.group.add(serumCrate.beamMesh);
+
+    const crateOakMat = new THREE.MeshStandardMaterial({ color: "#3b2313", roughness: 0.78 });
+    const crateVelvetMat = new THREE.MeshStandardMaterial({ color: "#7f1d1d", roughness: 0.88 });
+    const chuteCanvasMat = new THREE.MeshStandardMaterial({ color: "#f5efe0", roughness: 0.85, side: THREE.DoubleSide });
+
+    // Lower chest walls & crimson velvet cushion bed
+    const baseBox = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.56, 0.98), crateOakMat);
+    baseBox.position.y = 0.28;
+    baseBox.castShadow = true;
+    baseBox.receiveShadow = true;
+    serumCrate.group.add(baseBox);
+
+    const velvetBed = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.08, 0.82), crateVelvetMat);
+    velvetBed.position.y = 0.56;
+    serumCrate.group.add(velvetBed);
+
+    // Iron & brass corner straps
+    for (const sx of [-0.66, 0.66]) {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.58, 1.02), darkSteelMat);
+      band.position.set(sx, 0.29, 0);
+      serumCrate.group.add(band);
+    }
+    const frontLock = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.18, 0.06), brassMat);
+    frontLock.position.set(0, 0.50, 0.50);
+    serumCrate.group.add(frontLock);
+
+    // Glowing Amber Supply Beacon on Front/Side so Crate is Always Spotlit
+    const beaconStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.34, 8), darkSteelMat);
+    beaconStem.position.set(0.62, 0.72, -0.38);
+    serumCrate.group.add(beaconStem);
+    const beaconOrb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), serumCrate.beaconMat);
+    beaconOrb.position.set(0.62, 0.92, -0.38);
+    serumCrate.group.add(beaconOrb);
+
+    // Hinged Lid Pivot along back edge (z = -0.48, y = 0.56)
+    serumCrate.lidPivot.position.set(0, 0.56, -0.48);
+    serumCrate.group.add(serumCrate.lidPivot);
+
+    const lidBox = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.24, 1.02), crateOakMat);
+    lidBox.position.set(0, 0.12, 0.48);
+    lidBox.castShadow = true;
+    serumCrate.lidPivot.add(lidBox);
+
+    for (const sx of [-0.66, 0.66]) {
+      const lidBand = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.26, 1.04), brassMat);
+      lidBand.position.set(sx, 0.12, 0.48);
+      serumCrate.lidPivot.add(lidBand);
+    }
+    const lidLining = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.03, 0.84), crateVelvetMat);
+    lidLining.position.set(0, 0.01, 0.48);
+    serumCrate.lidPivot.add(lidLining);
+
+    // Glowing Golden Glass Titan Serum Syringe + Spinal Fluid Ampoule Resting Inside the Velvet Case!
+    serumCrate.syringeInside.position.set(0, 0.66, 0);
+    serumCrate.group.add(serumCrate.syringeInside);
+
+    const cBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.52, 12), serumFluidMat);
+    cBarrel.rotation.z = Math.PI * 0.5;
+    serumCrate.syringeInside.add(cBarrel);
+
+    const cPlunger = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 8), brassMat);
+    cPlunger.rotation.z = Math.PI * 0.5;
+    cPlunger.position.x = -0.32;
+    serumCrate.syringeInside.add(cPlunger);
+
+    const cNeedle = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.004, 0.26, 8), steelMat);
+    cNeedle.rotation.z = -Math.PI * 0.5;
+    cNeedle.position.x = 0.36;
+    serumCrate.syringeInside.add(cNeedle);
+
+    const cVial = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.36, 10), serumFluidMat);
+    cVial.rotation.z = Math.PI * 0.5;
+    cVial.position.set(0.05, 0, 0.20);
+    serumCrate.syringeInside.add(cVial);
+
+    // Billowing Air-Drop Parachute Canopy & 4 Rigging Cords (visible during sky descent!)
+    const canopy = new THREE.Mesh(
+      new THREE.SphereGeometry(2.35, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      chuteCanvasMat
+    );
+    canopy.position.y = 3.8;
+    serumCrate.chuteGroup.add(canopy);
+    for (const [cx, cz] of [[-0.6, -0.4], [0.6, -0.4], [-0.6, 0.4], [0.6, 0.4]]) {
+      const cordLen = 3.25;
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, cordLen, 5), darkSteelMat);
+      cord.position.set(cx * 1.6, 0.8 + cordLen * 0.5, cz * 1.6);
+      cord.rotation.z = -cx * 0.32;
+      cord.rotation.x = cz * 0.32;
+      serumCrate.chuteGroup.add(cord);
+    }
+    serumCrate.group.add(serumCrate.chuteGroup);
+  }
+
+  // 2) Lore-Accurate Playable 15-Meter ATTACK TITAN (進撃の巨人) — Custom MMA Musculature, Elven Ears, Lipless Dual-Row Jaw, Emerald Eyes & Hardened Fists!
+  function buildPlayableAttackTitan() {
+    const u = 1.50; // Full 15-Meter Titan Class!
+    const root = new THREE.Group();
+    root.visible = false;
+    scene.add(root);
+
+    const atSkinMat = new THREE.MeshStandardMaterial({
+      color: "#cf9b82",
+      roughness: 0.62,
+      metalness: 0.04,
+    });
+    const atMuscleMat = new THREE.MeshStandardMaterial({
+      color: "#b0765c",
+      roughness: 0.66,
+    });
+    const atSinewMat = new THREE.MeshStandardMaterial({
+      color: "#7f1d1d",
+      emissive: new THREE.Color("#b91c1c"),
+      emissiveIntensity: 0.55,
+      roughness: 0.45,
+    });
+    const atHairMat = new THREE.MeshStandardMaterial({
+      color: "#111318",
+      roughness: 0.78,
+    });
+    const atEmeraldEyeMat = new THREE.MeshBasicMaterial({
+      color: "#34d399", // Blazes emerald-green under HDR UnrealBloomPass!
+    });
+    const hardFistMat = new THREE.MeshStandardMaterial({
+      color: "#bae6fd",
+      emissive: new THREE.Color("#38bdf8"),
+      emissiveIntensity: 2.2,
+      roughness: 0.12,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.0,
+    });
+
+    const bodyRoot = new THREE.Group();
+    bodyRoot.position.y = 5.05 * u;
+    root.add(bodyRoot);
+
+    // Narrow athletic MMA waist & pelvis
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.86 * u, 0.80 * u, 1.05 * u, 16), atMuscleMat);
+    pelvis.scale.set(1.06, 1, 0.74);
+    pelvis.castShadow = true;
+    bodyRoot.add(pelvis);
+
+    const torsoPivot = new THREE.Group();
+    torsoPivot.position.y = 0.42 * u;
+    bodyRoot.add(torsoPivot);
+
+    // V-Taper Muscular Torso + Sculpted Pectoral Plates + Chiseled 8-Pack Abs + Serratus Ribs!
+    const lowerTorso = new THREE.Mesh(new THREE.CylinderGeometry(1.06 * u, 0.82 * u, 1.65 * u, 16), atSkinMat);
+    lowerTorso.position.y = 0.85 * u;
+    lowerTorso.scale.set(1.08, 1, 0.74);
+    lowerTorso.castShadow = true;
+    torsoPivot.add(lowerTorso);
+
+    const upperChest = new THREE.Mesh(new THREE.CylinderGeometry(1.36 * u, 1.04 * u, 1.78 * u, 18), atSkinMat);
+    upperChest.position.y = 2.40 * u;
+    upperChest.scale.set(1.18, 1, 0.78);
+    upperChest.castShadow = true;
+    torsoPivot.add(upperChest);
+
+    // Sculpted Pectoral Armor Slabs & Sub-Dermal Titan Heat Striations
+    for (const s of [-1, 1]) {
+      const pec = new THREE.Mesh(new THREE.BoxGeometry(0.72 * u, 0.58 * u, 0.34 * u), atMuscleMat);
+      pec.position.set(s * 0.42 * u, 2.58 * u, 0.46 * u);
+      pec.rotation.z = -s * 0.08;
+      pec.rotation.y = s * 0.14;
+      torsoPivot.add(pec);
+
+      // Serratus Anterior Lateral Rib Muscles
+      for (let r = 0; r < 3; r++) {
+        const ser = new THREE.Mesh(new THREE.BoxGeometry(0.18 * u, 0.14 * u, 0.32 * u), atMuscleMat);
+        ser.position.set(s * 0.92 * u, (1.55 + r * 0.24) * u, 0.22 * u);
+        ser.rotation.z = s * 0.35;
+        torsoPivot.add(ser);
+      }
+
+      // Lats / Trapezius Back Muscle Ridge
+      const trap = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * u, 0.42 * u, 0.85 * u, 10), atMuscleMat);
+      trap.position.set(s * 0.48 * u, 3.28 * u, -0.06 * u);
+      trap.rotation.z = s * 0.46;
+      torsoPivot.add(trap);
+    }
+
+    // Chiseled 8-Pack Abdominal Blocks!
+    for (let row = 0; row < 4; row++) {
+      for (const s of [-1, 1]) {
+        const ab = new THREE.Mesh(new THREE.BoxGeometry(0.28 * u, 0.24 * u, 0.22 * u), atMuscleMat);
+        ab.position.set(s * 0.19 * u, (0.76 + row * 0.32) * u, 0.55 * u);
+        torsoPivot.add(ab);
+      }
+    }
+
+    // Striated Muscular Neck with Exposed Crimson Sinew Cords
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.46 * u, 0.58 * u, 0.82 * u, 14), atMuscleMat);
+    neck.position.set(0, 3.46 * u, 0.04 * u);
+    torsoPivot.add(neck);
+    for (const s of [-1, 1]) {
+      const sterno = new THREE.Mesh(new THREE.CylinderGeometry(0.06 * u, 0.08 * u, 0.78 * u, 8), atSinewMat);
+      sterno.position.set(s * 0.26 * u, 3.44 * u, 0.28 * u);
+      sterno.rotation.z = -s * 0.18;
+      torsoPivot.add(sterno);
+    }
+
+    // Iconic Attack Titan Head: Sharp Cheekbones, Pointed Elven Ears, Deep Emerald Eyes, Lipless Dual-Row Teeth & Wild Black Hair!
+    const headPivotAT = new THREE.Group();
+    headPivotAT.position.set(0, 3.86 * u, 0.12 * u);
+    torsoPivot.add(headPivotAT);
+
+    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.76 * u, 18, 16), atSkinMat);
+    cranium.position.set(0, 0.58 * u, -0.02 * u);
+    cranium.scale.set(0.92, 1.08, 0.98);
+    cranium.castShadow = true;
+    headPivotAT.add(cranium);
+
+    // Sharp Hollowed Cheekbones & Aquiline Nose Bridge
+    for (const s of [-1, 1]) {
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.24 * u, 0.30 * u, 0.42 * u), atSkinMat);
+      cheek.position.set(s * 0.52 * u, 0.42 * u, 0.36 * u);
+      cheek.rotation.y = -s * 0.24;
+      headPivotAT.add(cheek);
+
+      // Signature Long Pointed Elven Ears Swept Back!
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14 * u, 0.62 * u, 6), atSkinMat);
+      ear.position.set(s * 0.76 * u, 0.56 * u, -0.04 * u);
+      ear.rotation.z = -s * 1.18;
+      ear.rotation.x = -0.38;
+      headPivotAT.add(ear);
+    }
+
+    const noseBridge = new THREE.Mesh(new THREE.ConeGeometry(0.13 * u, 0.40 * u, 5), atSkinMat);
+    noseBridge.position.set(0, 0.48 * u, 0.76 * u);
+    noseBridge.rotation.x = Math.PI * 0.44;
+    headPivotAT.add(noseBridge);
+
+    // Fierce Furrowed Brow Ridge + Recessed Shadowed Eye Sockets + Blazing Emerald-Green Eyes!
+    const browBar = new THREE.Mesh(new THREE.BoxGeometry(1.04 * u, 0.16 * u, 0.28 * u), atMuscleMat);
+    browBar.position.set(0, 0.68 * u, 0.64 * u);
+    headPivotAT.add(browBar);
+
+    const socketDarkMat = new THREE.MeshBasicMaterial({ color: "#090d16" });
+    for (const s of [-1, 1]) {
+      const socket = new THREE.Mesh(new THREE.BoxGeometry(0.28 * u, 0.14 * u, 0.14 * u), socketDarkMat);
+      socket.position.set(s * 0.26 * u, 0.58 * u, 0.64 * u);
+      socket.rotation.z = -s * 0.16;
+      headPivotAT.add(socket);
+
+      const emeraldEye = new THREE.Mesh(new THREE.SphereGeometry(0.085 * u, 10, 10), atEmeraldEyeMat);
+      emeraldEye.position.set(s * 0.26 * u, 0.58 * u, 0.69 * u);
+      emeraldEye.scale.set(1.25, 0.75, 0.7);
+      headPivotAT.add(emeraldEye);
+    }
+
+    // Lipless Exposed Upper Maxillary Teeth Row (ear-to-ear menacing snarl!) + Cheek Jaw Sinews
+    for (let t = -5; t <= 5; t++) {
+      const toothU = new THREE.Mesh(new THREE.BoxGeometry(0.082 * u, 0.13 * u, 0.085 * u), titanTeethMat);
+      const ang = t * 0.14;
+      toothU.position.set(Math.sin(ang) * 0.54 * u, 0.24 * u, Math.cos(ang) * 0.68 * u);
+      toothU.rotation.y = ang;
+      headPivotAT.add(toothU);
+    }
+    for (const s of [-1, 1]) {
+      const jawCord = new THREE.Mesh(new THREE.CylinderGeometry(0.045 * u, 0.045 * u, 0.34 * u, 6), atSinewMat);
+      jawCord.position.set(s * 0.48 * u, 0.16 * u, 0.42 * u);
+      jawCord.rotation.x = 0.25;
+      headPivotAT.add(jawCord);
+    }
+
+    // Articulated Lower Mandible Jaw + Exposed Lower Teeth Row & Pointed Chin!
+    const jawPivotAT = new THREE.Group();
+    jawPivotAT.position.set(0, 0.22 * u, 0.08 * u);
+    headPivotAT.add(jawPivotAT);
+
+    const chinBlock = new THREE.Mesh(new THREE.BoxGeometry(0.76 * u, 0.24 * u, 0.68 * u), atSkinMat);
+    chinBlock.position.set(0, -0.14 * u, 0.32 * u);
+    jawPivotAT.add(chinBlock);
+
+    const chinPoint = new THREE.Mesh(new THREE.ConeGeometry(0.24 * u, 0.28 * u, 6), atSkinMat);
+    chinPoint.position.set(0, -0.22 * u, 0.56 * u);
+    chinPoint.rotation.x = Math.PI * 0.72;
+    jawPivotAT.add(chinPoint);
+
+    for (let t = -5; t <= 5; t++) {
+      const toothL = new THREE.Mesh(new THREE.BoxGeometry(0.078 * u, 0.125 * u, 0.082 * u), titanTeethMat);
+      const ang = t * 0.14;
+      toothL.position.set(Math.sin(ang) * 0.50 * u, -0.02 * u, Math.cos(ang) * 0.58 * u);
+      toothL.rotation.y = ang;
+      jawPivotAT.add(toothL);
+    }
+
+    // Wild Jagged Chin-Length Jet-Black Attack Titan Hair Curtain!
+    const hairCap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.80 * u, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      atHairMat
+    );
+    hairCap.position.set(0, 0.64 * u, -0.03 * u);
+    hairCap.rotation.x = -0.14;
+    headPivotAT.add(hairCap);
+
+    const atHairLocks = [];
+    for (let h = 0; h < 22; h++) {
+      const ang = (h / 22) * Math.PI * 2;
+      const isFrontSide = Math.cos(ang) > 0.35;
+      if (Math.abs(ang) < 0.26 || Math.abs(ang - Math.PI * 2) < 0.26) continue; // leave central emerald eyes fierce & visible, frame face with bangs!
+      const lockLen = (isFrontSide ? 0.88 : 1.08) * u;
+      const lock = new THREE.Mesh(new THREE.ConeGeometry(0.16 * u, lockLen, 5), atHairMat);
+      lock.position.set(Math.sin(ang) * 0.68 * u, 0.42 * u, Math.cos(ang) * 0.66 * u - 0.02 * u);
+      const baseRx = Math.PI + Math.cos(ang) * 0.18;
+      const baseRz = -Math.sin(ang) * 0.22;
+      lock.rotation.x = baseRx;
+      lock.rotation.z = baseRz;
+      headPivotAT.add(lock);
+      atHairLocks.push({ mesh: lock, baseRx, baseRz, phase: h * 0.7 });
+    }
+    // Signature Center-Parted Forehead Bangs Hanging Between the Emerald Eyes!
+    for (const s of [-1, 1]) {
+      const bang = new THREE.Mesh(new THREE.ConeGeometry(0.11 * u, 0.62 * u, 5), atHairMat);
+      bang.position.set(s * 0.14 * u, 0.66 * u, 0.68 * u);
+      bang.rotation.x = Math.PI + 0.16;
+      bang.rotation.z = -s * 0.14;
+      headPivotAT.add(bang);
+      atHairLocks.push({ mesh: bang, baseRx: Math.PI + 0.16, baseRz: -s * 0.14, phase: s + 2 });
+    }
+
+    // Striated Deltoids, Biceps, Forearms & Crystalline Hardened Martial-Arts Fists!
+    const armData = [];
+    for (const side of [1, -1]) {
+      const shoul = new THREE.Group();
+      shoul.position.set(side * 1.72 * u, 3.12 * u, 0);
+      torsoPivot.add(shoul);
+
+      const delt = new THREE.Mesh(new THREE.SphereGeometry(0.54 * u, 14, 12), atMuscleMat);
+      delt.scale.set(1.0, 1.15, 0.95);
+      shoul.add(delt);
+
+      const bicep = new THREE.Mesh(new THREE.CylinderGeometry(0.42 * u, 0.34 * u, 1.95 * u, 14), atSkinMat);
+      bicep.position.y = -0.98 * u;
+      bicep.castShadow = true;
+      shoul.add(bicep);
+
+      const elb = new THREE.Group();
+      elb.position.y = -1.96 * u;
+      shoul.add(elb);
+
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.36 * u, 0.28 * u, 1.88 * u, 14), atSkinMat);
+      forearm.position.y = -0.94 * u;
+      forearm.castShadow = true;
+      elb.add(forearm);
+
+      const fistGrp = new THREE.Group();
+      fistGrp.position.y = -1.95 * u;
+      elb.add(fistGrp);
+
+      const fist = new THREE.Mesh(new THREE.BoxGeometry(0.54 * u, 0.58 * u, 0.52 * u), atMuscleMat);
+      fist.castShadow = true;
+      fistGrp.add(fist);
+
+      // Crystalline Blue-White Titan Hardening Knuckle Overlay!
+      const crystalFist = new THREE.Mesh(new THREE.DodecahedronGeometry(0.44 * u, 0), hardFistMat);
+      crystalFist.scale.set(1.05, 1.15, 1.05);
+      fistGrp.add(crystalFist);
+
+      armData.push({ side, shoul, elb, fistGrp, crystalFist });
+    }
+
+    // Powerful Quadriceps, Knees, Calves & Ground-Stomping Feet!
+    const legData = [];
+    for (const side of [1, -1]) {
+      const hipP = new THREE.Group();
+      hipP.position.set(side * 0.56 * u, -0.15 * u, 0);
+      bodyRoot.add(hipP);
+
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.56 * u, 0.44 * u, 2.55 * u, 16), atSkinMat);
+      thigh.position.y = -1.26 * u;
+      thigh.castShadow = true;
+      hipP.add(thigh);
+
+      const quad = new THREE.Mesh(new THREE.SphereGeometry(0.44 * u, 12, 10), atMuscleMat);
+      quad.position.set(0, -1.15 * u, 0.16 * u);
+      quad.scale.set(0.85, 1.9, 0.75);
+      hipP.add(quad);
+
+      const kneeP = new THREE.Group();
+      kneeP.position.y = -2.54 * u;
+      hipP.add(kneeP);
+
+      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.44 * u, 0.31 * u, 2.45 * u, 16), atSkinMat);
+      calf.position.y = -1.22 * u;
+      calf.castShadow = true;
+      kneeP.add(calf);
+
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.58 * u, 0.34 * u, 1.16 * u), atMuscleMat);
+      foot.position.set(0, -2.38 * u, 0.28 * u);
+      foot.castShadow = true;
+      kneeP.add(foot);
+
+      legData.push({ side, hipP, kneeP });
+    }
+
+    return {
+      u,
+      root,
+      bodyRoot,
+      torsoPivot,
+      headPivot: headPivotAT,
+      jawPivot: jawPivotAT,
+      armData,
+      legData,
+      atHairLocks,
+      hardFistMat,
+    };
+  }
+  const attackTitan = buildPlayableAttackTitan();
+  const shifterLight = new THREE.PointLight("#fde047", 0, 55, 1.6);
+  scene.add(shifterLight);
+
+  // Active 3D Forked Golden Transformation Sky-Lightning Bolts & Steaming Ejected Attack Titan Husks!
+  const lightningBolts = [];
+  const shifterHusks = [];
+
+  function spawnGoldenTransformationLightning(originPos) {
+    const boltGroup = new THREE.Group();
+    boltGroup.position.set(originPos.x, originPos.y, originPos.z);
+    scene.add(boltGroup);
+
+    const coreMat = new THREE.MeshBasicMaterial({
+      color: "#fef08a",
+      transparent: true,
+      opacity: 1.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const auraMat = new THREE.MeshBasicMaterial({
+      color: "#f59e0b",
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    // Main jagged 260m sky-to-ground golden lightning trunk + side branches!
+    let lx = 0, lz = 0;
+    const SEGS = 14;
+    const totalH = 260;
+    const segH = totalH / SEGS;
+    for (let i = 0; i < SEGS; i++) {
+      const nx = i === 0 ? 0 : (Math.random() - 0.5) * 7.5;
+      const nz = i === 0 ? 0 : (Math.random() - 0.5) * 7.5;
+      const dx = nx - lx, dz = nz - lz;
+      const len = Math.hypot(dx, segH, dz);
+
+      const segCore = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, len, 7), coreMat);
+      segCore.position.set((lx + nx) * 0.5, i * segH + segH * 0.5, (lz + nz) * 0.5);
+      segCore.rotation.z = -Math.atan2(dx, segH);
+      segCore.rotation.x = Math.atan2(dz, segH);
+      boltGroup.add(segCore);
+
+      const segAura = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.95, len, 7), auraMat);
+      segAura.position.copy(segCore.position);
+      segAura.rotation.copy(segCore.rotation);
+      boltGroup.add(segAura);
+
+      if (i > 1 && i < 11 && i % 2 === 0) {
+        const branchLen = 18 + Math.random() * 20;
+        const br = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.38, branchLen, 6), coreMat);
+        const bAng = Math.random() * Math.PI * 2;
+        br.position.set(nx + Math.cos(bAng) * branchLen * 0.32, i * segH, nz + Math.sin(bAng) * branchLen * 0.32);
+        br.rotation.z = -Math.cos(bAng) * 0.75;
+        br.rotation.x = Math.sin(bAng) * 0.75;
+        boltGroup.add(br);
+      }
+      lx = nx; lz = nz;
+    }
+
+    // Expanding Golden Bio-Plasma Transformation Sphere at Impact!
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(4.2, 18, 14), auraMat);
+    dome.position.y = 4.0;
+    boltGroup.add(dome);
+
+    lightningBolts.push({ group: boltGroup, dome, coreMat, auraMat, age: 0, life: 0.72 });
+
+    // Ground shockwaves + radial blast pushing & staggering nearby Pure Titans!
+    spawnGroundSlamRing(originPos, 2.8);
+    spawnLaunchShockwave(new THREE.Vector3(originPos.x, originPos.y + 5, originPos.z), new THREE.Vector3(0, 1, 0), "#fde047");
+    for (let s = 0; s < 32; s++) {
+      const a = (s / 32) * Math.PI * 2;
+      const sp = 14 + Math.random() * 18;
+      spawnGasPuff(
+        new THREE.Vector3(originPos.x, originPos.y + 2 + Math.random() * 8, originPos.z),
+        new THREE.Vector3(Math.cos(a) * sp, 4 + Math.random() * 14, Math.sin(a) * sp),
+        2.4,
+        s % 2 === 0,
+        s % 3 === 0 ? "#34d399" : "#fde047"
+      );
+    }
+
+    for (const ti of pureTitans) {
+      if (ti.dead) continue;
+      const dx = ti.root.position.x - originPos.x;
+      const dz = ti.root.position.z - originPos.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 28 && d > 0.1) {
+        const push = (28 - d) * 0.45;
+        ti.root.position.x += (dx / d) * push;
+        ti.root.position.z += (dz / d) * push;
+        ti.flinchTimer = 0.85;
+      }
+    }
+  }
+
+  function spawnSteamingAttackTitanHusk(pos, yaw) {
+    const u = 1.50;
+    const huskGroup = new THREE.Group();
+    huskGroup.position.copy(pos);
+    huskGroup.rotation.y = yaw;
+    scene.add(huskGroup);
+
+    const fleshMat = new THREE.MeshStandardMaterial({
+      color: "#b0765c",
+      emissive: new THREE.Color("#7f1d1d"),
+      emissiveIntensity: 0.45,
+      roughness: 0.72,
+      transparent: true,
+      opacity: 0.96,
+    });
+    const boneMat = new THREE.MeshStandardMaterial({
+      color: "#e7e5e4",
+      roughness: 0.6,
+      transparent: true,
+      opacity: 1.0,
+    });
+
+    // Kneeling / Slumped Forward 15m Attack Titan Shell + Internal 3D Vertebral Spine & Ribcage!
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(1.30 * u, 0.92 * u, 3.2 * u, 14), fleshMat);
+    torso.position.set(0, 5.8 * u, 0.6 * u);
+    torso.rotation.x = 0.48;
+    huskGroup.add(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.74 * u, 14, 12), fleshMat);
+    head.position.set(0, 7.3 * u, 1.65 * u);
+    huskGroup.add(head);
+
+    // Open Steaming Nape Exit Cavity where the Scout Ejected!
+    const napeExit = new THREE.Mesh(new THREE.BoxGeometry(0.65 * u, 1.15 * u, 0.35 * u), titanWoundMat);
+    napeExit.position.set(0, 6.95 * u, 0.95 * u);
+    napeExit.rotation.x = 0.48;
+    huskGroup.add(napeExit);
+
+    // Internal White Ribcage & Spine exposed as Titan flesh evaporates!
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * u, 0.22 * u, 3.0 * u, 8), boneMat);
+    spine.position.copy(torso.position);
+    spine.rotation.x = 0.48;
+    huskGroup.add(spine);
+    for (let r = 0; r < 6; r++) {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry((0.72 + r * 0.05) * u, 0.075 * u, 6, 14, Math.PI * 1.45), boneMat);
+      rib.position.set(0, (4.8 + r * 0.38) * u, (0.25 + r * 0.16) * u);
+      rib.rotation.x = Math.PI * 0.5 + 0.48;
+      rib.rotation.z = -Math.PI * 0.72;
+      huskGroup.add(rib);
+    }
+
+    for (const s of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.36 * u, 0.28 * u, 3.4 * u, 10), fleshMat);
+      arm.position.set(s * 1.65 * u, 4.4 * u, 1.25 * u);
+      arm.rotation.x = 0.25;
+      huskGroup.add(arm);
+
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.48 * u, 0.34 * u, 3.8 * u, 12), fleshMat);
+      leg.position.set(s * 0.62 * u, 1.9 * u, s > 0 ? 0.6 * u : -0.4 * u);
+      leg.rotation.x = s > 0 ? -0.55 : 0.42;
+      huskGroup.add(leg);
+    }
+
+    shifterHusks.push({ group: huskGroup, fleshMat, boneMat, age: 0, steamAcc: 0 });
+  }
+
+  function orderTitanSerumDrop() {
+    toggleShopModal(false);
+    const fwdX = Math.sin(player.yaw);
+    const fwdZ = -Math.cos(player.yaw);
+    const dropX = player.pos.x + fwdX * 8.5;
+    const dropZ = player.pos.z + fwdZ * 8.5;
+
+    const downHit = raycastGrapple(dropX, player.pos.y + 68, dropZ, 0, -1, 0, 210, true);
+    let groundY = downHit ? downHit.point.y : (Math.abs(dropX) < CANAL_HALF_W ? -2.15 : 0.0);
+    if (!downHit && player.pos.y > 4) groundY = player.pos.y;
+
+    serumCrate.state = "falling";
+    serumCrate.groundY = groundY;
+    serumCrate.pos.set(dropX, groundY + 46, dropZ);
+    serumCrate.vy = -23.0;
+    serumCrate.lidAngle = 0;
+    serumCrate.lidPivot.rotation.x = 0;
+    serumCrate.chuteGroup.visible = true;
+    serumCrate.syringeInside.visible = true;
+    serumCrate.beamMesh.visible = true;
+    serumCrate.group.position.copy(serumCrate.pos);
+    serumCrate.group.rotation.y = Math.atan2(-fwdX, -fwdZ);
+    serumCrate.group.visible = true;
+
+    audio.playSignalFlare();
+    showBannerToast("🪂 TITAN SERUM AIR-DROPPED AHEAD — WATCH THE SKY!", 2800);
+  }
+
+  function tryInteractSerumCrateOrSyringe() {
+    if (player.isTitanShifted || player.injectTimer > 0) return false;
+
+    // Step 3: Currently holding the glowing Titan Serum syringe -> INJECT YOURSELF!
+    if (player.serumHolding) {
+      player.serumHolding = false;
+      player.injectTimer = 1.32;
+      releaseHook(leftHook);
+      releaseHook(rightHook);
+      audio.playHookLatch();
+      showBannerToast("💉 INJECTING TITAN SPINAL FLUID... AWAKENING NINE TITANS!", 2200);
+      return true;
+    }
+
+    // Steps 1 & 2: Near the landed Supply Box -> Open Box -> Take Out Titan Serum!
+    if (serumCrate.state === "closed" || serumCrate.state === "opened") {
+      const dist = player.pos.distanceTo(serumCrate.pos);
+      if (dist <= 7.8) {
+        if (serumCrate.state === "closed") {
+          serumCrate.state = "opened";
+          audio.playHookLatch();
+          spawnLaunchShockwave(
+            new THREE.Vector3(serumCrate.pos.x, serumCrate.pos.y + 0.7, serumCrate.pos.z),
+            new THREE.Vector3(0, 1, 0),
+            "#fde047"
+          );
+          showBannerToast("📦 SUPPLY BOX OPENED! PRESS [F] OR CLICK TO TAKE TITAN SERUM!", 2800);
+          return true;
+        } else if (serumCrate.state === "opened") {
+          serumCrate.state = "empty";
+          serumCrate.syringeInside.visible = false;
+          serumCrate.beamMesh.visible = false;
+          player.serumHolding = true;
+          handSyringeGroup.visible = true;
+          audio.playHookLatch();
+          showBannerToast("💉 TITAN SERUM IN HAND — PRESS [F] OR CLICK TO INJECT YOURSELF!", 3200);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function shiftIntoAttackTitan() {
+    if (player.isTitanShifted) return;
+    player.unlockedShifter = "attack";
+    player.isTitanShifted = true;
+    player.serumHolding = false;
+    player.injectTimer = 0;
+    handSyringeGroup.visible = false;
+    player.grabbedTitan = null;
+    player.grabTimer = 0;
+    releaseHook(leftHook);
+    releaseHook(rightHook);
+
+    scoutGroup.visible = false;
+    leftRibbon.mat.opacity = 0;
+    rightRibbon.mat.opacity = 0;
+    jetFlameMat.opacity = 0;
+    jetCoreMat.opacity = 0;
+
+    attackTitan.root.position.copy(player.pos);
+    attackTitan.root.rotation.y = player.modelYaw;
+    attackTitan.root.visible = player.thirdPerson;
+
+    player.camShake = 0.85;
+    player.shiftFlashAlpha = 0.92;
+    player.titanRoarTimer = 0.82;
+    shifterLight.color.set("#fde047");
+    shifterLight.intensity = 16.0;
+    shifterLight.position.set(player.pos.x, player.pos.y + 9.0, player.pos.z);
+    spawnGoldenTransformationLightning(player.pos);
+    audio.playTitanShiftLightning();
+    setTimeout(() => { if (player.isTitanShifted) audio.playAttackTitanRoar(); }, 180);
+
+    document.getElementById("shifterPill").classList.remove("hidden");
+    showBannerToast("⚡ ★ MYTHIC (5.0%) • 15M ATTACK TITAN AWAKENED! [C] UNSHIFT • [R] ROAR", 3600);
+  }
+
+  function unshiftFromAttackTitan() {
+    if (!player.isTitanShifted) return;
+    const huskPos = player.pos.clone();
+    const huskYaw = player.modelYaw;
+    spawnSteamingAttackTitanHusk(huskPos, huskYaw);
+
+    player.isTitanShifted = false;
+    player.shiftCooldown = 3.0;
+    player.shifterScarTimer = 16.0;
+    player.titanPunchTimer = 0;
+    player.titanHardeningTimer = 0;
+    player.titanRoarTimer = 0;
+    attackTitan.root.visible = false;
+    scoutGroup.visible = player.thirdPerson;
+
+    // Eject Scout out of the 15m Attack Titan's steaming nape at ~13.2m height!
+    const lookDir = getLookDir();
+    player.pos.y += 12.8;
+    player.pos.x -= Math.sin(huskYaw) * 1.2;
+    player.pos.z -= Math.cos(huskYaw) * 1.2;
+    player.vel.set(lookDir.x * 11.5, 14.2, lookDir.z * 11.5);
+    player.onGround = false;
+    player.airTime = 0.15;
+    player.gas = 100;
+    player.launchCharges = MAX_LAUNCH_CHARGES;
+    player.camShake = 0.42;
+
+    for (let s = 0; s < 22; s++) {
+      spawnGasPuff(
+        new THREE.Vector3(player.pos.x + (Math.random() - 0.5) * 2.5, player.pos.y - 1.0, player.pos.z + (Math.random() - 0.5) * 2.5),
+        new THREE.Vector3((Math.random() - 0.5) * 8, 3 + Math.random() * 7, (Math.random() - 0.5) * 8),
+        2.1,
+        false
+      );
+    }
+    audio.playShiftLaunch();
+    showBannerToast("💨 EJECTED FROM ATTACK TITAN NAPE — PRESS [C] TO SHIFT AGAIN!", 2800);
+  }
+
+  function toggleTitanShift() {
+    if (!player.unlockedShifter) {
+      showBannerToast("🧪 PRESS [L] TO DROP & INJECT FREE TITAN SERUM FIRST!", 2400);
+      return;
+    }
+    if (player.isTitanShifted) {
+      unshiftFromAttackTitan();
+    } else if (player.shiftCooldown > 0) {
+      showBannerToast(`⚡ SHIFTER REGENERATING (${player.shiftCooldown.toFixed(1)}S)...`, 1600);
+    } else {
+      shiftIntoAttackTitan();
+    }
+  }
+
+  // Attack Titan Combat: LMB = 3-Hit Martial-Arts Combo | RMB = Hardened-Knuckle Seismic Smash | [R] = Berserk Roar!
+  function triggerAttackTitanPunch(heavyHardened = false) {
+    if (!player.isTitanShifted) return;
+    if (player.titanPunchTimer > 0.10) return;
+
+    player.titanPunchHeavy = heavyHardened;
+    player.titanPunchDuration = heavyHardened ? 0.54 : 0.38;
+    player.titanPunchTimer = player.titanPunchDuration;
+    player.titanPunchCombo = (player.titanPunchCombo + 1) % 3;
+    player.titanPunchHitSet.clear();
+
+    if (heavyHardened) {
+      player.titanHardeningTimer = 0.95;
+      if (!player.onGround && player.pos.y > 3.5) {
+        // METEORIC AIRBORNE HARDENED GROUND-BREAKER DIVE!
+        player.titanAirSlamActive = true;
+        player.vel.y = Math.min(player.vel.y, -42.0);
+        showBannerToast("☄️ HARDENED METEOR SLAM!", 1600);
+      }
+    }
+
+    const fwd = new THREE.Vector3(Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+    player.vel.addScaledVector(fwd, heavyHardened ? 15.5 : 10.5);
+    player.camShake = Math.max(player.camShake, heavyHardened ? 0.48 : 0.28);
+
+    audio.playBladeSlash(heavyHardened);
+    if (heavyHardened) {
+      audio.playDiveImpact(1.1);
+      const smashPt = player.pos.clone().addScaledVector(fwd, 5.2);
+      spawnGroundSlamRing(smashPt, 2.2);
+      spawnLaunchShockwave(new THREE.Vector3(smashPt.x, smashPt.y + 7.5, smashPt.z), fwd, "#38bdf8");
+    }
+    evaluateAttackTitanStrikes();
+  }
+
+  function evaluateAttackTitanStrikes() {
+    if (!player.isTitanShifted || player.titanPunchTimer <= 0) return;
+    const fwd = new THREE.Vector3(Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+    const strikeCenter = new THREE.Vector3(
+      player.pos.x + fwd.x * (player.titanPunchHeavy ? 6.2 : 5.4),
+      player.pos.y + 8.5,
+      player.pos.z + fwd.z * (player.titanPunchHeavy ? 6.2 : 5.4)
+    );
+    const reach = player.titanPunchHeavy ? 15.5 : 11.8;
+
+    for (let i = 0; i < pureTitans.length; i++) {
+      const ti = pureTitans[i];
+      if (ti.dead || player.titanPunchHitSet.has(ti.idx)) continue;
+      const dx = ti.root.position.x - strikeCenter.x;
+      const dz = ti.root.position.z - strikeCenter.z;
+      const distXZ = Math.hypot(dx, dz);
+      if (distXZ <= reach + 1.8 * ti.u) {
+        player.titanPunchHitSet.add(ti.idx);
+        ti.dead = true;
+        ti.deathTimer = 0;
+        ti.slammedGround = false;
+        ti.napeGash.visible = true;
+        // Knock the Pure Titan backward from the Attack Titan's punch!
+        const nLen = distXZ || 1;
+        ti.root.position.x += (dx / nLen) * (player.titanPunchHeavy ? 7.5 : 4.2);
+        ti.root.position.z += (dz / nLen) * (player.titanPunchHeavy ? 7.5 : 4.2);
+
+        player.napeScore++;
+        document.getElementById("napeScoreLbl").textContent = player.napeScore;
+        player.camShake = Math.max(player.camShake, player.titanPunchHeavy ? 0.65 : 0.44);
+
+        const impactPos = new THREE.Vector3(ti.root.position.x, ti.root.position.y + 7.5 * ti.u, ti.root.position.z);
+        spawnLaunchShockwave(impactPos, fwd, player.titanPunchHeavy ? "#38bdf8" : "#34d399");
+        spawnLaunchShockwave(impactPos, fwd, "#fde047");
+        spawnBloodBurst(impactPos, 28, 1.65);
+        audio.playTitanWound(true);
+        audio.playDiveImpact(1.15);
+
+        showBannerToast(
+          player.titanPunchHeavy
+            ? `💎 HARDENED TITAN SMASH! ${ti.heightM}M ${ti.buildName.toUpperCase()} TITAN OBLITERATED!`
+            : `👊 ATTACK TITAN CRUSHED ${ti.heightM}M ${ti.buildName.toUpperCase()} TITAN!`
+        );
+      }
+    }
+  }
+
+  function triggerAttackTitanRoar() {
+    if (!player.isTitanShifted || player.titanRoarTimer > 0.2) return;
+    player.titanRoarTimer = 1.05;
+    player.camShake = Math.max(player.camShake, 0.52);
+    audio.playAttackTitanRoar();
+    const headWorld = new THREE.Vector3(player.pos.x, player.pos.y + 13.5, player.pos.z);
+    const lookDir = getLookDir();
+    spawnLaunchShockwave(headWorld, lookDir, "#34d399");
+    spawnLaunchShockwave(headWorld, lookDir, "#fde047");
+    showBannerToast("🦁 ATTACK TITAN BERSERK ROAR — TATAKAE!", 2200);
+
+    for (const ti of pureTitans) {
+      if (ti.dead) continue;
+      if (ti.root.position.distanceTo(player.pos) < 48) {
+        ti.flinchTimer = 0.9;
+        ti.attackTimer = 0;
+      }
+    }
+  }
+
+  function updateShifterSystems(dt, timeSec) {
+    player.shiftCooldown = Math.max(0, player.shiftCooldown - dt);
+    player.shiftFlashAlpha = Math.max(0, player.shiftFlashAlpha - dt * 1.65);
+
+    // Dynamic Shifter / Hardening / Transformation PointLight!
+    if (player.isTitanShifted) {
+      shifterLight.position.set(player.pos.x, player.pos.y + 11.5, player.pos.z);
+      if (player.titanHardeningTimer > 0) {
+        shifterLight.color.set("#38bdf8");
+        shifterLight.intensity += (6.5 - shifterLight.intensity) * Math.min(1, 12 * dt);
+      } else {
+        shifterLight.color.set("#34d399");
+        shifterLight.intensity += (2.4 - shifterLight.intensity) * Math.min(1, 6 * dt);
+      }
+      // Subtle Rising Titan Bio-Heat Steam from Attack Titan Shoulders & Roaring Jaws!
+      player.titanSteamAcc += dt * (player.titanRoarTimer > 0 || player.titanHardeningTimer > 0 ? 3.2 : 1.0);
+      if (player.titanSteamAcc >= 0.22) {
+        player.titanSteamAcc = 0;
+        spawnGasPuff(
+          new THREE.Vector3(
+            player.pos.x + (Math.random() - 0.5) * 3.4,
+            player.pos.y + 11.2 + Math.random() * 2.6,
+            player.pos.z + (Math.random() - 0.5) * 2.4
+          ),
+          new THREE.Vector3((Math.random() - 0.5) * 1.6, 2.8 + Math.random() * 2.2, (Math.random() - 0.5) * 1.6),
+          1.35,
+          false
+        );
+      }
+    } else if (player.injectTimer > 0) {
+      shifterLight.position.set(player.pos.x, player.pos.y + 1.4, player.pos.z);
+      shifterLight.color.set("#fde047");
+      shifterLight.intensity = 5.5 + Math.sin(timeSec * 28) * 2.5;
+    } else {
+      shifterLight.intensity = Math.max(0, shifterLight.intensity - dt * 14);
+    }
+
+    if (player.shifterScarTimer > 0) {
+      player.shifterScarTimer = Math.max(0, player.shifterScarTimer - dt);
+      shifterScarMat.opacity = Math.min(0.92, player.shifterScarTimer * 0.25);
+    } else {
+      shifterScarMat.opacity = 0;
+    }
+
+    // 1) Update Sky-Drop Titan Serum Supply Box!
+    if (serumCrate.state !== "none") {
+      const pulse = 0.65 + 0.35 * Math.sin(timeSec * 8.0);
+      serumCrate.beaconMat.color.setRGB(1.0, 0.68 * pulse + 0.2, 0.12);
+      serumCrate.beamMat.opacity = (0.14 + 0.10 * pulse);
+
+      if (serumCrate.state === "falling") {
+        serumCrate.pos.y += serumCrate.vy * dt;
+        serumCrate.group.position.copy(serumCrate.pos);
+        serumCrate.group.rotation.z = Math.sin(timeSec * 3.8) * 0.06;
+        serumCrate.smokeAcc += dt;
+        if (serumCrate.smokeAcc >= 0.05) {
+          serumCrate.smokeAcc = 0;
+          spawnGasPuff(
+            new THREE.Vector3(serumCrate.pos.x, serumCrate.pos.y + 1.1, serumCrate.pos.z),
+            new THREE.Vector3((Math.random() - 0.5) * 2.0, 2.5 + Math.random() * 2.0, (Math.random() - 0.5) * 2.0),
+            1.35,
+            false,
+            "#f59e0b"
+          );
+        }
+        if (serumCrate.pos.y <= serumCrate.groundY) {
+          serumCrate.pos.y = serumCrate.groundY;
+          serumCrate.group.position.copy(serumCrate.pos);
+          serumCrate.group.rotation.z = 0;
+          serumCrate.chuteGroup.visible = false;
+          serumCrate.state = "closed";
+          spawnGroundSlamRing(serumCrate.pos, 0.95);
+          audio.playDiveImpact(0.75);
+          showBannerToast("📦 TITAN SERUM LANDED! WALK UP & PRESS [F] OR CLICK TO OPEN BOX!", 3200);
+        }
+      } else {
+        const targetLid = (serumCrate.state === "opened" || serumCrate.state === "empty") ? -2.05 : 0.0;
+        serumCrate.lidAngle += (targetLid - serumCrate.lidAngle) * Math.min(1, 10 * dt);
+        serumCrate.lidPivot.rotation.x = serumCrate.lidAngle;
+        if (serumCrate.state === "opened") {
+          serumCrate.syringeInside.position.y = 0.68 + Math.sin(timeSec * 4.5) * 0.04;
+          serumCrate.syringeInside.rotation.y = Math.sin(timeSec * 2.0) * 0.15;
+        }
+      }
+    }
+
+    // 2) Update Active Titan Serum Injection Rarity Roll -> Lightning Awakening!
+    if (player.injectTimer > 0) {
+      const prevTick = Math.floor(player.injectTimer * 11);
+      player.injectTimer -= dt;
+      const nextTick = Math.floor(player.injectTimer * 11);
+
+      // Bio-electric golden sparks crackling around the Scout during injection!
+      if (Math.random() < 0.75) {
+        spawnGasPuff(
+          new THREE.Vector3(
+            player.pos.x + (Math.random() - 0.5) * 1.1,
+            player.pos.y + 0.6 + Math.random() * 1.2,
+            player.pos.z + (Math.random() - 0.5) * 1.1
+          ),
+          new THREE.Vector3((Math.random() - 0.5) * 6, 2 + Math.random() * 6, (Math.random() - 0.5) * 6),
+          0.35,
+          true,
+          Math.random() < 0.35 ? "#34d399" : "#fde047"
+        );
+      }
+      if (prevTick !== nextTick && player.injectTimer > 0.22) {
+        const pick = NINE_TITANS_POOL[Math.abs(nextTick) % NINE_TITANS_POOL.length];
+        showBannerToast(`🧬 ROLLING NINE TITANS... #${pick.rank} ${pick.name.toUpperCase()} (${pick.rarity} • ${pick.pct})`, 900);
+      }
+      if (player.injectTimer <= 0) {
+        player.injectTimer = 0;
+        shiftIntoAttackTitan();
+      }
+    }
+
+    // 3) Update 3D Golden Sky-Lightning Bolts!
+    for (let i = lightningBolts.length - 1; i >= 0; i--) {
+      const lb = lightningBolts[i];
+      lb.age += dt;
+      if (lb.age >= lb.life) {
+        scene.remove(lb.group);
+        lb.coreMat.dispose();
+        lb.auraMat.dispose();
+        lightningBolts.splice(i, 1);
+        continue;
+      }
+      const u = lb.age / lb.life;
+      lb.coreMat.opacity = (1 - u) * (0.75 + Math.random() * 0.25);
+      lb.auraMat.opacity = 0.85 * Math.pow(1 - u, 1.4);
+      lb.dome.scale.setScalar(1 + u * 3.8);
+    }
+
+    // 4) Update Steaming Evaporating 15m Attack Titan Husks (after Unshifting)!
+    for (let i = shifterHusks.length - 1; i >= 0; i--) {
+      const hk = shifterHusks[i];
+      hk.age += dt;
+      hk.steamAcc += dt;
+      if (hk.steamAcc >= 0.06) {
+        hk.steamAcc = 0;
+        spawnGasPuff(
+          new THREE.Vector3(
+            hk.group.position.x + (Math.random() - 0.5) * 4.2,
+            hk.group.position.y + 3.0 + Math.random() * 7.5,
+            hk.group.position.z + (Math.random() - 0.5) * 4.2
+          ),
+          new THREE.Vector3((Math.random() - 0.5) * 2.5, 4.2 + Math.random() * 3.5, (Math.random() - 0.5) * 2.5),
+          2.6,
+          false
+        );
+      }
+      if (hk.age > 1.8) {
+        hk.fleshMat.opacity = Math.max(0, 0.96 * (1 - (hk.age - 1.8) / 2.4));
+      }
+      if (hk.age > 3.4) {
+        hk.boneMat.opacity = Math.max(0, 1 - (hk.age - 3.4) / 2.2);
+      }
+      if (hk.age >= 5.7) {
+        scene.remove(hk.group);
+        hk.fleshMat.dispose();
+        hk.boneMat.dispose();
+        shifterHusks.splice(i, 1);
+      }
+    }
   }
 
   function createHookState(side) {
@@ -4343,21 +5714,36 @@
   }
 
   // =========================================================================
-  // 8. INPUT HANDLING (CLICK = BLADE SLICE, Q / E = ODM HOOKS!)
+  // 8. INPUT HANDLING (SHOP [L], SERUM BOX [F], SHIFT/UNSHIFT [C], BLADE/PUNCH!)
   // =========================================================================
   const keys = {};
   let pointerLocked = false;
+  let shopOpen = false;
   const overlay = document.getElementById("overlay");
+  const shopModal = document.getElementById("shopModal");
 
   function lockPointer() {
+    if (shopOpen) return;
     audio.init();
     sceneCanvas.requestPointerLock();
+  }
+
+  function toggleShopModal(forceState) {
+    audio.init();
+    shopOpen = typeof forceState === "boolean" ? forceState : !shopOpen;
+    shopModal.classList.toggle("hidden", !shopOpen);
+    if (shopOpen) {
+      overlay.classList.add("hidden");
+      if (document.pointerLockElement) document.exitPointerLock();
+    } else {
+      lockPointer();
+    }
   }
 
   overlay.addEventListener("click", lockPointer);
   document.addEventListener("pointerlockchange", () => {
     pointerLocked = document.pointerLockElement === sceneCanvas;
-    overlay.classList.toggle("hidden", pointerLocked);
+    overlay.classList.toggle("hidden", pointerLocked || shopOpen);
     if (!pointerLocked) {
       releaseHook(leftHook);
       releaseHook(rightHook);
@@ -4372,13 +5758,36 @@
 
   sceneCanvas.addEventListener("mousedown", (e) => {
     audio.init();
+    if (shopOpen) return;
     if (!pointerLocked) { lockPointer(); return; }
     if (e.button === 0) {
-      // LEFT-CLICK = FAST DUAL-BLADE SLICE!
+      if (player.isTitanShifted) {
+        // ATTACK TITAN LEFT-CLICK = 3-HIT MARTIAL ARTS PUNCH COMBO!
+        triggerAttackTitanPunch(false);
+        return;
+      }
+      // If holding the Titan Serum syringe OR standing right at the Serum Box looking at it, Left-Click interacts seamlessly!
+      if (player.serumHolding) {
+        tryInteractSerumCrateOrSyringe();
+        return;
+      }
+      if ((serumCrate.state === "closed" || serumCrate.state === "opened") && player.pos.distanceTo(serumCrate.pos) <= 6.2) {
+        const toCrate = new THREE.Vector3().subVectors(serumCrate.pos, player.pos).normalize();
+        if (toCrate.dot(getLookDir()) > 0.42) {
+          tryInteractSerumCrateOrSyringe();
+          return;
+        }
+      }
+      // SCOUT LEFT-CLICK = FAST DUAL-BLADE SLICE!
       triggerBladeSlash(false);
     } else if (e.button === 2 || e.button === 1) {
       e.preventDefault();
-      // RIGHT-CLICK = SPINNING LEVI WHIRLWIND SLASH!
+      if (player.isTitanShifted) {
+        // ATTACK TITAN RIGHT-CLICK = HARDENED-KNUCKLE SEISMIC SMASH!
+        triggerAttackTitanPunch(true);
+        return;
+      }
+      // SCOUT RIGHT-CLICK = SPINNING LEVI WHIRLWIND SLASH!
       triggerBladeSlash(true);
     }
   });
@@ -4401,7 +5810,8 @@
 
   function toggleCameraMode() {
     player.thirdPerson = !player.thirdPerson;
-    scoutGroup.visible = player.thirdPerson;
+    scoutGroup.visible = player.thirdPerson && !player.isTitanShifted;
+    attackTitan.root.visible = player.thirdPerson && player.isTitanShifted;
     document.getElementById("camLbl").textContent = player.thirdPerson ? "3rd Person" : "1st Person";
   }
 
@@ -4416,6 +5826,11 @@
     document.getElementById("bloomLbl").textContent = bloomEnabled ? "ON" : "OFF";
   }
 
+  document.getElementById("btnShop").addEventListener("click", (e) => { e.stopPropagation(); toggleShopModal(); });
+  document.getElementById("btnCloseShop").addEventListener("click", (e) => { e.stopPropagation(); toggleShopModal(false); });
+  document.getElementById("btnOrderSerum").addEventListener("click", (e) => { e.stopPropagation(); orderTitanSerumDrop(); });
+  document.getElementById("shifterPill").addEventListener("click", (e) => { e.stopPropagation(); toggleTitanShift(); });
+  shopModal.addEventListener("click", (e) => { if (e.target === shopModal) toggleShopModal(false); });
   document.getElementById("btnTeleport").addEventListener("click", (e) => { e.stopPropagation(); cycleSpawn(); });
   document.getElementById("btnLighting").addEventListener("click", (e) => { e.stopPropagation(); applyLightingPreset(lightingIdx + 1); });
   document.getElementById("btnBloom").addEventListener("click", (e) => { e.stopPropagation(); toggleBloomMode(); });
@@ -4427,15 +5842,31 @@
     if (["Space", "Tab", "ShiftLeft", "ShiftRight"].includes(e.code)) e.preventDefault();
     if (e.repeat) return;
 
-    if (e.code === "KeyQ" && pointerLocked) {
+    if (e.code === "KeyL") {
+      toggleShopModal();
+      return;
+    }
+    if (shopOpen) {
+      if (e.code === "Escape") toggleShopModal(false);
+      else if (e.code === "Enter" || e.code === "Space") orderTitanSerumDrop();
+      return;
+    }
+
+    if (e.code === "KeyF") {
+      tryInteractSerumCrateOrSyringe();
+    } else if (e.code === "KeyC") {
+      toggleTitanShift();
+    } else if (e.code === "KeyR" && player.isTitanShifted) {
+      triggerAttackTitanRoar();
+    } else if (e.code === "KeyQ" && pointerLocked && !player.isTitanShifted) {
       if (leftHook.state === "idle") fireHook(leftHook);
-    } else if (e.code === "KeyE" && pointerLocked) {
+    } else if (e.code === "KeyE" && pointerLocked && !player.isTitanShifted) {
       if (rightHook.state === "idle") fireHook(rightHook);
-    } else if ((e.code === "ShiftLeft" || e.code === "ShiftRight") && pointerLocked) {
+    } else if ((e.code === "ShiftLeft" || e.code === "ShiftRight") && pointerLocked && !player.isTitanShifted) {
       triggerShiftLaunch();
-    } else if (e.code === "KeyX" && pointerLocked) {
+    } else if (e.code === "KeyX" && pointerLocked && !player.isTitanShifted) {
       fireSignalFlare();
-    } else if (e.code === "KeyL") {
+    } else if (e.code === "KeyK") {
       applyLightingPreset(lightingIdx + 1);
     } else if (e.code === "KeyB") {
       toggleBloomMode();
@@ -4446,7 +5877,16 @@
     } else if (e.code === "KeyT") {
       cycleSpawn();
     } else if (e.code === "Space" && pointerLocked) {
-      if (player.onGround) {
+      if (player.isTitanShifted) {
+        if (player.onGround) {
+          player.vel.y = 24.5;
+          player.onGround = false;
+          player.airTime = 0.0;
+          player.camShake = Math.max(player.camShake, 0.30);
+          spawnGroundSlamRing(player.pos, 1.45);
+          audio.playDiveImpact(0.85);
+        }
+      } else if (player.onGround) {
         player.vel.y = 10.8;
         player.onGround = false;
         player.airTime = 0.0;
@@ -4477,8 +5917,8 @@
     const impactDownSpeed = -player.vel.y;
     player.onGround = false;
     player.onWall = false;
-    const r = player.radius;
-    const h = player.height;
+    const r = player.isTitanShifted ? 1.55 : player.radius;
+    const h = player.isTitanShifted ? 14.2 : player.height;
 
     const inCanal = Math.abs(player.pos.x) < CANAL_HALF_W;
     const floorY = inCanal ? -2.15 : 0.0;
@@ -4543,8 +5983,9 @@
       const penBot = (player.pos.y + h) - b.minY;
       const minHoriz = Math.min(penLeft, penRight, penFront, penBack);
 
-      // Smooth Ledge Auto-Mantle & Vault Crest Hop!
-      if (penTop >= -0.08 && penTop < 1.48 && player.vel.y <= 6.5 && penTop <= minHoriz + 0.55) {
+      // Smooth Ledge Auto-Mantle & Vault Crest Hop (15m Attack Titan strides cleanly over low props & carts)!
+      const maxStepUp = player.isTitanShifted ? 3.85 : 1.48;
+      if (penTop >= -0.08 && penTop < maxStepUp && player.vel.y <= (player.isTitanShifted ? 12.0 : 6.5) && penTop <= minHoriz + 0.55) {
         player.pos.y = b.maxY;
         if (player.vel.y < 0) player.vel.y = 0;
         player.onGround = true;
@@ -4604,11 +6045,39 @@
     }
 
     if (player.onGround) {
-      if (!wasOnGround && impactDownSpeed > 16.5) {
-        const power = Math.min(1.5, impactDownSpeed / 24);
-        player.camShake = Math.max(player.camShake, 0.28 * power);
+      if (player.isTitanShifted && player.titanAirSlamActive) {
+        player.titanAirSlamActive = false;
+        player.camShake = Math.max(player.camShake, 0.92);
+        spawnGroundSlamRing(player.pos, 3.1);
+        spawnLaunchShockwave(new THREE.Vector3(player.pos.x, player.pos.y + 2.5, player.pos.z), new THREE.Vector3(0, 1, 0), "#38bdf8");
+        audio.playDiveImpact(1.4);
+        // Radial 22m Crater Obliteration on Nearby Pure Titans!
+        let slammedCount = 0;
+        for (const ti of pureTitans) {
+          if (ti.dead) continue;
+          const d = Math.hypot(ti.root.position.x - player.pos.x, ti.root.position.z - player.pos.z);
+          if (d <= 22.0 + 1.5 * ti.u) {
+            ti.dead = true;
+            ti.deathTimer = 0;
+            ti.slammedGround = false;
+            ti.napeGash.visible = true;
+            player.napeScore++;
+            slammedCount++;
+            spawnBloodBurst(new THREE.Vector3(ti.root.position.x, ti.root.position.y + 6 * ti.u, ti.root.position.z), 22, 1.5);
+          }
+        }
+        if (slammedCount > 0) {
+          document.getElementById("napeScoreLbl").textContent = player.napeScore;
+          showBannerToast(`☄️ METEOR CRATER SLAM! ${slammedCount} TITAN${slammedCount > 1 ? "S" : ""} OBLITERATED!`);
+          audio.playTitanWound(true);
+        }
+      }
+      const slamThresh = player.isTitanShifted ? 10.5 : 16.5;
+      if (!wasOnGround && impactDownSpeed > slamThresh) {
+        const power = player.isTitanShifted ? Math.min(2.4, impactDownSpeed / 14) : Math.min(1.5, impactDownSpeed / 24);
+        player.camShake = Math.max(player.camShake, 0.30 * power);
         spawnGroundSlamRing(player.pos, power);
-        audio.playDiveImpact(Math.min(1.2, power));
+        audio.playDiveImpact(Math.min(1.3, power));
       }
       player.canWallKick = true;
       player.wallRunStamina = 1.6;
@@ -4640,6 +6109,64 @@
 
     if (player.slashTimer > 0) {
       evaluateTitanBladeCuts();
+    }
+
+    // 15-METER ATTACK TITAN SHIFTED PHYSICS & BERSERK LOCOMOTION!
+    if (player.isTitanShifted) {
+      leftHook.aimCandidate = null;
+      rightHook.aimCandidate = null;
+      if (player.titanPunchTimer > 0) {
+        player.titanPunchTimer = Math.max(0, player.titanPunchTimer - dt);
+        evaluateAttackTitanStrikes();
+      }
+      if (player.titanHardeningTimer > 0) {
+        player.titanHardeningTimer = Math.max(0, player.titanHardeningTimer - dt);
+      }
+      if (player.titanRoarTimer > 0) {
+        player.titanRoarTimer = Math.max(0, player.titanRoarTimer - dt);
+      }
+
+      const fwdFlatT = new THREE.Vector3(Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+      const rightFlatT = new THREE.Vector3(Math.cos(player.yaw), 0, Math.sin(player.yaw));
+      const moveFT = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+      const moveRT = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+      const sprintingT = !!(keys.ShiftLeft || keys.ShiftRight);
+      const runSpdT = sprintingT ? 34.0 : 23.0;
+
+      const T_SUBS = 6;
+      const sdtT = dt / T_SUBS;
+      for (let s = 0; s < T_SUBS; s++) {
+        const wishX = fwdFlatT.x * moveFT + rightFlatT.x * moveRT;
+        const wishZ = fwdFlatT.z * moveFT + rightFlatT.z * moveRT;
+        const wLen = Math.hypot(wishX, wishZ);
+        const tx = wLen > 0.01 ? (wishX / wLen) * runSpdT : 0;
+        const tz = wLen > 0.01 ? (wishZ / wLen) * runSpdT : 0;
+        const acc = Math.min(1, (player.onGround ? 12.0 : 4.5) * sdtT);
+        player.vel.x += (tx - player.vel.x) * acc;
+        player.vel.z += (tz - player.vel.z) * acc;
+        player.vel.y -= GRAVITY * 1.25 * sdtT;
+        player.pos.addScaledVector(player.vel, sdtT);
+        resolveWorldCollisions();
+      }
+
+      const horizT = Math.hypot(player.vel.x, player.vel.z);
+      audio.updateContinuous(horizT * 0.45, false, false);
+      if (player.onGround && horizT > 2.5) {
+        const prevSin = Math.sin(player.walkPhase);
+        player.walkPhase += dt * horizT * 0.34;
+        const nextSin = Math.sin(player.walkPhase);
+        if ((prevSin < 0 && nextSin >= 0) || (prevSin > 0 && nextSin <= 0)) {
+          player.camShake = Math.max(player.camShake, sprintingT ? 0.24 : 0.14);
+          audio.playDiveImpact(sprintingT ? 0.55 : 0.36);
+          spawnGasPuff(
+            new THREE.Vector3(player.pos.x + (Math.random() - 0.5) * 2.4, player.pos.y + 0.2, player.pos.z + (Math.random() - 0.5) * 2.4),
+            new THREE.Vector3((Math.random() - 0.5) * 5, 1.8 + Math.random() * 2.5, (Math.random() - 0.5) * 5),
+            1.45,
+            false
+          );
+        }
+      }
+      return;
     }
 
     // Handle Active Titan Fist Grab State (Click or Shift Slashes Free; or Titan Hurls You After 2.1s!)
@@ -4984,8 +6511,15 @@
       scoutModel.rotation.z += (turnBank - scoutModel.rotation.z) * Math.min(1, 11 * dt);
     }
 
-    // Articulated Elbow & Knee Pose Transitions!
-    if (player.slashTimer > 0) {
+    // Articulated Elbow & Knee Pose Transitions (Including Titan Serum Holding & Self-Injection Ceremony)!
+    if (player.injectTimer > 0) {
+      // Plunging the glowing Titan Serum syringe into neck/arm!
+      leftArmPivot.rotation.set(-0.65, 0.25, 0.35);
+      rightArmPivot.rotation.set(-1.32, -0.48, -0.25);
+      elbowPivots[0].rotation.x = -0.85;
+      elbowPivots[1].rotation.x = -1.48;
+      handSyringeGroup.visible = true;
+    } else if (player.slashTimer > 0) {
       leftArmPivot.rotation.set(-1.15, 0, 0.95);
       rightArmPivot.rotation.set(-1.15, 0, -0.95);
       elbowPivots[0].rotation.x = -0.35;
@@ -5008,9 +6542,14 @@
         kneePivots[0].rotation.x = Math.max(0.05, -sw * 0.75);
         kneePivots[1].rotation.x = Math.max(0.05, sw * 0.75);
         leftArmPivot.rotation.set(-sw * 0.65, 0, 0.12);
-        rightArmPivot.rotation.set(sw * 0.65, 0, -0.12);
+        if (player.serumHolding) {
+          rightArmPivot.rotation.set(-0.78, -0.22, -0.15);
+          elbowPivots[1].rotation.x = -0.92;
+        } else {
+          rightArmPivot.rotation.set(sw * 0.65, 0, -0.12);
+          elbowPivots[1].rotation.x = -0.28;
+        }
         elbowPivots[0].rotation.x = -0.28;
-        elbowPivots[1].rotation.x = -0.28;
       }
     } else {
       // Dynamic Anime ODM Aerial Swing Tuck (bent knees + swept-back ready blades!)
@@ -5019,11 +6558,128 @@
       kneePivots[0].rotation.x += (0.68 - kneePivots[0].rotation.x) * Math.min(1, 9 * dt);
       kneePivots[1].rotation.x += (0.48 - kneePivots[1].rotation.x) * Math.min(1, 9 * dt);
       leftArmPivot.rotation.x += (0.28 - leftArmPivot.rotation.x) * Math.min(1, 9 * dt);
-      rightArmPivot.rotation.x += (0.28 - rightArmPivot.rotation.x) * Math.min(1, 9 * dt);
+      rightArmPivot.rotation.x += ((player.serumHolding ? -0.75 : 0.28) - rightArmPivot.rotation.x) * Math.min(1, 9 * dt);
       leftArmPivot.rotation.z = 0.36;
       rightArmPivot.rotation.z = -0.36;
       elbowPivots[0].rotation.x += (-0.52 - elbowPivots[0].rotation.x) * Math.min(1, 9 * dt);
-      elbowPivots[1].rotation.x += (-0.52 - elbowPivots[1].rotation.x) * Math.min(1, 9 * dt);
+      elbowPivots[1].rotation.x += ((player.serumHolding ? -0.85 : -0.52) - elbowPivots[1].rotation.x) * Math.min(1, 9 * dt);
+    }
+    if (!player.serumHolding && player.injectTimer <= 0) {
+      handSyringeGroup.visible = false;
+    }
+
+    // 15-METER PLAYABLE ATTACK TITAN ARTICULATED ANIMATION (MMA Stance, 3-Hit Combo, Hardened Smash & Berserk Roar)!
+    if (player.isTitanShifted) {
+      const u = attackTitan.u;
+      attackTitan.root.position.copy(player.pos);
+      attackTitan.root.rotation.y = player.modelYaw;
+      attackTitan.root.visible = player.thirdPerson;
+      scoutGroup.visible = false;
+
+      const swT = player.onGround ? Math.sin(player.walkPhase) * Math.min(0.85, horizSpd * 0.032) : 0.32;
+      const bobT = player.onGround ? Math.abs(Math.cos(player.walkPhase)) * Math.min(0.45, horizSpd * 0.015) : 0;
+      attackTitan.bodyRoot.position.y = 5.05 * u + bobT;
+
+      // Crystalline Blue-White Knuckle Hardening Glow!
+      const targetHardOp = player.titanHardeningTimer > 0 ? Math.min(0.92, player.titanHardeningTimer * 2.2) : 0.0;
+      attackTitan.hardFistMat.opacity += (targetHardOp - attackTitan.hardFistMat.opacity) * Math.min(1, 18 * dt);
+
+      // Head, Jaw & Wild Black Hair Motion (including [R] Berserk Roar!)
+      if (player.titanRoarTimer > 0) {
+        attackTitan.headPivot.rotation.x += (-0.42 - attackTitan.headPivot.rotation.x) * Math.min(1, 14 * dt);
+        attackTitan.headPivot.rotation.y = Math.sin(timeSec * 22) * 0.08;
+        attackTitan.jawPivot.rotation.x += (0.68 - attackTitan.jawPivot.rotation.x) * Math.min(1, 18 * dt);
+      } else {
+        attackTitan.headPivot.rotation.y = Math.max(-0.65, Math.min(0.65, headYawDiff));
+        attackTitan.headPivot.rotation.x = Math.max(-0.45, Math.min(0.55, -player.pitch * 0.5));
+        const idleSnarl = (player.titanPunchTimer > 0 ? 0.46 : 0.14) + Math.sin(timeSec * 3.2) * 0.04;
+        attackTitan.jawPivot.rotation.x += (idleSnarl - attackTitan.jawPivot.rotation.x) * Math.min(1, 10 * dt);
+      }
+
+      for (let h = 0; h < attackTitan.atHairLocks.length; h++) {
+        const hl = attackTitan.atHairLocks[h];
+        const sway = Math.min(0.38, horizSpd * 0.012) + (player.titanRoarTimer > 0 ? 0.25 : 0);
+        hl.mesh.rotation.x = hl.baseRx + Math.sin(timeSec * 9 + hl.phase) * sway;
+      }
+
+      // Legs Stride or Midair Colossal Leap Pose
+      if (player.onGround) {
+        attackTitan.legData[0].hipP.rotation.x = swT;
+        attackTitan.legData[1].hipP.rotation.x = -swT;
+        attackTitan.legData[0].kneeP.rotation.x = Math.max(0.08, -swT * 0.85);
+        attackTitan.legData[1].kneeP.rotation.x = Math.max(0.08, swT * 0.85);
+      } else {
+        attackTitan.legData[0].hipP.rotation.x += (-0.52 - attackTitan.legData[0].hipP.rotation.x) * Math.min(1, 9 * dt);
+        attackTitan.legData[1].hipP.rotation.x += (0.24 - attackTitan.legData[1].hipP.rotation.x) * Math.min(1, 9 * dt);
+        attackTitan.legData[0].kneeP.rotation.x += (0.85 - attackTitan.legData[0].kneeP.rotation.x) * Math.min(1, 9 * dt);
+        attackTitan.legData[1].kneeP.rotation.x += (0.52 - attackTitan.legData[1].kneeP.rotation.x) * Math.min(1, 9 * dt);
+      }
+
+      // Upper-Body Martial-Arts Guard, 3-Hit Punch Combo & Hardened Double Smash!
+      const L = attackTitan.armData[0];
+      const R = attackTitan.armData[1];
+      if (player.titanPunchTimer > 0) {
+        const pu = 1 - player.titanPunchTimer / player.titanPunchDuration;
+        const thrust = Math.sin(pu * Math.PI);
+        if (player.titanPunchHeavy) {
+          // Overhead / Seismic Double Hardened Knuckle Smash!
+          attackTitan.torsoPivot.rotation.x = 0.42 * thrust;
+          attackTitan.torsoPivot.rotation.y = 0;
+          L.shoul.rotation.set(-1.75 + thrust * 1.05, 0.22, 0.18);
+          R.shoul.rotation.set(-1.75 + thrust * 1.05, -0.22, -0.18);
+          L.elb.rotation.x = -0.35;
+          R.elb.rotation.x = -0.35;
+        } else if (player.titanPunchCombo === 1) {
+          // Left Straight Jab!
+          attackTitan.torsoPivot.rotation.y = -0.46 * thrust;
+          attackTitan.torsoPivot.rotation.x = 0.22 * thrust;
+          L.shoul.rotation.set(-1.52 * thrust - 0.35, -0.18 * thrust, 0.12);
+          L.elb.rotation.x = -1.15 * (1 - thrust) - 0.12;
+          R.shoul.rotation.set(-0.65, 0.2, -0.25);
+          R.elb.rotation.x = -1.45;
+        } else if (player.titanPunchCombo === 2) {
+          // Right Cross Hook!
+          attackTitan.torsoPivot.rotation.y = 0.52 * thrust;
+          attackTitan.torsoPivot.rotation.x = 0.24 * thrust;
+          R.shoul.rotation.set(-1.56 * thrust - 0.35, 0.20 * thrust, -0.12);
+          R.elb.rotation.x = -1.15 * (1 - thrust) - 0.12;
+          L.shoul.rotation.set(-0.65, -0.2, 0.25);
+          L.elb.rotation.x = -1.45;
+        } else {
+          // Brutal Alternating Uppercut Brawler Hook!
+          attackTitan.torsoPivot.rotation.y = -0.38 * thrust;
+          attackTitan.torsoPivot.rotation.x = 0.18 - 0.25 * thrust;
+          L.shoul.rotation.set(-1.82 * thrust - 0.4, -0.25, 0.18);
+          L.elb.rotation.x = -0.75;
+          R.shoul.rotation.set(-1.25 * thrust - 0.5, 0.25, -0.18);
+          R.elb.rotation.x = -0.95;
+        }
+      } else if (player.titanRoarTimer > 0) {
+        attackTitan.torsoPivot.rotation.x += (-0.18 - attackTitan.torsoPivot.rotation.x) * Math.min(1, 12 * dt);
+        attackTitan.torsoPivot.rotation.y *= 0.85;
+        L.shoul.rotation.set(-0.35, 0, 0.68);
+        R.shoul.rotation.set(-0.35, 0, -0.68);
+        L.elb.rotation.x = -0.85;
+        R.elb.rotation.x = -0.85;
+      } else {
+        // Eren's Iconic Raised-Fist MMA Brawler Guard / Sprint Drive!
+        const runLean = Math.min(0.28, horizSpd * 0.008);
+        attackTitan.torsoPivot.rotation.x += ((0.10 + runLean) - attackTitan.torsoPivot.rotation.x) * Math.min(1, 10 * dt);
+        attackTitan.torsoPivot.rotation.y += (0 - attackTitan.torsoPivot.rotation.y) * Math.min(1, 10 * dt);
+        if (horizSpd > 3.5) {
+          L.shoul.rotation.set(-0.55 - swT * 0.65, -0.15, 0.18);
+          R.shoul.rotation.set(-0.55 + swT * 0.65, 0.15, -0.18);
+          L.elb.rotation.x = -1.15;
+          R.elb.rotation.x = -1.15;
+        } else {
+          // Idle MMA Boxer Guard!
+          const breath = Math.sin(timeSec * 2.6) * 0.04;
+          L.shoul.rotation.set(-0.88 + breath, -0.22, 0.16);
+          R.shoul.rotation.set(-0.76 - breath, 0.24, -0.18);
+          L.elb.rotation.x = -1.48;
+          R.elb.rotation.x = -1.56;
+        }
+      }
     }
 
     // High-Subdivision 14x16 Survey Corps Cloak Harmonic Cloth-Wave Simulation!
@@ -5100,8 +6756,11 @@
     camera.updateProjectionMatrix();
 
     if (player.thirdPerson) {
-      const distBack = 5.4 + Math.min(2.4, spd * 0.048);
-      const anchorOrigin = new THREE.Vector3(player.pos.x, player.pos.y + 2.05, player.pos.z);
+      const distBack = player.isTitanShifted
+        ? (19.5 + Math.min(4.5, spd * 0.08))
+        : (5.4 + Math.min(2.4, spd * 0.048));
+      const anchorH = player.isTitanShifted ? 13.4 : 2.05;
+      const anchorOrigin = new THREE.Vector3(player.pos.x, player.pos.y + anchorH, player.pos.z);
       const ideal = anchorOrigin.clone().addScaledVector(lookDir, -distBack);
 
       const backHit = raycastGrapple(
@@ -5127,12 +6786,14 @@
         camera.position.y += (Math.random() - 0.5) * player.camShake;
         camera.position.z += (Math.random() - 0.5) * player.camShake;
       }
-      const focus = new THREE.Vector3(player.pos.x, player.pos.y + 1.55, player.pos.z).addScaledVector(lookDir, 24);
+      const focusH = player.isTitanShifted ? 11.8 : 1.55;
+      const focus = new THREE.Vector3(player.pos.x, player.pos.y + focusH, player.pos.z).addScaledVector(lookDir, player.isTitanShifted ? 38 : 24);
       camera.lookAt(focus);
     } else {
+      const eyeH = player.isTitanShifted ? 13.8 : 1.66;
       camera.position.set(
         player.pos.x + (Math.random() - 0.5) * player.camShake * 0.6,
-        player.pos.y + 1.66 + (Math.random() - 0.5) * player.camShake * 0.6,
+        player.pos.y + eyeH + (Math.random() - 0.5) * player.camShake * 0.6,
         player.pos.z + (Math.random() - 0.5) * player.camShake * 0.6
       );
       camera.lookAt(
@@ -5217,11 +6878,17 @@
       radarCtx.fill();
     }
 
-    // Active Signal Flares (pulsing dots)
+    // Active Signal Flares & Sky-Drop Titan Serum Box on Radar
     for (const fl of activeFlares) {
       radarCtx.fillStyle = fl.hex;
       radarCtx.beginPath();
       radarCtx.arc(cx + fl.mesh.position.x * scale, cy + fl.mesh.position.z * scale, 2.6, 0, Math.PI * 2);
+      radarCtx.fill();
+    }
+    if (serumCrate.state !== "none" && serumCrate.state !== "empty") {
+      radarCtx.fillStyle = "#fde047";
+      radarCtx.beginPath();
+      radarCtx.arc(cx + serumCrate.pos.x * scale, cy + serumCrate.pos.z * scale, 3.1, 0, Math.PI * 2);
       radarCtx.fill();
     }
 
@@ -5285,18 +6952,62 @@
       }
     }
 
-    // Precision Tactical Crosshair & Pitch Aim Chevron
+    // Golden Transformation Lightning Screen Flash & Injection Paths Bio-Electric Arcs!
+    if (player.shiftFlashAlpha > 0.005) {
+      const grad = fxCtx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+      grad.addColorStop(0, `rgba(254, 249, 195, ${player.shiftFlashAlpha})`);
+      grad.addColorStop(0.5, `rgba(245, 158, 11, ${player.shiftFlashAlpha * 0.65})`);
+      grad.addColorStop(1, `rgba(16, 185, 129, 0)`);
+      fxCtx.fillStyle = grad;
+      fxCtx.fillRect(0, 0, w, h);
+    }
+    if (player.injectTimer > 0) {
+      const pProg = 1 - player.injectTimer / 1.32;
+      fxCtx.save();
+      fxCtx.strokeStyle = `rgba(253, 224, 71, ${0.35 + pProg * 0.55})`;
+      fxCtx.lineWidth = 2.2;
+      for (let b = 0; b < 10; b++) {
+        const ang = (b / 10) * Math.PI * 2 + timeSec * 2.5;
+        let rx = w * 0.5 + Math.cos(ang) * (w * 0.48);
+        let ry = h * 0.5 + Math.sin(ang) * (h * 0.48);
+        fxCtx.beginPath();
+        fxCtx.moveTo(rx, ry);
+        for (let seg = 1; seg <= 5; seg++) {
+          const t = (seg / 5) * pProg;
+          const tx = rx + (w * 0.5 - rx) * t + (Math.random() - 0.5) * 28;
+          const ty = ry + (h * 0.5 - ry) * t + (Math.random() - 0.5) * 28;
+          fxCtx.lineTo(tx, ty);
+        }
+        fxCtx.stroke();
+      }
+      fxCtx.restore();
+    }
+
+    // Precision Tactical Crosshair & Pitch Aim Chevron (Emerald / Crystal Brawler Ring when Attack Titan!)
     const cx = w * 0.5, cy = h * 0.5;
-    const jetHudActive = (!!keys.Space && !player.onGround && (player.infiniteGas || player.gas > 0.4)) || player.launchSpinTimer > 0;
-    fxCtx.strokeStyle = jetHudActive ? "rgba(56, 189, 248, 0.98)" : "rgba(255, 251, 235, 0.90)";
-    fxCtx.lineWidth = jetHudActive ? 2.2 : 1.8;
-    fxCtx.beginPath();
-    fxCtx.arc(cx, cy, jetHudActive ? 5.8 : 4.2, 0, Math.PI * 2);
-    fxCtx.moveTo(cx - 14, cy); fxCtx.lineTo(cx - 7.5, cy);
-    fxCtx.moveTo(cx + 7.5, cy); fxCtx.lineTo(cx + 14, cy);
-    fxCtx.moveTo(cx, cy - 14); fxCtx.lineTo(cx, cy - 7.5);
-    fxCtx.moveTo(cx, cy + 7.5); fxCtx.lineTo(cx, cy + 14);
-    fxCtx.stroke();
+    if (player.isTitanShifted) {
+      const hardOn = player.titanHardeningTimer > 0;
+      fxCtx.strokeStyle = hardOn ? "rgba(56, 189, 248, 0.96)" : "rgba(52, 211, 153, 0.92)";
+      fxCtx.lineWidth = hardOn ? 2.6 : 2.1;
+      fxCtx.beginPath();
+      fxCtx.arc(cx, cy, hardOn ? 11.5 : 8.5, 0, Math.PI * 2);
+      fxCtx.moveTo(cx - 20, cy); fxCtx.lineTo(cx - 12, cy);
+      fxCtx.moveTo(cx + 12, cy); fxCtx.lineTo(cx + 20, cy);
+      fxCtx.moveTo(cx, cy - 20); fxCtx.lineTo(cx, cy - 12);
+      fxCtx.moveTo(cx, cy + 12); fxCtx.lineTo(cx, cy + 20);
+      fxCtx.stroke();
+    } else {
+      const jetHudActive = (!!keys.Space && !player.onGround && (player.infiniteGas || player.gas > 0.4)) || player.launchSpinTimer > 0;
+      fxCtx.strokeStyle = jetHudActive ? "rgba(56, 189, 248, 0.98)" : "rgba(255, 251, 235, 0.90)";
+      fxCtx.lineWidth = jetHudActive ? 2.2 : 1.8;
+      fxCtx.beginPath();
+      fxCtx.arc(cx, cy, jetHudActive ? 5.8 : 4.2, 0, Math.PI * 2);
+      fxCtx.moveTo(cx - 14, cy); fxCtx.lineTo(cx - 7.5, cy);
+      fxCtx.moveTo(cx + 7.5, cy); fxCtx.lineTo(cx + 14, cy);
+      fxCtx.moveTo(cx, cy - 14); fxCtx.lineTo(cx, cy - 7.5);
+      fxCtx.moveTo(cx, cy + 7.5); fxCtx.lineTo(cx, cy + 14);
+      fxCtx.stroke();
+    }
 
     if (Math.abs(player.pitch) > 0.16) {
       const dirSign = player.pitch > 0 ? -1 : 1;
@@ -5308,6 +7019,46 @@
       fxCtx.lineTo(cx, chevY);
       fxCtx.lineTo(cx + 6.5, chevY - dirSign * 4.5);
       fxCtx.stroke();
+    }
+
+    // Floating 3D HUD Marker & Interactive Prompt for Sky-Drop Titan Serum Box & Syringe!
+    if (!player.isTitanShifted) {
+      if (player.serumHolding) {
+        fxCtx.save();
+        fxCtx.font = "800 13px 'JetBrains Mono', monospace";
+        fxCtx.textAlign = "center";
+        fxCtx.fillStyle = "#fde047";
+        fxCtx.shadowColor = "rgba(0,0,0,0.9)";
+        fxCtx.shadowBlur = 8;
+        fxCtx.fillText("💉 HOLDING TITAN SERUM — PRESS [F] OR LEFT-CLICK TO INJECT!", cx, h * 0.74);
+        fxCtx.restore();
+      } else if (serumCrate.state === "falling" || serumCrate.state === "closed" || serumCrate.state === "opened") {
+        const crateMarkerPos = new THREE.Vector3(serumCrate.pos.x, serumCrate.pos.y + 1.55, serumCrate.pos.z);
+        const csc = worldToScreen(crateMarkerPos);
+        const cDist = Math.round(player.pos.distanceTo(serumCrate.pos));
+        if (csc) {
+          fxCtx.save();
+          fxCtx.translate(csc[0], csc[1]);
+          fxCtx.fillStyle = "rgba(15, 23, 42, 0.84)";
+          fxCtx.strokeStyle = "#fbbf24";
+          fxCtx.lineWidth = 1.6;
+          const promptTxt = serumCrate.state === "falling"
+            ? `🪂 TITAN SERUM DROP (${cDist}m)`
+            : serumCrate.state === "closed"
+            ? (cDist <= 7 ? "📦 [F] OR CLICK • OPEN SERUM BOX" : `📦 TITAN SERUM BOX (${cDist}m)`)
+            : (cDist <= 7 ? "💉 [F] OR CLICK • TAKE TITAN SERUM" : `💉 OPEN SERUM BOX (${cDist}m)`);
+          fxCtx.font = "800 11px 'JetBrains Mono', monospace";
+          const tw = fxCtx.measureText(promptTxt).width + 18;
+          fxCtx.beginPath();
+          fxCtx.roundRect(-tw * 0.5, -13, tw, 24, 7);
+          fxCtx.fill();
+          fxCtx.stroke();
+          fxCtx.fillStyle = "#fef3c7";
+          fxCtx.textAlign = "center";
+          fxCtx.fillText(promptTxt, 0, 3);
+          fxCtx.restore();
+        }
+      }
     }
 
     // Subtle Tactical Titan Status & Close-Range Anatomical Weakpoint Markers (< 95m)
@@ -5324,7 +7075,7 @@
         if (ti.blindTimer > 0) tags.push("BLINDED");
         if (ti.kneelTimer > 0) tags.push("KNEELING");
         if (ti.leftHandCutTimer > 0 || ti.rightHandCutTimer > 0) tags.push("MAIMED");
-        const label = `${ti.heightM}M TITAN` + (tags.length ? ` • ${tags.join("/")}` : "");
+        const label = `${ti.heightM}M ${ti.buildName.toUpperCase()} TITAN` + (tags.length ? ` • ${tags.join("/")}` : "");
         fxCtx.save();
         fxCtx.font = "800 10px 'JetBrains Mono', monospace";
         fxCtx.textAlign = "center";
@@ -5469,8 +7220,31 @@
     }
 
     const gasPct = player.infiniteGas ? 100 : Math.round(player.gas);
-    document.getElementById("gasPctLbl").textContent = player.infiniteGas ? "∞ INF" : `${gasPct}%`;
-    document.getElementById("gasFill").style.width = `${gasPct}%`;
+    if (player.isTitanShifted) {
+      document.getElementById("coreTitleLbl").textContent = "⚡ 15M ATTACK TITAN • BERSERK";
+      document.getElementById("gasPctLbl").textContent = "MYTHIC 5%";
+      document.getElementById("gasFill").style.width = "100%";
+      document.getElementById("actionSubRow").innerHTML =
+        `<span><b>[L-CLICK]</b> Combo  <b>[R-CLICK]</b> Hard Smash</span><span><b>[C]</b> Unshift  <b>[R]</b> Roar</span>`;
+    } else {
+      document.getElementById("coreTitleLbl").textContent = "SPACE • 360° GAS TURBINE";
+      document.getElementById("gasPctLbl").textContent = player.infiniteGas ? "∞ INF" : `${gasPct}%`;
+      document.getElementById("gasFill").style.width = `${gasPct}%`;
+      document.getElementById("actionSubRow").innerHTML =
+        `<span><b>[L-CLICK]</b> Slice  <b>[R-CLICK]</b> Spin</span><span><b>[L]</b> Shop  <b>[X]</b> Flare</span>`;
+    }
+
+    const shifterPill = document.getElementById("shifterPill");
+    if (player.unlockedShifter) {
+      shifterPill.classList.remove("hidden");
+      if (player.isTitanShifted) {
+        shifterPill.textContent = "💨 [C] UNSHIFT TITAN";
+      } else if (player.shiftCooldown > 0) {
+        shifterPill.textContent = `⚡ REGEN ${player.shiftCooldown.toFixed(1)}s`;
+      } else {
+        shifterPill.textContent = "⚡ [C] SHIFT: ATTACK";
+      }
+    }
 
     renderConcentricRadar();
   }
@@ -5586,6 +7360,7 @@
       }
     }
 
+    updateShifterSystems(dt, timeSec);
     updatePureTitans(dt, timeSec);
     stepPhysics(dt);
     updateScoutAndCamera(dt, timeSec);

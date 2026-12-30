@@ -415,7 +415,7 @@
     recordPlay(game.id);
     setBarCollapsed(false);
 
-    const launchUrl = game.id === "__local__" ? game.path : `${game.path}${game.path.includes("?") ? "" : "?v=21"}`;
+    const launchUrl = game.id === "__local__" ? game.path : `${game.path}${game.path.includes("?") ? "" : "?v=22"}`;
     if (playerTitle) playerTitle.textContent = game.title;
     if (playerCategory) playerCategory.textContent = game.category || "HTML5";
     if (btnNewTab) btnNewTab.href = launchUrl;

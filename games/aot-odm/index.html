@@ -776,8 +776,8 @@
       }
     }
   }
-  const cobbleTex = makeCanvasTexture(512, 512, (c, w, h) => drawCobblePattern(c, w, h, false), 60, 60, false);
-  const cobbleBump = makeCanvasTexture(512, 512, (c, w, h) => drawCobblePattern(c, w, h, true), 60, 60, true);
+  const cobbleTex = makeCanvasTexture(512, 512, (c, w, h) => drawCobblePattern(c, w, h, false), 1, 1, false);
+  const cobbleBump = makeCanvasTexture(512, 512, (c, w, h) => drawCobblePattern(c, w, h, true), 1, 1, true);
 
   // 2) Rich Pastoral Farmland, Ploughed Golden Wheat & Meadow Furrows
   const countrysideTex = makeCanvasTexture(512, 512, (ctx, w, h) => {
@@ -801,7 +801,7 @@
       ctx.lineWidth = 7;
       ctx.strokeRect(px, py, pw, ph);
     }
-  }, 26, 26);
+  }, 1, 1);
 
   // 3) High-Detail Bavarian Fachwerk & Classical Facades WITH Emissive Leaded-Glass Window Maps!
   function createFacadeSet(plasterHex, timberHex, nobleStone = false) {
@@ -944,8 +944,8 @@
       }
     };
     return {
-      map: makeCanvasTexture(256, 256, (c, w, h) => drawFn(c, w, h, false), 4, 3, false),
-      bump: makeCanvasTexture(256, 256, (c, w, h) => drawFn(c, w, h, true), 4, 3, true),
+      map: makeCanvasTexture(256, 256, (c, w, h) => drawFn(c, w, h, false), 1, 1, false),
+      bump: makeCanvasTexture(256, 256, (c, w, h) => drawFn(c, w, h, true), 1, 1, true),
     };
   }
   const roofRedSet = createRoofSet(false);
@@ -988,8 +988,8 @@
       ctx.fillRect(0, 0, w, h);
     }
   }
-  const wallStoneTex = makeCanvasTexture(512, 512, (c, w, h) => drawWallPattern(c, w, h, false), 2, 3, false);
-  const wallStoneBump = makeCanvasTexture(512, 512, (c, w, h) => drawWallPattern(c, w, h, true), 2, 3, true);
+  const wallStoneTex = makeCanvasTexture(512, 512, (c, w, h) => drawWallPattern(c, w, h, false), 1, 1, false);
+  const wallStoneBump = makeCanvasTexture(512, 512, (c, w, h) => drawWallPattern(c, w, h, true), 1, 1, true);
 
   // 6) High-Res 512x512 Survey Corps Cloak Texture WITH Crisp Feathered WINGS OF FREEDOM Crest!
   const surveyCloakTex = makeCanvasTexture(512, 512, (ctx, w, h) => {
@@ -1279,7 +1279,7 @@
   }
 
   // =========================================================================
-  // 4. SPATIAL-HASHED COLLISION & 205M GRAPPLE RAYCASTER
+  // 4. TRUE ORIENTED BOUNDING BOX (OBB) + SLOPED GABLE ROOF COLLISION & RAYCASTER!
   // =========================================================================
   const GRID_CELL = 52;
   const boxColliders = [];
@@ -1290,11 +1290,26 @@
     return (ix << 16) ^ (iz & 0xffff);
   }
 
-  function addBoxCollider(cx, cy, cz, sx, sy, sz, grapple = true, isSupply = false) {
+  function addBoxCollider(cx, cy, cz, sx, sy, sz, grapple = true, isSupply = false, rotY = 0, isGable = false) {
+    const cosY = Math.cos(rotY);
+    const sinY = Math.sin(rotY);
+    const hx = sx * 0.5;
+    const hy = sy * 0.5;
+    const hz = sz * 0.5;
+    // Exact world-space AABB envelope of the rotated OBB for spatial-grid broadphase
+    const extX = Math.abs(cosY) * hx + Math.abs(sinY) * hz;
+    const extZ = Math.abs(sinY) * hx + Math.abs(cosY) * hz;
+
     const b = {
-      minX: cx - sx * 0.5, maxX: cx + sx * 0.5,
-      minY: cy - sy * 0.5, maxY: cy + sy * 0.5,
-      minZ: cz - sz * 0.5, maxZ: cz + sz * 0.5,
+      cx, cy, cz,
+      sx, sy, sz,
+      hx, hy, hz,
+      cosY, sinY,
+      rotY,
+      isGable,
+      minX: cx - extX, maxX: cx + extX,
+      minY: cy - hy,   maxY: cy + hy,
+      minZ: cz - extZ, maxZ: cz + extZ,
       grapple,
       isSupply,
       stamp: 0,
@@ -1344,17 +1359,25 @@
 
     for (let i = 0; i < boxes.length; i++) {
       const b = boxes[i];
-      if (!b.grapple) continue;
-      let tmin = 0.25, tmax = bestT;
-      let nx = 0, ny = 0, nz = 0;
+      if (!b.grapple || b.isSupply) continue;
 
-      if (Math.abs(dx) < 1e-7) {
-        if (ox < b.minX || ox > b.maxX) continue;
+      // Transform ray origin & direction into the OBB's exact local rotated frame!
+      const relX = ox - b.cx, relZ = oz - b.cz;
+      const lox = relX * b.cosY - relZ * b.sinY;
+      const loz = relX * b.sinY + relZ * b.cosY;
+      const ldx = dx * b.cosY - dz * b.sinY;
+      const ldz = dx * b.sinY + dz * b.cosY;
+
+      let tmin = 0.25, tmax = bestT;
+      let lnx = 0, lny = 0, lnz = 0;
+
+      if (Math.abs(ldx) < 1e-7) {
+        if (lox < -b.hx || lox > b.hx) continue;
       } else {
-        const inv = 1 / dx;
-        let t1 = (b.minX - ox) * inv, t2 = (b.maxX - ox) * inv, s = -1;
+        const inv = 1 / ldx;
+        let t1 = (-b.hx - lox) * inv, t2 = (b.hx - lox) * inv, s = -1;
         if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; s = 1; }
-        if (t1 > tmin) { tmin = t1; nx = s; ny = 0; nz = 0; }
+        if (t1 > tmin) { tmin = t1; lnx = s; lny = 0; lnz = 0; }
         if (t2 < tmax) tmax = t2;
         if (tmin > tmax) continue;
       }
@@ -1365,25 +1388,54 @@
         const inv = 1 / dy;
         let t1 = (b.minY - oy) * inv, t2 = (b.maxY - oy) * inv, s = -1;
         if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; s = 1; }
-        if (t1 > tmin) { tmin = t1; nx = 0; ny = s; nz = 0; }
+        if (t1 > tmin) { tmin = t1; lnx = 0; lny = s; lnz = 0; }
         if (t2 < tmax) tmax = t2;
         if (tmin > tmax) continue;
       }
 
-      if (Math.abs(dz) < 1e-7) {
-        if (oz < b.minZ || oz > b.maxZ) continue;
+      if (Math.abs(ldz) < 1e-7) {
+        if (loz < -b.hz || loz > b.hz) continue;
       } else {
-        const inv = 1 / dz;
-        let t1 = (b.minZ - oz) * inv, t2 = (b.maxZ - oz) * inv, s = -1;
+        const inv = 1 / ldz;
+        let t1 = (-b.hz - loz) * inv, t2 = (b.hz - loz) * inv, s = -1;
         if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; s = 1; }
-        if (t1 > tmin) { tmin = t1; nx = 0; ny = 0; nz = s; }
+        if (t1 > tmin) { tmin = t1; lnx = 0; lny = 0; lnz = s; }
         if (t2 < tmax) tmax = t2;
+        if (tmin > tmax) continue;
+      }
+
+      // If this OBB is a pitched triangular gable roof, intersect the actual sloped roof planes!
+      if (b.isGable) {
+        const slopeK = b.sy / (b.hx * 1.14);
+        // Left slope: y - b.maxY - slopeK * x <= 0 ; Right slope: y - b.maxY + slopeK * x <= 0
+        for (const sgn of [-1, 1]) {
+          // Plane: y + sgn * slopeK * x = b.maxY
+          const f0 = (oy - b.maxY) + sgn * slopeK * lox;
+          const fd = dy + sgn * slopeK * ldx;
+          if (Math.abs(fd) < 1e-7) {
+            if (f0 > 0) { tmin = tmax + 1; break; }
+          } else {
+            const tp = -f0 / fd;
+            if (fd < 0) {
+              if (tp > tmin) {
+                tmin = tp;
+                const nLen = Math.hypot(sgn * slopeK, 1);
+                lnx = (sgn * slopeK) / nLen; lny = 1 / nLen; lnz = 0;
+              }
+            } else {
+              if (tp < tmax) tmax = tp;
+            }
+            if (tmin > tmax) break;
+          }
+        }
         if (tmin > tmax) continue;
       }
 
       if (tmin < bestT && tmin > 0.25) {
         bestT = tmin;
-        hitNormal = [nx, ny, nz];
+        const wnx = lnx * b.cosY + lnz * b.sinY;
+        const wnz = -lnx * b.sinY + lnz * b.cosY;
+        hitNormal = [wnx, lny, wnz];
       }
     }
 
@@ -1415,6 +1467,56 @@
   const SHIG_R = 195;
   const CANAL_HALF_W = 12.0;
 
+  // World-Space Triplanar / Metric UV Shader Hook — Eliminates 100% of Stretched Textures on Scaled Boxes & Quays!
+  function applyWorldMetricUVs(mat, tileMetersU, tileMetersV, mode = "box") {
+    const su = (1 / tileMetersU).toFixed(5);
+    const sv = (1 / tileMetersV).toFixed(5);
+    mat.customProgramCacheKey = () => `worldUV_${mode}_${su}_${sv}`;
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+        vec3 agyNLoc = objectNormal;
+        #ifdef USE_INSTANCING
+          agyNLoc = mat3( instanceMatrix ) * agyNLoc;
+        #endif
+        vec3 agyWN = normalize( mat3( modelMatrix ) * agyNLoc );
+        vec4 agyWP = vec4( transformed, 1.0 );
+        #ifdef USE_INSTANCING
+          agyWP = instanceMatrix * agyWP;
+        #endif
+        agyWP = modelMatrix * agyWP;
+        vec3 agyAN = abs( agyWN );
+        vec2 agyUV;
+        ${mode === "roof" ? `
+        if ( agyAN.z > 0.85 ) {
+          agyUV = vec2( agyWP.x * ${su}, agyWP.y * ${sv} );
+        } else {
+          float runCoord = ( agyAN.x >= agyAN.z ) ? agyWP.z : agyWP.x;
+          agyUV = vec2( runCoord * ${su}, ( agyWP.y * 1.42 ) * ${sv} );
+        }
+        ` : `
+        if ( agyAN.y > 0.65 ) {
+          agyUV = agyWP.xz * vec2( ${su}, ${sv} );
+        } else if ( agyAN.x > agyAN.z ) {
+          agyUV = vec2( agyWP.z * ${su}, agyWP.y * ${sv} );
+        } else {
+          agyUV = vec2( agyWP.x * ${su}, agyWP.y * ${sv} );
+        }
+        `}
+        #ifdef USE_MAP
+          vMapUv = agyUV;
+        #endif
+        #ifdef USE_BUMPMAP
+          vBumpMapUv = agyUV;
+        #endif
+        #ifdef USE_EMISSIVEMAP
+          vEmissiveMapUv = agyUV;
+        #endif`
+      );
+    };
+  }
+
   const cobbleMat = new THREE.MeshStandardMaterial({ map: cobbleTex, bumpMap: cobbleBump, bumpScale: 0.16, roughness: 0.82 });
   const countrysideMat = new THREE.MeshStandardMaterial({ map: countrysideTex, roughness: 0.93 });
   const mariaStoneMat = new THREE.MeshStandardMaterial({ map: wallStoneTex, bumpMap: wallStoneBump, bumpScale: 0.24, roughness: 0.83 });
@@ -1422,6 +1524,7 @@
   const darkStoneMat = new THREE.MeshStandardMaterial({ map: wallStoneTex, bumpMap: wallStoneBump, bumpScale: 0.18, color: "#57524c", roughness: 0.80 });
   const timberMat = new THREE.MeshStandardMaterial({ color: "#3d2516", roughness: 0.84 });
   const ironCannonMat = new THREE.MeshStandardMaterial({ color: "#2b303a", roughness: 0.34, metalness: 0.86 });
+  const steelCylinderMat = new THREE.MeshStandardMaterial({ color: "#cbd5e1", roughness: 0.22, metalness: 0.90 });
   const goldDomeMat = new THREE.MeshStandardMaterial({ color: "#e5a93b", roughness: 0.26, metalness: 0.88 });
   const wheatGoldMat = new THREE.MeshStandardMaterial({ color: "#cfa544", roughness: 0.9 });
   const treeFoliageMat = new THREE.MeshStandardMaterial({ color: "#335e2a", roughness: 0.84 });
@@ -1431,13 +1534,6 @@
   const bannerGreenMat = new THREE.MeshStandardMaterial({ color: "#14532d", roughness: 0.74 });
   const mountainMat = new THREE.MeshStandardMaterial({ color: "#475569", roughness: 0.92 });
   const snowCapMat = new THREE.MeshStandardMaterial({ color: "#f1f5f9", roughness: 0.7 });
-  const supplyTankMat = new THREE.MeshStandardMaterial({
-    color: "#38bdf8",
-    emissive: new THREE.Color("#0284c7"),
-    emissiveIntensity: 0.45,
-    roughness: 0.26,
-    metalness: 0.78,
-  });
 
   const facadeCreamMat = new THREE.MeshStandardMaterial({
     map: facCream.map, bumpMap: facCream.bump, bumpScale: 0.16,
@@ -1458,6 +1554,18 @@
 
   const roofRedMat = new THREE.MeshStandardMaterial({ map: roofRedSet.map, bumpMap: roofRedSet.bump, bumpScale: 0.16, roughness: 0.72 });
   const roofSlateMat = new THREE.MeshStandardMaterial({ map: roofSlateSet.map, bumpMap: roofSlateSet.bump, bumpScale: 0.16, roughness: 0.68 });
+
+  // Bind Exact Physical Meter UV Scales so No Texture Ever Stretches Regardless of Mesh Dimensions!
+  applyWorldMetricUVs(cobbleMat, 8.5, 8.5, "box");
+  applyWorldMetricUVs(countrysideMat, 115.0, 115.0, "box");
+  applyWorldMetricUVs(mariaStoneMat, 26.0, 26.0, "box");
+  applyWorldMetricUVs(sinaStoneMat, 24.0, 24.0, "box");
+  applyWorldMetricUVs(darkStoneMat, 22.0, 22.0, "box");
+  applyWorldMetricUVs(facadeCreamMat, 13.0, 13.5, "box");
+  applyWorldMetricUVs(facadeOchreMat, 13.0, 13.5, "box");
+  applyWorldMetricUVs(facadeSinaMat, 14.0, 14.5, "box");
+  applyWorldMetricUVs(roofRedMat, 3.8, 3.6, "roof");
+  applyWorldMetricUVs(roofSlateMat, 3.8, 3.6, "roof");
 
   // Custom True Pitched Gable Roof Prism Geometry (with wide overhanging eaves!)
   function createGableRoofGeo() {
@@ -1614,7 +1722,7 @@
     spireSlate: [],
     chimney: [],
     winGlow: [],
-    supplyTank: [],
+    gasCylinder: [],
     treeFoliageDark: [],
     treeFoliageLight: [],
     wheatBale: [],
@@ -1627,20 +1735,41 @@
     list.push({ x, y, z, sx, sy, sz, rotY });
   }
 
+  // Realistic 3D Survey Corps Wooden Gas Supply Rack (Replaces the Old Blue Cubes + Adds Solid Collision!)
+  function addGasSupplyDepot(x, baseY, z, rotY = 0) {
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    // Heavy wooden pallet base + timber A-frame rack + brass-banded supply crate + warm signal lantern
+    pushTransform(instQueues.timber, x, baseY + 0.22, z, 3.8, 0.44, 2.6, rotY);
+    pushTransform(instQueues.timber, x, baseY + 1.15, z, 3.4, 1.4, 0.45, rotY);
+    pushTransform(instQueues.wheatBale, x - ca * 1.1, baseY + 0.95, z + sa * 1.1, 1.2, 1.05, 1.3, rotY);
+    // 6 Brushed-Steel Vertical Pressurized Iceburst Gas Cylinders
+    for (let c = 0; c < 6; c++) {
+      const lx = 0.15 + (c % 3) * 0.52;
+      const lz = (c < 3 ? -0.58 : 0.58);
+      const wx = x + lx * ca + lz * sa;
+      const wz = z - lx * sa + lz * ca;
+      pushTransform(instQueues.gasCylinder, wx, baseY + 1.25, wz, 0.36, 1.75, 0.36, rotY);
+    }
+    // Iron lantern post & warm amber beacon so Scouts can spot gas depots naturally!
+    const postX = x + ca * 1.55, postZ = z - sa * 1.55;
+    pushTransform(instQueues.ironMetal, postX, baseY + 1.8, postZ, 0.16, 2.8, 0.16, rotY);
+    pushTransform(instQueues.winGlow, postX, baseY + 3.35, postZ, 0.48, 0.65, 0.48, rotY);
+    // Solid physical OBB collision for the rack + wider non-blocking proximity refill trigger!
+    addBoxCollider(x, baseY + 1.1, z, 3.8, 2.2, 2.6, true, false, rotY);
+    addBoxCollider(x, baseY + 1.8, z, 6.8, 4.2, 5.8, false, true, rotY);
+    supplyDepotCoords.push([x, z]);
+  }
+
   // Helper: Mounted Wall Garrison Artillery Cannon + Rail Track + Cannonball Stack!
   function addWallArtilleryBattery(x, y, z, aimAngleY) {
     const ca = Math.cos(aimAngleY), sa = Math.sin(aimAngleY);
-    // Heavy Timber & Iron Carriage
     pushTransform(instQueues.timber, x, y + 0.75, z, 2.4, 1.3, 3.8, aimAngleY);
-    // Left/Right Iron Carriage Wheels
     pushTransform(instQueues.ironMetal, x - ca * 1.35, y + 0.7, z + sa * 1.35, 0.35, 1.4, 1.4, aimAngleY);
     pushTransform(instQueues.ironMetal, x + ca * 1.35, y + 0.7, z - sa * 1.35, 0.35, 1.4, 1.4, aimAngleY);
-    // Long Cast-Iron Cannon Barrel + Muzzle Ring
     pushTransform(instQueues.ironMetal, x + sa * 1.4, y + 1.55, z + ca * 1.4, 0.85, 0.85, 5.4, aimAngleY);
     pushTransform(instQueues.ironMetal, x + sa * 3.9, y + 1.55, z + ca * 3.9, 1.08, 1.08, 0.55, aimAngleY);
-    // Ammo crate & stacked iron cannonballs
     pushTransform(instQueues.timber, x - ca * 2.6, y + 0.65, z + sa * 2.6, 1.6, 1.3, 1.6, aimAngleY + 0.3);
-    addBoxCollider(x, y + 1.2, z, 4.2, 2.4, 4.8, true);
+    addBoxCollider(x, y + 1.2, z, 3.4, 2.4, 5.2, true, false, aimAngleY);
   }
 
   // Helper: Wrought-Iron Glowing Streetlamp (registers in dynamic PointLight pool!)
@@ -1682,89 +1811,85 @@
           const gx = wx + tangentX * side * offset;
           const gz = wz + tangentZ * side * offset;
           pushTransform(matQueue, gx, WALL_H * 0.5, gz, wingW, WALL_H, WALL_THICK + 4, wallRotY);
-          addBoxCollider(gx, WALL_H * 0.5, gz, isCardinalNS ? wingW : WALL_THICK + 4, WALL_H, isCardinalNS ? WALL_THICK + 4 : wingW, true);
+          addBoxCollider(gx, WALL_H * 0.5, gz, wingW, WALL_H, WALL_THICK + 4, true, false, wallRotY);
 
           // Monumental 132m Crenellated Gatehouse Barbican Towers + Banners + Turret Roofs!
           const tx = wx + tangentX * side * (openHalf + 5.5);
           const tz = wz + tangentZ * side * (openHalf + 5.5);
           pushTransform(instQueues.bastionDark, tx, 66, tz, 14, 132, WALL_THICK + 13, wallRotY);
           pushTransform(instQueues.spireSlate, tx, 138.5, tz, 11.5, 13, 11.5, wallRotY + Math.PI * 0.25);
-          addBoxCollider(tx, 66, tz, isCardinalNS ? 14 : WALL_THICK + 13, 132, isCardinalNS ? WALL_THICK + 13 : 14, true);
+          addBoxCollider(tx, 66, tz, 14, 132, WALL_THICK + 13, true, false, wallRotY);
 
           pushTransform(instQueues.bannerRed, tx + normalX * (WALL_THICK * 0.5 + 6.8), 78, tz + normalZ * (WALL_THICK * 0.5 + 6.8), 4.8, 32, 0.8, wallRotY);
           pushTransform(instQueues.bannerGreen, tx - normalX * (WALL_THICK * 0.5 + 6.8), 78, tz - normalZ * (WALL_THICK * 0.5 + 6.8), 4.8, 32, 0.8, wallRotY);
         }
         const lintelH = WALL_H - 44;
         pushTransform(matQueue, wx, 44 + lintelH * 0.5, wz, openHalf * 2 + 10, lintelH, WALL_THICK + 6, wallRotY);
-        addBoxCollider(wx, 44 + lintelH * 0.5, wz, isCardinalNS ? openHalf * 2 + 10 : WALL_THICK + 6, lintelH, isCardinalNS ? WALL_THICK + 6 : openHalf * 2 + 10, true);
+        addBoxCollider(wx, 44 + lintelH * 0.5, wz, openHalf * 2 + 10, lintelH, WALL_THICK + 6, true, false, wallRotY);
 
         // Twin Gate Crest Artillery Batteries Perched Above Every Cardinal Gate!
         addWallArtilleryBattery(wx - tangentX * 8, WALL_H, wz - tangentZ * 8, Math.atan2(normalX, normalZ));
         addWallArtilleryBattery(wx + tangentX * 8, WALL_H, wz + tangentZ * 8, Math.atan2(normalX, normalZ));
 
-        // Heavy Iron Portcullis Bars
+        // Heavy Iron Portcullis Bars (above y=34m, leaving clear 34m gateway passage underneath!)
         for (let bar = -14; bar <= 14; bar += 3.5) {
           pushTransform(instQueues.ironMetal, wx + tangentX * bar, 39.5, wz + tangentZ * bar, 0.75, 11, 1.2, wallRotY);
         }
       } else {
+        // Exact Rotated OBB Wall Segment + Base Plinth + Parapets (Zero Stair-Step Protrusion!)
         pushTransform(matQueue, wx, WALL_H * 0.5, wz, chord, WALL_H, WALL_THICK, wallRotY);
+        addBoxCollider(wx, WALL_H * 0.5, wz, chord, WALL_H, WALL_THICK, true, false, wallRotY);
+
         pushTransform(instQueues.bastionDark, wx, 10, wz, chord, 20, WALL_THICK + 8, wallRotY);
+        addBoxCollider(wx, 10, wz, chord, 20, WALL_THICK + 8, true, false, wallRotY);
 
         // Top Battlement Parapets + Twin Steel Artillery Rail Tracks!
         for (const pSide of [-1, 1]) {
           const px = wx + normalX * pSide * (WALL_THICK * 0.5 - 1.2);
           const pz = wz + normalZ * pSide * (WALL_THICK * 0.5 - 1.2);
           pushTransform(matQueue, px, WALL_H + 1.6, pz, chord, 3.2, 2.2, wallRotY);
+          addBoxCollider(px, WALL_H + 1.6, pz, chord, 3.2, 2.2, true, false, wallRotY);
 
           const rx = wx + normalX * pSide * 4.5;
           const rz = wz + normalZ * pSide * 4.5;
           pushTransform(instQueues.ironMetal, rx, WALL_H + 0.2, rz, chord, 0.38, 0.45, wallRotY);
         }
 
-        for (const s of [-0.33, 0, 0.33]) {
-          const bx = wx + tangentX * (s * chord);
-          const bz = wz + tangentZ * (s * chord);
-          addBoxCollider(bx, WALL_H * 0.5, bz, Math.max(WALL_THICK, chord * 0.35), WALL_H, Math.max(WALL_THICK, chord * 0.35), true);
-        }
-
-        // Mid-Wall Anchor Buttress Ledges (56m & 84m) for Seamless Vertical ODM Wall Scaling!
+        // Mid-Wall Anchor Buttress Ledges (54m & 84m) with Exact Rotated OBBs!
         for (const ledgeY of [54, 84]) {
           for (const nSide of [-1, 1]) {
             const lx = wx + normalX * nSide * (WALL_THICK * 0.5 + 2.6);
             const lz = wz + normalZ * nSide * (WALL_THICK * 0.5 + 2.6);
             pushTransform(instQueues.bastionDark, lx, ledgeY, lz, 11, 7, 6.2, wallRotY);
-            addBoxCollider(lx, ledgeY, lz, 11, 7, 11, true);
+            addBoxCollider(lx, ledgeY, lz, 11, 7, 6.2, true, false, wallRotY);
           }
         }
 
         // Counterweight Wooden Hoist Cranes + Suspended Mid-Air Elevator Platforms!
         if (i % 2 === 1) {
           pushTransform(instQueues.timber, wx, WALL_H + 5.5, wz, 2.4, 11, WALL_THICK + 20, wallRotY);
-          addBoxCollider(wx, WALL_H + 5.5, wz, 15, 11, 15, true);
+          addBoxCollider(wx, WALL_H + 5.5, wz, 2.4, 11, WALL_THICK + 20, true, false, wallRotY);
 
           const platX = wx - normalX * (WALL_THICK * 0.5 + 8.5);
           const platZ = wz - normalZ * (WALL_THICK * 0.5 + 8.5);
           const platY = i % 4 === 1 ? 72 : 38;
           pushTransform(instQueues.timber, platX, platY, platZ, 7.5, 1.1, 6.5, wallRotY);
           pushTransform(instQueues.ironMetal, platX, (WALL_H + 10 + platY) * 0.5, platZ, 0.22, WALL_H + 10 - platY, 0.22, 0);
-          addBoxCollider(platX, platY, platZ, 7.5, 1.4, 7.5, true);
+          addBoxCollider(platX, platY, platZ, 7.5, 1.2, 6.5, true, false, wallRotY);
         }
       }
 
-      // Flanking Wall Bastion Buttress Pillars + Mounted Artillery + Glowing Iceburst Gas Depots!
+      // Flanking Wall Bastion Buttress Pillars + Mounted Artillery + 3D Gas Cylinder Supply Racks!
       const bx = Math.cos(a0) * radius;
       const bz = centerZ + Math.sin(a0) * radius;
       if (Math.abs(bx) > 28 && (!fullCircle || Math.abs(bz - centerZ) > 28)) {
         pushTransform(instQueues.bastionDark, bx, 61, bz, 26, 122, 34, wallRotY);
-        addBoxCollider(bx, 61, bz, 30, 122, 30, true);
+        addBoxCollider(bx, 61, bz, 26, 122, 34, true, false, wallRotY);
 
         if (i % 3 === 0) {
-          addWallArtilleryBattery(bx, 122.1, bz, Math.atan2(Math.cos(a0), Math.sin(a0)));
-        }
-        if (i % 2 === 0) {
-          pushTransform(instQueues.supplyTank, bx, 123.3, bz + 5, 3.4, 2.5, 3.4, 0);
-          addBoxCollider(bx, 123.3, bz + 5, 6.5, 4.8, 6.5, false, true);
-          supplyDepotCoords.push([bx, bz + 5]);
+          addWallArtilleryBattery(bx, 122.0, bz, Math.atan2(Math.cos(a0), Math.sin(a0)));
+        } else if (i % 2 === 0) {
+          addGasSupplyDepot(bx, 122.0, bz, wallRotY);
         }
       }
     }
@@ -1787,6 +1912,7 @@
     // Stone bridge parapets
     for (const pz of [-5.2, 5.2]) {
       pushTransform(instQueues.wallMaria, 0, 2.6, bz + pz, CANAL_HALF_W * 2 + 7, 1.1, 0.85, 0);
+      addBoxCollider(0, 2.6, bz + pz, CANAL_HALF_W * 2 + 7, 1.1, 0.85, true);
     }
 
     for (const side of [-1, 1]) {
@@ -1843,7 +1969,7 @@
       basin.position.set(fx, 0.65, fz);
       basin.receiveShadow = true; basin.castShadow = true;
       scene.add(basin);
-      const waterPool = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 0.2, 8), supplyTankMat);
+      const waterPool = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 0.2, 8), waterMat);
       waterPool.position.set(fx, 1.28, fz);
       scene.add(waterPool);
       const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.0, 2.8, 8), sinaStoneMat);
@@ -1853,7 +1979,8 @@
       const spire = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3.6, 8), goldDomeMat);
       spire.position.set(fx, 5.2, fz);
       scene.add(spire);
-      addBoxCollider(fx, 2.0, fz, 13, 4.5, 13, true);
+      addBoxCollider(fx, 0.65, fz, 13.8, 1.3, 13.8, true);
+      addBoxCollider(fx, 3.4, fz, 4.2, 6.8, 4.2, true);
 
       // Ring of 4 Wrought-Iron Streetlamps around each Plaza Fountain
       for (const [lx, lz] of [[fx - 10, fz - 10], [fx + 10, fz - 10], [fx - 10, fz + 10], [fx + 10, fz + 10]]) {
@@ -1874,23 +2001,23 @@
     const cx = 56, cz = 956;
     pushTransform(instQueues.wallMaria, cx, 13, cz, 18, 26, 28, 0);
     pushTransform(instQueues.gableSlate, cx, 30.5, cz, 19, 9.5, 29, 0);
-    addBoxCollider(cx, 16, cz, 19, 32, 29, true);
+    addBoxCollider(cx, 13, cz, 18, 26, 28, true);
+    addBoxCollider(cx, 30.5, cz, 19, 9.5, 29, true, false, 0, true);
     // 58m Belfry Clock Tower + Glowing Clock Faces!
     pushTransform(instQueues.wallMaria, cx, 29, cz + 11, 10.5, 58, 10.5, 0);
     pushTransform(instQueues.spireSlate, cx, 66.5, cz + 11, 9.5, 17, 9.5, Math.PI * 0.25);
-    addBoxCollider(cx, 33, cz + 11, 10.5, 66, 10.5, true);
+    addBoxCollider(cx, 29, cz + 11, 10.5, 58, 10.5, true);
+    addBoxCollider(cx, 63, cz + 11, 7.5, 11, 7.5, true);
     for (const [ox, oz, sx, sz] of [[0, 5.4, 3.4, 0.25], [0, -5.4, 3.4, 0.25], [5.4, 0, 0.25, 3.4], [-5.4, 0, 0.25, 3.4]]) {
       pushTransform(instQueues.winGlow, cx + ox, 47, cz + 11 + oz, sx, 3.4, sz, 0);
     }
 
-    // Shiganshina Main Streetlamps along Royal Avenue
+    // Shiganshina Main Streetlamps along Royal Avenue + 3D Garrison Gas Cylinder Cart!
     for (let lz = 885; lz <= 1025; lz += 28) {
       addStreetLamp(-20, lz, true);
       addStreetLamp(20, lz, true);
     }
-    pushTransform(instQueues.supplyTank, -24, 1.3, 960, 3.4, 2.5, 3.4, 0);
-    addBoxCollider(-24, 1.3, 960, 6.0, 4.2, 6.0, false, true);
-    supplyDepotCoords.push([-24, 960]);
+    addGasSupplyDepot(-24, 0.05, 960, 0);
   }
   buildShiganshinaLandmarks();
 
@@ -1913,18 +2040,18 @@
   hqRoof.position.set(TROST_HQ.x, 57, TROST_HQ.z);
   hqRoof.castShadow = true;
   scene.add(hqRoof);
+  addBoxCollider(TROST_HQ.x, 57, TROST_HQ.z, 35, 10, 27, true, false, 0, true);
 
   for (const sx of [-24, 24]) {
     for (const sz of [-17, 17]) {
       pushTransform(instQueues.bastionDark, TROST_HQ.x + sx, 30, TROST_HQ.z + sz, 10.5, 60, 10.5, 0);
       addBoxCollider(TROST_HQ.x + sx, 30, TROST_HQ.z + sz, 10.5, 60, 10.5, true);
       pushTransform(instQueues.spireSlate, TROST_HQ.x + sx, 66.5, TROST_HQ.z + sz, 9.2, 13, 9.2, Math.PI * 0.25);
+      addBoxCollider(TROST_HQ.x + sx, 64, TROST_HQ.z + sz, 7.2, 8.5, 7.2, true);
       pushTransform(instQueues.bannerGreen, TROST_HQ.x + sx, 44, TROST_HQ.z + sz + (sz > 0 ? 5.5 : -5.5), 3.4, 16, 0.5, 0);
     }
   }
-  pushTransform(instQueues.supplyTank, TROST_HQ.x, 31.3, TROST_HQ.z + 16, 6.2, 2.6, 3.2, 0);
-  addBoxCollider(TROST_HQ.x, 31.3, TROST_HQ.z + 16, 8.5, 4.8, 6.5, false, true);
-  supplyDepotCoords.push([TROST_HQ.x, TROST_HQ.z + 16]);
+  addGasSupplyDepot(TROST_HQ.x, 30.0, TROST_HQ.z + 16, 0);
 
   const trostBoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(13.5, 1), darkStoneMat);
   trostBoulder.position.set(36, 11.2, 505);
@@ -2029,9 +2156,11 @@
     // Adjacent Gable-Roofed Farmhouse Barn & Haystacks
     pushTransform(instQueues.bodyCream, wx + 18, 5.5, wz - 6, 14, 11, 10, 0.2);
     pushTransform(instQueues.gableRed, wx + 18, 13.4, wz - 6, 14, 5.0, 10, 0.2);
-    addBoxCollider(wx + 18, 6.5, wz - 6, 14, 13, 10, true);
+    addBoxCollider(wx + 18, 5.5, wz - 6, 14, 11, 10, true, false, 0.2);
+    addBoxCollider(wx + 18, 13.4, wz - 6, 14, 5.0, 10, true, false, 0.2, true);
     for (let hb = 0; hb < 6; hb++) {
       pushTransform(instQueues.wheatBale, wx - 15 + hb * 5.2, 1.3, wz + 14 + (hb % 2) * 5, 3.1, 2.6, 3.1, hb * 0.5);
+      addBoxCollider(wx - 15 + hb * 5.2, 1.3, wz + 14 + (hb % 2) * 5, 3.1, 2.6, 3.1, true, false, hb * 0.5);
     }
   }
 
@@ -2041,6 +2170,7 @@
     for (const side of [-1, 1]) {
       const tx = side * 53;
       pushTransform(instQueues.timber, tx, 3.0, tz, 1.15, 6.0, 1.15, 0);
+      addBoxCollider(tx, 5.2, tz, 2.2, 10.4, 2.2, true);
       pushTransform(instQueues.treeFoliageDark, tx, 7.6, tz, 5.6, 5.2, 5.6, tz);
       pushTransform(instQueues.treeFoliageLight, tx + 1.1, 10.2, tz - 0.7, 4.2, 4.4, 4.2, tz * 0.5);
       pushTransform(instQueues.treeFoliageDark, tx - 1.0, 9.2, tz + 0.9, 4.0, 4.0, 4.0, tz * 0.3);
@@ -2050,22 +2180,18 @@
   // =========================================================================
   // 5B. EXPANDED OUTER EXPEDITION RUINS, ROCK CRAGS & WATCHTOWERS (TITAN TERRITORY!)
   // =========================================================================
-  // Paved Southern Expedition Causeway outside Shiganshina's Outer Gate + Forward Gas Cache
   for (const side of [-1, 1]) {
     const outerRoad = new THREE.Mesh(new THREE.BoxGeometry(26, 0.14, 480), cobbleMat);
     outerRoad.position.set(side * (CANAL_HALF_W + 15), 0.02, 1300);
     outerRoad.receiveShadow = true;
     scene.add(outerRoad);
   }
-  // Outer Canal Bridge at z = 1140 & Forward Expedition Gas Resupply Wagon!
   const outerBridge = new THREE.Mesh(new THREE.BoxGeometry(CANAL_HALF_W * 2 + 10, 1.7, 13), mariaStoneMat);
   outerBridge.position.set(0, 1.35, 1140);
   outerBridge.castShadow = true; outerBridge.receiveShadow = true;
   scene.add(outerBridge);
   addBoxCollider(0, 1.35, 1140, CANAL_HALF_W * 2 + 10, 1.7, 13, true);
-  pushTransform(instQueues.supplyTank, -24, 1.3, 1125, 3.6, 2.6, 3.6, 0.2);
-  addBoxCollider(-24, 1.3, 1125, 6.5, 4.5, 6.5, false, true);
-  supplyDepotCoords.push([-24, 1125]);
+  addGasSupplyDepot(-24, 0.05, 1125, 0.2);
 
   // Sculpted Granite Crags, Ruined Expedition Watchtowers & Abandoned Outposts (Grapple Anchors Outside the Walls!)
   const outerAnchorSpots = [
@@ -2137,23 +2263,22 @@
       pushTransform(bodyQ, x, h * 0.5, z, w, h, d, rotY);
       pushTransform(instQueues.wallSina, x, h + 0.25, z, w * 1.05, 0.55, d * 1.05, rotY);
     }
-    addBoxCollider(x, h * 0.5, z, bw * 1.02, h, bd * 1.02, true);
+    addBoxCollider(x, h * 0.5, z, w * 1.02, h, d * 1.02, true, false, rotY);
 
-    // True Overhanging Pitched Gable Roof + Sculpted Side Dormer Gables on Taller Houses!
+    // True Overhanging Pitched Gable Roof with Exact Triangular Slope Collision!
     const roofH = sRange(4.8, 7.4);
     const useSlate = style === "sina" || sRand() > 0.85;
     const roofQ = useSlate ? instQueues.gableSlate : instQueues.gableRed;
     pushTransform(roofQ, x, h + roofH * 0.5 - 0.05, z, w, roofH, d, rotY);
+    addBoxCollider(x, h + roofH * 0.5 - 0.05, z, w, roofH, d, true, false, rotY, true);
     if (h > 18.5 && sRand() < 0.65) {
       pushTransform(roofQ, x, h + roofH * 0.34, z, w * 0.42, roofH * 0.52, d * 0.96, rotY + Math.PI * 0.5);
     }
     if (style === "bavarian" && sRand() < 0.28) {
-      // Wrought-iron hanging tavern/guild signboard
       const signSide = z > 500 ? 1 : -1;
       pushTransform(instQueues.ironMetal, x, 4.6, z + signSide * (bd * 0.54 + 0.7), 0.12, 0.12, 1.4, 0);
       pushTransform(instQueues.wheatBale, x, 4.1, z + signSide * (bd * 0.54 + 1.0), 0.14, 0.85, 0.95, 0);
     }
-    addBoxCollider(x, h + roofH * 0.36, z, bw * 0.92, roofH * 0.72, bd * 0.92, true);
 
     // Brick Chimney Stack + Cap (& occasional drifting hearth smoke!)
     const cx = x + (sRand() - 0.5) * bw * 0.44;
@@ -2212,6 +2337,7 @@
 
   const boxUnitGeo = new THREE.BoxGeometry(1, 1, 1);
   const coneUnitGeo = new THREE.ConeGeometry(1, 1, 4);
+  const cylUnitGeo = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
   const foliageSphereGeo = new THREE.DodecahedronGeometry(0.55, 1);
 
   function flushInstancedBatch(list, geo, mat, castShadow = true, receiveShadow = true) {
@@ -2248,7 +2374,7 @@
   flushInstancedBatch(instQueues.spireSlate, coneUnitGeo, roofSlateMat);
   flushInstancedBatch(instQueues.chimney, boxUnitGeo, darkStoneMat);
   flushInstancedBatch(instQueues.winGlow, boxUnitGeo, lanternWindowMat, false, false);
-  flushInstancedBatch(instQueues.supplyTank, boxUnitGeo, supplyTankMat);
+  flushInstancedBatch(instQueues.gasCylinder, cylUnitGeo, steelCylinderMat);
   flushInstancedBatch(instQueues.treeFoliageDark, foliageSphereGeo, treeFoliageMat);
   flushInstancedBatch(instQueues.treeFoliageLight, foliageSphereGeo, treeFoliageLightMat);
   flushInstancedBatch(instQueues.wheatBale, boxUnitGeo, wheatGoldMat);
@@ -2742,7 +2868,8 @@
   }
 
   function createPureTitan(spawnX, spawnZ, heightM, idx) {
-    const u = heightM / 10.0; // Proportional meter unit (1.0 = 10m Class Titan, 1.5 = 15m Class!)
+    const u = heightM / 10.0;
+    const isAbnormal = idx % 4 === 2; // 25% of outer Titans are erratic Abnormal sprinters!
     const skinMatT = new THREE.MeshStandardMaterial({
       color: titanSkinTones[idx % titanSkinTones.length],
       roughness: 0.72,
@@ -2750,7 +2877,7 @@
       opacity: 1.0,
     });
     const muscleShadeMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(titanSkinTones[idx % titanSkinTones.length]).multiplyScalar(0.86),
+      color: new THREE.Color(titanSkinTones[idx % titanSkinTones.length]).multiplyScalar(0.85),
       roughness: 0.74,
       transparent: true,
       opacity: 1.0,
@@ -2761,17 +2888,21 @@
       transparent: true,
       opacity: 1.0,
     });
+    const skeletonMat = new THREE.MeshStandardMaterial({
+      color: "#e7e5e4",
+      roughness: 0.62,
+      transparent: true,
+      opacity: 1.0,
+    });
 
     const root = new THREE.Group();
     root.position.set(spawnX, 0, spawnZ);
     scene.add(root);
 
-    // bodyRoot sits at hip height (5.0 * u when standing; drops when legs are crippled or slain!)
     const bodyRoot = new THREE.Group();
     bodyRoot.position.y = 5.0 * u;
     root.add(bodyRoot);
 
-    // Pelvis & Lower Abdomen
     const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.95 * u, 0.86 * u, 1.15 * u, 14), muscleShadeMat);
     pelvis.scale.set(1.14, 1, 0.76);
     pelvis.castShadow = true;
@@ -2787,18 +2918,36 @@
     abdomen.castShadow = true;
     torsoPivot.add(abdomen);
 
-    // Broad Muscular Ribcage, Pectorals & Exposed Spine Ribs (visible during evaporation!)
     const chest = new THREE.Mesh(new THREE.CylinderGeometry(1.32 * u, 1.06 * u, 1.85 * u, 16), skinMatT);
     chest.position.y = 2.25 * u;
     chest.scale.set(1.22, 1, 0.80);
     chest.castShadow = true;
     torsoPivot.add(chest);
 
+    // Internal 3D White Skeletal Spine & Ribcage (Exposed inside billowing Titan steam during evaporation!)
+    const skeletonGrp = new THREE.Group();
+    const spineCol = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * u, 0.20 * u, 3.2 * u, 8), skeletonMat);
+    spineCol.position.set(0, 1.85 * u, -0.18 * u);
+    skeletonGrp.add(spineCol);
+    for (let r = 0; r < 5; r++) {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry((0.72 + r * 0.08) * u, 0.085 * u, 6, 12, Math.PI * 1.45), skeletonMat);
+      rib.position.set(0, (1.35 + r * 0.38) * u, 0.02 * u);
+      rib.rotation.x = Math.PI * 0.52;
+      rib.rotation.z = -Math.PI * 0.22;
+      skeletonGrp.add(rib);
+    }
+    torsoPivot.add(skeletonGrp);
+
     for (const s of [-1, 1]) {
       const pec = new THREE.Mesh(new THREE.SphereGeometry(0.68 * u, 12, 10), muscleShadeMat);
       pec.position.set(s * 0.56 * u, 2.48 * u, 0.62 * u);
       pec.scale.set(1.12, 0.78, 0.62);
       torsoPivot.add(pec);
+
+      const clavicle = new THREE.Mesh(new THREE.BoxGeometry(0.95 * u, 0.14 * u, 0.18 * u), muscleShadeMat);
+      clavicle.position.set(s * 0.58 * u, 3.05 * u, 0.46 * u);
+      clavicle.rotation.z = -s * 0.14;
+      torsoPivot.add(clavicle);
 
       const trap = new THREE.Mesh(new THREE.SphereGeometry(0.62 * u, 10, 10), muscleShadeMat);
       trap.position.set(s * 0.68 * u, 3.18 * u, -0.08 * u);
@@ -2815,58 +2964,77 @@
     const napeFlushMat = new THREE.MeshStandardMaterial({
       color: "#c26d5e",
       emissive: new THREE.Color("#991b1b"),
-      emissiveIntensity: 0.22,
+      emissiveIntensity: 0.26,
       roughness: 0.68,
       transparent: true,
       opacity: 1.0,
     });
-    const napeNode = new THREE.Mesh(new THREE.BoxGeometry(0.72 * u, 0.82 * u, 0.24 * u), napeFlushMat);
+    const napeNode = new THREE.Mesh(new THREE.BoxGeometry(0.74 * u, 0.85 * u, 0.24 * u), napeFlushMat);
     napeNode.position.set(0, 3.46 * u, -0.52 * u);
     torsoPivot.add(napeNode);
 
-    const napeGash = new THREE.Mesh(new THREE.BoxGeometry(0.84 * u, 0.22 * u, 0.28 * u), titanWoundMat);
+    const napeGash = new THREE.Mesh(new THREE.BoxGeometry(0.86 * u, 0.24 * u, 0.28 * u), titanWoundMat);
     napeGash.position.set(0, 3.46 * u, -0.56 * u);
     napeGash.visible = false;
     torsoPivot.add(napeGash);
 
-    // Uncanny Oversized Anime Titan Head, Grinning Teeth & Sliceable EYES!
-    const headScale = (1.06 + (idx % 3) * 0.10) * u;
+    // Uncanny Oversized Anime Titan Head, Articulated Roaring Jaw, Ears & Sliceable EYES!
+    const headScale = ((heightM <= 7 ? 1.30 : 1.06) + (idx % 3) * 0.09) * u;
     const tHead = new THREE.Group();
     tHead.position.set(0, 3.88 * u, 0.10 * u);
     torsoPivot.add(tHead);
 
     const skull = new THREE.Mesh(new THREE.SphereGeometry(0.92 * headScale, 18, 16), skinMatT);
-    skull.position.set(0, 0.72 * headScale, 0);
-    skull.scale.set(0.92, 1.08, 0.98);
+    skull.position.set(0, 0.74 * headScale, 0);
+    skull.scale.set(0.92, 1.06, 0.98);
     skull.castShadow = true;
     tHead.add(skull);
 
-    // Heavy Brow, Nose, Jaw & Uncanny Wide Grin
+    for (const s of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.14 * headScale, 0.36 * headScale, 0.24 * headScale), muscleShadeMat);
+      ear.position.set(s * 0.86 * headScale, 0.68 * headScale, 0.02 * headScale);
+      tHead.add(ear);
+    }
+
     const browRidge = new THREE.Mesh(new THREE.BoxGeometry(1.18 * headScale, 0.22 * headScale, 0.42 * headScale), muscleShadeMat);
-    browRidge.position.set(0, 0.90 * headScale, 0.72 * headScale);
+    browRidge.position.set(0, 0.92 * headScale, 0.72 * headScale);
     tHead.add(browRidge);
 
     const nose = new THREE.Mesh(new THREE.ConeGeometry(0.18 * headScale, 0.48 * headScale, 5), muscleShadeMat);
-    nose.position.set(0, 0.66 * headScale, 0.94 * headScale);
+    nose.position.set(0, 0.68 * headScale, 0.94 * headScale);
     nose.rotation.x = 0.25;
     tHead.add(nose);
 
-    const mouthCavity = new THREE.Mesh(new THREE.BoxGeometry(0.96 * headScale, 0.34 * headScale, 0.35 * headScale), titanEyeBlindMat);
-    mouthCavity.position.set(0, 0.26 * headScale, 0.74 * headScale);
+    const mouthCavity = new THREE.Mesh(new THREE.BoxGeometry(0.96 * headScale, 0.38 * headScale, 0.38 * headScale), titanEyeBlindMat);
+    mouthCavity.position.set(0, 0.26 * headScale, 0.72 * headScale);
     tHead.add(mouthCavity);
 
     for (let tooth = -3; tooth <= 3; tooth++) {
       const upperT = new THREE.Mesh(new THREE.BoxGeometry(0.11 * headScale, 0.13 * headScale, 0.12 * headScale), titanTeethMat);
-      upperT.position.set(tooth * 0.125 * headScale, 0.34 * headScale, 0.88 * headScale);
+      upperT.position.set(tooth * 0.125 * headScale, 0.36 * headScale, 0.88 * headScale);
       tHead.add(upperT);
+    }
+
+    // Articulated Lower Jaw Pivot (opens wide when tracking or lunging at Scouts!)
+    const jawPivot = new THREE.Group();
+    jawPivot.position.set(0, 0.20 * headScale, 0.32 * headScale);
+    tHead.add(jawPivot);
+    const chinBlock = new THREE.Mesh(new THREE.BoxGeometry(0.92 * headScale, 0.24 * headScale, 0.68 * headScale), skinMatT);
+    chinBlock.position.set(0, -0.08 * headScale, 0.30 * headScale);
+    jawPivot.add(chinBlock);
+    for (let tooth = -3; tooth <= 3; tooth++) {
       const lowerT = new THREE.Mesh(new THREE.BoxGeometry(0.11 * headScale, 0.12 * headScale, 0.12 * headScale), titanTeethMat);
-      lowerT.position.set(tooth * 0.125 * headScale, 0.18 * headScale, 0.87 * headScale);
-      tHead.add(lowerT);
+      lowerT.position.set(tooth * 0.125 * headScale, 0.02 * headScale, 0.55 * headScale);
+      jawPivot.add(lowerT);
     }
 
     const eyesNode = new THREE.Group();
-    eyesNode.position.set(0, 0.78 * headScale, 0.84 * headScale);
+    eyesNode.position.set(0, 0.79 * headScale, 0.84 * headScale);
     tHead.add(eyesNode);
+
+    const activeEyeMat = isAbnormal
+      ? new THREE.MeshStandardMaterial({ color: "#fca5a5", emissive: new THREE.Color("#ef4444"), emissiveIntensity: 0.9, roughness: 0.2 })
+      : titanEyeGlowMat;
 
     const eyeMeshes = [];
     for (const s of [-1, 1]) {
@@ -2874,7 +3042,7 @@
       socket.position.set(s * 0.32 * headScale, 0, -0.04 * headScale);
       eyesNode.add(socket);
 
-      const eyeball = new THREE.Mesh(new THREE.SphereGeometry(0.13 * headScale, 10, 8), titanEyeGlowMat);
+      const eyeball = new THREE.Mesh(new THREE.SphereGeometry(0.13 * headScale, 10, 8), activeEyeMat);
       eyeball.position.set(s * 0.32 * headScale, 0, 0.04 * headScale);
       eyesNode.add(eyeball);
       eyeMeshes.push(eyeball);
@@ -2885,10 +3053,9 @@
     eyeSlashScar.visible = false;
     eyesNode.add(eyeSlashScar);
 
-    // Varied Shaggy Titan Hair (some long-haired, some cropped, some eerie bald!)
     if (idx % 5 !== 4) {
       const crown = new THREE.Mesh(new THREE.SphereGeometry(0.97 * headScale, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMatT);
-      crown.position.set(0, 0.78 * headScale, -0.03 * headScale);
+      crown.position.set(0, 0.79 * headScale, -0.03 * headScale);
       crown.rotation.x = -0.22;
       tHead.add(crown);
 
@@ -2904,7 +3071,7 @@
 
     // Articulated Left & Right Arms + Severable HANDS!
     const armData = [];
-    for (const side of [1, -1]) { // +1 = Titan Left (+X), -1 = Titan Right (-X)
+    for (const side of [1, -1]) {
       const shoul = new THREE.Group();
       shoul.position.set(side * 1.72 * u, 3.05 * u, 0);
       torsoPivot.add(shoul);
@@ -2926,13 +3093,11 @@
       fArm.castShadow = true;
       elb.add(fArm);
 
-      // Crimson Wrist Stump (shown when hand is sliced off!)
       const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.31 * u, 0.31 * u, 0.18 * u, 10), titanWoundMat);
       stump.position.y = -2.1 * u;
       stump.visible = false;
       elb.add(stump);
 
-      // Sculpted Severable Titan Hand (Palm + Thumb + 4 Fingers!)
       const handGrp = new THREE.Group();
       handGrp.position.set(0, -2.35 * u, 0.05 * u);
       elb.add(handGrp);
@@ -2977,7 +3142,6 @@
       calf.castShadow = true;
       kneeP.add(calf);
 
-      // Sliceable Leg / Achilles Node + Crimson Tendon Scar
       const legWeakNode = new THREE.Group();
       legWeakNode.position.set(0, -1.35 * u, -0.32 * u);
       kneeP.add(legWeakNode);
@@ -2994,37 +3158,41 @@
       legData.push({ side, hipP, kneeP, legWeakNode, legScar });
     }
 
-    // Grapple Anchor Nodes attached to the Titan's moving hierarchy!
     const chestAnchor = new THREE.Group();
     chestAnchor.position.set(0, 2.3 * u, 0);
     torsoPivot.add(chestAnchor);
 
+    const baseWalk = (heightM <= 7 ? 5.6 : 3.3 + (idx % 4) * 0.6) * (0.75 + 0.25 * u);
+
     return {
       idx,
       heightM,
+      isAbnormal,
       u,
       root,
       bodyRoot,
       torsoPivot,
       tHead,
+      jawPivot,
       napeNode,
       napeGash,
       eyesNode,
+      activeEyeMat,
       eyeMeshes,
       eyeSlashScar,
-      armData, // [0] = Left (+X), [1] = Right (-X)
-      legData, // [0] = Left (+X), [1] = Right (-X)
+      armData,
+      legData,
       chestAnchor,
       skinMatT,
       muscleShadeMat,
       hairMatT,
       napeFlushMat,
+      skeletonMat,
       yaw: Math.random() * Math.PI * 2,
       turnVel: 0,
       turnChangeTimer: 1 + Math.random() * 3,
       gaitPhase: Math.random() * Math.PI * 2,
-      walkSpeed: (3.2 + (idx % 4) * 0.65) * (0.75 + 0.25 * u),
-      // Limb Wound & State Timers
+      walkSpeed: baseWalk,
       dead: false,
       deathTimer: 0,
       blindTimer: 0,
@@ -3035,15 +3203,21 @@
       rightHandCutTimer: 0,
       flinchTimer: 0,
       steamTimer: 0,
-      stepThudPhase: 0,
+      // Active Titan Combat / Swipe / Grab State
+      attackCd: 1.5 + Math.random() * 2.0,
+      attackTimer: 0,
+      attackArmIdx: 0,
+      didSwipeCheck: false,
+      lastStepSign: 1,
     };
   }
 
-  // Spawn 18 Roaming Pure Titans (7m to 15m Classes) Outside Shiganshina & Wall Maria!
+  // Spawn 22 Roaming Pure & Abnormal Titans (5m to 15m Classes) Outside Shiganshina & Wall Maria!
   const initialTitanPlacements = [
-    [-55, 1115, 15],  [62, 1125, 12],   [-125, 1175, 10], [135, 1185, 14],
-    [-44, 1235, 8],   [52, 1250, 15],   [-195, 1260, 11], [205, 1270, 13],
-    [-95, 1340, 15],  [105, 1355, 9],   [-280, 1150, 14], [290, 1165, 12],
+    [-52, 1115, 15],  [60, 1125, 12],   [-122, 1170, 13], [134, 1185, 6],
+    [-42, 1230, 9],   [54, 1248, 15],   [-192, 1258, 14], [204, 1270, 11],
+    [-92, 1338, 15],  [104, 1352, 5],   [-275, 1148, 14], [288, 1165, 12],
+    [-155, 1420, 15], [162, 1435, 10],  [-38, 1395, 13],  [45, 1460, 7],
     [-390, 1030, 15], [405, 1040, 11],  [-935, 85, 14],   [945, 95, 13],
     [-940, -95, 10],  [950, -110, 15],
   ];
@@ -3130,7 +3304,7 @@
     ti.flinchTimer = 0;
     ti.napeGash.visible = false;
     ti.eyeSlashScar.visible = false;
-    for (const em of ti.eyeMeshes) em.material = titanEyeGlowMat;
+    for (const em of ti.eyeMeshes) em.material = ti.activeEyeMat;
     ti.armData[0].handGrp.visible = true; ti.armData[0].stump.visible = false;
     ti.armData[1].handGrp.visible = true; ti.armData[1].stump.visible = false;
     ti.legData[0].legScar.visible = false;
@@ -3141,6 +3315,8 @@
     ti.muscleShadeMat.opacity = 1.0;
     ti.hairMatT.opacity = 1.0;
     ti.napeFlushMat.opacity = 1.0;
+    ti.skeletonMat.opacity = 1.0;
+    ti.attackTimer = 0;
     ti.root.visible = true;
   }
 
@@ -3150,19 +3326,22 @@
       const u = ti.u;
 
       if (ti.dead) {
+        if (player.grabbedTitan === ti) {
+          player.grabbedTitan = null;
+          player.grabTimer = 0;
+        }
         ti.deathTimer += dt;
-        // Topple forward onto the earth & billow thick white Titan evaporation steam!
         const fallU = Math.min(1, ti.deathTimer / 0.95);
         const ease = fallU * fallU;
         ti.bodyRoot.rotation.x = ease * (Math.PI * 0.48);
         const targetY = 1.05 * u;
         ti.bodyRoot.position.y += (targetY - ti.bodyRoot.position.y) * Math.min(1, 5.5 * dt);
 
-        if (ti.deathTimer > 0.85 && ti.deathTimer < 0.92 && !ti.slammedGround) {
+        if (ti.deathTimer > 0.85 && ti.deathTimer < 0.95 && !ti.slammedGround) {
           ti.slammedGround = true;
           const dPlayer = ti.root.position.distanceTo(player.pos);
-          if (dPlayer < 140) {
-            const shake = Math.max(0.06, (1 - dPlayer / 140) * 0.35);
+          if (dPlayer < 150) {
+            const shake = Math.max(0.06, (1 - dPlayer / 150) * 0.38);
             player.camShake = Math.max(player.camShake, shake);
             audio.playDiveImpact(Math.min(1.2, shake * 3.5));
           }
@@ -3170,8 +3349,8 @@
         }
 
         ti.steamTimer -= dt;
-        if (ti.steamTimer <= 0 && ti.deathTimer < 5.6) {
-          ti.steamTimer = 0.065;
+        if (ti.steamTimer <= 0 && ti.deathTimer < 6.0) {
+          ti.steamTimer = 0.06;
           ti.chestAnchor.getWorldPosition(titanWorldScratch);
           titanWorldScratch.x += (Math.random() - 0.5) * 4.5 * u;
           titanWorldScratch.z += (Math.random() - 0.5) * 4.5 * u;
@@ -3184,14 +3363,18 @@
           );
         }
 
-        if (ti.deathTimer > 3.2) {
-          const fade = Math.max(0, 1 - (ti.deathTimer - 3.2) / 2.6);
-          ti.skinMatT.opacity = fade;
-          ti.muscleShadeMat.opacity = fade;
-          ti.hairMatT.opacity = fade;
-          ti.napeFlushMat.opacity = fade;
+        // Flesh evaporates first (2.4s..4.8s), revealing the 3D white ribcage & spine inside the steam, then bones dissolve (4.4s..6.3s)!
+        if (ti.deathTimer > 2.4) {
+          const fleshFade = Math.max(0, 1 - (ti.deathTimer - 2.4) / 2.3);
+          ti.skinMatT.opacity = fleshFade;
+          ti.muscleShadeMat.opacity = fleshFade;
+          ti.hairMatT.opacity = fleshFade;
+          ti.napeFlushMat.opacity = fleshFade;
         }
-        if (ti.deathTimer >= 6.0) {
+        if (ti.deathTimer > 4.4) {
+          ti.skeletonMat.opacity = Math.max(0, 1 - (ti.deathTimer - 4.4) / 1.9);
+        }
+        if (ti.deathTimer >= 6.4) {
           ti.slammedGround = false;
           for (const hk of [leftHook, rightHook]) {
             if (hk.attachedTitan === ti) releaseHook(hk);
@@ -3203,14 +3386,16 @@
 
       // Regenerate Severed Hands, Blinded Eyes & Crippled Legs with Authentic Titan Steam!
       ti.flinchTimer = Math.max(0, ti.flinchTimer - dt);
+      ti.attackCd = Math.max(0, ti.attackCd - dt);
       let steamingWound = false;
 
       if (ti.blindTimer > 0) {
         ti.blindTimer -= dt;
         steamingWound = true;
+        if (player.grabbedTitan === ti) { player.grabbedTitan = null; player.grabTimer = 0; }
         if (ti.blindTimer <= 0) {
           ti.eyeSlashScar.visible = false;
-          for (const em of ti.eyeMeshes) em.material = titanEyeGlowMat;
+          for (const em of ti.eyeMeshes) em.material = ti.activeEyeMat;
         }
       }
       if (ti.kneelTimer > 0) {
@@ -3226,6 +3411,7 @@
       if (ti.leftHandCutTimer > 0) {
         ti.leftHandCutTimer -= dt;
         steamingWound = true;
+        if (player.grabbedTitan === ti && ti.attackArmIdx === 0) { player.grabbedTitan = null; player.grabTimer = 0; }
         if (ti.leftHandCutTimer <= 0) {
           ti.armData[0].handGrp.visible = true;
           ti.armData[0].stump.visible = false;
@@ -3234,6 +3420,7 @@
       if (ti.rightHandCutTimer > 0) {
         ti.rightHandCutTimer -= dt;
         steamingWound = true;
+        if (player.grabbedTitan === ti && ti.attackArmIdx === 1) { player.grabbedTitan = null; player.grabTimer = 0; }
         if (ti.rightHandCutTimer <= 0) {
           ti.armData[1].handGrp.visible = true;
           ti.armData[1].stump.visible = false;
@@ -3264,71 +3451,199 @@
         }
       }
 
-      const immobilized = ti.kneelTimer > 0 || ti.blindTimer > 0;
-      if (!immobilized) {
-        // Natural Wandering Gait Outside the Walls!
-        ti.turnChangeTimer -= dt;
-        if (ti.turnChangeTimer <= 0) {
-          ti.turnChangeTimer = 2.5 + Math.random() * 4.5;
-          ti.turnVel = (Math.random() - 0.5) * 0.55;
-        }
-        ti.yaw += ti.turnVel * dt;
+      // Scout Awareness, Head-Tracking & Abnormal Pursuit!
+      const dxP = player.pos.x - ti.root.position.x;
+      const dzP = player.pos.z - ti.root.position.z;
+      const distXZ = Math.hypot(dxP, dzP);
+      const playerOutside = isValidOuterTitanPos(player.pos.x, player.pos.z);
+      const awareOfScout = ti.blindTimer <= 0 && distXZ < 95 && player.pos.y < ti.heightM * 2.4;
 
-        const stepDist = ti.walkSpeed * dt;
+      const immobilized = ti.kneelTimer > 0 || ti.blindTimer > 0 || player.grabbedTitan === ti;
+      let curMoveSpeed = ti.walkSpeed;
+
+      if (!immobilized) {
+        if (awareOfScout && playerOutside && distXZ < 76) {
+          // Turn & pursue the Scout across the outer plains! Abnormals break into terrifying sprint bursts!
+          const desiredYaw = Math.atan2(dxP, dzP);
+          const turnRate = ti.isAbnormal ? 3.2 : 1.75;
+          ti.yaw = lerpAngle(ti.yaw, desiredYaw, Math.min(1, turnRate * dt));
+          if (ti.isAbnormal && distXZ > 10) curMoveSpeed *= 1.95;
+          else curMoveSpeed *= 1.22;
+        } else {
+          ti.turnChangeTimer -= dt;
+          if (ti.turnChangeTimer <= 0) {
+            ti.turnChangeTimer = 2.5 + Math.random() * 4.5;
+            ti.turnVel = (Math.random() - 0.5) * 0.55;
+          }
+          ti.yaw += ti.turnVel * dt;
+        }
+
+        const stepDist = curMoveSpeed * dt;
         const nx = ti.root.position.x + Math.sin(ti.yaw) * stepDist;
         const nz = ti.root.position.z + Math.cos(ti.yaw) * stepDist;
 
         if (isValidOuterTitanPos(nx, nz)) {
-          ti.root.position.x = nx;
-          ti.root.position.z = nz;
+          if (distXZ > 3.2 * u || !awareOfScout) {
+            ti.root.position.x = nx;
+            ti.root.position.z = nz;
+          }
         } else {
-          // Smoothly steer back into open outer plains away from Walls & Canal!
           const awayX = ti.root.position.x * 0.35;
           const awayZ = (ti.root.position.z - 750);
           const targetYaw = Math.atan2(awayX, Math.max(120, awayZ));
           ti.yaw = lerpAngle(ti.yaw, targetYaw + (Math.random() - 0.5) * 0.6, Math.min(1, 4.5 * dt));
         }
 
-        ti.gaitPhase += dt * (ti.walkSpeed / (1.85 * u));
+        ti.gaitPhase += dt * (curMoveSpeed / (1.80 * u));
+
+        // Heavy Ground-Shaking Footstep Tremor for 12m–15m Titans when Scout is Close!
+        if (ti.heightM >= 12 && distXZ < 65) {
+          const stepSign = Math.sin(ti.gaitPhase) >= 0 ? 1 : -1;
+          if (stepSign !== ti.lastStepSign) {
+            ti.lastStepSign = stepSign;
+            const prox = 1 - distXZ / 65;
+            player.camShake = Math.max(player.camShake, prox * 0.09);
+            if (distXZ < 38) audio.playStep(true);
+          }
+        }
       }
 
       ti.root.rotation.y = ti.yaw;
 
-      // Procedural Articulated Limb & Posture Animation!
+      // Telegraphed Arm Swipe / Grab Attack when Scout enters Reach in Front of Titan!
+      if (ti.blindTimer <= 0 && !player.grabbedTitan && ti.attackTimer <= 0 && ti.attackCd <= 0 && distXZ < 8.5 * u + 2.5) {
+        const toYaw = Math.atan2(dxP, dzP);
+        let angleDiff = ((toYaw - ti.yaw + Math.PI) % (Math.PI * 2));
+        if (angleDiff < 0) angleDiff += Math.PI * 2;
+        angleDiff -= Math.PI;
+
+        const leftOk = ti.leftHandCutTimer <= 0;
+        const rightOk = ti.rightHandCutTimer <= 0;
+        if (Math.abs(angleDiff) < 1.15 && player.pos.y < ti.heightM * 1.15 && (leftOk || rightOk)) {
+          ti.attackArmIdx = (angleDiff >= 0 && leftOk) ? 0 : (rightOk ? 1 : 0);
+          ti.attackTimer = 0.88; // 0.52s windup telegraph -> 0.36s active hand sweep!
+          ti.didSwipeCheck = false;
+          ti.attackCd = 2.6 + Math.random() * 1.2;
+        }
+      }
+
+      if (ti.attackTimer > 0) {
+        ti.attackTimer = Math.max(0, ti.attackTimer - dt);
+        const arm = ti.armData[ti.attackArmIdx];
+        const handCut = ti.attackArmIdx === 0 ? ti.leftHandCutTimer > 0 : ti.rightHandCutTimer > 0;
+        if (handCut || ti.blindTimer > 0) {
+          ti.attackTimer = 0;
+        } else if (ti.attackTimer < 0.36 && ti.attackTimer > 0.10 && !ti.didSwipeCheck) {
+          arm.handGrp.getWorldPosition(titanWorldScratch);
+          const dHand = titanWorldScratch.distanceTo(new THREE.Vector3(player.pos.x, player.pos.y + 1.0, player.pos.z));
+          if (dHand < 2.4 * u + 1.3) {
+            ti.didSwipeCheck = true;
+            if (player.slashTimer > 0) {
+              // Counter-Parry! Slicing right as a Titan reaches severs its hand off mid-swing!
+              if (ti.attackArmIdx === 0) ti.leftHandCutTimer = 14.0;
+              else ti.rightHandCutTimer = 14.0;
+              arm.handGrp.visible = false;
+              arm.stump.visible = true;
+              ti.flinchTimer = 0.55;
+              ti.attackTimer = 0;
+              player.bladeBloodTimer = 2.2;
+              player.camShake = Math.max(player.camShake, 0.28);
+              showBannerToast(`⚡ COUNTER-PARRY! ${ti.heightM}M TITAN HAND SEVERED!`);
+              spawnLaunchShockwave(titanWorldScratch, getLookDir(), "#fde047");
+              spawnBloodBurst(titanWorldScratch, 18, 1.1);
+              audio.playBladeSlash(true);
+              audio.playTitanWound(false);
+            } else if (ti.heightM >= 10 && player.grabImmunity <= 0) {
+              // Large Titan Snatches the Scout in its Fist — Click or Shift to Slash Free!
+              player.grabbedTitan = ti;
+              player.grabbedArmIdx = ti.attackArmIdx;
+              player.grabTimer = 2.1;
+              releaseHook(leftHook);
+              releaseHook(rightHook);
+              player.camShake = Math.max(player.camShake, 0.32);
+              showBannerToast(`⚠️ GRABBED BY ${ti.heightM}M TITAN! CLICK OR [SHIFT] TO SLASH FREE!`);
+              audio.playTitanWound(false);
+            } else if (player.grabImmunity <= 0) {
+              // Smaller Titan Arm Swat Knockback!
+              const pushDir = new THREE.Vector3(dxP, 0, dzP).normalize();
+              player.vel.set(pushDir.x * 22, 11.5, pushDir.z * 22);
+              player.onGround = false;
+              player.camShake = Math.max(player.camShake, 0.26);
+              showBannerToast(`💥 SWATTED BY ${ti.heightM}M TITAN!`);
+              audio.playDiveImpact(0.85);
+            }
+          }
+        }
+      }
+
+      // Procedural Articulated Limb, Jaw & Abnormal Posture Animation!
       const sw = immobilized ? 0 : Math.sin(ti.gaitPhase);
-      const bob = immobilized ? 0 : Math.abs(Math.cos(ti.gaitPhase)) * 0.24 * u;
+      const bob = immobilized ? 0 : Math.abs(Math.cos(ti.gaitPhase)) * 0.26 * u;
       const targetHipY = ti.kneelTimer > 0 ? 2.65 * u : 5.0 * u + bob;
       ti.bodyRoot.position.y += (targetHipY - ti.bodyRoot.position.y) * Math.min(1, 7 * dt);
 
-      const flinchBack = ti.flinchTimer > 0 ? -0.32 * (ti.flinchTimer / 0.45) : 0;
-      const targetTorsoLean = ti.kneelTimer > 0 ? 0.28 : (ti.blindTimer > 0 ? -0.16 : 0.10) + flinchBack;
+      const abnormalSprintLean = (ti.isAbnormal && awareOfScout && !immobilized) ? 0.38 : 0.0;
+      const flinchBack = ti.flinchTimer > 0 ? -0.34 * (ti.flinchTimer / 0.45) : 0;
+      const targetTorsoLean = ti.kneelTimer > 0 ? 0.28 : (ti.blindTimer > 0 ? -0.18 : 0.10 + abnormalSprintLean) + flinchBack;
       ti.torsoPivot.rotation.x += (targetTorsoLean - ti.torsoPivot.rotation.x) * Math.min(1, 8 * dt);
-      ti.torsoPivot.rotation.z = immobilized ? Math.sin(timeSec * 2.5 + ti.idx) * 0.06 : sw * 0.07;
+      ti.torsoPivot.rotation.z = immobilized ? Math.sin(timeSec * 2.5 + ti.idx) * 0.06 : sw * (ti.isAbnormal ? 0.13 : 0.07);
 
-      // Head uncanny sway
-      ti.tHead.rotation.z = Math.sin(timeSec * 1.4 + ti.idx * 2.1) * 0.12;
-      ti.tHead.rotation.y = ti.blindTimer > 0
-        ? Math.sin(timeSec * 5.5) * 0.32
-        : Math.sin(timeSec * 0.8 + ti.idx) * 0.22;
+      // Uncanny Head-Tracking Stare & Roaring Jaw!
+      if (awareOfScout) {
+        const worldToScoutYaw = Math.atan2(dxP, dzP);
+        let relHeadYaw = ((worldToScoutYaw - ti.yaw + Math.PI) % (Math.PI * 2));
+        if (relHeadYaw < 0) relHeadYaw += Math.PI * 2;
+        relHeadYaw -= Math.PI;
+        ti.tHead.rotation.y += (Math.max(-0.85, Math.min(0.85, relHeadYaw)) - ti.tHead.rotation.y) * Math.min(1, 8 * dt);
+        const headH = ti.bodyRoot.position.y + 4.5 * u;
+        const pitchToScout = Math.atan2(headH - (player.pos.y + 1.2), Math.max(4, distXZ));
+        ti.tHead.rotation.x += (Math.max(-0.55, Math.min(0.65, pitchToScout * 0.65)) - ti.tHead.rotation.x) * Math.min(1, 8 * dt);
+        ti.tHead.rotation.z = (ti.isAbnormal ? 0.22 : 0.08) * Math.sin(timeSec * 1.8 + ti.idx);
+        const jawOpen = (ti.attackTimer > 0 || player.grabbedTitan === ti) ? 0.58 : 0.24 + Math.sin(timeSec * 3 + ti.idx) * 0.08;
+        ti.jawPivot.rotation.x += (jawOpen - ti.jawPivot.rotation.x) * Math.min(1, 10 * dt);
+      } else {
+        ti.tHead.rotation.x += (0 - ti.tHead.rotation.x) * Math.min(1, 5 * dt);
+        ti.tHead.rotation.z = Math.sin(timeSec * 1.4 + ti.idx * 2.1) * 0.12;
+        ti.tHead.rotation.y = ti.blindTimer > 0
+          ? Math.sin(timeSec * 5.5) * 0.34
+          : Math.sin(timeSec * 0.8 + ti.idx) * 0.22;
+        ti.jawPivot.rotation.x += (0.06 - ti.jawPivot.rotation.x) * Math.min(1, 6 * dt);
+      }
 
-      // Legs: Kneeling when Achilles is cut vs heavy lumbering stride!
       if (ti.kneelTimer > 0) {
         ti.legData[0].hipP.rotation.x += (-1.22 - ti.legData[0].hipP.rotation.x) * Math.min(1, 8 * dt);
         ti.legData[0].kneeP.rotation.x += (1.78 - ti.legData[0].kneeP.rotation.x) * Math.min(1, 8 * dt);
         ti.legData[1].hipP.rotation.x += (0.18 - ti.legData[1].hipP.rotation.x) * Math.min(1, 8 * dt);
         ti.legData[1].kneeP.rotation.x += (1.42 - ti.legData[1].kneeP.rotation.x) * Math.min(1, 8 * dt);
       } else {
-        ti.legData[0].hipP.rotation.x = sw * 0.56;
-        ti.legData[1].hipP.rotation.x = -sw * 0.56;
-        ti.legData[0].kneeP.rotation.x = Math.max(0.06, -sw * 0.65);
-        ti.legData[1].kneeP.rotation.x = Math.max(0.06, sw * 0.65);
+        const strideAmp = (ti.isAbnormal && awareOfScout) ? 0.82 : 0.56;
+        ti.legData[0].hipP.rotation.x = sw * strideAmp;
+        ti.legData[1].hipP.rotation.x = -sw * strideAmp;
+        ti.legData[0].kneeP.rotation.x = Math.max(0.06, -sw * (strideAmp + 0.12));
+        ti.legData[1].kneeP.rotation.x = Math.max(0.06, sw * (strideAmp + 0.12));
       }
 
-      // Arms: Clutching blinded eyes vs uncanny dangling/swinging Pure Titan gait!
       for (let a = 0; a < 2; a++) {
         const arm = ti.armData[a];
         const handMissing = a === 0 ? ti.leftHandCutTimer > 0 : ti.rightHandCutTimer > 0;
-        if (ti.blindTimer > 0 && !handMissing) {
+        if (player.grabbedTitan === ti && ti.attackArmIdx === a && !handMissing) {
+          // Holding the grabbed Scout up toward its roaring jaws!
+          arm.shoul.rotation.x += (-1.45 - arm.shoul.rotation.x) * Math.min(1, 10 * dt);
+          arm.shoul.rotation.z += (-arm.side * 0.28 - arm.shoul.rotation.z) * Math.min(1, 10 * dt);
+          arm.elb.rotation.x += (-1.15 - arm.elb.rotation.x) * Math.min(1, 10 * dt);
+        } else if (ti.attackTimer > 0 && ti.attackArmIdx === a && !handMissing) {
+          if (ti.attackTimer > 0.36) {
+            // Telegraph Windup: Raise arm wide & high!
+            arm.shoul.rotation.x += (-2.15 - arm.shoul.rotation.x) * Math.min(1, 12 * dt);
+            arm.shoul.rotation.z += (arm.side * 0.55 - arm.shoul.rotation.z) * Math.min(1, 12 * dt);
+            arm.elb.rotation.x += (-0.35 - arm.elb.rotation.x) * Math.min(1, 12 * dt);
+          } else {
+            // Sweeping Grab Cleave Across Front!
+            arm.shoul.rotation.x += (-0.95 - arm.shoul.rotation.x) * Math.min(1, 18 * dt);
+            arm.shoul.rotation.z += (-arm.side * 0.65 - arm.shoul.rotation.z) * Math.min(1, 18 * dt);
+            arm.elb.rotation.x += (-0.75 - arm.elb.rotation.x) * Math.min(1, 18 * dt);
+          }
+        } else if (ti.blindTimer > 0 && !handMissing) {
           arm.shoul.rotation.x += (-1.75 - arm.shoul.rotation.x) * Math.min(1, 9 * dt);
           arm.shoul.rotation.z += (-arm.side * 0.35 - arm.shoul.rotation.z) * Math.min(1, 9 * dt);
           arm.elb.rotation.x += (-1.35 - arm.elb.rotation.x) * Math.min(1, 9 * dt);
@@ -3336,6 +3651,11 @@
           arm.shoul.rotation.x = -0.85;
           arm.shoul.rotation.z = arm.side * 0.48;
           arm.elb.rotation.x = -0.6;
+        } else if (ti.isAbnormal && awareOfScout && !immobilized) {
+          // Iconic Abnormal Titan sprint pose (arms flung wildly back or flailing!)
+          arm.shoul.rotation.x += (0.85 + Math.sin(ti.gaitPhase * 2 + a) * 0.25 - arm.shoul.rotation.x) * Math.min(1, 9 * dt);
+          arm.shoul.rotation.z += (arm.side * 0.32 - arm.shoul.rotation.z) * Math.min(1, 9 * dt);
+          arm.elb.rotation.x += (-0.25 - arm.elb.rotation.x) * Math.min(1, 9 * dt);
         } else {
           const armSw = a === 0 ? -sw * 0.48 : sw * 0.48;
           arm.shoul.rotation.x += (armSw - 0.12 - arm.shoul.rotation.x) * Math.min(1, 8 * dt);
@@ -3389,6 +3709,10 @@
     bladeBloodTimer: 0,
     flareCd: 0,
     napeScore: 0,
+    grabbedTitan: null,
+    grabbedArmIdx: 0,
+    grabTimer: 0,
+    grabImmunity: 0,
     lastLaunchPitch: 0,
     camShake: 0,
     airTime: 0,
@@ -3536,8 +3860,45 @@
   }
 
   // Left-Click = Fast Dual-Blade Slice | Right-Click = Spinning Levi Whirlwind Slash!
-  // Cuts Pure Titan HANDS, EYES, LEGS (Achilles), and NAPE!
+  // Cuts Pure Titan HANDS, EYES, LEGS (Achilles), and NAPE — and Breaks Free from Titan Grabs!
+  function breakFreeFromTitanGrab() {
+    const ti = player.grabbedTitan;
+    if (!ti) return false;
+    const aIdx = player.grabbedArmIdx;
+    const arm = ti.armData[aIdx];
+    arm.handGrp.getWorldPosition(titanWorldScratch);
+    if (aIdx === 0) ti.leftHandCutTimer = 14.0;
+    else ti.rightHandCutTimer = 14.0;
+    arm.handGrp.visible = false;
+    arm.stump.visible = true;
+    ti.flinchTimer = 0.6;
+    player.grabbedTitan = null;
+    player.grabTimer = 0;
+    player.grabImmunity = 1.6;
+    player.bladeBloodTimer = 2.4;
+    player.camShake = Math.max(player.camShake, 0.32);
+
+    const backDir = getLookDir().multiplyScalar(-0.75);
+    backDir.y = 0.65;
+    backDir.normalize();
+    player.vel.copy(backDir).multiplyScalar(24.0);
+    player.onGround = false;
+
+    showBannerToast(`⚡ GRAB BROKEN! ${ti.heightM}M TITAN FINGERS SEVERED!`);
+    spawnLaunchShockwave(titanWorldScratch, backDir, "#ef4444");
+    spawnBloodBurst(titanWorldScratch, 20, 1.15);
+    audio.playBladeSlash(true);
+    audio.playTitanWound(false);
+    return true;
+  }
+
   function triggerBladeSlash(heavySpin = false) {
+    if (player.grabbedTitan) {
+      player.slashDuration = 0.34;
+      player.slashTimer = 0.34;
+      breakFreeFromTitanGrab();
+      return;
+    }
     if (player.slashTimer > 0.08) return;
     player.slashHeavy = heavySpin;
     player.slashDuration = heavySpin ? 0.44 : 0.30;
@@ -3547,8 +3908,7 @@
     slashArcGroup.rotation.z = heavySpin ? 0.0 : (player.slashCombo === 0 ? 0.38 : player.slashCombo === 1 ? -0.38 : 0.0);
 
     if (heavySpin && !player.onGround) {
-      // Subtle forward blade-lunge momentum on Right-Click Whirlwind Spin!
-      player.vel.addScaledVector(getLookDir(), 5.5);
+      player.vel.addScaledVector(getLookDir(), 6.0);
     }
     audio.playBladeSlash(false);
     evaluateTitanBladeCuts();
@@ -3848,6 +4208,10 @@
 
   // 360° OMNIDIRECTIONAL [SHIFT] ODM IMPULSE LAUNCH!
   function triggerShiftLaunch() {
+    if (player.grabbedTitan) {
+      breakFreeFromTitanGrab();
+      return;
+    }
     if (player.launchCharges <= 0) return;
     if (!player.infiniteGas && player.gas < 6) return;
 
@@ -3894,7 +4258,7 @@
     }
 
     const spd = player.vel.length();
-    if (spd > 62) player.vel.multiplyScalar(62 / spd);
+    if (spd > 72) player.vel.multiplyScalar(72 / spd);
 
     const nozzleWorld = new THREE.Vector3(
       player.pos.x - launchDir.x * 0.35,
@@ -4105,7 +4469,7 @@
   });
 
   // =========================================================================
-  // 9. PHYSICS: 360° GAS VECTORING, LEDGE MANTLE, BOOT-SLIDE & SWING
+  // 9. 8x SUBSTEPPED OBB + SLOPED ROOF COLLISIONS & TRUE VECTOR PENDULUM PHYSICS!
   // =========================================================================
   const colScratch = [];
   function resolveWorldCollisions() {
@@ -4124,12 +4488,23 @@
       player.onGround = true;
     }
 
-    const nearby = queryNearbyBoxes(player.pos.x - r - 1, player.pos.x + r + 1, player.pos.z - r - 1, player.pos.z + r + 1, colScratch);
+    // 1) Exact Rotated OBB + Sloped Gable Roof World Collisions!
+    const nearby = queryNearbyBoxes(player.pos.x - r - 1.5, player.pos.x + r + 1.5, player.pos.z - r - 1.5, player.pos.z + r + 1.5, colScratch);
     for (let i = 0; i < nearby.length; i++) {
       const b = nearby[i];
       if (player.pos.x + r <= b.minX || player.pos.x - r >= b.maxX) continue;
       if (player.pos.z + r <= b.minZ || player.pos.z - r >= b.maxZ) continue;
-      if (player.pos.y + h <= b.minY || player.pos.y >= b.maxY + 0.08) continue;
+      if (player.pos.y + h <= b.minY || player.pos.y >= b.maxY + 0.12) continue;
+
+      // Transform player XZ center into OBB local rotated coordinates!
+      const relX = player.pos.x - b.cx;
+      const relZ = player.pos.z - b.cz;
+      let lx = relX * b.cosY - relZ * b.sinY;
+      let lz = relX * b.sinY + relZ * b.cosY;
+
+      const roofOverhangX = b.isGable ? b.hx * 1.14 : b.hx;
+      const roofOverhangZ = b.isGable ? b.hz * 1.10 : b.hz;
+      if (Math.abs(lx) >= roofOverhangX + r || Math.abs(lz) >= roofOverhangZ + r) continue;
 
       if (b.isSupply) {
         if (player.gas < 99.5) {
@@ -4139,44 +4514,93 @@
         continue;
       }
 
-      const penLeft = (player.pos.x + r) - b.minX;
-      const penRight = b.maxX - (player.pos.x - r);
-      const penFront = (player.pos.z + r) - b.minZ;
-      const penBack = b.maxZ - (player.pos.z - r);
+      if (b.isGable) {
+        // Exact Triangular Pitched Gable Roof Slope Collision (walk & boot-slide smoothly up/down shingled slopes!)
+        const slopeFrac = Math.max(0, 1 - Math.abs(lx) / roofOverhangX);
+        const roofTopY = b.minY + b.sy * slopeFrac;
+        if (player.pos.y >= roofTopY + 0.08 || player.pos.y + h <= b.minY) continue;
+
+        const penSlopeTop = roofTopY - player.pos.y;
+        const penFrontZ = (lz + r) - (-roofOverhangZ);
+        const penBackZ = roofOverhangZ - (lz - r);
+        const minZPen = Math.min(penFrontZ, penBackZ);
+
+        if (penSlopeTop >= -0.10 && penSlopeTop <= Math.max(1.55, minZPen + 0.45) && player.vel.y <= 8.5) {
+          player.pos.y = roofTopY;
+          if (player.vel.y < 0) player.vel.y = 0;
+          player.onGround = true;
+          continue;
+        }
+      }
+
+      const penLeft = (lx + r) - (-b.hx);
+      const penRight = b.hx - (lx - r);
+      const penFront = (lz + r) - (-b.hz);
+      const penBack = b.hz - (lz - r);
+      if (penLeft <= 0 || penRight <= 0 || penFront <= 0 || penBack <= 0) continue;
+
       const penTop = b.maxY - player.pos.y;
       const penBot = (player.pos.y + h) - b.minY;
+      const minHoriz = Math.min(penLeft, penRight, penFront, penBack);
 
-      if (penTop >= -0.08 && penTop < 1.45 && player.vel.y <= 5.5 && (penTop <= Math.min(penLeft, penRight, penFront, penBack) + 0.55)) {
+      // Smooth Ledge Auto-Mantle & Vault Crest Hop!
+      if (penTop >= -0.08 && penTop < 1.48 && player.vel.y <= 6.5 && penTop <= minHoriz + 0.55) {
         player.pos.y = b.maxY;
         if (player.vel.y < 0) player.vel.y = 0;
         player.onGround = true;
         continue;
       }
-      if (penBot > 0 && penBot < 0.85 && player.vel.y > 0 && penBot < Math.min(penLeft, penRight, penFront, penBack)) {
+      if (penBot > 0 && penBot < 0.85 && player.vel.y > 0 && penBot < minHoriz) {
         player.pos.y = b.minY - h;
         player.vel.y = 0;
         continue;
       }
 
-      const minH = Math.min(penLeft, penRight, penFront, penBack);
-      if (minH === penLeft) {
-        player.pos.x = b.minX - r;
-        player.wallNormal.set(-1, 0, 0);
-        if (player.vel.x > 0) player.vel.x = 0;
-      } else if (minH === penRight) {
-        player.pos.x = b.maxX + r;
-        player.wallNormal.set(1, 0, 0);
-        if (player.vel.x < 0) player.vel.x = 0;
-      } else if (minH === penFront) {
-        player.pos.z = b.minZ - r;
-        player.wallNormal.set(0, 0, -1);
-        if (player.vel.z > 0) player.vel.z = 0;
-      } else {
-        player.pos.z = b.maxZ + r;
-        player.wallNormal.set(0, 0, 1);
-        if (player.vel.z < 0) player.vel.z = 0;
+      // Push out along exact rotated OBB surface normal & preserve tangential wall-glide momentum!
+      let lnx = 0, lnz = 0;
+      if (minHoriz === penLeft) { lx = -b.hx - r; lnx = -1; }
+      else if (minHoriz === penRight) { lx = b.hx + r; lnx = 1; }
+      else if (minHoriz === penFront) { lz = -b.hz - r; lnz = -1; }
+      else { lz = b.hz + r; lnz = 1; }
+
+      player.pos.x = b.cx + lx * b.cosY + lz * b.sinY;
+      player.pos.z = b.cz - lx * b.sinY + lz * b.cosY;
+
+      const wnx = lnx * b.cosY + lnz * b.sinY;
+      const wnz = -lnx * b.sinY + lnz * b.cosY;
+      player.wallNormal.set(wnx, 0, wnz);
+
+      const vn = player.vel.x * wnx + player.vel.z * wnz;
+      if (vn < 0) {
+        player.vel.x -= wnx * vn;
+        player.vel.z -= wnz * vn;
       }
       if (!player.onGround) player.onWall = true;
+    }
+
+    // 2) Physical Cylindrical Body Collision Against Living Pure Titans!
+    if (!player.grabbedTitan) {
+      for (let i = 0; i < pureTitans.length; i++) {
+        const ti = pureTitans[i];
+        if (ti.dead) continue;
+        const maxTitanY = (ti.kneelTimer > 0 ? 7.2 : 9.6) * ti.u;
+        if (player.pos.y > maxTitanY || player.pos.y + h < 0) continue;
+        const bodyRad = 1.45 * ti.u + r;
+        const dx = player.pos.x - ti.root.position.x;
+        const dz = player.pos.z - ti.root.position.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < bodyRad * bodyRad && d2 > 1e-5) {
+          const d = Math.sqrt(d2);
+          const nx = dx / d, nz = dz / d;
+          player.pos.x = ti.root.position.x + nx * bodyRad;
+          player.pos.z = ti.root.position.z + nz * bodyRad;
+          const vn = player.vel.x * nx + player.vel.z * nz;
+          if (vn < 0) {
+            player.vel.x -= nx * vn;
+            player.vel.z -= nz * vn;
+          }
+        }
+      }
     }
 
     if (player.onGround) {
@@ -4187,7 +4611,7 @@
         audio.playDiveImpact(Math.min(1.2, power));
       }
       player.canWallKick = true;
-      player.wallRunStamina = 1.35;
+      player.wallRunStamina = 1.6;
       player.airTime = 0;
     }
   }
@@ -4203,6 +4627,7 @@
       }
     }
     player.flareCd = Math.max(0, player.flareCd - dt);
+    player.grabImmunity = Math.max(0, player.grabImmunity - dt);
     player.camShake = Math.max(0, player.camShake - dt * 1.4);
     if (!player.onGround) player.airTime += dt;
 
@@ -4213,9 +4638,36 @@
       bladeBloodMat.opacity = 0;
     }
 
-    // Continuous Blade Sweep Hit Detection across the entire slash swing!
     if (player.slashTimer > 0) {
       evaluateTitanBladeCuts();
+    }
+
+    // Handle Active Titan Fist Grab State (Click or Shift Slashes Free; or Titan Hurls You After 2.1s!)
+    if (player.grabbedTitan) {
+      const ti = player.grabbedTitan;
+      player.grabTimer -= dt;
+      if (ti.dead || ti.blindTimer > 0) {
+        player.grabbedTitan = null;
+        player.grabTimer = 0;
+      } else if (player.grabTimer <= 0) {
+        const throwX = Math.sin(ti.yaw), throwZ = Math.cos(ti.yaw);
+        player.grabbedTitan = null;
+        player.grabImmunity = 1.6;
+        player.vel.set(throwX * 28, 13.5, throwZ * 28);
+        player.onGround = false;
+        player.camShake = Math.max(player.camShake, 0.35);
+        showBannerToast(`💥 HURLED BY ${ti.heightM}M TITAN — RECOVER WITH ODM!`);
+        audio.playDiveImpact(1.0);
+      } else {
+        const arm = ti.armData[player.grabbedArmIdx];
+        arm.handGrp.getWorldPosition(titanWorldScratch);
+        player.pos.set(titanWorldScratch.x, Math.max(0.5, titanWorldScratch.y - 0.9), titanWorldScratch.z);
+        player.vel.set(0, 0, 0);
+        player.onGround = false;
+        updateHookCableMesh(leftHook, dt);
+        updateHookCableMesh(rightHook, dt);
+        return;
+      }
     }
 
     leftHook.aimCandidate = findSmartHookTarget(-1);
@@ -4238,33 +4690,35 @@
     const gasActive = wantGas && hasGas;
 
     if (gasActive && !player.infiniteGas) {
-      player.gas = Math.max(0, player.gas - (anyAnchored ? 10.0 : 19.5) * dt);
+      player.gas = Math.max(0, player.gas - (anyAnchored ? 9.5 : 18.5) * dt);
     } else if (player.onGround) {
-      player.gas = Math.min(100, player.gas + 42 * dt);
+      player.gas = Math.min(100, player.gas + 44 * dt);
     }
 
-    if (leftHook.state !== "idle") winchDrums[1].rotation.x += dt * (gasActive ? 38 : 22);
-    if (rightHook.state !== "idle") winchDrums[0].rotation.x += dt * (gasActive ? 38 : 22);
+    if (leftHook.state !== "idle") winchDrums[1].rotation.x += dt * (gasActive ? 40 : 22);
+    if (rightHook.state !== "idle") winchDrums[0].rotation.x += dt * (gasActive ? 40 : 22);
 
-    const SUBSTEPS = 4;
+    // 8x High-Frequency Physics Substeps for Butter-Smooth Wire Pendulums & Zero High-Speed Tunneling!
+    const SUBSTEPS = 8;
     const sdt = dt / SUBSTEPS;
 
     for (let step = 0; step < SUBSTEPS; step++) {
       if (player.onGround && !anyAnchored) {
         const curHoriz = Math.hypot(player.vel.x, player.vel.z);
-        const runSpd = 10.8;
+        const runSpd = 11.2;
         const wishX = fwdFlat.x * moveF + rightFlat.x * moveR;
         const wishZ = fwdFlat.z * moveF + rightFlat.z * moveR;
         const wLen = Math.hypot(wishX, wishZ);
 
-        if (curHoriz > runSpd + 3.0 && wLen > 0.01) {
-          const slideFriction = Math.max(0, 1 - 1.75 * sdt);
-          player.vel.x *= slideFriction;
-          player.vel.z *= slideFriction;
+        if (curHoriz > runSpd + 2.8 && wLen > 0.01) {
+          // Momentum-preserving rooftop & cobblestone boot-slide with gentle steering!
+          const slideFriction = Math.max(0, 1 - 1.45 * sdt);
+          player.vel.x = player.vel.x * slideFriction + (wishX / wLen) * 5.5 * sdt;
+          player.vel.z = player.vel.z * slideFriction + (wishZ / wLen) * 5.5 * sdt;
         } else {
           const tx = wLen > 0.01 ? (wishX / wLen) * runSpd : 0;
           const tz = wLen > 0.01 ? (wishZ / wLen) * runSpd : 0;
-          const acc = Math.min(1, 16 * sdt);
+          const acc = Math.min(1, 18 * sdt);
           player.vel.x += (tx - player.vel.x) * acc;
           player.vel.z += (tz - player.vel.z) * acc;
         }
@@ -4272,10 +4726,21 @@
       } else {
         player.vel.y -= GRAVITY * sdt;
 
-        if (player.onWall && moveF > 0 && player.wallRunStamina > 0) {
+        // Curved-Wall & Building Wall-Running (uses exact OBB surface tangent!)
+        if (player.onWall && (moveF > 0 || Math.abs(moveR) > 0) && player.wallRunStamina > 0) {
           player.wallRunStamina = Math.max(0, player.wallRunStamina - sdt);
-          player.vel.y = Math.max(player.vel.y, 7.2);
-          player.vel.addScaledVector(fwdFlat, 15.5 * sdt);
+          player.vel.y = Math.max(player.vel.y, moveF > 0 ? 7.8 : 2.5);
+          const wishX = fwdFlat.x * moveF + rightFlat.x * moveR;
+          const wishZ = fwdFlat.z * moveF + rightFlat.z * moveR;
+          // Project desired movement onto wall plane so you run cleanly along curved 115m Walls!
+          const dotN = wishX * player.wallNormal.x + wishZ * player.wallNormal.z;
+          const tanX = wishX - player.wallNormal.x * dotN;
+          const tanZ = wishZ - player.wallNormal.z * dotN;
+          const tLen = Math.hypot(tanX, tanZ);
+          if (tLen > 0.01) {
+            player.vel.x += (tanX / tLen) * 18.0 * sdt;
+            player.vel.z += (tanZ / tLen) * 18.0 * sdt;
+          }
         }
 
         const activeHooks = [];
@@ -4290,56 +4755,73 @@
           centroid.divideScalar(activeHooks.length);
 
           const toCentroid = new THREE.Vector3().subVectors(centroid, playerCenter);
-          if (!gasActive && toCentroid.y < 0) toCentroid.y = 0;
           const cDist = toCentroid.length();
 
           if (cDist > 0.35) {
-            const cDir = toCentroid.divideScalar(cDist);
-            const dualMult = activeHooks.length === 2 ? 1.28 : 1.0;
+            const cDir = toCentroid.clone().divideScalar(cDist);
+            const dualMult = activeHooks.length === 2 ? 1.30 : 1.0;
+
+            // Smart Free-Wheel vs Active Winch:
+            // If you crest ABOVE an anchor without aiming down at it, coast freely so passing over roofs/Titans never drags you down!
+            const crestingOverAnchor = toCentroid.y < -0.6 && lookDir.dot(cDir) < 0.22 && !gasActive;
 
             if (gasActive) {
               const divingAway = aimedJetDir.dot(cDir) < 0.05 && aimedJetDir.y < -0.15;
-              const winchPull = (divingAway ? 14.0 : 38.0) * dualMult;
+              const winchPull = (divingAway ? 12.0 : 40.0) * dualMult;
               player.vel.addScaledVector(cDir, winchPull * sdt);
-              player.vel.addScaledVector(aimedJetDir, 30.0 * sdt);
-            } else {
-              player.vel.addScaledVector(cDir, 31.0 * dualMult * sdt);
+              player.vel.addScaledVector(aimedJetDir, 31.5 * sdt);
+            } else if (!crestingOverAnchor) {
+              const pullDir = cDir.clone();
+              if (pullDir.y < 0 && lookDir.y > -0.12) pullDir.y = 0;
+              if (pullDir.lengthSq() > 1e-4) {
+                pullDir.normalize();
+                player.vel.addScaledVector(pullDir, 32.5 * dualMult * sdt);
+              }
             }
 
+            // High-Authority Lateral Levi Corkscrew Orbit Thrusters (A / D)!
             if (moveR !== 0) {
               const tangent = new THREE.Vector3(-cDir.z, 0, cDir.x);
               if (tangent.lengthSq() > 1e-4) {
                 tangent.normalize();
                 const sign = tangent.dot(rightFlat) >= 0 ? 1 : -1;
-                player.vel.addScaledVector(tangent, sign * moveR * (gasActive ? 34 : 24) * sdt);
+                player.vel.addScaledVector(tangent, sign * moveR * (gasActive ? 38 : 27) * sdt);
               }
+            }
+            if (moveF !== 0 && !gasActive) {
+              player.vel.addScaledVector(fwdFlat, moveF * 8.5 * sdt);
             }
           }
 
+          // True 3D Inextensible Steel-Wire Pendulum Arc Constraint (converts drop speed 1:1 into swing whip!)
           for (const hk of activeHooks) {
             const curCenter = new THREE.Vector3(player.pos.x, player.pos.y + 0.95, player.pos.z);
             const toTip = new THREE.Vector3().subVectors(hk.tip, curCenter);
             const curDist = toTip.length();
+            const crestingThis = toTip.y < -0.6 && lookDir.dot(toTip) < 0.2 * curDist && !gasActive;
             const jetDivingDown = gasActive && aimedJetDir.y < -0.25 && aimedJetDir.dot(toTip) < 0;
-            const reelRate = jetDivingDown ? -12 : gasActive ? 32 : moveF < 0 ? 2 : 16;
-            hk.ropeLen = Math.max(1.8, Math.min(205, Math.min(hk.ropeLen, curDist + (jetDivingDown ? 4.0 : 0.15)) - reelRate * sdt));
 
-            if (curDist > hk.ropeLen && curDist > 0.2 && toTip.y > 0.1) {
+            const reelRate = crestingThis ? 0 : jetDivingDown ? -14 : gasActive ? 34 : moveF < 0 ? 1.5 : 16.5;
+            hk.ropeLen = Math.max(1.8, Math.min(205, Math.min(hk.ropeLen, curDist + (jetDivingDown || crestingThis ? 5.0 : 0.15)) - reelRate * sdt));
+
+            if (curDist > hk.ropeLen && curDist > 0.2 && !crestingThis && toTip.y > -2.5) {
               const n = toTip.divideScalar(curDist);
               const radialOut = -player.vel.dot(n);
               if (radialOut > 0) {
-                player.vel.addScaledVector(n, radialOut * 1.02);
+                // Project outward velocity cleanly onto the 3D pendulum sphere tangent!
+                player.vel.addScaledVector(n, radialOut * 1.015);
               }
               const stretch = curDist - hk.ropeLen;
-              player.vel.addScaledVector(n, Math.min(16, stretch * 18) * sdt);
+              player.vel.addScaledVector(n, Math.min(18, stretch * 22) * sdt);
             }
           }
         } else {
-          player.vel.addScaledVector(fwdFlat, moveF * 9.5 * sdt);
-          player.vel.addScaledVector(rightFlat, moveR * 9.5 * sdt);
+          // Responsive Midair Aerodynamic Control & 360° Omnidirectional Space Gas Jet!
+          player.vel.addScaledVector(fwdFlat, moveF * 11.0 * sdt);
+          player.vel.addScaledVector(rightFlat, moveR * 11.0 * sdt);
 
           if (gasActive) {
-            const jetThrust = aimedJetDir.y > 0 ? 29.5 : 32.5;
+            const jetThrust = aimedJetDir.y > 0 ? 30.5 : 34.0;
             player.vel.addScaledVector(aimedJetDir, jetThrust * sdt);
             if (player.pos.y > 275 && player.vel.y > 0) {
               player.vel.y -= 28 * sdt;
@@ -4347,10 +4829,11 @@
           }
         }
 
+        // Smooth Quadratic Aerodynamic Drag (floaty-light at cruise speeds, stable up to 260 km/h dive whips!)
         const spd = player.vel.length();
-        const drag = (0.030 + spd * 0.00078) * sdt;
+        const drag = (0.018 + spd * spd * 0.000018) * sdt;
         player.vel.multiplyScalar(Math.max(0, 1 - drag));
-        if (spd > 62) player.vel.multiplyScalar(62 / spd);
+        if (spd > 72) player.vel.multiplyScalar(72 / spd);
       }
 
       player.pos.addScaledVector(player.vel, sdt);
@@ -4827,7 +5310,7 @@
       fxCtx.stroke();
     }
 
-    // Subtle Tactical Titan Status Tag When Aiming Near a Roaming Pure Titan (< 95m)
+    // Subtle Tactical Titan Status & Close-Range Anatomical Weakpoint Markers (< 95m)
     for (const ti of pureTitans) {
       if (ti.dead) continue;
       ti.tHead.getWorldPosition(titanWorldScratch);
@@ -4835,18 +5318,54 @@
       const d = titanWorldScratch.distanceTo(player.pos);
       if (d > 95) continue;
       const sc = worldToScreen(titanWorldScratch);
-      if (!sc) continue;
-      const tags = [];
-      if (ti.blindTimer > 0) tags.push("BLINDED");
-      if (ti.kneelTimer > 0) tags.push("KNEELING");
-      if (ti.leftHandCutTimer > 0 || ti.rightHandCutTimer > 0) tags.push("MAIMED");
-      const label = `${ti.heightM}M TITAN` + (tags.length ? ` • ${tags.join("/")}` : "");
-      fxCtx.save();
-      fxCtx.font = "800 10px 'JetBrains Mono', monospace";
-      fxCtx.textAlign = "center";
-      fxCtx.fillStyle = tags.length ? "#fde047" : "rgba(252, 165, 165, 0.88)";
-      fxCtx.fillText(label, sc[0], sc[1]);
-      fxCtx.restore();
+      if (sc) {
+        const tags = [];
+        if (ti.isAbnormal) tags.push("ABNORMAL");
+        if (ti.blindTimer > 0) tags.push("BLINDED");
+        if (ti.kneelTimer > 0) tags.push("KNEELING");
+        if (ti.leftHandCutTimer > 0 || ti.rightHandCutTimer > 0) tags.push("MAIMED");
+        const label = `${ti.heightM}M TITAN` + (tags.length ? ` • ${tags.join("/")}` : "");
+        fxCtx.save();
+        fxCtx.font = "800 10px 'JetBrains Mono', monospace";
+        fxCtx.textAlign = "center";
+        fxCtx.fillStyle = ti.isAbnormal ? "#f87171" : (tags.length ? "#fde047" : "rgba(252, 165, 165, 0.88)");
+        fxCtx.fillText(label, sc[0], sc[1]);
+        fxCtx.restore();
+      }
+
+      // Close-quarter anatomical target indicators (< 38m) for Nape, Eyes, Hands & Achilles!
+      if (d < 38) {
+        const parts = [
+          [ti.napeNode, "NAPE", "#ef4444", true],
+          [ti.eyesNode, "EYES", "#fde047", ti.blindTimer <= 0],
+          [ti.armData[0].handGrp, "HAND", "#fca5a5", ti.leftHandCutTimer <= 0],
+          [ti.armData[1].handGrp, "HAND", "#fca5a5", ti.rightHandCutTimer <= 0],
+          [ti.legData[0].legWeakNode, "LEG", "#fdba74", ti.leftLegCutTimer <= 0],
+          [ti.legData[1].legWeakNode, "LEG", "#fdba74", ti.rightLegCutTimer <= 0],
+        ];
+        for (const [pNode, pName, pCol, active] of parts) {
+          if (!active) continue;
+          pNode.getWorldPosition(titanWorldScratch);
+          const psc = worldToScreen(titanWorldScratch);
+          if (!psc) continue;
+          const screenDist = Math.hypot(psc[0] - cx, psc[1] - cy);
+          if (screenDist > 165) continue;
+          fxCtx.save();
+          fxCtx.translate(psc[0], psc[1]);
+          fxCtx.strokeStyle = pCol;
+          fxCtx.lineWidth = pName === "NAPE" ? 1.8 : 1.2;
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, pName === "NAPE" ? 5.5 : 3.8, 0, Math.PI * 2);
+          fxCtx.stroke();
+          if (screenDist < 85) {
+            fxCtx.font = "800 8.5px 'JetBrains Mono', monospace";
+            fxCtx.fillStyle = pCol;
+            fxCtx.textAlign = "center";
+            fxCtx.fillText(pName, 0, -8);
+          }
+          fxCtx.restore();
+        }
+      }
     }
 
     // Smart Left & Right ODM Grapple Lock Reticles

@@ -3,1669 +3,1533 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ABYSSAL SIPHON: Sunken Sea — 5-Ocean Expedition &amp; Sub Dive</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+<title>ABYSSAL SIPHON 3D — Drain the Ocean</title>
 <style>
   :root {
-    --bg: #040b16;
-    --panel: rgba(9, 18, 34, 0.93);
-    --panel-2: rgba(12, 23, 43, 0.97);
-    --border: rgba(56, 189, 248, 0.25);
-    --cyan: #38bdf8;
-    --aqua: #22d3ee;
+    --bg: #04101d;
+    --panel: rgba(6, 20, 36, 0.84);
+    --border: rgba(56, 189, 248, 0.26);
+    --cyan: #22d3ee;
     --gold: #fbbf24;
     --emerald: #34d399;
-    --crimson: #f43f5e;
-    --violet: #c084fc;
     --text: #f0f9ff;
     --muted: #94a3b8;
   }
-  * { box-sizing: border-box; user-select: none; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
-    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     background: var(--bg); color: var(--text);
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   }
-  .app {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 410px;
-    width: 100vw; height: 100vh;
-  }
-  .viewport {
-    position: relative; width: 100%; height: 100%; overflow: hidden;
-    background: #040b16;
-  }
-  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  #glWrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
 
-  .hud-top {
-    position: absolute; top: 12px; left: 14px; right: 14px;
+  /* Top HUD Bar */
+  .top-hud {
+    position: fixed; top: 12px; left: 14px; right: 356px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    pointer-events: none; flex-wrap: wrap; z-index: 6;
+    flex-wrap: wrap; pointer-events: none; z-index: 10;
   }
-  .stat-cluster {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: auto;
+  .hud-group {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    pointer-events: auto;
   }
   .stat-pill {
-    padding: 7px 12px; border-radius: 13px;
-    background: rgba(6, 14, 28, 0.88);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
-    display: flex; flex-direction: column; gap: 1px;
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); border-radius: 12px;
+    padding: 8px 13px; display: flex; flex-direction: column; gap: 2px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
-  .stat-lbl {
-    font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 800;
-    letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase;
-  }
-  .stat-val {
-    font-family: "Outfit", sans-serif; font-size: 18px; font-weight: 900; color: #fff;
-  }
+  .stat-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
   .stat-val.gold { color: var(--gold); }
   .stat-val.cyan { color: var(--cyan); }
-  .stat-val.violet { color: var(--violet); }
+  .stat-val.emerald { color: var(--emerald); }
 
-  .mineral-strip {
-    position: absolute; top: 72px; left: 14px;
-    display: flex; gap: 7px; flex-wrap: wrap; pointer-events: none; z-index: 5;
+  /* Ocean Basin Progress Strip */
+  .ocean-bar-card {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); border-radius: 14px;
+    padding: 8px 14px; min-width: 290px; flex: 1; max-width: 470px;
+    pointer-events: auto; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
-  .min-chip {
-    padding: 4px 10px; border-radius: 999px;
-    background: rgba(8, 17, 32, 0.85); border: 1px solid rgba(148, 163, 184, 0.22);
-    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; color: #e2e8f0;
+  .ocean-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .ocean-select {
+    background: rgba(14, 116, 144, 0.28); color: #e0f2fe;
+    border: 1px solid rgba(34, 211, 238, 0.45); border-radius: 8px;
+    padding: 4px 8px; font-size: 12px; font-weight: 800; cursor: pointer; outline: none;
   }
-
-  .mode-tabs { display: flex; gap: 7px; pointer-events: auto; flex-wrap: wrap; }
-  .tab-btn {
-    padding: 8.5px 13px; border-radius: 11px; cursor: pointer;
-    border: 1px solid var(--border);
-    background: rgba(9, 19, 36, 0.88);
-    color: #cbd5e1; font-family: "Outfit", sans-serif; font-weight: 800; font-size: 12.5px;
-    transition: all 0.14s ease; backdrop-filter: blur(8px);
+  .ocean-select option { background: #07192b; color: #f0f9ff; }
+  .ocean-pct { font-size: 12px; font-weight: 900; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .prog-track {
+    height: 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.25); overflow: hidden;
   }
-  .tab-btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
-  .tab-btn.active {
-    background: linear-gradient(135deg, #0284c7, #22d3ee);
-    color: #031120; border-color: #bae6fd;
-    box-shadow: 0 0 20px rgba(34, 211, 238, 0.42);
-  }
-
-  /* Boss Seal Alert Bar */
-  .boss-alert {
-    position: absolute; top: 112px; left: 50%; transform: translateX(-50%);
-    width: min(460px, 90%); padding: 9px 14px; border-radius: 14px;
-    background: rgba(38, 8, 22, 0.92); border: 1.5px solid var(--crimson);
-    box-shadow: 0 12px 32px rgba(244, 63, 94, 0.35);
-    z-index: 7; pointer-events: auto;
-  }
-  .boss-top {
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: "Outfit", sans-serif; font-size: 12.5px; font-weight: 900; color: #fecdd3;
-    margin-bottom: 5px;
-  }
-  .boss-hp-track {
-    width: 100%; height: 10px; border-radius: 99px; background: rgba(15, 5, 12, 0.9);
-    border: 1px solid rgba(244, 63, 94, 0.4); overflow: hidden;
-  }
-  .boss-hp-fill {
-    height: 100%; width: 100%;
-    background: linear-gradient(90deg, #e11d48, #fb7185, #fde047);
-    transition: width 0.08s linear;
-  }
-
-  .depth-bar-wrap {
-    position: absolute; bottom: 14px; left: 14px; right: 14px;
-    padding: 10px 15px; border-radius: 15px;
-    background: rgba(6, 14, 28, 0.90);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-    pointer-events: none; z-index: 6;
-  }
-  .depth-row {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11.5px; font-weight: 700; margin-bottom: 5px; gap: 8px; flex-wrap: wrap;
-  }
-  .depth-row span b { color: var(--cyan); font-family: "JetBrains Mono", monospace; }
-  .depth-track {
-    width: 100%; height: 11px; border-radius: 99px;
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid rgba(148, 163, 184, 0.25); overflow: hidden;
-  }
-  .depth-fill {
+  .prog-fill {
     height: 100%; width: 0%;
     background: linear-gradient(90deg, #0284c7, #22d3ee, #34d399);
-    box-shadow: 0 0 14px rgba(34, 211, 238, 0.7);
-    transition: width 0.1s linear;
+    transition: width 0.15s ease-out;
+  }
+  .ocean-sub {
+    display: flex; justify-content: space-between; font-size: 10.5px;
+    color: var(--muted); margin-top: 4px; font-weight: 700;
   }
 
-  .toast {
-    position: absolute; top: 175px; left: 50%; transform: translateX(-50%);
-    padding: 8px 18px; border-radius: 999px;
-    background: rgba(8, 22, 42, 0.95); border: 1.5px solid var(--gold);
-    color: #fef3c7; font-family: "Outfit", sans-serif; font-size: 13px; font-weight: 800;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.65);
-    pointer-events: none; opacity: 0; transition: opacity 0.22s ease; z-index: 20;
-    white-space: nowrap;
+  /* Right Drain Rigs & Upgrades Panel */
+  .side-panel {
+    position: fixed; top: 12px; right: 12px; bottom: 12px; width: 332px;
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(14px); border-radius: 16px;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); z-index: 12;
   }
-  .toast.show { opacity: 1; }
-
-  /* Right Command Dock */
-  .sidebar {
-    height: 100vh; display: flex; flex-direction: column;
-    background: var(--panel-2);
-    border-left: 1px solid var(--border);
-    box-shadow: -14px 0 38px rgba(0,0,0,0.5);
-    z-index: 10;
+  .panel-tabs {
+    display: flex; border-bottom: 1px solid var(--border);
+    background: rgba(3, 12, 24, 0.55); padding: 6px; gap: 6px;
   }
-  .side-header {
-    padding: 14px 16px 10px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  .tab-btn {
+    flex: 1; padding: 8px 6px; border-radius: 10px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; font-weight: 800;
+    cursor: pointer; transition: 0.14s;
   }
-  .side-title {
-    margin: 0; font-family: "Outfit", sans-serif; font-size: 18px; font-weight: 900;
+  .tab-btn.active {
+    background: rgba(34, 211, 238, 0.18); border-color: rgba(34, 211, 238, 0.5);
+    color: #fff;
+  }
+  .buy-mult-row {
     display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 12px; border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+    font-size: 11px; color: var(--muted); font-weight: 800;
   }
-  .side-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-
-  .refinery-box {
-    margin: 10px 12px 6px; padding: 10px 12px; border-radius: 13px;
-    background: linear-gradient(135deg, rgba(14, 116, 144, 0.26), rgba(15, 23, 42, 0.92));
-    border: 1px solid rgba(34, 211, 238, 0.36);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  .mult-btns { display: flex; gap: 4px; }
+  .m-btn {
+    padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.7); color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer;
   }
-  .ref-info { font-size: 11.5px; line-height: 1.4; }
-  .ref-info b { color: #bae6fd; font-family: "JetBrains Mono", monospace; font-size: 12.5px; }
-  .btn-sell {
-    padding: 8.5px 13px; border-radius: 10px; border: none; cursor: pointer;
-    font-family: "Outfit", sans-serif; font-weight: 800; font-size: 12px;
-    background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1002;
-    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
-    white-space: nowrap;
-  }
-  .btn-sell:hover { filter: brightness(1.08); }
-
-  .side-nav {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-    padding: 6px 12px;
-  }
-  .snav-btn {
-    padding: 7px 4px; border-radius: 9px; cursor: pointer;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    background: rgba(255,255,255,0.03); color: var(--muted);
-    font-size: 11px; font-weight: 800; text-align: center;
-  }
-  .snav-btn.active {
-    background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: #e0f2fe;
-  }
+  .m-btn.active { background: var(--cyan); color: #041322; border-color: var(--cyan); }
 
   .scroll-list {
-    flex: 1; overflow-y: auto; padding: 6px 12px 16px;
-    display: flex; flex-direction: column; gap: 8px;
+    flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px;
   }
-  .upg-card {
-    padding: 10px 11px; border-radius: 12px;
-    background: rgba(7, 13, 26, 0.8);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    display: flex; align-items: center; justify-content: space-between; gap: 9px;
+  .scroll-list::-webkit-scrollbar { width: 6px; }
+  .scroll-list::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 99px; }
+
+  .rig-card {
+    background: rgba(10, 27, 48, 0.78); border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 12px; padding: 9px 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: transform 0.1s, border-color 0.14s, background 0.14s;
+    cursor: pointer;
   }
-  .upg-card.can-buy {
-    border-color: rgba(56, 189, 248, 0.55);
-    background: rgba(12, 24, 46, 0.94);
+  .rig-card:hover:not(.locked) { border-color: var(--cyan); background: rgba(14, 38, 66, 0.92); transform: translateY(-1px); }
+  .rig-card.locked { opacity: 0.46; cursor: not-allowed; }
+  .rig-ico {
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+    background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
   }
-  .upg-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
-  .upg-icon {
-    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
-    display: grid; place-items: center; font-size: 19px;
-    background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.22);
+  .rig-info { flex: 1; min-width: 0; }
+  .rig-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .rig-name { font-size: 12.5px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rig-count {
+    font-size: 11px; font-weight: 900; color: var(--cyan);
+    background: rgba(34, 211, 238, 0.14); padding: 1px 7px; border-radius: 99px;
   }
-  .upg-meta { min-width: 0; }
-  .upg-name {
-    font-family: "Outfit", sans-serif; font-size: 13.5px; font-weight: 800; color: #fff;
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  .rig-desc { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .rig-rate { font-size: 10.5px; color: var(--emerald); font-weight: 800; margin-top: 2px; }
+  .rig-buy {
+    padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 900;
+    background: linear-gradient(135deg, #0284c7, #06b6d4); color: #fff;
+    border: 1px solid rgba(165, 243, 252, 0.5); white-space: nowrap;
   }
-  .upg-cnt {
-    padding: 1px 6px; border-radius: 6px; font-family: "JetBrains Mono", monospace;
-    font-size: 10px; background: rgba(255,255,255,0.08); color: #7dd3fc;
+  .rig-card.locked .rig-buy { background: rgba(30, 41, 59, 0.8); border-color: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+
+  /* Bottom Controls Hint & Exposed Relic Alert */
+  .bottom-hint {
+    position: fixed; bottom: 14px; left: 14px;
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(10px); border-radius: 999px;
+    padding: 7px 15px; font-size: 11.5px; font-weight: 700; color: #cbd5e1;
+    pointer-events: auto; display: flex; align-items: center; gap: 12px; z-index: 10;
   }
-  .upg-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
-  .btn-buy {
-    padding: 7.5px 10px; border-radius: 9px; cursor: pointer;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    background: rgba(255, 255, 255, 0.05); color: #94a3b8;
-    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800;
-    min-width: 82px; text-align: center;
+  .bottom-hint b { color: var(--cyan); }
+  .mini-btn {
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0; border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
   }
-  .upg-card.can-buy .btn-buy {
-    background: linear-gradient(135deg, #38bdf8, #0284c7);
-    border-color: #bae6fd; color: #02101f;
-    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.28);
+  .mini-btn:hover { border-color: var(--cyan); }
+
+  .relic-banner {
+    position: fixed; bottom: 56px; left: 14px;
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.92), rgba(30, 41, 59, 0.92));
+    border: 1.5px solid #fbbf24; border-radius: 12px;
+    padding: 9px 14px; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.35); cursor: pointer; z-index: 11;
+  }
+  .relic-banner.hidden { display: none !important; }
+
+  .ocean-complete-modal {
+    position: fixed; inset: 0; background: rgba(2, 8, 18, 0.72);
+    backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 30;
+  }
+  .ocean-complete-modal.hidden { display: none !important; }
+  .complete-card {
+    background: linear-gradient(160deg, #071d34, #04101e);
+    border: 2px solid var(--cyan); border-radius: 20px;
+    padding: 26px 30px; max-width: 440px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+  .complete-card h2 { margin: 6px 0 8px; font-size: 24px; color: #fff; }
+  .complete-card p { font-size: 13.5px; color: #cbd5e1; line-height: 1.5; margin: 0 0 18px; }
+  .cta-btn {
+    padding: 11px 22px; border-radius: 11px; border: 1.5px solid #a5f3fc;
+    background: linear-gradient(135deg, #0284c7, #10b981); color: #fff;
+    font-size: 14px; font-weight: 900; cursor: pointer;
   }
 
-  .prestige-banner {
-    margin: 6px 12px 12px; padding: 11px; border-radius: 13px;
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(15, 23, 42, 0.94));
-    border: 1.5px solid rgba(216, 180, 254, 0.55);
-    text-align: center;
+  #toast {
+    position: fixed; top: 86px; left: 50%; transform: translateX(-50%);
+    background: rgba(6, 24, 44, 0.94); border: 1.5px solid var(--cyan);
+    color: #f0f9ff; padding: 8px 18px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; pointer-events: none;
+    opacity: 0; transition: opacity 0.22s; z-index: 25;
   }
-  .btn-prestige {
-    margin-top: 7px; width: 100%; padding: 9.5px; border-radius: 10px; border: none;
-    cursor: pointer; font-family: "Outfit", sans-serif; font-weight: 900; font-size: 12.5px;
-    background: linear-gradient(135deg, #c084fc, #7e22ce); color: #fff;
-  }
+  #toast.show { opacity: 1; }
 
-  @media (max-width: 920px) {
-    .app { grid-template-columns: 1fr; grid-template-rows: 54vh 46vh; }
-    .sidebar { height: 46vh; border-left: none; border-top: 1px solid var(--border); }
+  @media (max-width: 860px) {
+    .top-hud { right: 14px; }
+    .side-panel { top: auto; left: 10px; right: 10px; bottom: 10px; width: auto; height: 42vh; }
+    .bottom-hint { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="viewport" id="viewport">
-    <canvas id="gameCanvas"></canvas>
+  <div id="glWrap"></div>
 
-    <div class="hud-top">
-      <div class="stat-cluster">
-        <div class="stat-pill">
-          <span class="stat-lbl">Treasury</span>
-          <span class="stat-val gold" id="goldLbl">$0</span>
-        </div>
-        <div class="stat-pill">
-          <span class="stat-lbl">Drain Rate</span>
-          <span class="stat-val cyan" id="rateLbl">0 L/s</span>
-        </div>
-        <div class="stat-pill">
-          <span class="stat-lbl">Depth Exposed</span>
-          <span class="stat-val" id="depthHudLbl">0 / 500m</span>
-        </div>
-        <div class="stat-pill" id="pearlPill" style="display:none;">
-          <span class="stat-lbl">Abyssal Pearls</span>
-          <span class="stat-val violet" id="pearlLbl">0 🔮</span>
-        </div>
+  <div class="top-hud">
+    <div class="hud-group">
+      <div class="stat-pill">
+        <span class="stat-lbl">Hydro Funds</span>
+        <span class="stat-val gold" id="cashLbl">$0</span>
       </div>
-
-      <div class="mode-tabs">
-        <button type="button" class="tab-btn active" id="btnViewSea">🌊 Trench Siphon</button>
-        <button type="button" class="tab-btn" id="btnViewDive">🤿 Sub Dive (WASD)</button>
-        <button type="button" class="tab-btn" id="btnViewTree">🧬 Hydro Tree (20)</button>
-        <button type="button" class="tab-btn" id="btnMute" title="Toggle Sound">🔊</button>
+      <div class="stat-pill">
+        <span class="stat-lbl">Drain Rate</span>
+        <span class="stat-val cyan" id="rateLbl">0 L/s</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-lbl">Sea Level</span>
+        <span class="stat-val emerald" id="depthLbl">0m / 400m</span>
       </div>
     </div>
 
-    <!-- Mined Deep-Sea Minerals & Active Overclock Buffs -->
-    <div class="mineral-strip">
-      <span class="min-chip">🧂 Salt: <b id="mSalt">0</b></span>
-      <span class="min-chip">🔩 Titanium: <b id="mTit">0</b></span>
-      <span class="min-chip">🪸 Coral Gold: <b id="mCor">0</b></span>
-      <span class="min-chip">💎 Orichalcum: <b id="mOri">0</b></span>
-      <span class="min-chip" id="surgeChip" style="display:none;border-color:#fde047;color:#fef08a;">⚡ 3× OVERCLOCK: <b id="surgeTimeLbl">0s</b></span>
-    </div>
-
-    <!-- Trench Pressure Boss Seal Bar -->
-    <div class="boss-alert" id="bossAlert" style="display:none;">
-      <div class="boss-top">
-        <span id="bossNameLbl">🐙 TRENCH BOSS SEAL BLOCKING DRAIN!</span>
-        <span id="bossHpLbl">1,000 / 1,000 HP (CLICK BOSS!)</span>
+    <div class="ocean-bar-card">
+      <div class="ocean-top">
+        <select id="oceanSelect" class="ocean-select" title="Switch 3D Ocean Basin"></select>
+        <span class="ocean-pct" id="pctLbl">0.00% Drained</span>
       </div>
-      <div class="boss-hp-track"><div class="boss-hp-fill" id="bossHpFill"></div></div>
-    </div>
-
-    <div class="toast" id="toast">⚓ SUNKEN RELIC EXCAVATED!</div>
-
-    <div class="depth-bar-wrap">
-      <div class="depth-row">
-        <span>OCEAN <b id="basinNameLbl">1/5 • CORAL SHELF LAGOON</b> • REMAINING <b id="remLitersLbl">35.0M L</b></span>
-        <span>CONTRACT <b id="questLbl">Drain 25% Depth</b> • <b id="pctLbl">0.00%</b></span>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="ocean-sub">
+        <span id="remLitersLbl">45.0M L remaining</span>
+        <span id="multLbl">Relic Bonus: ×1.00</span>
       </div>
-      <div class="depth-track"><div class="depth-fill" id="depthFill"></div></div>
     </div>
   </div>
 
-  <aside class="sidebar">
-    <div class="side-header">
-      <h2 class="side-title">
-        <span>⚙️ RECLAMATION COMMAND</span>
-        <span style="font-size:11px;color:#38bdf8;font-family:'JetBrains Mono',monospace;" id="multLbl">×1.00</span>
-      </h2>
-      <div class="side-sub">Siphon waves, pilot the WASD Bathysphere Sub to mine ores &amp; hunt sea bosses!</div>
-    </div>
+  <div id="toast">🌊 Sunken Relic Uncovered!</div>
 
-    <div class="refinery-box">
-      <div class="ref-info">
-        Brine Tank: <b id="brineLbl">0 L</b><br/>
-        <span style="color:#94a3b8;">Refine Value: <b style="color:#fde047;" id="brineValLbl">$0</b></span>
+  <div id="relicBanner" class="relic-banner hidden">
+    <span style="font-size:24px;">🏛️</span>
+    <div>
+      <div style="font-size:12px;font-weight:900;color:#fef08a;" id="relicBannerTitle">SUNKEN RELIC EXPOSED!</div>
+      <div style="font-size:11px;color:#fde68a;">Click here or click the glowing 3D landmark on the seabed to claim!</div>
+    </div>
+  </div>
+
+  <div class="bottom-hint">
+    <span><b>Hold Left-Click on Water:</b> 3D Whirlpool Siphon</span>
+    <span>•</span>
+    <span><b>Right-Drag / WASD:</b> Orbit 3D Camera</span>
+    <span>•</span>
+    <span><b>Scroll:</b> Zoom</span>
+    <button type="button" class="mini-btn" id="btnSound">🔊 SFX</button>
+    <button type="button" class="mini-btn" id="btnResetCam">🎥 Reset View</button>
+  </div>
+
+  <aside class="side-panel">
+    <div class="panel-tabs">
+      <button type="button" class="tab-btn active" data-tab="rigs">⚙️ 3D Drain Rigs</button>
+      <button type="button" class="tab-btn" data-tab="upgrades">💧 Siphon Upgrades</button>
+      <button type="button" class="tab-btn" data-tab="relics">🏛️ Seabed Relics</button>
+    </div>
+    <div class="buy-mult-row" id="multRow">
+      <span>PURCHASE AMOUNT</span>
+      <div class="mult-btns">
+        <button type="button" class="m-btn active" data-m="1">×1</button>
+        <button type="button" class="m-btn" data-m="10">×10</button>
+        <button type="button" class="m-btn" data-m="max">MAX</button>
       </div>
-      <button type="button" class="btn-sell" id="btnSellBrine">💰 Refine &amp; Sell</button>
     </div>
-
-    <div class="side-nav">
-      <button type="button" class="snav-btn active" data-tab="machines">⚙️ Rigs</button>
-      <button type="button" class="snav-btn" data-tab="nozzle">🌪️ Nozzle</button>
-      <button type="button" class="snav-btn" data-tab="lab">⚗️ Lab</button>
-      <button type="button" class="snav-btn" data-tab="relics">🏛️ Relics</button>
-    </div>
-
     <div class="scroll-list" id="shopList"></div>
-
-    <div class="prestige-banner" id="prestigeBox" style="display:none;">
-      <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:13.5px;color:#f3e8ff;" id="prestigeTitle">
-        🌀 OCEAN BASIN DRAINED! SAIL TO NEXT SEA
-      </div>
-      <div style="font-size:11px;color:#cbd5e1;margin-top:3px;" id="prestigeDesc">
-        Advance to Ocean 2 &amp; claim Abyssal Pearls!
-      </div>
-      <button type="button" class="btn-prestige" id="btnPrestige">🔮 Conquer Next World Ocean</button>
-    </div>
   </aside>
-</div>
 
-<script>
-(() => {
-  const SAVE_KEY = "abyssal_siphon_save_v2";
+  <div id="completeModal" class="ocean-complete-modal hidden">
+    <div class="complete-card">
+      <div style="font-size:44px;">🌊✨</div>
+      <h2 id="completeTitle">BASIN 100% DRAINED!</h2>
+      <p id="completeDesc">Every last drop has been siphoned from this 3D ocean canyon, revealing the dry abyssal floor! Ready to unlock the next deeper World Ocean?</p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button type="button" class="cta-btn" id="btnNextOcean">🚀 Open Next 3D Ocean</button>
+        <button type="button" class="mini-btn" id="btnStayOcean" style="padding:10px 14px;">Stay Here</button>
+      </div>
+    </div>
+  </div>
 
-  // 5 Massive Sequential World Oceans (Hours of Deep Progression!)
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+  <script type="module">
+  import * as THREE from "three";
+
+  // =========================================================================
+  // 1. PURE 3D OCEAN-DRAINING CAMPAIGN DATA (5 SEQUENTIAL 3D BASINS, ZERO BOSSES!)
+  // =========================================================================
   const OCEANS = [
-    { tier: 1, name: "CORAL SHELF LAGOON",     maxDepth: 500,   liters: 35_000_000,          skyTop: "#081a33", seaCol: "#0ea5e9" },
-    { tier: 2, name: "SUNKEN EMPIRE STRAIT",   maxDepth: 1500,  liters: 950_000_000,         skyTop: "#0b1536", seaCol: "#0284c7" },
-    { tier: 3, name: "MARIANA HADAL TRENCH",   maxDepth: 4000,  liters: 38_000_000_000,      skyTop: "#070f26", seaCol: "#0369a1" },
-    { tier: 4, name: "EUROPA SUB-GLACIAL SEA", maxDepth: 10000, liters: 1_800_000_000_000,   skyTop: "#090a24", seaCol: "#1d4ed8" },
-    { tier: 5, name: "PRIMORDIAL CORE OCEAN",  maxDepth: 25000, liters: 95_000_000_000_000,  skyTop: "#140720", seaCol: "#6d28d9" },
+    {
+      id: 0,
+      name: "1. Coral Cove Basin (400m)",
+      maxDepthM: 400,
+      totalLiters: 45_000_000,
+      cashPerLiter: 0.0045,
+      waterColor: "#0ea5e9",
+      deepColor: "#0369a1",
+      skyTop: "#082f49",
+      skyHorizon: "#38bdf8",
+      rockTop: "#84cc16",
+      rockMid: "#d6b88d",
+      rockDeep: "#334155",
+    },
+    {
+      id: 1,
+      name: "2. Sunken Galleon Gorge (1,500m)",
+      maxDepthM: 1500,
+      totalLiters: 1_600_000_000,
+      cashPerLiter: 0.0032,
+      waterColor: "#06b6d4",
+      deepColor: "#155e75",
+      skyTop: "#0f172a",
+      skyHorizon: "#22d3ee",
+      rockTop: "#65a30d",
+      rockMid: "#a88b67",
+      rockDeep: "#1e293b",
+    },
+    {
+      id: 2,
+      name: "3. Atlantis Marble Caldera (4,200m)",
+      maxDepthM: 4200,
+      totalLiters: 65_000_000_000,
+      cashPerLiter: 0.0024,
+      waterColor: "#0284c7",
+      deepColor: "#1e3a8a",
+      skyTop: "#1e1b4b",
+      skyHorizon: "#60a5fa",
+      rockTop: "#4d7c0f",
+      rockMid: "#94a3b8",
+      rockDeep: "#1e1b4b",
+    },
+    {
+      id: 3,
+      name: "4. Mariana Hadal Trench (11,000m)",
+      maxDepthM: 11000,
+      totalLiters: 2_800_000_000_000,
+      cashPerLiter: 0.0018,
+      waterColor: "#2563eb",
+      deepColor: "#172554",
+      skyTop: "#090d16",
+      skyHorizon: "#3b82f6",
+      rockTop: "#475569",
+      rockMid: "#334155",
+      rockDeep: "#090d16",
+    },
+    {
+      id: 4,
+      name: "5. Planetary World Ocean (25,000m)",
+      maxDepthM: 25000,
+      totalLiters: 140_000_000_000_000,
+      cashPerLiter: 0.0015,
+      waterColor: "#14b8a6",
+      deepColor: "#042f2e",
+      skyTop: "#130924",
+      skyHorizon: "#2dd4bf",
+      rockTop: "#57534e",
+      rockMid: "#292524",
+      rockDeep: "#0c0a09",
+    },
   ];
 
-  const MACHINES = [
-    { id: "bucket",   name: "Bailer Deckhands",     icon: "🪣", baseCost: 15,          baseLps: 12,         desc: "Bucket brigades bailing off the wooden jetty." },
-    { id: "bilge",    name: "Cliff Bilge Pump",     icon: "⚙️", baseCost: 120,         baseLps: 85,         desc: "Cast-iron piston pumps bolted into cliff rock." },
-    { id: "auger",    name: "Whirlpool Screw",      icon: "🔩", baseCost: 840,         baseLps: 520,        desc: "Archimedes turbine lifting brine up the gorge." },
-    { id: "train",    name: "Brine Tanker Train",   icon: "🚂", baseCost: 5600,        baseLps: 3100,       desc: "Steel viaduct hauling pressurized tanker cars." },
-    { id: "solar",    name: "Helio Mirror Array",   icon: "☀️", baseCost: 36000,       baseLps: 17500,      desc: "Parabolic sun-mirrors flash-boiling surface waves." },
-    { id: "sub",      name: "Dredge Bathysphere",   icon: "🤿", baseCost: 235000,      baseLps: 98000,      desc: "Autonomous deep-sea vacuum submarines." },
-    { id: "thermal",  name: "Magma Boiler Spire",   icon: "🌋", baseCost: 1550000,     baseLps: 560000,     desc: "Geothermal vents blasting seawater into clouds." },
-    { id: "airship",  name: "Cloud-Barge Blimp",    icon: "🎈", baseCost: 10500000,    baseLps: 3200000,    desc: "Stratospheric tankers lifting whole lakes skyward." },
-    { id: "elevator", name: "Orbital Hydro-Tether", icon: "🛰️", baseCost: 74000000,    baseLps: 19500000,   desc: "Space elevator pumping oceans to Mars colonies." },
-    { id: "rift",     name: "Abyssal Rift Gate",    icon: "🌀", baseCost: 540000000,   baseLps: 125000000,  desc: "Dimensional wormhole draining seas across worlds." },
+  const DRAIN_RIGS = [
+    { id: "bucket",    icon: "🪣", name: "Timber Bucket Pier",      baseCost: 15,            baseLps: 420,             desc: "Wooden rim pier hauling seawater buckets." },
+    { id: "bilge",     icon: "⚙️", name: "Cliffside Bilge Pump",    baseCost: 120,           baseLps: 2_600,           desc: "Chugging iron piston pump bolted to the cliff." },
+    { id: "barge",     icon: "🚤", name: "Floating Siphon Barge",   baseCost: 950,           baseLps: 16_500,          desc: "Rides directly on the 3D sea surface pumping 24/7." },
+    { id: "aqueduct",  icon: "🚰", name: "Twin Steel Aqueduct",     baseCost: 8_200,         baseLps: 115_000,         desc: "High-volume twin pipelines arcing over the canyon." },
+    { id: "tanker",    icon: "🚢", name: "Supertanker Ship",        baseCost: 72_000,        baseLps: 840_000,         desc: "Cargo supertanker exporting millions of liters." },
+    { id: "solar",     icon: "☀️", name: "Helio-Mirror Evaporator", baseCost: 650_000,       baseLps: 6_200_000,       desc: "Parabolic rim mirrors boiling ocean surface into clouds." },
+    { id: "turbine",   icon: "🌀", name: "Vortex Turbine Tower",    baseCost: 6_400_000,     baseLps: 48_000_000,      desc: "Spinning 3D hydro-intake tower anchored mid-basin." },
+    { id: "geotherm",  icon: "🌋", name: "Magma Steam Boiler",      baseCost: 68_000_000,    baseLps: 390_000_000,     desc: "Superheated seabed vents flash-steaming the trench." },
+    { id: "blimp",     icon: "🎈", name: "Sky-Blimp Cloud Tanker",  baseCost: 780_000_000,   baseLps: 3_200_000_000,   desc: "3D airships circling overhead vacuuming sea mist." },
+    { id: "orbital",   icon: "🛰️", name: "Orbital Hydro-Beam",      baseCost: 9_500_000_000, baseLps: 28_000_000_000,  desc: "Space-elevator beam beaming whole seas into orbit!" },
   ];
 
-  const NOZZLE_UPGS = [
-    { id: "power",   name: "Impeller Torque",      icon: "💧", baseCost: 30,   costMult: 1.78, max: 50, desc: "+45% manual cursor siphon & boss damage." },
-    { id: "radius",  name: "Vortex Cone Width",    icon: "🌪️", baseCost: 75,   costMult: 2.15, max: 16, desc: "+10px whirlpool radius & wider boss lock." },
-    { id: "value",   name: "Gold-Sifting Sieve",   icon: "✨", baseCost: 110,  costMult: 1.92, max: 40, desc: "+35% Treasury Gold per liter refined." },
-    { id: "auto",    name: "Auto-Refinery Valve",  icon: "🏭", baseCost: 650,  costMult: 3.0,  max: 1,  desc: "Automatically refines & sells brine every 0.5s!" },
-    { id: "harpoon", name: "Sub Sonar Harpoon",    icon: "🔱", baseCost: 220,  costMult: 1.85, max: 30, desc: "+50% Sub Dive harpoon damage & mining yield!" },
+  const UPGRADES = [
+    { id: "clickPow",  icon: "🌪️", name: "Whirlpool Suction Core",  baseCost: 45,   costScale: 2.35, desc: "×2.0 manual 3D Whirlpool click siphon power per level." },
+    { id: "clickWid",  icon: "🌊", name: "Wider Vortex Funnel",     baseCost: 160,  costScale: 2.6,  desc: "+25% larger 3D whirlpool cone & +35% manual siphon flow." },
+    { id: "pumpPress", icon: "🔧", name: "Titanium Impeller Blades", baseCost: 320,  costScale: 2.75, desc: "+45% passive drain speed for all 3D Drain Rigs." },
+    { id: "waterVal",  icon: "💎", name: "Mineral Desalination",    baseCost: 550,  costScale: 2.85, desc: "+40% cash earned from every liter drained." },
+    { id: "autoVort",  icon: "⚡", name: "Autonomous Center Vortex", baseCost: 1800, costScale: 3.4,  desc: "Sustains a permanent mini-whirlpool in the center of the sea!" },
   ];
 
-  const LAB_RECIPES = [
-    { id: "surge",     name: "Overclock Fuel Rod",    icon: "⚡", costSalt: 25,  costTit: 5,  costCor: 0,  costOri: 0,  desc: "Triggers ×3.0 TOTAL Drain & Gold Surge for 45s!" },
-    { id: "charge",    name: "Abyssal Depth Charge",  icon: "💣", costSalt: 40,  costTit: 10, costCor: 3,  costOri: 0,  desc: "Instantly deals 45% Boss Seal HP or drains +4% Basin!" },
-    { id: "hull",      name: "Titanium Pump Pistons", icon: "🛠️", costSalt: 60,  costTit: 18, costCor: 5,  costOri: 0,  desc: "Permanent +30% All Automated Rig Speed (Stackable!)." },
-    { id: "lens",      name: "Coral Prism Condenser", icon: "🪸", costSalt: 90,  costTit: 22, costCor: 16, costOri: 2,  desc: "Permanent +35% Brine Gold Value & Mineral Drop Rate!" },
-    { id: "core",      name: "Orichalcum Vortex Core",icon: "💎", costSalt: 150, costTit: 40, costCor: 25, costOri: 10, desc: "Permanent +50% All Drain, Sub Harpoon & Boss Damage!" },
+  // 8 3D Sunken Landmarks placed along the terraced 3D ocean floor!
+  const RELIC_DEFS = [
+    { id: "coral_arch",   frac: 0.14, icon: "🪸", name: "Giant Coral Archway",      angle: 0.4,  radFrac: 0.72, bonus: 0.20, cashMul: 0.04 },
+    { id: "lighthouse",   frac: 0.27, icon: "🗼", name: "Drowned Cape Lighthouse",  angle: 2.2,  radFrac: 0.64, bonus: 0.25, cashMul: 0.07 },
+    { id: "galleon",      frac: 0.40, icon: "⛵", name: "Spanish Treasure Galleon", angle: -1.3, radFrac: 0.56, bonus: 0.25, cashMul: 0.11 },
+    { id: "temple",       frac: 0.53, icon: "🏛️", name: "Poseidon Marble Temple",   angle: 3.7,  radFrac: 0.47, bonus: 0.30, cashMul: 0.16 },
+    { id: "submarine",    frac: 0.65, icon: "🚤", name: "vintage Explorer Sub",     angle: -2.5, radFrac: 0.39, bonus: 0.30, cashMul: 0.22 },
+    { id: "skeleton",     frac: 0.76, icon: "🦴", name: "Ancient Whale Leviathan",  angle: 1.1,  radFrac: 0.31, bonus: 0.35, cashMul: 0.30 },
+    { id: "pyramid",      frac: 0.87, icon: "🔺", name: "Golden Atlantis Pyramid",  angle: -0.4, radFrac: 0.21, bonus: 0.45, cashMul: 0.42 },
+    { id: "monolith",     frac: 0.96, icon: "🗿", name: "Abyssal Core Monolith",    angle: 2.8,  radFrac: 0.10, bonus: 0.60, cashMul: 0.60 },
   ];
 
-  const RELICS = [
-    { id: "anchor",   pct: 0.08, xFrac: 0.20, icon: "⚓", name: "Barnacle Admiral Anchor",  bonusTxt: "×1.35 Cursor Vortex Drain",    type: "click", mult: 1.35 },
-    { id: "galleon",  pct: 0.18, xFrac: 0.78, icon: "⛵", name: "Gilded Treasure Galleon",  bonusTxt: "×1.40 Brine Gold Value",       type: "gold",  mult: 1.40 },
-    { id: "ghostsub", pct: 0.32, xFrac: 0.24, icon: "🚤", name: "Ironclad Ghost Submarine", bonusTxt: "×1.45 All Pump & Rig Speed",   type: "auto",  mult: 1.45 },
-    { id: "viaduct",  pct: 0.46, xFrac: 0.74, icon: "🌉", name: "Sunken Steam Viaduct",     bonusTxt: "×1.50 Tanker Trains & Rigs",   type: "auto",  mult: 1.50 },
-    { id: "kraken",   pct: 0.60, xFrac: 0.28, icon: "🦑", name: "Colossal Kraken Skull",    bonusTxt: "×1.55 Boss & Sub Harpoon Dmg", type: "click", mult: 1.55 },
-    { id: "atlantis", pct: 0.74, xFrac: 0.70, icon: "🏛️", name: "Clockwork Atlantis Spire", bonusTxt: "×1.65 All Rig & Gold Output",  type: "all",   mult: 1.65 },
-    { id: "caldera",  pct: 0.86, xFrac: 0.34, icon: "🌋", name: "Auric Magma Vent",         bonusTxt: "×1.80 Brine Gold Value",       type: "gold",  mult: 1.80 },
-    { id: "monolith", pct: 0.96, xFrac: 0.50, icon: "🔱", name: "Poseidon Abyssal Gate",    bonusTxt: "×2.10 Everything!",            type: "all",   mult: 2.10 },
-  ];
-
-  // 20-Node Spatial Hydro-Engineering Skill Tree
-  const TREE_NODES = [
-    { id: "root",     x: 0,    y: 0,    cost: 0,         icon: "⚓", name: "Reclamation Charter", desc: "+20% Total Drain Speed.",                    req: null },
-    { id: "c1",       x: -160, y: -85,  cost: 150,       icon: "🌪️", name: "Twin-Vane Impeller",  desc: "×1.55 Cursor Vortex Drain.",                 req: "root" },
-    { id: "c2",       x: -300, y: -155, cost: 2600,      icon: "⚡", name: "Spin Fury Dynamo",    desc: "Holding siphon ramps up to ×2.0 speed!",     req: "c1" },
-    { id: "c3",       x: -430, y: -75,  cost: 45000,     icon: "🎯", name: "Cavitation Lance",    desc: "×2.2 Boss Seal Damage & +25% Crit Chance!",  req: "c2" },
-    { id: "c4",       x: -430, y: 55,   cost: 750000,    icon: "🌊", name: "Maelstrom Resonance", desc: "Active siphoning boosts all Rigs by +50%!",  req: "c3" },
-    { id: "g1",       x: 0,    y: -135, cost: 220,       icon: "🧂", name: "Brine Electrolysis",  desc: "×1.45 Gold per liter + passive Salt drops!", req: "root" },
-    { id: "g2",       x: 0,    y: -265, cost: 5200,      icon: "🎁", name: "Flotsam Dredgers",    desc: "Spawns Golden Wave Chests on the surface!",  req: "g1" },
-    { id: "g3",       x: -120, y: -375, cost: 95000,     icon: "💎", name: "Mineral Centrifuge",  desc: "Siphoning water also sifts Titanium & Coral!",req: "g2" },
-    { id: "g4",       x: 120,  y: -375, cost: 160000,    icon: "👑", name: "Bullion Desalinator", desc: "×1.90 Brine Gold Value.",                    req: "g2" },
-    { id: "a1",       x: 160,  y: -85,  cost: 180,       icon: "⚙️", name: "High-Head Pistons",   desc: "×1.45 Automated Rig Output.",                req: "root" },
-    { id: "a2",       x: 300,  y: -155, cost: 4200,      icon: "🚂", name: "Express Viaduct",     desc: "×1.75 Tanker Train & Helio Mirrors.",        req: "a1" },
-    { id: "a3",       x: 430,  y: -75,  cost: 82000,     icon: "🤖", name: "Auto-Boss Cannons",   desc: "Your Rigs automatically bombard Boss Seals!",req: "a2" },
-    { id: "a4",       x: 430,  y: 55,   cost: 1200000,   icon: "🛰️", name: "Orbital Vacuum Grid", desc: "×2.2 All Automated Rigs!",                   req: "a3" },
-    { id: "s1",       x: -150, y: 115,  cost: 850,       icon: "🤿", name: "Bathysphere Thrusters",desc: "+45% Sub Dive Swim Speed & Harpoon Rate!",  req: "root" },
-    { id: "s2",       x: -275, y: 220,  cost: 18000,     icon: "⛏️", name: "Diamond Drill Laser", desc: "×2.2 Sub Dive Mineral & Gold Drops!",        req: "s1" },
-    { id: "s3",       x: -135, y: 315,  cost: 340000,    icon: "🦈", name: "Leviathan Hunter",    desc: "Slaying Sub Dive monsters drains +1.5% Sea!",req: "s2" },
-    { id: "d1",       x: 150,  y: 115,  cost: 1400,      icon: "🧭", name: "Relic Resonance",     desc: "+20% Drain Speed per Excavated Relic!",      req: "root" },
-    { id: "d2",       x: 275,  y: 220,  cost: 28000,     icon: "🔥", name: "Hydrostatic Pressure",desc: "Deeper water depth grants up to ×2.2 Drain!",req: "d1" },
-    { id: "d3",       x: 135,  y: 315,  cost: 480000,    icon: "⚡", name: "Extended Fuel Rods",  desc: "Lab Overclock Surges last 90s & give ×4.0!", req: "d2" },
-    { id: "apex",     x: 0,    y: 225,  cost: 3500000,   icon: "🔱", name: "Emperor of the Abyss",desc: "×3.0 TOTAL Drain, Gold & Mineral Yield!",    req: "d2" },
-  ];
-
-  class SeaAudio {
-    constructor() { this.ctx = null; this.muted = false; }
-    init() {
-      if (this.muted) return;
-      if (!this.ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
-      }
-      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
-    }
-    blip(freq = 520, dur = 0.08, type = "sine", vol = 0.08) {
-      if (this.muted || !this.ctx) return;
-      const t = this.ctx.currentTime;
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, t);
-      o.frequency.exponentialRampToValueAtTime(freq * 1.4, t + dur);
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g).connect(this.ctx.destination);
-      o.start(t); o.stop(t + dur);
-    }
-    boom() { this.blip(110, 0.22, "sawtooth", 0.13); }
-    fanfare() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.blip(f, 0.15, "triangle", 0.1), i * 70)); }
-  }
-  const sfx = new SeaAudio();
-
-  const defaultState = () => ({
-    gold: 30,
-    brine: 0,
-    drained: 0,
+  // =========================================================================
+  // 2. SAVE STATE & FORMATTERS
+  // =========================================================================
+  const SAVE_KEY = "abyssal_siphon_3d_v3";
+  let state = {
+    cash: 25,
     oceanIdx: 0,
-    prestiges: 0,
-    pearls: 0,
-    minerals: { salt: 0, tit: 0, cor: 0, ori: 0 },
-    crafted: { hull: 0, lens: 0, core: 0 },
-    surgeTimer: 0,
-    bossStageCleared: 0, // 0, 1 (30%), 2 (65%), 3 (92%)
-    questStage: 0,
-    machines: Object.fromEntries(MACHINES.map((m) => [m.id, 0])),
-    nozzle: Object.fromEntries(NOZZLE_UPGS.map((u) => [u.id, 0])),
-    relics: {},
-    tree: { root: true },
-  });
+    unlockedOcean: 0,
+    drainedByOcean: [0, 0, 0, 0, 0],
+    completedModalShown: [false, false, false, false, false],
+    rigs: {},
+    upgrades: {},
+    claimedRelics: {}, // key: `${oceanIdx}_${relicId}`
+    soundOn: true,
+  };
 
-  let state = defaultState();
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      state = {
-        ...defaultState(),
-        ...p,
-        minerals: { ...defaultState().minerals, ...(p.minerals || {}) },
-        crafted: { ...defaultState().crafted, ...(p.crafted || {}) },
-        machines: { ...defaultState().machines, ...(p.machines || {}) },
-        nozzle: { ...defaultState().nozzle, ...(p.nozzle || {}) },
-        relics: { ...(p.relics || {}) },
-        tree: { root: true, ...(p.tree || {}) },
-      };
-    }
-  } catch {}
-
-  function saveGame() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
-  }
-  setInterval(saveGame, 4000);
-
-  function fmt(n) {
-    if (!isFinite(n)) return "0";
-    const abs = Math.abs(n);
-    if (abs >= 1e15) return (n / 1e15).toFixed(2) + "Qa";
-    if (abs >= 1e12) return (n / 1e12).toFixed(2) + "T";
-    if (abs >= 1e9)  return (n / 1e9).toFixed(2) + "B";
-    if (abs >= 1e6)  return (n / 1e6).toFixed(2) + "M";
-    if (abs >= 1e3)  return (n / 1e3).toFixed(1) + "K";
-    return Math.floor(n).toLocaleString();
-  }
-
-  function curOcean() {
-    return OCEANS[Math.min(OCEANS.length - 1, state.oceanIdx)] || OCEANS[0];
-  }
-  function getBasinCap() {
-    const oc = curOcean();
-    const loopScale = state.oceanIdx >= OCEANS.length ? Math.pow(3.5, state.oceanIdx - OCEANS.length + 1) : 1;
-    return oc.liters * loopScale;
-  }
-  function getDrainedFrac() {
-    return Math.min(1, state.drained / getBasinCap());
-  }
-  function getCurrentDepthM() {
-    return getDrainedFrac() * curOcean().maxDepth;
-  }
-
-  // Trench Boss Pressure Seals at 30%, 65%, 92% of every Ocean Basin!
-  const BOSS_THRESHOLDS = [
-    { stage: 1, frac: 0.30, name: "🦀 ARMORED BARNACLE COLOSSUS", icon: "🦀", hpMul: 28 },
-    { stage: 2, frac: 0.65, name: "🦑 VOLT KRAKEN PRESSURE SEAL", icon: "🦑", hpMul: 75 },
-    { stage: 3, frac: 0.92, name: "🐉 HADAL LEVIATHAN GATEKEEPER", icon: "🐉", hpMul: 165 },
-  ];
-  let activeBoss = null;
-
-  let pointer = { x: 0, y: 0, down: false, fury: 0, panX: 0, panY: 10, draggingTree: false, lastX: 0, lastY: 0 };
-  let viewMode = "sea"; // "sea" | "dive" | "tree"
-  let activeShopTab = "machines";
-
-  function getMultipliers() {
-    const surgeM = state.surgeTimer > 0 ? (state.tree.d3 ? 4.0 : 3.0) : 1.0;
-    const pearlM = 1 + state.pearls * 0.45;
-    let clickM = pearlM * surgeM;
-    let autoM = pearlM * surgeM;
-    let goldM = (1 + state.pearls * 0.30) * surgeM;
-    let minM = 1 + (state.crafted.lens || 0) * 0.35;
-
-    if (state.tree.root) { clickM *= 1.2; autoM *= 1.2; }
-    if (state.tree.c1) clickM *= 1.55;
-    if (state.tree.c2) clickM *= (1 + pointer.fury * 1.0);
-    if (state.tree.c4 && pointer.down && viewMode === "sea") autoM *= 1.5;
-    if (state.tree.g1) goldM *= 1.45;
-    if (state.tree.g4) goldM *= 1.9;
-    if (state.tree.a1) autoM *= 1.45;
-    if (state.tree.a4) autoM *= 2.2;
-
-    autoM *= (1 + (state.crafted.hull || 0) * 0.30);
-    goldM *= (1 + (state.crafted.lens || 0) * 0.35);
-    const coreB = 1 + (state.crafted.core || 0) * 0.50;
-    clickM *= coreB; autoM *= coreB;
-
-    let relicCnt = 0;
-    for (const r of RELICS) {
-      if (state.relics[r.id]) {
-        relicCnt++;
-        if (r.type === "gold") goldM *= r.mult;
-        else if (r.type === "auto") autoM *= r.mult;
-        else if (r.type === "click") clickM *= r.mult;
-        else { goldM *= r.mult; autoM *= r.mult; clickM *= r.mult; }
-      }
-    }
-    if (state.tree.d1 && relicCnt > 0) {
-      const rb = 1 + relicCnt * 0.20;
-      clickM *= rb; autoM *= rb;
-    }
-    if (state.tree.d2) {
-      const db = 1 + getDrainedFrac() * 1.2;
-      clickM *= db; autoM *= db;
-    }
-    if (state.tree.apex) {
-      clickM *= 3.0; autoM *= 3.0; goldM *= 3.0; minM *= 3.0;
-    }
-
-    clickM *= Math.pow(1.45, state.nozzle.power || 0);
-    // Calibrated gold/liter so each Ocean takes rewarding upgrades + diving + relics!
-    const oceanPriceNormalization = Math.pow(0.32, state.oceanIdx);
-    goldM *= (1 + (state.nozzle.value || 0) * 0.35) * 0.045 * oceanPriceNormalization;
-
-    return { clickM, autoM, goldM, minM };
-  }
-
-  function getAutoLps() {
-    const { autoM } = getMultipliers();
-    let sum = 0;
-    for (const m of MACHINES) {
-      let lps = m.baseLps * (state.machines[m.id] || 0);
-      if ((m.id === "train" || m.id === "solar") && state.tree.a2) lps *= 1.75;
-      sum += lps;
-    }
-    return sum * autoM * Math.pow(2.4, state.oceanIdx);
-  }
-
-  function getCursorLps() {
-    const { clickM } = getMultipliers();
-    return (35 * Math.pow(2.4, state.oceanIdx) + getAutoLps() * 0.09) * clickM;
-  }
-
-  function getHarpoonDmg() {
-    return (25 + (state.nozzle.harpoon || 0) * 18) * (1 + (state.crafted.core || 0) * 0.5) * (state.tree.c3 ? 2.2 : 1);
-  }
-
-  function getMachineCost(m) {
-    return Math.ceil(m.baseCost * Math.pow(1.20, state.machines[m.id] || 0));
-  }
-  function getNozzleCost(u) {
-    return Math.ceil(u.baseCost * Math.pow(u.costMult, state.nozzle[u.id] || 0));
-  }
-
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
-  }
-
-  function sellBrine(silent = false) {
-    if (state.brine <= 0.5) return;
-    const { goldM } = getMultipliers();
-    const earned = state.brine * goldM;
-    state.gold += earned;
-    state.brine = 0;
-    if (!silent) {
-      sfx.blip(740, 0.09, "triangle", 0.1);
-      spawnFloatText(canvas.width * 0.5, 115, `+$${fmt(earned)}`, "#fde047");
-    }
-    refreshShopStates();
-  }
-  document.getElementById("btnSellBrine").addEventListener("click", () => { sfx.init(); sellBrine(false); });
-
-  function canAffordRecipe(rec) {
-    return state.minerals.salt >= rec.costSalt &&
-           state.minerals.tit >= rec.costTit &&
-           state.minerals.cor >= rec.costCor &&
-           state.minerals.ori >= rec.costOri;
-  }
-
-  function craftRecipe(rec) {
-    sfx.init();
-    if (!canAffordRecipe(rec)) return;
-    state.minerals.salt -= rec.costSalt;
-    state.minerals.tit  -= rec.costTit;
-    state.minerals.cor  -= rec.costCor;
-    state.minerals.ori  -= rec.costOri;
-
-    if (rec.id === "surge") {
-      state.surgeTimer += state.tree.d3 ? 90 : 45;
-      sfx.fanfare();
-      showToast("⚡ OVERCLOCK FUEL ROD IGNITED — MASSIVE DRAIN SURGE!");
-    } else if (rec.id === "charge") {
-      sfx.boom();
-      if (activeBoss) {
-        damageBoss(activeBoss.maxHp * 0.48, canvas.width * 0.5, getWaterSurfaceY() + 30);
-        showToast("💣 DEPTH CHARGE BLASTED TRENCH BOSS!");
-      } else {
-        const blast = getBasinCap() * 0.045;
-        drainWater(blast, true);
-        showToast(`💣 DEPTH CHARGE VAPORIZED ${fmt(blast)} LITERS!`);
-      }
-    } else {
-      state.crafted[rec.id] = (state.crafted[rec.id] || 0) + 1;
-      sfx.fanfare();
-      showToast(`🛠️ CRAFTED ${rec.name.toUpperCase()} (LV ${state.crafted[rec.id]})!`);
-    }
-    renderShop();
-    saveGame();
-  }
-
-  // Shop Rendering
-  const shopList = document.getElementById("shopList");
-  function renderShop() {
-    shopList.innerHTML = "";
-    if (activeShopTab === "machines") {
-      for (const m of MACHINES) {
-        const cnt = state.machines[m.id] || 0;
-        const cost = getMachineCost(m);
-        const unitLps = m.baseLps * getMultipliers().autoM * Math.pow(2.4, state.oceanIdx);
-        const card = document.createElement("div");
-        card.className = "upg-card" + (state.gold >= cost ? " can-buy" : "");
-        card.dataset.mid = m.id;
-        card.innerHTML = `
-          <div class="upg-left">
-            <div class="upg-icon">${m.icon}</div>
-            <div class="upg-meta">
-              <div class="upg-name">${m.name} <span class="upg-cnt">×${cnt}</span></div>
-              <div class="upg-desc">${m.desc} (+${fmt(unitLps)} L/s)</div>
-            </div>
-          </div>
-          <button type="button" class="btn-buy">$${fmt(cost)}</button>
-        `;
-        card.querySelector(".btn-buy").addEventListener("click", () => {
-          sfx.init();
-          const c = getMachineCost(m);
-          if (state.gold >= c) {
-            state.gold -= c;
-            state.machines[m.id] = (state.machines[m.id] || 0) + 1;
-            sfx.blip(580, 0.08, "sine", 0.09);
-            renderShop();
-          }
-        });
-        shopList.appendChild(card);
-      }
-    } else if (activeShopTab === "nozzle") {
-      for (const u of NOZZLE_UPGS) {
-        const lvl = state.nozzle[u.id] || 0;
-        const maxed = lvl >= u.max;
-        const cost = getNozzleCost(u);
-        const card = document.createElement("div");
-        card.className = "upg-card" + (!maxed && state.gold >= cost ? " can-buy" : "");
-        card.dataset.uid = u.id;
-        card.innerHTML = `
-          <div class="upg-left">
-            <div class="upg-icon">${u.icon}</div>
-            <div class="upg-meta">
-              <div class="upg-name">${u.name} <span class="upg-cnt">Lv ${lvl}/${u.max}</span></div>
-              <div class="upg-desc">${u.desc}</div>
-            </div>
-          </div>
-          <button type="button" class="btn-buy">${maxed ? "MAXED" : "$" + fmt(cost)}</button>
-        `;
-        card.querySelector(".btn-buy").addEventListener("click", () => {
-          sfx.init();
-          const l = state.nozzle[u.id] || 0;
-          if (l >= u.max) return;
-          const c = getNozzleCost(u);
-          if (state.gold >= c) {
-            state.gold -= c;
-            state.nozzle[u.id] = l + 1;
-            sfx.blip(660, 0.09, "triangle", 0.1);
-            renderShop();
-          }
-        });
-        shopList.appendChild(card);
-      }
-    } else if (activeShopTab === "lab") {
-      for (const rec of LAB_RECIPES) {
-        const ok = canAffordRecipe(rec);
-        const cnt = state.crafted[rec.id] || 0;
-        const costParts = [];
-        if (rec.costSalt) costParts.push(`🧂${rec.costSalt}`);
-        if (rec.costTit)  costParts.push(`🔩${rec.costTit}`);
-        if (rec.costCor)  costParts.push(`🪸${rec.costCor}`);
-        if (rec.costOri)  costParts.push(`💎${rec.costOri}`);
-        const card = document.createElement("div");
-        card.className = "upg-card" + (ok ? " can-buy" : "");
-        card.dataset.recid = rec.id;
-        card.innerHTML = `
-          <div class="upg-left">
-            <div class="upg-icon">${rec.icon}</div>
-            <div class="upg-meta">
-              <div class="upg-name">${rec.name} ${cnt > 0 ? `<span class="upg-cnt">Lv ${cnt}</span>` : ""}</div>
-              <div class="upg-desc">${rec.desc}<br/><b style="color:#bae6fd;">Requires: ${costParts.join("  ")}</b></div>
-            </div>
-          </div>
-          <button type="button" class="btn-buy">CRAFT</button>
-        `;
-        card.querySelector(".btn-buy").addEventListener("click", () => craftRecipe(rec));
-        shopList.appendChild(card);
-      }
-    } else {
-      const frac = getDrainedFrac();
-      const maxD = curOcean().maxDepth;
-      for (const r of RELICS) {
-        const claimed = !!state.relics[r.id];
-        const exposed = frac >= r.pct;
-        const card = document.createElement("div");
-        card.className = "upg-card" + (exposed && !claimed ? " can-buy" : "");
-        card.innerHTML = `
-          <div class="upg-left">
-            <div class="upg-icon">${r.icon}</div>
-            <div class="upg-meta">
-              <div class="upg-name">${r.name} <span class="upg-cnt">${Math.round(r.pct * maxD)}m</span></div>
-              <div class="upg-desc">${r.bonusTxt}</div>
-            </div>
-          </div>
-          <button type="button" class="btn-buy" style="${claimed ? 'color:#34d399;border-color:#34d399;' : ''}">
-            ${claimed ? "✓ ACTIVE" : exposed ? "CLAIM!" : "SUNKEN"}
-          </button>
-        `;
-        if (exposed && !claimed) {
-          card.querySelector(".btn-buy").addEventListener("click", () => claimRelic(r));
-        }
-        shopList.appendChild(card);
-      }
-    }
-  }
-
-  function refreshShopStates() {
-    if (activeShopTab === "machines") {
-      shopList.querySelectorAll("[data-mid]").forEach((el) => {
-        const m = MACHINES.find((x) => x.id === el.dataset.mid);
-        if (m) el.classList.toggle("can-buy", state.gold >= getMachineCost(m));
-      });
-    } else if (activeShopTab === "nozzle") {
-      shopList.querySelectorAll("[data-uid]").forEach((el) => {
-        const u = NOZZLE_UPGS.find((x) => x.id === el.dataset.uid);
-        if (u) el.classList.toggle("can-buy", (state.nozzle[u.id] || 0) < u.max && state.gold >= getNozzleCost(u));
-      });
-    } else if (activeShopTab === "lab") {
-      shopList.querySelectorAll("[data-recid]").forEach((el) => {
-        const r = LAB_RECIPES.find((x) => x.id === el.dataset.recid);
-        if (r) el.classList.toggle("can-buy", canAffordRecipe(r));
-      });
-    }
-  }
-
-  function claimRelic(r) {
-    if (state.relics[r.id]) return;
-    state.relics[r.id] = true;
-    state.minerals.cor += 3;
-    state.minerals.ori += 1;
-    sfx.init(); sfx.fanfare();
-    showToast(`${r.icon} ${r.name.toUpperCase()} EXCAVATED (+3 Coral, +1 Orichalcum)!`);
-    renderShop(); saveGame();
-  }
-
-  document.querySelectorAll(".snav-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".snav-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeShopTab = btn.dataset.tab;
-      renderShop();
-    });
-  });
-
-  function setViewMode(m) {
-    viewMode = m;
-    document.getElementById("btnViewSea").classList.toggle("active", m === "sea");
-    document.getElementById("btnViewDive").classList.toggle("active", m === "dive");
-    document.getElementById("btnViewTree").classList.toggle("active", m === "tree");
-  }
-  document.getElementById("btnViewSea").addEventListener("click", () => setViewMode("sea"));
-  document.getElementById("btnViewDive").addEventListener("click", () => {
-    setViewMode("dive");
-    showToast("🤿 WASD / ARROWS TO PILOT SUB • LEFT-CLICK TO FIRE SONAR HARPOON!");
-  });
-  document.getElementById("btnViewTree").addEventListener("click", () => setViewMode("tree"));
-  document.getElementById("btnMute").addEventListener("click", (e) => {
-    sfx.muted = !sfx.muted;
-    e.currentTarget.textContent = sfx.muted ? "🔇" : "🔊";
-  });
-
-  document.getElementById("btnPrestige").addEventListener("click", () => {
-    if (getDrainedFrac() < 0.999) return;
-    const gain = 3 + (state.oceanIdx + 1) * 3;
-    state.pearls += gain;
-    state.oceanIdx++;
-    state.prestiges++;
-    state.gold = 60;
-    state.brine = 0;
-    state.drained = 0;
-    state.bossStageCleared = 0;
-    state.questStage = 0;
-    activeBoss = null;
-    state.machines = Object.fromEntries(MACHINES.map((m) => [m.id, 0]));
-    state.nozzle = Object.fromEntries(NOZZLE_UPGS.map((u) => [u.id, 0]));
-    state.relics = {};
-    sfx.init(); sfx.fanfare();
-    showToast(`🔮 SAILING TO ${curOcean().name}! +${gain} ABYSSAL PEARLS!`);
-    renderShop(); saveGame();
-  });
-
-  // =========================================================================
-  // PILOTABLE BATHYSPHERE SUB DIVE MODE (WASD + HARPOON + ORES + MONSTERS!)
-  // =========================================================================
-  const keys = {};
-  window.addEventListener("keydown", (e) => { keys[e.code] = true; });
-  window.addEventListener("keyup", (e) => { keys[e.code] = false; });
-
-  const sub = { x: 260, y: 260, vx: 0, vy: 0, fireCd: 0, facing: 1 };
-  const diveBolts = [];
-  const diveNodes = [];
-  const diveMobs = [];
-
-  function populateDiveCavern(w, h) {
-    while (diveNodes.length < 11) {
-      const roll = Math.random();
-      const kind = roll < 0.38 ? { key: "salt", icon: "🧂", col: "#e2e8f0", hp: 35, name: "Salt Geode" }
-                 : roll < 0.68 ? { key: "tit",  icon: "🔩", col: "#38bdf8", hp: 65, name: "Titanium Vein" }
-                 : roll < 0.90 ? { key: "cor",  icon: "🪸", col: "#f472b6", hp: 110, name: "Coral Gold" }
-                 :               { key: "ori",  icon: "💎", col: "#c084fc", hp: 180, name: "Orichalcum Crystal" };
-      const onLeft = Math.random() < 0.5;
-      diveNodes.push({
-        ...kind,
-        maxHp: kind.hp,
-        x: onLeft ? 55 + Math.random() * 140 : w - 195 + Math.random() * 140,
-        y: 135 + Math.random() * Math.max(160, h - 245),
-      });
-    }
-    while (diveMobs.length < 5) {
-      const tier = Math.floor(Math.random() * 3);
-      const specs = [
-        { icon: "🐡", name: "Lantern Angler", hp: 85,  spd: 58, reward: 120 },
-        { icon: "🪼", name: "Volt Jellyfish", hp: 150, spd: 44, reward: 260 },
-        { icon: "🦈", name: "Abyssal Shark",  hp: 290, spd: 82, reward: 560 },
-      ][tier];
-      diveMobs.push({
-        ...specs,
-        maxHp: specs.hp,
-        x: 150 + Math.random() * Math.max(180, w - 300),
-        y: 150 + Math.random() * Math.max(160, h - 260),
-        vx: (Math.random() < 0.5 ? -1 : 1) * specs.spd,
-        vy: (Math.random() - 0.5) * 28,
-      });
-    }
-  }
-
-  // Canvas & VFX
-  const canvas = document.getElementById("gameCanvas");
-  const ctx = canvas.getContext("2d");
-  const viewport = document.getElementById("viewport");
-  const droplets = [];
-  const floatTexts = [];
-  const waveChests = [];
-
-  function resize() {
-    canvas.width = viewport.clientWidth;
-    canvas.height = viewport.clientHeight;
-  }
-  window.addEventListener("resize", resize);
-  resize();
-
-  function spawnFloatText(x, y, txt, color = "#7dd3fc") {
-    if (floatTexts.length > 42) floatTexts.shift();
-    floatTexts.push({ x, y, txt, color, age: 0, life: 1.1 });
-  }
-
-  function getWaterSurfaceY() {
-    const topSeaY = 182;
-    const botSeaY = canvas.height - 88;
-    return topSeaY + getDrainedFrac() * (botSeaY - topSeaY);
-  }
-  function pctToScreenY(pct) {
-    const topSeaY = 182;
-    const botSeaY = canvas.height - 88;
-    return topSeaY + pct * (botSeaY - topSeaY);
-  }
-
-  function checkBossSpawn() {
-    if (activeBoss) return;
-    const frac = getDrainedFrac();
-    for (const bt of BOSS_THRESHOLDS) {
-      if (state.bossStageCleared < bt.stage && frac >= bt.frac - 0.002) {
-        const baseHp = Math.max(350, (getCursorLps() + getAutoLps() * 0.5) * bt.hpMul * 0.025);
-        activeBoss = {
-          stage: bt.stage,
-          name: bt.name,
-          icon: bt.icon,
-          hp: baseHp,
-          maxHp: baseHp,
-          x: canvas.width * 0.5,
-          y: getWaterSurfaceY() + 26,
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        state = {
+          ...state,
+          ...p,
+          drainedByOcean: Array.isArray(p.drainedByOcean) ? p.drainedByOcean : [0, 0, 0, 0, 0],
+          completedModalShown: Array.isArray(p.completedModalShown) ? p.completedModalShown : [false, false, false, false, false],
+          rigs: p.rigs || {},
+          upgrades: p.upgrades || {},
+          claimedRelics: p.claimedRelics || {},
         };
-        sfx.boom();
-        showToast(`⚠️ ${bt.name} BLOCKING THE TRENCH — CLICK OR CRAFT DEPTH CHARGE!`);
-        break;
+      }
+    } catch (_) {}
+  }
+  function saveGame() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+  loadSave();
+
+  function fmtNum(n) {
+    if (n < 1000) return n < 10 ? n.toFixed(1) : Math.floor(n).toString();
+    const units = ["K", "M", "B", "T", "Qa", "Qi"];
+    let u = -1, v = n;
+    while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
+    return v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2) + units[u];
+  }
+  function fmtCash(n) {
+    if (n < 1000) return "$" + Math.floor(n);
+    return "$" + fmtNum(n);
+  }
+
+  // =========================================================================
+  // 3. GENTLE PROCEDURAL WEBAUDIO WATER & CHIME SYNTH
+  // =========================================================================
+  let audioCtx = null;
+  let siphonNoiseGain = null;
+  function initAudio() {
+    if (audioCtx || !state.soundOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    const len = audioCtx.sampleRate * 2;
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      last = (last + 0.04 * w) / 1.04;
+      d[i] = last * 2.2;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const filt = audioCtx.createBiquadFilter();
+    filt.type = "bandpass"; filt.frequency.value = 420; filt.Q.value = 1.4;
+    siphonNoiseGain = audioCtx.createGain();
+    siphonNoiseGain.gain.value = 0;
+    src.connect(filt); filt.connect(siphonNoiseGain); siphonNoiseGain.connect(audioCtx.destination);
+    src.start();
+  }
+  function playChime(freq = 580, dur = 0.14) {
+    if (!state.soundOn) return;
+    initAudio();
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + dur);
+    g.gain.setValueAtTime(0.09, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  }
+
+  // =========================================================================
+  // 4. THREE.JS 3D OCEAN CANYON, LIVE WATER SURFACE, 3D RIGS & 3D RELICS
+  // =========================================================================
+  const wrap = document.getElementById("glWrap");
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  wrap.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2("#082f49", 0.0024);
+
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 900);
+
+  const hemiLight = new THREE.HemisphereLight("#bae6fd", "#0f172a", 1.15);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight("#fffbeb", 2.2);
+  sunLight.position.set(85, 135, 65);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.left = -130;
+  sunLight.shadow.camera.right = 130;
+  sunLight.shadow.camera.top = 130;
+  sunLight.shadow.camera.bottom = -130;
+  sunLight.shadow.camera.near = 10;
+  sunLight.shadow.camera.far = 360;
+  scene.add(sunLight);
+
+  // Basin Geometry Constants:
+  // Rim Y = +2.0, Full Water Y = 0.0, Deepest Trench Floor Y = -46.0
+  const BASIN_MAX_R = 88;
+  const MAX_WORLD_DEPTH = 46.0;
+
+  function basinFloorHeightAt(x, z) {
+    const r = Math.hypot(x, z);
+    const ang = Math.atan2(z, x);
+    // Natural rocky canyon wobble + stepped shelves
+    const ridge = Math.sin(ang * 5 + r * 0.08) * 1.4 + Math.cos(ang * 3 - r * 0.05) * 1.1;
+    const norm = Math.min(1.28, r / BASIN_MAX_R);
+    if (norm >= 1.0) {
+      // Coastal rim island plateau & outer cliff hills
+      const rimHill = Math.sin(x * 0.07) * Math.cos(z * 0.07) * 2.8;
+      return 2.2 + (norm - 1.0) * 14.0 + rimHill;
+    }
+    // Smooth terraced bowl from Y = 1.5 at norm=1 down to Y = -46 at norm=0
+    const bowl = Math.pow(norm, 0.74);
+    const terrace = Math.sin(norm * Math.PI * 8) * 0.65;
+    return -MAX_WORLD_DEPTH + bowl * (MAX_WORLD_DEPTH + 1.4) + terrace + ridge * norm;
+  }
+
+  // Build 3D Sculpted Ocean Canyon Terrain
+  const terrainGeo = new THREE.PlaneGeometry(250, 250, 112, 112);
+  terrainGeo.rotateX(-Math.PI * 0.5);
+  const tPos = terrainGeo.attributes.position;
+  const tCols = new Float32Array(tPos.count * 3);
+  for (let i = 0; i < tPos.count; i++) {
+    const vx = tPos.getX(i), vz = tPos.getZ(i);
+    const vy = basinFloorHeightAt(vx, vz);
+    tPos.setY(i, vy);
+  }
+  terrainGeo.computeVertexNormals();
+  terrainGeo.setAttribute("color", new THREE.BufferAttribute(tCols, 3));
+  const terrainMat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.86,
+    metalness: 0.06,
+    flatShading: true,
+  });
+  const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+  terrainMesh.receiveShadow = true;
+  scene.add(terrainMesh);
+
+  function recolorTerrainForOcean(oc) {
+    const cTop = new THREE.Color(oc.rockTop);
+    const cMid = new THREE.Color(oc.rockMid);
+    const cDeep = new THREE.Color(oc.rockDeep);
+    const tmp = new THREE.Color();
+    for (let i = 0; i < tPos.count; i++) {
+      const y = tPos.getY(i);
+      if (y > 0.6) {
+        tmp.copy(cTop).lerp(cMid, Math.max(0, 1 - (y - 0.6) / 5.5) * 0.45);
+      } else {
+        const depthFrac = Math.min(1, Math.max(0, -y / MAX_WORLD_DEPTH));
+        tmp.copy(cMid).lerp(cDeep, Math.pow(depthFrac, 0.8));
+      }
+      tCols[i * 3] = tmp.r;
+      tCols[i * 3 + 1] = tmp.g;
+      tCols[i * 3 + 2] = tmp.b;
+    }
+    terrainGeo.attributes.color.needsUpdate = true;
+    scene.background = new THREE.Color(oc.skyTop);
+    scene.fog.color.set(oc.skyTop);
+    waterMat.color.set(oc.waterColor);
+    waterMat.emissive.set(oc.deepColor);
+  }
+
+  // Live 3D Animated Translucent Ocean Surface Mesh (with Whirlpool Deformation!)
+  const waterGeo = new THREE.PlaneGeometry(190, 190, 72, 72);
+  waterGeo.rotateX(-Math.PI * 0.5);
+  const waterBaseXZ = new Float32Array(waterGeo.attributes.position.count * 2);
+  for (let i = 0; i < waterGeo.attributes.position.count; i++) {
+    waterBaseXZ[i * 2] = waterGeo.attributes.position.getX(i);
+    waterBaseXZ[i * 2 + 1] = waterGeo.attributes.position.getZ(i);
+  }
+  const waterMat = new THREE.MeshPhysicalMaterial({
+    color: "#0ea5e9",
+    emissive: "#0369a1",
+    emissiveIntensity: 0.28,
+    roughness: 0.14,
+    metalness: 0.08,
+    transmission: 0.45,
+    transparent: true,
+    opacity: 0.80,
+    side: THREE.DoubleSide,
+  });
+  const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+  scene.add(waterMesh);
+
+  // 3D Swirling Whirlpool Funnel Rings & Suction Water Droplets!
+  const vortexGroup = new THREE.Group();
+  vortexGroup.visible = false;
+  scene.add(vortexGroup);
+  const vortexRings = [];
+  const ringMat = new THREE.MeshBasicMaterial({ color: "#a5f3fc", transparent: true, opacity: 0.72 });
+  for (let r = 0; r < 5; r++) {
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(1.4 + r * 1.15, 0.13, 8, 28), ringMat);
+    torus.rotation.x = Math.PI * 0.5;
+    torus.position.y = -3.4 + r * 0.85;
+    vortexGroup.add(torus);
+    vortexRings.push(torus);
+  }
+
+  // Rising Siphon Stream Particles
+  const DROP_COUNT = 160;
+  const dropGeo = new THREE.BufferGeometry();
+  const dropPositions = new Float32Array(DROP_COUNT * 3);
+  const dropData = [];
+  for (let i = 0; i < DROP_COUNT; i++) {
+    dropPositions[i * 3 + 1] = -999;
+    dropData.push({ active: false, x: 0, y: 0, z: 0, ang: 0, rad: 1, vy: 12, life: 0 });
+  }
+  dropGeo.setAttribute("position", new THREE.BufferAttribute(dropPositions, 3));
+  const dropPoints = new THREE.Points(
+    dropGeo,
+    new THREE.PointsMaterial({ color: "#e0f2fe", size: 0.85, transparent: true, opacity: 0.88 })
+  );
+  scene.add(dropPoints);
+
+  function spawnSiphonDroplet(wx, wy, wz, spread = 4.5) {
+    for (let i = 0; i < DROP_COUNT; i++) {
+      const d = dropData[i];
+      if (!d.active) {
+        d.active = true;
+        d.ang = Math.random() * Math.PI * 2;
+        d.rad = 0.6 + Math.random() * spread;
+        d.x = wx; d.y = wy - 1.0; d.z = wz;
+        d.vy = 18 + Math.random() * 16;
+        d.life = 1.0;
+        return;
       }
     }
   }
 
-  function damageBoss(dmg, fxX, fxY) {
-    if (!activeBoss) return;
-    activeBoss.hp -= dmg;
-    spawnFloatText(fxX + (Math.random() - 0.5) * 30, fxY - 18, `-${fmt(dmg)} HP`, "#fb7185");
-    if (activeBoss.hp <= 0) {
-      state.bossStageCleared = activeBoss.stage;
-      const goldJackpot = Math.max(250, getAutoLps() * 35 * getMultipliers().goldM + 350 * Math.pow(3, activeBoss.stage));
-      state.gold += goldJackpot;
-      state.minerals.tit += 6 * activeBoss.stage;
-      state.minerals.cor += 3 * activeBoss.stage;
-      if (activeBoss.stage >= 2) state.minerals.ori += 2;
-      sfx.fanfare();
-      showToast(`💥 ${activeBoss.name} SHATTERED! +$${fmt(goldJackpot)} & RARE MINERALS!`);
-      activeBoss = null;
-      renderShop();
+  // =========================================================================
+  // 5. 3D VISIBLE DRAIN MACHINES & 8 3D SUNKEN SEABED RELICS
+  // =========================================================================
+  const rigVisualGroup = new THREE.Group();
+  scene.add(rigVisualGroup);
+  const floatingBarges = [];
+  const skyBlimps = [];
+  const turbineRotors = [];
+  let orbitalBeamMesh = null;
+
+  const woodMat = new THREE.MeshStandardMaterial({ color: "#78350f", roughness: 0.85 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: "#94a3b8", roughness: 0.35, metalness: 0.72 });
+  const cyanGlowMat = new THREE.MeshBasicMaterial({ color: "#22d3ee" });
+  const goldMat = new THREE.MeshStandardMaterial({ color: "#fbbf24", roughness: 0.3, metalness: 0.65 });
+  const redHullMat = new THREE.MeshStandardMaterial({ color: "#dc2626", roughness: 0.5 });
+
+  function rebuild3DRigModels() {
+    while (rigVisualGroup.children.length) rigVisualGroup.remove(rigVisualGroup.children[0]);
+    floatingBarges.length = 0;
+    skyBlimps.length = 0;
+    turbineRotors.length = 0;
+    orbitalBeamMesh = null;
+
+    const cnt = (id) => state.rigs[id] || 0;
+
+    // 1. Timber Bucket Piers on Rim
+    const nBucket = Math.min(8, cnt("bucket"));
+    for (let i = 0; i < nBucket; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.15;
+      const rx = Math.cos(a) * (BASIN_MAX_R + 1), rz = Math.sin(a) * (BASIN_MAX_R + 1);
+      const ry = basinFloorHeightAt(rx, rz);
+      const g = new THREE.Group();
+      g.position.set(rx, ry, rz);
+      g.rotation.y = -a + Math.PI * 0.5;
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.5, 8.5), woodMat);
+      deck.position.set(0, 1.2, -3.2);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 3.8, 6), woodMat);
+      post.position.set(0, 2.8, -6.4);
+      g.add(deck, post);
+      rigVisualGroup.add(g);
+    }
+
+    // 2. Cliffside Bilge Pumps
+    const nBilge = Math.min(10, cnt("bilge"));
+    for (let i = 0; i < nBilge; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.45;
+      const rx = Math.cos(a) * (BASIN_MAX_R - 4), rz = Math.sin(a) * (BASIN_MAX_R - 4);
+      const ry = basinFloorHeightAt(rx, rz);
+      const g = new THREE.Group();
+      g.position.set(rx, ry + 1.2, rz);
+      g.rotation.y = -a;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.8, 2.6), steelMat);
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 12, 8), steelMat);
+      pipe.rotation.z = 0.72;
+      pipe.position.set(-3.5, -3.2, 0);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), cyanGlowMat);
+      beacon.position.y = 1.8;
+      g.add(body, pipe, beacon);
+      rigVisualGroup.add(g);
+    }
+
+    // 3. Floating Siphon Barges & 5. Supertanker Ships (Ride Live Water Level!)
+    const nBarge = Math.min(8, cnt("barge"));
+    for (let i = 0; i < nBarge; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.2;
+      const g = new THREE.Group();
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.4, 6.4), steelMat);
+      const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 2.4, 10), goldMat);
+      pump.position.y = 1.4;
+      g.add(hull, pump);
+      rigVisualGroup.add(g);
+      floatingBarges.push({ group: g, ang: a, rad: 22 + (i % 3) * 12, phase: i * 1.3 });
+    }
+
+    const nTanker = Math.min(4, cnt("tanker"));
+    for (let i = 0; i < nTanker; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.9;
+      const g = new THREE.Group();
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(5.5, 2.4, 15.0), redHullMat);
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 3.4), new THREE.MeshStandardMaterial({ color: "#f8fafc" }));
+      bridge.position.set(0, 2.4, -4.8);
+      g.add(hull, bridge);
+      rigVisualGroup.add(g);
+      floatingBarges.push({ group: g, ang: a, rad: 38 + (i % 2) * 10, phase: i * 2.1, isShip: true });
+    }
+
+    // 4. Twin Steel Aqueduct Pipes & 6. Helio Mirrors
+    const nAq = Math.min(6, cnt("aqueduct"));
+    for (let i = 0; i < nAq; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.8;
+      const rx = Math.cos(a) * (BASIN_MAX_R + 4), rz = Math.sin(a) * (BASIN_MAX_R + 4);
+      const ry = basinFloorHeightAt(rx, rz);
+      const g = new THREE.Group();
+      g.position.set(rx, ry, rz);
+      g.rotation.y = -a;
+      for (const s of [-0.9, 0.9]) {
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 24, 10), steelMat);
+        tube.rotation.z = 0.95;
+        tube.position.set(-8, -2, s);
+        g.add(tube);
+      }
+      rigVisualGroup.add(g);
+    }
+
+    const nSolar = Math.min(8, cnt("solar"));
+    for (let i = 0; i < nSolar; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.32;
+      const rx = Math.cos(a) * (BASIN_MAX_R + 7), rz = Math.sin(a) * (BASIN_MAX_R + 7);
+      const ry = basinFloorHeightAt(rx, rz);
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 0.6, 1.4, 14), goldMat);
+      dish.position.set(rx, ry + 2.2, rz);
+      dish.lookAt(0, 0, 0);
+      rigVisualGroup.add(dish);
+    }
+
+    // 7. Vortex Turbine Towers
+    const nTurb = Math.min(4, cnt("turbine"));
+    for (let i = 0; i < nTurb; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.6;
+      const tx = Math.cos(a) * 28, tz = Math.sin(a) * 28;
+      const ty = basinFloorHeightAt(tx, tz);
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, Math.abs(ty) + 6, 12), steelMat);
+      tower.position.set(tx, ty * 0.5 + 2, tz);
+      rigVisualGroup.add(tower);
+      const rotor = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.5, 1.2), cyanGlowMat);
+      rotor.position.set(tx, 5.2, tz);
+      rigVisualGroup.add(rotor);
+      turbineRotors.push(rotor);
+    }
+
+    // 9. Sky-Blimp Cloud Tankers circling overhead!
+    const nBlimp = Math.min(5, cnt("blimp"));
+    for (let i = 0; i < nBlimp; i++) {
+      const g = new THREE.Group();
+      const balloon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 12), goldMat);
+      balloon.scale.set(1, 0.9, 2.2);
+      const gondola = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 4.5), steelMat);
+      gondola.position.y = -4.0;
+      g.add(balloon, gondola);
+      rigVisualGroup.add(g);
+      skyBlimps.push({ group: g, ang: (i / 5) * Math.PI * 2, rad: 46 + (i % 2) * 16, alt: 28 + (i % 3) * 6 });
+    }
+
+    // 10. Orbital Hydro-Beam
+    if (cnt("orbital") > 0) {
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: "#38bdf8",
+        transparent: true,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      orbitalBeamMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.2, 220, 20, 1, true), beamMat);
+      orbitalBeamMesh.position.set(0, 90, 0);
+      rigVisualGroup.add(orbitalBeamMesh);
     }
   }
 
-  function drainWater(liters, ignoreBoss = false) {
-    checkBossSpawn();
-    const cap = getBasinCap();
-    // If a Trench Boss Seal is active, water stops at that boss threshold until shattered!
-    if (activeBoss && !ignoreBoss) {
-      const bt = BOSS_THRESHOLDS.find((b) => b.stage === activeBoss.stage);
-      const maxAllowed = cap * bt.frac;
-      if (state.drained >= maxAllowed) return 0;
-      liters = Math.min(liters, maxAllowed - state.drained);
+  // Build 8 Distinct 3D Sunken Seabed Relics!
+  const relicMeshes = [];
+  const relicGroup = new THREE.Group();
+  scene.add(relicGroup);
+
+  function build3DSunkenRelics() {
+    while (relicGroup.children.length) relicGroup.remove(relicGroup.children[0]);
+    relicMeshes.length = 0;
+
+    const marbleMat = new THREE.MeshStandardMaterial({ color: "#e2e8f0", roughness: 0.5 });
+    const coralMat = new THREE.MeshStandardMaterial({ color: "#fb7185", roughness: 0.65 });
+    const boneMat = new THREE.MeshStandardMaterial({ color: "#fef3c7", roughness: 0.6 });
+    const beaconBeamMat = new THREE.MeshBasicMaterial({
+      color: "#fde047",
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    for (const def of RELIC_DEFS) {
+      const r = def.radFrac * (BASIN_MAX_R - 6);
+      const rx = Math.cos(def.angle) * r;
+      const rz = Math.sin(def.angle) * r;
+      const ry = basinFloorHeightAt(rx, rz);
+
+      const g = new THREE.Group();
+      g.position.set(rx, ry + 0.6, rz);
+      g.rotation.y = -def.angle;
+
+      if (def.id === "coral_arch") {
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(4.2, 1.1, 10, 18, Math.PI), coralMat);
+        g.add(arch);
+      } else if (def.id === "lighthouse") {
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 2.2, 9.5, 12), marbleMat);
+        tower.position.y = 4.2;
+        tower.rotation.z = 0.18;
+        const top = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), goldMat);
+        top.position.set(-0.8, 9.0, 0);
+        g.add(tower, top);
+      } else if (def.id === "galleon") {
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.8, 11.0), woodMat);
+        hull.rotation.z = 0.25;
+        hull.position.y = 1.4;
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 9.5, 8), woodMat);
+        mast.position.set(0.6, 5.5, 0);
+        mast.rotation.z = 0.25;
+        g.add(hull, mast);
+      } else if (def.id === "temple") {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(9.0, 1.4, 7.0), marbleMat);
+        g.add(base);
+        for (const cx of [-3.4, -1.1, 1.1, 3.4]) {
+          for (const cz of [-2.4, 2.4]) {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 5.2, 8), marbleMat);
+            col.position.set(cx, 3.2, cz);
+            g.add(col);
+          }
+        }
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(6.2, 2.8, 4), marbleMat);
+        roof.rotation.y = Math.PI * 0.25;
+        roof.position.y = 7.0;
+        g.add(roof);
+      } else if (def.id === "submarine") {
+        const sub = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 10.5, 14), goldMat);
+        sub.rotation.z = Math.PI * 0.5;
+        sub.position.y = 1.8;
+        const sail = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.4, 1.6), goldMat);
+        sail.position.y = 3.6;
+        g.add(sub, sail);
+      } else if (def.id === "skeleton") {
+        for (let k = -3; k <= 3; k++) {
+          const rib = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.32, 8, 14, Math.PI * 1.3), boneMat);
+          rib.position.set(0, 2.2, k * 1.65);
+          g.add(rib);
+        }
+      } else if (def.id === "pyramid") {
+        const pyr = new THREE.Mesh(new THREE.ConeGeometry(6.5, 8.2, 4), goldMat);
+        pyr.position.y = 4.1;
+        g.add(pyr);
+      } else {
+        const mono = new THREE.Mesh(new THREE.BoxGeometry(3.2, 11.5, 1.8), cyanGlowMat);
+        mono.position.y = 5.6;
+        g.add(mono);
+      }
+
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.6, 36, 12, 1, true), beaconBeamMat.clone());
+      beacon.position.y = 18;
+      beacon.visible = false;
+      g.add(beacon);
+
+      const hitSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(6.5, 8, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitSphere.position.y = 3.5;
+      hitSphere.userData.relicId = def.id;
+      g.add(hitSphere);
+
+      relicGroup.add(g);
+      relicMeshes.push({ def, group: g, beacon, hitSphere, worldY: ry });
     }
-    const rem = Math.max(0, cap - state.drained);
+  }
+
+  build3DSunkenRelics();
+
+  // =========================================================================
+  // 6. ECONOMY & DRAIN CALCULATIONS
+  // =========================================================================
+  function currentOcean() { return OCEANS[state.oceanIdx] || OCEANS[0]; }
+
+  function getRelicMultiplier() {
+    let bonus = 1.0;
+    for (let oi = 0; oi < OCEANS.length; oi++) {
+      for (const r of RELIC_DEFS) {
+        if (state.claimedRelics[`${oi}_${r.id}`]) bonus += r.bonus;
+      }
+    }
+    return bonus;
+  }
+
+  function getPassiveLps() {
+    const impLv = state.upgrades.pumpPress || 0;
+    const autoLv = state.upgrades.autoVort || 0;
+    let base = 0;
+    for (const rig of DRAIN_RIGS) {
+      const c = state.rigs[rig.id] || 0;
+      if (c > 0) base += c * rig.baseLps;
+    }
+    if (autoLv > 0) {
+      base += getManualSiphonLps() * (0.35 * autoLv);
+    }
+    return base * (1 + impLv * 0.45) * getRelicMultiplier();
+  }
+
+  function getManualSiphonLps() {
+    const oc = currentOcean();
+    const clickLv = state.upgrades.clickPow || 0;
+    const widLv = state.upgrades.clickWid || 0;
+    // Scales naturally with current ocean size + upgrades so manual whirlpool ALWAYS feels impactful!
+    const oceanBase = Math.max(950, oc.totalLiters * 0.000085);
+    return (oceanBase + getPassiveLps() * 0.18) * Math.pow(2.0, clickLv) * (1 + widLv * 0.35) * getRelicMultiplier();
+  }
+
+  function getCashPerLiter() {
+    const oc = currentOcean();
+    const valLv = state.upgrades.waterVal || 0;
+    return oc.cashPerLiter * (1 + valLv * 0.40);
+  }
+
+  function drainWater(liters) {
+    if (liters <= 0) return 0;
+    const oc = currentOcean();
+    const cur = state.drainedByOcean[state.oceanIdx] || 0;
+    const rem = Math.max(0, oc.totalLiters - cur);
     const actual = Math.min(rem, liters);
     if (actual <= 0) return 0;
-    state.drained += actual;
-    state.brine += actual;
+    state.drainedByOcean[state.oceanIdx] = cur + actual;
+    const earned = actual * getCashPerLiter();
+    state.cash += earned;
 
-    // Passive mineral sifting while draining!
-    const siftChance = state.tree.g3 ? 0.06 : (state.tree.g1 ? 0.025 : 0.01);
-    if (Math.random() < siftChance) {
-      const mMult = Math.ceil(getMultipliers().minM);
-      state.minerals.salt += mMult;
-      if (state.tree.g3 && Math.random() < 0.32) state.minerals.tit += 1;
-      if (state.tree.g3 && Math.random() < 0.12) state.minerals.cor += 1;
+    // Check 100% Ocean Drain Completion!
+    if (state.drainedByOcean[state.oceanIdx] >= oc.totalLiters * 0.9999) {
+      state.drainedByOcean[state.oceanIdx] = oc.totalLiters;
+      if (state.oceanIdx + 1 < OCEANS.length && state.unlockedOcean < state.oceanIdx + 1) {
+        state.unlockedOcean = state.oceanIdx + 1;
+        populateOceanSelect();
+      }
+      if (!state.completedModalShown[state.oceanIdx]) {
+        state.completedModalShown[state.oceanIdx] = true;
+        showOceanCompleteModal();
+      }
     }
     return actual;
   }
 
-  function fireSubHarpoon(targetX, targetY) {
-    if (sub.fireCd > 0) return;
-    sub.fireCd = state.tree.s1 ? 0.16 : 0.25;
-    const dx = targetX - sub.x, dy = targetY - sub.y;
-    const len = Math.hypot(dx, dy) || 1;
-    sub.facing = dx >= 0 ? 1 : -1;
-    diveBolts.push({
-      x: sub.x, y: sub.y,
-      vx: (dx / len) * 520,
-      vy: (dy / len) * 520,
-      age: 0,
-    });
-    sfx.blip(680, 0.06, "triangle", 0.07);
+  function getWaterWorldY() {
+    const oc = currentOcean();
+    const frac = Math.min(1, (state.drainedByOcean[state.oceanIdx] || 0) / oc.totalLiters);
+    // Non-linear visual curve so early draining visibly drops the shoreline right away!
+    const visFrac = Math.pow(frac, 0.78);
+    return -visFrac * MAX_WORLD_DEPTH;
   }
 
-  canvas.addEventListener("mousedown", (e) => {
-    sfx.init();
-    const rect = canvas.getBoundingClientRect();
-    pointer.x = e.clientX - rect.left;
-    pointer.y = e.clientY - rect.top;
+  // =========================================================================
+  // 7. 3D CAMERA ORBIT & INTERACTIVE WHIRLPOOL RAYCASTING
+  // =========================================================================
+  const camState = {
+    yaw: 0.65,
+    pitch: 0.56,
+    dist: 132,
+  };
+  const keys = {};
+  let isRightDragging = false;
+  let isSiphoning = false;
+  let lastMouse = { x: 0, y: 0 };
+  const mouseNdc = new THREE.Vector2();
+  const raycaster = new THREE.Raycaster();
+  const siphonPoint = new THREE.Vector3(0, 0, 0);
 
-    if (viewMode === "tree") {
-      const cx = canvas.width * 0.5 + pointer.panX;
-      const cy = canvas.height * 0.50 + pointer.panY;
-      for (const nd of TREE_NODES) {
-        if (Math.hypot(pointer.x - (cx + nd.x), pointer.y - (cy + nd.y)) <= 28) {
-          if (!state.tree[nd.id] && (!nd.req || state.tree[nd.req]) && state.gold >= nd.cost) {
-            state.gold -= nd.cost;
-            state.tree[nd.id] = true;
-            sfx.fanfare();
-            showToast(`🧬 UNLOCKED: ${nd.name.toUpperCase()}!`);
-            renderShop(); saveGame();
-            return;
-          }
-        }
-      }
-      pointer.draggingTree = true;
-      pointer.lastX = pointer.x; pointer.lastY = pointer.y;
-      return;
+  function resetCamera() {
+    camState.yaw = 0.65;
+    camState.pitch = 0.56;
+    camState.dist = 132;
+  }
+
+  function updateMouseNdc(e) {
+    mouseNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  }
+
+  function tryClick3DRelic() {
+    const targets = relicMeshes.map((r) => r.hitSphere);
+    raycaster.setFromCamera(mouseNdc, camera);
+    const hits = raycaster.intersectObjects(targets, false);
+    if (hits.length > 0) {
+      const rId = hits[0].object.userData.relicId;
+      if (claimRelic(rId)) return true;
     }
+    return false;
+  }
 
-    if (viewMode === "dive") {
-      pointer.down = true;
-      fireSubHarpoon(pointer.x, pointer.y);
-      return;
-    }
-
-    // Sea Mode: Check Boss Seal Direct Click
-    if (activeBoss && Math.hypot(pointer.x - activeBoss.x, pointer.y - activeBoss.y) < 55) {
-      damageBoss(getHarpoonDmg() * 1.4, activeBoss.x, activeBoss.y);
-      sfx.boom();
-    }
-
-    // Check Wave Chests
-    for (let i = waveChests.length - 1; i >= 0; i--) {
-      const ch = waveChests[i];
-      if (Math.hypot(pointer.x - ch.x, pointer.y - ch.y) < 28) {
-        const bonus = Math.max(100, getAutoLps() * 16 * getMultipliers().goldM + 150);
-        state.gold += bonus;
-        state.minerals.salt += 4;
-        state.minerals.tit += 1;
-        sfx.fanfare();
-        spawnFloatText(ch.x, ch.y - 12, `🎁 +$${fmt(bonus)} & ORES!`, "#fde047");
-        waveChests.splice(i, 1);
-        refreshShopStates();
-        return;
+  function updateSiphonHitPoint() {
+    raycaster.setFromCamera(mouseNdc, camera);
+    const waterY = getWaterWorldY();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -waterY);
+    const hit = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(plane, hit)) {
+      const r = Math.hypot(hit.x, hit.z);
+      const floorY = basinFloorHeightAt(hit.x, hit.z);
+      if (r < BASIN_MAX_R && waterY > floorY + 0.15) {
+        siphonPoint.set(hit.x, waterY, hit.z);
+        return true;
       }
     }
+    return false;
+  }
 
-    // Check Exposed Relics
-    const frac = getDrainedFrac();
-    for (const r of RELICS) {
-      if (frac >= r.pct && !state.relics[r.id]) {
-        const rx = canvas.width * r.xFrac;
-        const ry = pctToScreenY(r.pct);
-        if (Math.hypot(pointer.x - rx, pointer.y - ry) < 34) {
-          claimRelic(r);
-          return;
-        }
+  renderer.domElement.addEventListener("mousedown", (e) => {
+    initAudio();
+    updateMouseNdc(e);
+    lastMouse = { x: e.clientX, y: e.clientY };
+    if (e.button === 2 || e.button === 1) {
+      isRightDragging = true;
+    } else if (e.button === 0) {
+      if (tryClick3DRelic()) return;
+      if (updateSiphonHitPoint()) {
+        isSiphoning = true;
       }
     }
-
-    pointer.down = true;
   });
 
   window.addEventListener("mousemove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const nx = e.clientX - rect.left, ny = e.clientY - rect.top;
-    if (pointer.draggingTree && viewMode === "tree") {
-      pointer.panX += nx - pointer.lastX;
-      pointer.panY += ny - pointer.lastY;
+    updateMouseNdc(e);
+    if (isRightDragging) {
+      const dx = e.clientX - lastMouse.x;
+      const dy = e.clientY - lastMouse.y;
+      camState.yaw -= dx * 0.0065;
+      camState.pitch = Math.max(0.18, Math.min(1.38, camState.pitch + dy * 0.0055));
+      lastMouse = { x: e.clientX, y: e.clientY };
     }
-    pointer.x = nx; pointer.y = ny;
-    pointer.lastX = nx; pointer.lastY = ny;
+    if (isSiphoning) {
+      if (!updateSiphonHitPoint()) isSiphoning = false;
+    }
   });
-  window.addEventListener("mouseup", () => { pointer.down = false; pointer.draggingTree = false; });
 
-  function renderDiveScene(tSec, dt) {
-    const w = canvas.width, h = canvas.height;
-    populateDiveCavern(w, h);
+  window.addEventListener("mouseup", () => {
+    isRightDragging = false;
+    isSiphoning = false;
+  });
+  window.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // Deep Bioluminescent Hadal Cavern Background
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#051a30");
-    bg.addColorStop(0.5, "#030e1e");
-    bg.addColorStop(1, "#02060f");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+  renderer.domElement.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    camState.dist = Math.max(42, Math.min(240, camState.dist + e.deltaY * 0.09));
+  }, { passive: false });
 
-    // Sub Controls (WASD / Arrows)
-    sub.fireCd = Math.max(0, sub.fireCd - dt);
-    const moveX = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-    const moveY = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
-    const maxSpd = state.tree.s1 ? 280 : 200;
-    sub.vx += (moveX * maxSpd - sub.vx) * Math.min(1, 10 * dt);
-    sub.vy += (moveY * maxSpd - sub.vy) * Math.min(1, 10 * dt);
-    if (Math.abs(moveX) > 0) sub.facing = moveX > 0 ? 1 : -1;
-    sub.x = Math.max(45, Math.min(w - 45, sub.x + sub.vx * dt));
-    sub.y = Math.max(118, Math.min(h - 90, sub.y + sub.vy * dt));
+  window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+  window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-    if (pointer.down && sub.fireCd <= 0) {
-      fireSubHarpoon(pointer.x, pointer.y);
-    }
+  // =========================================================================
+  // 8. CLEAN SHOP, UPGRADES & RELICS UI
+  // =========================================================================
+  let activeTab = "rigs";
+  let buyMult = 1; // 1 | 10 | "max"
+  let nextExposedRelicId = null;
 
-    // Cavern Rock Walls
-    ctx.fillStyle = "#0b1526";
-    ctx.fillRect(0, 100, 34, h - 100);
-    ctx.fillRect(w - 34, 100, 34, h - 100);
+  const shopList = document.getElementById("shopList");
+  const oceanSelect = document.getElementById("oceanSelect");
 
-    // Sub Headlamp Volumetric Cone toward Cursor!
-    const aimA = Math.atan2(pointer.y - sub.y, pointer.x - sub.x);
-    ctx.save();
-    ctx.translate(sub.x, sub.y);
-    ctx.rotate(aimA);
-    const lampG = ctx.createLinearGradient(0, 0, 290, 0);
-    lampG.addColorStop(0, "rgba(254, 240, 138, 0.28)");
-    lampG.addColorStop(1, "rgba(56, 189, 248, 0)");
-    ctx.fillStyle = lampG;
-    ctx.beginPath();
-    ctx.moveTo(14, 0); ctx.lineTo(290, -78); ctx.lineTo(290, 78); ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-
-    // Draw & Hit-Check Mineral Nodes
-    const minYieldMult = Math.ceil(getMultipliers().minM * (state.tree.s2 ? 2.2 : 1) * (1 + (state.nozzle.harpoon || 0) * 0.25));
-    for (let i = diveNodes.length - 1; i >= 0; i--) {
-      const nd = diveNodes[i];
-      ctx.save();
-      ctx.translate(nd.x, nd.y);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
-      ctx.strokeStyle = nd.col;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.font = "20px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(nd.icon, 0, 0);
-      if (nd.hp < nd.maxHp) {
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(-18, 24, 36, 5);
-        ctx.fillStyle = nd.col; ctx.fillRect(-18, 24, 36 * (nd.hp / nd.maxHp), 5);
-      }
-      ctx.restore();
-    }
-
-    // Update & Draw Swimming Abyssal Monsters
-    for (let i = diveMobs.length - 1; i >= 0; i--) {
-      const mb = diveMobs[i];
-      mb.x += mb.vx * dt;
-      mb.y += (mb.vy + Math.sin(tSec * 3 + i) * 18) * dt;
-      if (mb.x < 70 || mb.x > w - 70) mb.vx *= -1;
-      if (mb.y < 130 || mb.y > h - 105) mb.vy *= -1;
-
-      ctx.save();
-      ctx.translate(mb.x, mb.y);
-      ctx.scale(mb.vx < 0 ? 1 : -1, 1);
-      ctx.font = "28px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(mb.icon, 0, 0);
-      ctx.restore();
-
-      ctx.fillStyle = "#1e293b"; ctx.fillRect(mb.x - 20, mb.y - 24, 40, 5);
-      ctx.fillStyle = "#f43f5e"; ctx.fillRect(mb.x - 20, mb.y - 24, 40 * (mb.hp / mb.maxHp), 5);
-    }
-
-    // Update Harpoon Bolts
-    const hDmg = getHarpoonDmg();
-    for (let i = diveBolts.length - 1; i >= 0; i--) {
-      const b = diveBolts[i];
-      b.age += dt;
-      b.x += b.vx * dt; b.y += b.vy * dt;
-      if (b.age > 1.2 || b.x < 0 || b.x > w || b.y < 90 || b.y > h) {
-        diveBolts.splice(i, 1); continue;
-      }
-      ctx.strokeStyle = "#67e8f9";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(b.x, b.y);
-      ctx.lineTo(b.x - b.vx * 0.03, b.y - b.vy * 0.03);
-      ctx.stroke();
-
-      let hit = false;
-      for (let j = diveNodes.length - 1; j >= 0; j--) {
-        const nd = diveNodes[j];
-        if (Math.hypot(b.x - nd.x, b.y - nd.y) < 24) {
-          nd.hp -= hDmg;
-          hit = true;
-          sfx.blip(520, 0.04, "sine", 0.05);
-          if (nd.hp <= 0) {
-            state.minerals[nd.key] += minYieldMult;
-            const gBonus = Math.max(25, getAutoLps() * 3 * getMultipliers().goldM + 30);
-            state.gold += gBonus;
-            spawnFloatText(nd.x, nd.y - 14, `+${minYieldMult} ${nd.icon} +$${fmt(gBonus)}`, nd.col);
-            diveNodes.splice(j, 1);
-            refreshShopStates();
-          }
-          break;
-        }
-      }
-      if (!hit) {
-        for (let j = diveMobs.length - 1; j >= 0; j--) {
-          const mb = diveMobs[j];
-          if (Math.hypot(b.x - mb.x, b.y - mb.y) < 26) {
-            mb.hp -= hDmg;
-            hit = true;
-            sfx.blip(340, 0.05, "sawtooth", 0.06);
-            if (mb.hp <= 0) {
-              const gReward = Math.max(mb.reward, getAutoLps() * 8 * getMultipliers().goldM + mb.reward);
-              state.gold += gReward;
-              state.minerals.cor += 1;
-              if (Math.random() < 0.35) state.minerals.ori += 1;
-              if (state.tree.s3) drainWater(getBasinCap() * 0.015, false);
-              spawnFloatText(mb.x, mb.y - 16, `💥 +$${fmt(gReward)} +🪸!`, "#fde047");
-              sfx.boom();
-              diveMobs.splice(j, 1);
-              refreshShopStates();
-            }
-            break;
-          }
-        }
-      }
-      if (hit) diveBolts.splice(i, 1);
-    }
-
-    // Draw Player Yellow Bathysphere Sub!
-    ctx.save();
-    ctx.translate(sub.x, sub.y);
-    ctx.scale(sub.facing, 1);
-    ctx.fillStyle = "#facc15";
-    ctx.strokeStyle = "#fef08a";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillRect(-8, -22, 14, 9);
-    ctx.fillStyle = "#38bdf8";
-    ctx.beginPath(); ctx.arc(10, -1, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2500);
   }
 
-  let lastT = performance.now();
-  let autoSellAcc = 0, popAcc = 0, chestAcc = 0, bossAutoAcc = 0;
+  function populateOceanSelect() {
+    oceanSelect.innerHTML = OCEANS.map((oc, idx) => {
+      const unlocked = idx <= state.unlockedOcean;
+      const pct = Math.min(100, ((state.drainedByOcean[idx] || 0) / oc.totalLiters) * 100).toFixed(0);
+      return `<option value="${idx}" ${!unlocked ? "disabled" : ""} ${idx === state.oceanIdx ? "selected" : ""}>${unlocked ? oc.name + " (" + pct + "%)" : "🔒 " + oc.name + " (Drain previous ocean)"}</option>`;
+    }).join("");
+  }
 
-  function renderSeaScene(tSec, dt) {
-    const w = canvas.width, h = canvas.height;
-    const surfY = getWaterSurfaceY();
-    const oc = curOcean();
-
-    const skyG = ctx.createLinearGradient(0, 0, 0, 210);
-    skyG.addColorStop(0, oc.skyTop);
-    skyG.addColorStop(1, "#1b456e");
-    ctx.fillStyle = skyG;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.fillStyle = "rgba(253, 224, 71, 0.14)";
-    ctx.beginPath(); ctx.arc(w * 0.82, 60, 50, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fef08a";
-    ctx.beginPath(); ctx.arc(w * 0.82, 60, 22, 0, Math.PI * 2); ctx.fill();
-
-    // Trench Strata Lines
-    ctx.fillStyle = "#07101f";
-    ctx.fillRect(0, 182, w, h - 182);
-    for (let s = 1; s <= 8; s++) {
-      const pct = s / 8;
-      const sy = pctToScreenY(pct);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
-      ctx.setLineDash([5, 7]);
-      ctx.beginPath(); ctx.moveTo(75, sy); ctx.lineTo(w - 75, sy); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(148, 163, 184, 0.44)";
-      ctx.font = "700 10px 'JetBrains Mono', monospace";
-      ctx.fillText(`-${Math.round(pct * oc.maxDepth).toLocaleString()}m`, 82, sy - 4);
+  oceanSelect.addEventListener("change", () => {
+    const idx = Number(oceanSelect.value);
+    if (idx <= state.unlockedOcean) {
+      state.oceanIdx = idx;
+      recolorTerrainForOcean(currentOcean());
+      renderShop();
+      saveGame();
+      showToast(`🌊 Switched to ${currentOcean().name}`);
     }
+  });
 
-    // Viaduct Train & Airships & Orbital Tether
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(0, 140, w, 6);
-    if ((state.machines.train || 0) > 0) {
-      const tx = ((tSec * 82) % (w + 180)) - 140;
-      ctx.fillStyle = "#0284c7";
-      ctx.fillRect(tx, 124, 38, 15); ctx.fillRect(tx + 42, 124, 38, 15);
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(tx + 84, 120, 28, 19);
-    }
-    if ((state.machines.elevator || 0) > 0) {
-      ctx.strokeStyle = "rgba(165, 243, 252, 0.5)";
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(w * 0.65, 0); ctx.lineTo(w * 0.65, surfY); ctx.stroke();
-    }
-    if ((state.machines.airship || 0) > 0) {
-      const ax = w * 0.30 + Math.sin(tSec * 0.6) * 65;
-      ctx.fillStyle = "#334155";
-      ctx.beginPath(); ctx.ellipse(ax, 66, 42, 14, 0, 0, Math.PI * 2); ctx.fill();
-      if (surfY < h - 90) {
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-        ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.moveTo(ax, 80); ctx.lineTo(ax, surfY); ctx.stroke();
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      document.getElementById("multRow").style.display = activeTab === "rigs" ? "flex" : "none";
+      renderShop();
+    });
+  });
+
+  document.querySelectorAll(".m-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".m-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      buyMult = btn.dataset.m === "max" ? "max" : Number(btn.dataset.m);
+      renderShop();
+    });
+  });
+
+  function calcRigBatch(rig) {
+    const owned = state.rigs[rig.id] || 0;
+    const g = 1.16;
+    const firstCost = rig.baseCost * Math.pow(g, owned);
+    if (buyMult === "max") {
+      let count = 0, total = 0, nextC = firstCost;
+      while (state.cash >= total + nextC && count < 250) {
+        total += nextC;
+        count++;
+        nextC *= g;
       }
+      if (count === 0) return { count: 1, cost: firstCost, canBuy: false };
+      return { count, cost: total, canBuy: true };
+    } else {
+      let total = 0, nextC = firstCost;
+      for (let i = 0; i < buyMult; i++) { total += nextC; nextC *= g; }
+      return { count: buyMult, cost: total, canBuy: state.cash >= total };
     }
+  }
 
-    // Sunken Relics
-    const frac = getDrainedFrac();
-    for (const r of RELICS) {
-      const rx = w * r.xFrac;
-      const ry = pctToScreenY(r.pct);
-      const exposed = frac >= r.pct;
-      const claimed = !!state.relics[r.id];
-      ctx.save();
-      ctx.translate(rx, ry);
-      if (exposed && !claimed) {
-        const pulse = 1 + Math.sin(tSec * 6) * 0.12;
-        ctx.scale(pulse, pulse);
-        ctx.fillStyle = "rgba(251, 191, 36, 0.26)";
-        ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.stroke();
-      }
-      ctx.globalAlpha = claimed ? 0.95 : exposed ? 1.0 : 0.42;
-      ctx.font = "22px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(r.icon, 0, 0);
-      if (exposed && !claimed) {
-        ctx.font = "800 9.5px 'JetBrains Mono', monospace";
-        ctx.fillStyle = "#fef08a";
-        ctx.fillText("EXCAVATE!", 0, -23);
-      }
-      ctx.restore();
+  function claimRelic(relicId) {
+    const def = RELIC_DEFS.find((r) => r.id === relicId);
+    if (!def) return false;
+    const key = `${state.oceanIdx}_${def.id}`;
+    if (state.claimedRelics[key]) return false;
+    const oc = currentOcean();
+    const frac = (state.drainedByOcean[state.oceanIdx] || 0) / oc.totalLiters;
+    if (frac < def.frac) {
+      showToast(`🌊 Drain to ${(def.frac * 100).toFixed(0)}% depth to uncover ${def.name}!`);
+      return false;
     }
+    state.claimedRelics[key] = true;
+    const reward = oc.totalLiters * oc.cashPerLiter * def.cashMul;
+    state.cash += reward;
+    playChime(740, 0.24);
+    showToast(`🏛️ Excavated ${def.name}! +${fmtCash(reward)} & +${Math.round(def.bonus * 100)}% Drain Power!`);
+    renderShop();
+    saveGame();
+    return true;
+  }
 
-    // Ocean Water Volume
-    if (surfY < h - 88) {
-      const seaG = ctx.createLinearGradient(0, surfY, 0, h - 85);
-      seaG.addColorStop(0, oc.seaCol);
-      seaG.addColorStop(1, "rgba(4, 12, 28, 0.97)");
-      ctx.fillStyle = seaG;
-      ctx.beginPath();
-      ctx.moveTo(0, h); ctx.lineTo(0, surfY);
-      for (let x = 0; x <= w; x += 24) {
-        let wy = surfY + Math.sin(x * 0.025 + tSec * 3.2) * 4.5;
-        if (pointer.down && Math.abs(x - pointer.x) < 90 && pointer.y >= surfY - 45) {
-          wy += Math.cos(((x - pointer.x) / 90) * Math.PI * 0.5) * 18;
-        }
-        ctx.lineTo(x, wy);
-      }
-      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+  function renderShop() {
+    if (activeTab === "rigs") {
+      const impMult = (1 + (state.upgrades.pumpPress || 0) * 0.45) * getRelicMultiplier();
+      shopList.innerHTML = DRAIN_RIGS.map((rig) => {
+        const owned = state.rigs[rig.id] || 0;
+        const batch = calcRigBatch(rig);
+        return `
+          <div class="rig-card ${batch.canBuy ? "" : "locked"}" data-rig="${rig.id}">
+            <div class="rig-ico">${rig.icon}</div>
+            <div class="rig-info">
+              <div class="rig-title-row">
+                <span class="rig-name">${rig.name}</span>
+                <span class="rig-count">×${owned}</span>
+              </div>
+              <div class="rig-desc">${rig.desc}</div>
+              <div class="rig-rate">+${fmtNum(rig.baseLps * impMult)} L/s each</div>
+            </div>
+            <div class="rig-buy">+${batch.count}<br/>${fmtCash(batch.cost)}</div>
+          </div>
+        `;
+      }).join("");
 
-      ctx.strokeStyle = "#bae6fd";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += 24) {
-        let wy = surfY + Math.sin(x * 0.025 + tSec * 3.2) * 4.5;
-        if (pointer.down && Math.abs(x - pointer.x) < 90 && pointer.y >= surfY - 45) {
-          wy += Math.cos(((x - pointer.x) / 90) * Math.PI * 0.5) * 18;
-        }
-        if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
-      }
-      ctx.stroke();
-    }
-
-    // Active Trench Boss Seal Visual on Waterline!
-    if (activeBoss) {
-      activeBoss.x = w * 0.5 + Math.sin(tSec * 2.2) * 55;
-      activeBoss.y = Math.min(h - 125, surfY + 28);
-      ctx.save();
-      ctx.translate(activeBoss.x, activeBoss.y);
-      ctx.fillStyle = "rgba(244, 63, 94, 0.26)";
-      ctx.strokeStyle = "#fb7185";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(0, 0, 38 + Math.sin(tSec * 8) * 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.font = "42px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(activeBoss.icon, 0, 0);
-      ctx.restore();
-    }
-
-    // Cliff Walls
-    ctx.fillStyle = "#162033";
-    ctx.beginPath(); ctx.moveTo(0, 120); ctx.lineTo(66, 120); ctx.lineTo(92, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(w, 120); ctx.lineTo(w - 66, 120); ctx.lineTo(w - 92, h); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
-
-    // Wave Chests
-    for (const ch of waveChests) {
-      ch.x += ch.vx * dt;
-      ch.y = surfY + Math.sin(tSec * 4) * 5;
-      if (ch.x < 85 || ch.x > w - 85) ch.vx *= -1;
-      ctx.font = "24px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("🎁", ch.x, ch.y);
-    }
-
-    // Cursor Vortex Siphon
-    const rad = 34 + (state.nozzle.radius || 0) * 9;
-    ctx.save();
-    ctx.strokeStyle = pointer.down ? "#bae6fd" : "rgba(56, 189, 248, 0.45)";
-    ctx.lineWidth = pointer.down ? 2.5 : 1.5;
-    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, rad, 0, Math.PI * 2); ctx.stroke();
-
-    if (pointer.down && pointer.y >= surfY - 45) {
-      pointer.fury = Math.min(1, pointer.fury + dt * 0.45);
-      if (activeBoss && Math.hypot(pointer.x - activeBoss.x, pointer.y - activeBoss.y) <= rad + 42) {
-        popAcc += dt;
-        if (popAcc >= 0.16) {
-          popAcc = 0;
-          damageBoss(getHarpoonDmg() * 0.85, activeBoss.x, activeBoss.y);
-          sfx.blip(300, 0.05, "sawtooth", 0.06);
-        }
-      } else if (frac < 1) {
-        let cDrain = getCursorLps() * dt;
-        let isCrit = state.tree.c3 && Math.random() < 0.25 * dt * 10;
-        if (isCrit) cDrain *= 4;
-        const got = drainWater(cDrain, false);
-        popAcc += dt;
-        if (popAcc >= 0.24 && got > 0) {
-          popAcc = 0;
-          sfx.blip(430 + pointer.fury * 160, 0.045, "sine", 0.04);
-          spawnFloatText(pointer.x, pointer.y - 18, `-${fmt(got / 0.24)} L`, isCrit ? "#fde047" : "#7dd3fc");
-        }
-      }
-      if (Math.random() < 0.7 && droplets.length < 80) {
-        const a = Math.random() * Math.PI * 2;
-        droplets.push({
-          x: pointer.x + Math.cos(a) * rad, y: Math.max(surfY, pointer.y),
-          vx: -Math.cos(a) * 80, vy: -130 - Math.random() * 80, age: 0, life: 0.42, col: "#bae6fd"
+      shopList.querySelectorAll("[data-rig]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const rig = DRAIN_RIGS.find((r) => r.id === el.dataset.rig);
+          if (!rig) return;
+          const batch = calcRigBatch(rig);
+          if (!batch.canBuy) return;
+          state.cash -= batch.cost;
+          state.rigs[rig.id] = (state.rigs[rig.id] || 0) + batch.count;
+          playChime(520, 0.12);
+          rebuild3DRigModels();
+          renderShop();
+          saveGame();
         });
-      }
-    } else {
-      pointer.fury = Math.max(0, pointer.fury - dt * 0.8);
-    }
-    ctx.restore();
+      });
+    } else if (activeTab === "upgrades") {
+      shopList.innerHTML = UPGRADES.map((up) => {
+        const lv = state.upgrades[up.id] || 0;
+        const cost = up.baseCost * Math.pow(up.costScale, lv);
+        const can = state.cash >= cost;
+        return `
+          <div class="rig-card ${can ? "" : "locked"}" data-up="${up.id}">
+            <div class="rig-ico">${up.icon}</div>
+            <div class="rig-info">
+              <div class="rig-title-row">
+                <span class="rig-name">${up.name}</span>
+                <span class="rig-count">Lv.${lv}</span>
+              </div>
+              <div class="rig-desc">${up.desc}</div>
+            </div>
+            <div class="rig-buy">${fmtCash(cost)}</div>
+          </div>
+        `;
+      }).join("");
 
-    for (let i = droplets.length - 1; i >= 0; i--) {
-      const d = droplets[i];
-      d.age += dt;
-      if (d.age >= d.life) { droplets.splice(i, 1); continue; }
-      d.x += d.vx * dt; d.y += d.vy * dt;
-      ctx.fillStyle = d.col;
-      ctx.globalAlpha = 1 - d.age / d.life;
-      ctx.beginPath(); ctx.arc(d.x, d.y, 2.8, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
+      shopList.querySelectorAll("[data-up]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const up = UPGRADES.find((u) => u.id === el.dataset.up);
+          if (!up) return;
+          const lv = state.upgrades[up.id] || 0;
+          const cost = up.baseCost * Math.pow(up.costScale, lv);
+          if (state.cash < cost) return;
+          state.cash -= cost;
+          state.upgrades[up.id] = lv + 1;
+          playChime(660, 0.14);
+          renderShop();
+          saveGame();
+        });
+      });
+    } else {
+      const oc = currentOcean();
+      const frac = (state.drainedByOcean[state.oceanIdx] || 0) / oc.totalLiters;
+      shopList.innerHTML = RELIC_DEFS.map((r) => {
+        const key = `${state.oceanIdx}_${r.id}`;
+        const claimed = !!state.claimedRelics[key];
+        const exposed = frac >= r.frac;
+        const reward = oc.totalLiters * oc.cashPerLiter * r.cashMul;
+        return `
+          <div class="rig-card ${claimed || exposed ? "" : "locked"}" data-relic="${r.id}">
+            <div class="rig-ico">${r.icon}</div>
+            <div class="rig-info">
+              <div class="rig-title-row">
+                <span class="rig-name">${r.name}</span>
+                <span class="rig-count">${Math.round(r.frac * oc.maxDepthM)}m</span>
+              </div>
+              <div class="rig-desc">Permanent +${Math.round(r.bonus * 100)}% Drain Power & ${fmtCash(reward)}</div>
+              <div class="rig-rate">${claimed ? "✓ Excavated" : exposed ? "★ EXPOSED — Click to Claim!" : `Uncovers at ${(r.frac * 100).toFixed(0)}% drained`}</div>
+            </div>
+            <div class="rig-buy">${claimed ? "OWNED" : exposed ? "CLAIM!" : `${(r.frac * 100).toFixed(0)}%`}</div>
+          </div>
+        `;
+      }).join("");
+
+      shopList.querySelectorAll("[data-relic]").forEach((el) => {
+        el.addEventListener("click", () => claimRelic(el.dataset.relic));
+      });
     }
   }
 
-  function renderSkillTree() {
-    const w = canvas.width, h = canvas.height;
-    ctx.fillStyle = "#050d1c";
-    ctx.fillRect(0, 0, w, h);
+  document.getElementById("relicBanner").addEventListener("click", () => {
+    if (nextExposedRelicId) claimRelic(nextExposedRelicId);
+  });
 
-    const cx = w * 0.5 + pointer.panX;
-    const cy = h * 0.50 + pointer.panY;
+  document.getElementById("btnSound").addEventListener("click", (e) => {
+    state.soundOn = !state.soundOn;
+    e.target.textContent = state.soundOn ? "🔊 SFX" : "🔇 Muted";
+    if (!state.soundOn && siphonNoiseGain) siphonNoiseGain.gain.value = 0;
+    saveGame();
+  });
+  document.getElementById("btnSound").textContent = state.soundOn ? "🔊 SFX" : "🔇 Muted";
+  document.getElementById("btnResetCam").addEventListener("click", resetCamera);
 
-    for (const nd of TREE_NODES) {
-      if (!nd.req) continue;
-      const par = TREE_NODES.find((p) => p.id === nd.req);
-      if (!par) continue;
-      const owned = !!state.tree[nd.id];
-      const avail = !!state.tree[par.id];
-      ctx.strokeStyle = owned ? "#22d3ee" : avail ? "rgba(251, 191, 36, 0.55)" : "rgba(148, 163, 184, 0.16)";
-      ctx.lineWidth = owned ? 3 : 1.8;
-      ctx.beginPath(); ctx.moveTo(cx + par.x, cy + par.y); ctx.lineTo(cx + nd.x, cy + nd.y); ctx.stroke();
-    }
-
-    let hovered = null;
-    for (const nd of TREE_NODES) {
-      const nx = cx + nd.x, ny = cy + nd.y;
-      const owned = !!state.tree[nd.id];
-      const parOk = !nd.req || !!state.tree[nd.req];
-      const canBuy = parOk && !owned && state.gold >= nd.cost;
-      if (Math.hypot(pointer.x - nx, pointer.y - ny) <= 28) hovered = nd;
-
-      ctx.save();
-      ctx.translate(nx, ny);
-      ctx.fillStyle = owned ? "#0e7490" : canBuy ? "#1e3a5f" : "#0f172a";
-      ctx.strokeStyle = owned ? "#67e8f9" : canBuy ? "#fde047" : parOk ? "#64748b" : "#1e293b";
-      ctx.lineWidth = canBuy ? 3 : 2;
-      ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.font = "19px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(nd.icon, 0, -1);
-      ctx.font = "800 10px 'Outfit', sans-serif";
-      ctx.fillStyle = owned ? "#a5f3fc" : canBuy ? "#fef08a" : "#94a3b8";
-      ctx.fillText(nd.name, 0, 37);
-      if (!owned && parOk) {
-        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
-        ctx.fillStyle = canBuy ? "#fde047" : "#64748b";
-        ctx.fillText(`$${fmt(nd.cost)}`, 0, 49);
-      }
-      ctx.restore();
-    }
-
-    if (hovered) {
-      const owned = !!state.tree[hovered.id];
-      const bw = 305, bh = 74;
-      const bx = Math.min(w - bw - 14, Math.max(14, pointer.x + 16));
-      const by = Math.min(h - bh - 86, Math.max(110, pointer.y - 20));
-      ctx.fillStyle = "rgba(7, 15, 30, 0.96)";
-      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fff"; ctx.font = "800 12.5px 'Outfit', sans-serif"; ctx.textAlign = "left";
-      ctx.fillText(`${hovered.icon} ${hovered.name} ${owned ? "(OWNED)" : "— $" + fmt(hovered.cost)}`, bx + 12, by + 22);
-      ctx.fillStyle = "#bae6fd"; ctx.font = "600 11px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(hovered.desc, bx + 12, by + 45);
-    }
+  function showOceanCompleteModal() {
+    const modal = document.getElementById("completeModal");
+    const oc = currentOcean();
+    document.getElementById("completeTitle").textContent = `${oc.name.toUpperCase()} DRAINED!`;
+    const hasNext = state.oceanIdx + 1 < OCEANS.length;
+    document.getElementById("btnNextOcean").style.display = hasNext ? "inline-block" : "none";
+    document.getElementById("completeDesc").textContent = hasNext
+      ? `You drained all ${fmtNum(oc.totalLiters)} liters and exposed the dry 3D ocean floor! Ready to move your fleet to ${OCEANS[state.oceanIdx + 1].name}?`
+      : `INCREDIBLE! You drained all 5 3D World Oceans down to the 25,000m planetary bedrock!`;
+    modal.classList.remove("hidden");
+    playChime(880, 0.3);
   }
 
-  // Depth Milestone Contracts!
-  const QUEST_MILESTONES = [0.15, 0.35, 0.55, 0.78, 1.0];
-
-  function tick(now) {
-    requestAnimationFrame(tick);
-    const dt = Math.min(0.1, (now - lastT) / 1000);
-    lastT = now;
-    const tSec = now * 0.001;
-
-    if (state.surgeTimer > 0) state.surgeTimer = Math.max(0, state.surgeTimer - dt);
-
-    const autoLps = getAutoLps();
-    if (autoLps > 0) drainWater(autoLps * dt, false);
-
-    // Auto-Boss Cannons skill node
-    if (activeBoss && state.tree.a3) {
-      bossAutoAcc += dt;
-      if (bossAutoAcc >= 0.4) {
-        bossAutoAcc = 0;
-        damageBoss(getHarpoonDmg() * 0.7, activeBoss.x, activeBoss.y);
-      }
+  document.getElementById("btnNextOcean").addEventListener("click", () => {
+    document.getElementById("completeModal").classList.add("hidden");
+    if (state.oceanIdx + 1 < OCEANS.length) {
+      state.oceanIdx++;
+      populateOceanSelect();
+      recolorTerrainForOcean(currentOcean());
+      renderShop();
+      saveGame();
     }
+  });
+  document.getElementById("btnStayOcean").addEventListener("click", () => {
+    document.getElementById("completeModal").classList.add("hidden");
+  });
 
-    if ((state.nozzle.auto || 0) > 0) {
-      autoSellAcc += dt;
-      if (autoSellAcc >= 0.5) { autoSellAcc = 0; sellBrine(true); }
-    }
-
-    if (state.tree.g2 && getDrainedFrac() < 0.98) {
-      chestAcc += dt;
-      if (chestAcc >= 13 && waveChests.length < 3) {
-        chestAcc = 0;
-        waveChests.push({ x: 140 + Math.random() * (canvas.width - 280), y: getWaterSurfaceY(), vx: (Math.random() < 0.5 ? -1 : 1) * 32 });
-      }
-    }
-
-    // Check Depth Contract Milestone Rewards!
-    const frac = getDrainedFrac();
-    if (state.questStage < QUEST_MILESTONES.length && frac >= QUEST_MILESTONES[state.questStage]) {
-      const qReward = Math.max(200, getAutoLps() * 25 * getMultipliers().goldM + 250 * (state.questStage + 1));
-      state.gold += qReward;
-      state.minerals.salt += 8;
-      state.minerals.tit += 3;
-      state.questStage++;
-      sfx.fanfare();
-      showToast(`📜 DEPTH CONTRACT COMPLETE! +$${fmt(qReward)} +8🧂 +3🔩`);
-    }
-
-    if (viewMode === "sea") renderSeaScene(tSec, dt);
-    else if (viewMode === "dive") renderDiveScene(tSec, dt);
-    else renderSkillTree();
-
-    for (let i = floatTexts.length - 1; i >= 0; i--) {
-      const ft = floatTexts[i];
-      ft.age += dt; ft.y -= 34 * dt;
-      if (ft.age >= ft.life) { floatTexts.splice(i, 1); continue; }
-      ctx.save();
-      ctx.globalAlpha = 1 - ft.age / ft.life;
-      ctx.font = "800 12.5px 'JetBrains Mono', monospace";
-      ctx.fillStyle = ft.color; ctx.textAlign = "center";
-      ctx.fillText(ft.txt, ft.x, ft.y);
-      ctx.restore();
-    }
-
-    // Update HUD
-    const oc = curOcean();
-    const cap = getBasinCap();
-    const curD = getCurrentDepthM();
-    const pct = frac * 100;
-
-    document.getElementById("goldLbl").textContent = "$" + fmt(state.gold);
-    document.getElementById("rateLbl").textContent = fmt(autoLps + (pointer.down && viewMode === "sea" && !activeBoss ? getCursorLps() : 0)) + " L/s";
-    document.getElementById("depthHudLbl").textContent = `${Math.floor(curD).toLocaleString()} / ${oc.maxDepth.toLocaleString()}m`;
-    document.getElementById("brineLbl").textContent = fmt(state.brine) + " L";
-    document.getElementById("brineValLbl").textContent = "$" + fmt(state.brine * getMultipliers().goldM);
-    document.getElementById("basinNameLbl").textContent = `${state.oceanIdx + 1}/5 • ${oc.name}`;
-    document.getElementById("remLitersLbl").textContent = fmt(Math.max(0, cap - state.drained)) + " L";
-    document.getElementById("pctLbl").textContent = pct.toFixed(2) + "%";
-    document.getElementById("depthFill").style.width = pct + "%";
-    document.getElementById("multLbl").textContent = "×" + getMultipliers().autoM.toFixed(2);
-
-    const nextQ = QUEST_MILESTONES[state.questStage];
-    document.getElementById("questLbl").textContent = nextQ ? `Reach ${Math.round(nextQ * 100)}%` : "All Contracts ✓";
-
-    document.getElementById("mSalt").textContent = fmt(state.minerals.salt);
-    document.getElementById("mTit").textContent  = fmt(state.minerals.tit);
-    document.getElementById("mCor").textContent  = fmt(state.minerals.cor);
-    document.getElementById("mOri").textContent  = fmt(state.minerals.ori);
-
-    const sChip = document.getElementById("surgeChip");
-    if (state.surgeTimer > 0) {
-      sChip.style.display = "";
-      document.getElementById("surgeTimeLbl").textContent = Math.ceil(state.surgeTimer) + "s";
-    } else {
-      sChip.style.display = "none";
-    }
-
-    const bAlert = document.getElementById("bossAlert");
-    if (activeBoss) {
-      bAlert.style.display = "";
-      document.getElementById("bossNameLbl").textContent = activeBoss.name;
-      document.getElementById("bossHpLbl").textContent = `${fmt(Math.max(0, activeBoss.hp))} / ${fmt(activeBoss.maxHp)} HP`;
-      document.getElementById("bossHpFill").style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
-    } else {
-      bAlert.style.display = "none";
-    }
-
-    if (state.pearls > 0) {
-      document.getElementById("pearlPill").style.display = "";
-      document.getElementById("pearlLbl").textContent = `${state.pearls} 🔮`;
-    }
-
-    const pBox = document.getElementById("prestigeBox");
-    if (frac >= 0.999) {
-      pBox.style.display = "";
-      const gain = 3 + (state.oceanIdx + 1) * 3;
-      const nextOc = OCEANS[Math.min(OCEANS.length - 1, state.oceanIdx + 1)].name;
-      document.getElementById("prestigeDesc").textContent = `Sail to ${nextOc} & claim +${gain} Abyssal Pearls!`;
-    } else {
-      pBox.style.display = "none";
-    }
-
-    refreshShopStates();
-  }
-
+  // =========================================================================
+  // 9. MAIN 3D ANIMATION & SIMULATION LOOP
+  // =========================================================================
+  recolorTerrainForOcean(currentOcean());
+  populateOceanSelect();
+  rebuild3DRigModels();
   renderShop();
-  requestAnimationFrame(tick);
-})();
-</script>
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let lastTime = performance.now();
+  let uiRefreshAcc = 0;
+  let saveAcc = 0;
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+    const t = now * 0.001;
+
+    // Keyboard Orbit Support (WASD / Arrows)
+    const yawIn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const pitchIn = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    if (yawIn) camState.yaw += yawIn * 1.35 * dt;
+    if (pitchIn) camState.pitch = Math.max(0.18, Math.min(1.38, camState.pitch + pitchIn * 0.95 * dt));
+
+    const waterY = getWaterWorldY();
+    const lookTargetY = Math.max(-22, waterY * 0.45);
+    camera.position.set(
+      Math.cos(camState.yaw) * Math.cos(camState.pitch) * camState.dist,
+      lookTargetY + Math.sin(camState.pitch) * camState.dist,
+      Math.sin(camState.yaw) * Math.cos(camState.pitch) * camState.dist
+    );
+    camera.lookAt(0, lookTargetY, 0);
+
+    // Passive + Manual 3D Whirlpool Ocean Draining
+    const passiveLps = getPassiveLps();
+    let totalLps = passiveLps;
+    const oc = currentOcean();
+    const isOceanEmpty = (state.drainedByOcean[state.oceanIdx] || 0) >= oc.totalLiters;
+
+    if (isSiphoning && !isOceanEmpty) {
+      const manualLps = getManualSiphonLps();
+      totalLps += manualLps;
+      drainWater(totalLps * dt);
+    } else if (!isOceanEmpty) {
+      drainWater(passiveLps * dt);
+    }
+
+    // Audio whirlpool rush volume
+    const autoVortOn = (state.upgrades.autoVort || 0) > 0 && !isOceanEmpty;
+    if (siphonNoiseGain && audioCtx) {
+      const targetGain = state.soundOn && (isSiphoning && !isOceanEmpty) ? 0.14 : 0.0;
+      siphonNoiseGain.gain.value += (targetGain - siphonNoiseGain.gain.value) * Math.min(1, 10 * dt);
+    }
+
+    // Deform 3D Water Surface (Rolling Waves + Live Whirlpool Cone!)
+    waterMesh.visible = !isOceanEmpty;
+    const vortActive = (isSiphoning || autoVortOn) && !isOceanEmpty;
+    const vxCenter = isSiphoning ? siphonPoint.x : 0;
+    const vzCenter = isSiphoning ? siphonPoint.z : 0;
+    const vortRadius = (8.5 + (state.upgrades.clickWid || 0) * 2.2) * (isSiphoning ? 1.0 : 0.7);
+
+    if (!isOceanEmpty) {
+      waterMesh.position.y = waterY;
+      const wPos = waterGeo.attributes.position;
+      for (let i = 0; i < wPos.count; i++) {
+        const bx = waterBaseXZ[i * 2];
+        const bz = waterBaseXZ[i * 2 + 1];
+        let wy = Math.sin(bx * 0.11 + t * 2.1) * 0.42 + Math.cos(bz * 0.13 + t * 1.7) * 0.36;
+        if (vortActive) {
+          const d = Math.hypot(bx - vxCenter, bz - vzCenter);
+          if (d < vortRadius) {
+            const u = 1 - d / vortRadius;
+            wy -= u * u * 6.2;
+          }
+        }
+        wPos.setY(i, wy);
+      }
+      wPos.needsUpdate = true;
+      waterGeo.computeVertexNormals();
+    }
+
+    // Animate 3D Whirlpool Funnel & Siphon Droplet Stream
+    vortexGroup.visible = vortActive;
+    if (vortActive) {
+      vortexGroup.position.set(vxCenter, waterY, vzCenter);
+      vortexGroup.rotation.y = t * 8.5;
+      const sc = 0.8 + (state.upgrades.clickWid || 0) * 0.16;
+      vortexGroup.scale.set(sc, 1, sc);
+      if (Math.random() < 0.85) {
+        spawnSiphonDroplet(vxCenter, waterY, vzCenter, vortRadius * 0.55);
+        spawnSiphonDroplet(vxCenter, waterY, vzCenter, vortRadius * 0.35);
+      }
+    }
+
+    for (let i = 0; i < DROP_COUNT; i++) {
+      const d = dropData[i];
+      if (!d.active) continue;
+      d.life -= dt * 0.75;
+      if (d.life <= 0) {
+        d.active = false;
+        dropPositions[i * 3 + 1] = -999;
+        continue;
+      }
+      d.ang += dt * 9.5;
+      d.rad *= Math.max(0.2, 1 - dt * 1.6);
+      d.y += d.vy * dt;
+      dropPositions[i * 3] = d.x + Math.cos(d.ang) * d.rad;
+      dropPositions[i * 3 + 1] = d.y;
+      dropPositions[i * 3 + 2] = d.z + Math.sin(d.ang) * d.rad;
+    }
+    dropGeo.attributes.position.needsUpdate = true;
+
+    // Animate 3D Barges, Ships, Turbines, Blimps & Orbital Beam!
+    for (const b of floatingBarges) {
+      const bx = Math.cos(b.ang + t * 0.05) * b.rad;
+      const bz = Math.sin(b.ang + t * 0.05) * b.rad;
+      const floorY = basinFloorHeightAt(bx, bz);
+      const restY = Math.max(floorY + (b.isShip ? 1.3 : 0.8), waterY + Math.sin(t * 2.2 + b.phase) * 0.32);
+      b.group.position.set(bx, restY, bz);
+      b.group.rotation.y = -(b.ang + t * 0.05);
+      b.group.rotation.z = waterY > floorY + 1 ? Math.sin(t * 1.8 + b.phase) * 0.06 : 0;
+    }
+    for (const rot of turbineRotors) rot.rotation.y = t * 5.5;
+    for (const bl of skyBlimps) {
+      const a = bl.ang + t * 0.14;
+      bl.group.position.set(Math.cos(a) * bl.rad, bl.alt + Math.sin(t * 1.4 + bl.ang) * 1.2, Math.sin(a) * bl.rad);
+      bl.group.rotation.y = -a;
+    }
+    if (orbitalBeamMesh) {
+      orbitalBeamMesh.rotation.y = t * 2.2;
+      orbitalBeamMesh.position.y = waterY + 110;
+    }
+
+    // Check Exposed 3D Sunken Relics
+    const frac = Math.min(1, (state.drainedByOcean[state.oceanIdx] || 0) / oc.totalLiters);
+    nextExposedRelicId = null;
+    for (const rm of relicMeshes) {
+      const key = `${state.oceanIdx}_${rm.def.id}`;
+      const claimed = !!state.claimedRelics[key];
+      const exposed = frac >= rm.def.frac;
+      rm.beacon.visible = exposed && !claimed;
+      if (rm.beacon.visible) {
+        rm.beacon.material.opacity = 0.22 + 0.14 * Math.sin(t * 5.0);
+        if (!nextExposedRelicId) nextExposedRelicId = rm.def.id;
+      }
+    }
+
+    // Refresh HUD & Shop affordability periodically
+    uiRefreshAcc += dt;
+    if (uiRefreshAcc >= 0.14) {
+      uiRefreshAcc = 0;
+      const drained = state.drainedByOcean[state.oceanIdx] || 0;
+      const pct = Math.min(100, (drained / oc.totalLiters) * 100);
+      const curDepthM = Math.round((pct / 100) * oc.maxDepthM);
+
+      document.getElementById("cashLbl").textContent = fmtCash(state.cash);
+      document.getElementById("rateLbl").textContent = `${fmtNum(isOceanEmpty ? 0 : totalLps)} L/s`;
+      document.getElementById("depthLbl").textContent = `${curDepthM.toLocaleString()}m / ${oc.maxDepthM.toLocaleString()}m`;
+      document.getElementById("pctLbl").textContent = `${pct.toFixed(2)}% Drained`;
+      document.getElementById("progFill").style.width = `${pct}%`;
+      document.getElementById("remLitersLbl").textContent = `${fmtNum(Math.max(0, oc.totalLiters - drained))} L remaining`;
+      document.getElementById("multLbl").textContent = `Relic Bonus: ×${getRelicMultiplier().toFixed(2)}`;
+
+      const rBanner = document.getElementById("relicBanner");
+      if (nextExposedRelicId) {
+        const rd = RELIC_DEFS.find((x) => x.id === nextExposedRelicId);
+        document.getElementById("relicBannerTitle").textContent = `${rd.icon} ${rd.name.toUpperCase()} UNCOVERED!`;
+        rBanner.classList.remove("hidden");
+      } else {
+        rBanner.classList.add("hidden");
+      }
+      renderShop();
+    }
+
+    saveAcc += dt;
+    if (saveAcc >= 4.0) {
+      saveAcc = 0;
+      populateOceanSelect();
+      saveGame();
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  requestAnimationFrame(animate);
+  </script>
 </body>
 </html>

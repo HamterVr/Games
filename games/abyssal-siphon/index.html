@@ -3,21 +3,22 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ABYSSAL SIPHON: Sunken Sea — Ocean Reclamation Incremental</title>
+<title>ABYSSAL SIPHON: Sunken Sea — 5-Ocean Expedition &amp; Sub Dive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bg: #040b16;
-    --panel: rgba(9, 18, 34, 0.90);
-    --panel-2: rgba(13, 25, 46, 0.95);
-    --border: rgba(56, 189, 248, 0.24);
+    --panel: rgba(9, 18, 34, 0.93);
+    --panel-2: rgba(12, 23, 43, 0.97);
+    --border: rgba(56, 189, 248, 0.25);
     --cyan: #38bdf8;
     --aqua: #22d3ee;
     --gold: #fbbf24;
     --emerald: #34d399;
-    --violet: #a855f7;
+    --crimson: #f43f5e;
+    --violet: #c084fc;
     --text: #f0f9ff;
     --muted: #94a3b8;
   }
@@ -29,79 +30,105 @@
   }
   .app {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 390px;
+    grid-template-columns: minmax(0, 1fr) 410px;
     width: 100vw; height: 100vh;
   }
-  /* Left Interactive Ocean Viewport */
   .viewport {
     position: relative; width: 100%; height: 100%; overflow: hidden;
     background: #040b16;
   }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
-  /* Top Telemetry Strip */
   .hud-top {
-    position: absolute; top: 14px; left: 16px; right: 16px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    pointer-events: none; flex-wrap: wrap;
+    position: absolute; top: 12px; left: 14px; right: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    pointer-events: none; flex-wrap: wrap; z-index: 6;
   }
   .stat-cluster {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    pointer-events: auto;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: auto;
   }
   .stat-pill {
-    padding: 8px 14px; border-radius: 14px;
-    background: rgba(6, 14, 28, 0.86);
+    padding: 7px 12px; border-radius: 13px;
+    background: rgba(6, 14, 28, 0.88);
     border: 1px solid var(--border);
     backdrop-filter: blur(10px);
-    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
-    display: flex; flex-direction: column; gap: 2px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+    display: flex; flex-direction: column; gap: 1px;
   }
   .stat-lbl {
-    font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 800;
+    font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 800;
     letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase;
   }
   .stat-val {
-    font-family: "Outfit", sans-serif; font-size: 20px; font-weight: 900;
-    letter-spacing: -0.01em; color: #fff;
+    font-family: "Outfit", sans-serif; font-size: 18px; font-weight: 900; color: #fff;
   }
   .stat-val.gold { color: var(--gold); }
   .stat-val.cyan { color: var(--cyan); }
-  .stat-val.violet { color: #e879f9; }
+  .stat-val.violet { color: var(--violet); }
 
-  .mode-tabs {
-    display: flex; gap: 8px; pointer-events: auto;
+  .mineral-strip {
+    position: absolute; top: 72px; left: 14px;
+    display: flex; gap: 7px; flex-wrap: wrap; pointer-events: none; z-index: 5;
   }
+  .min-chip {
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(8, 17, 32, 0.85); border: 1px solid rgba(148, 163, 184, 0.22);
+    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; color: #e2e8f0;
+  }
+
+  .mode-tabs { display: flex; gap: 7px; pointer-events: auto; flex-wrap: wrap; }
   .tab-btn {
-    padding: 9px 15px; border-radius: 12px; cursor: pointer;
+    padding: 8.5px 13px; border-radius: 11px; cursor: pointer;
     border: 1px solid var(--border);
-    background: rgba(9, 19, 36, 0.86);
-    color: #cbd5e1; font-family: "Outfit", sans-serif; font-weight: 800; font-size: 13px;
-    transition: all 0.15s ease; backdrop-filter: blur(8px);
+    background: rgba(9, 19, 36, 0.88);
+    color: #cbd5e1; font-family: "Outfit", sans-serif; font-weight: 800; font-size: 12.5px;
+    transition: all 0.14s ease; backdrop-filter: blur(8px);
   }
   .tab-btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
   .tab-btn.active {
     background: linear-gradient(135deg, #0284c7, #22d3ee);
     color: #031120; border-color: #bae6fd;
-    box-shadow: 0 0 22px rgba(34, 211, 238, 0.4);
+    box-shadow: 0 0 20px rgba(34, 211, 238, 0.42);
   }
 
-  /* Bottom Depth Progress Bar */
+  /* Boss Seal Alert Bar */
+  .boss-alert {
+    position: absolute; top: 112px; left: 50%; transform: translateX(-50%);
+    width: min(460px, 90%); padding: 9px 14px; border-radius: 14px;
+    background: rgba(38, 8, 22, 0.92); border: 1.5px solid var(--crimson);
+    box-shadow: 0 12px 32px rgba(244, 63, 94, 0.35);
+    z-index: 7; pointer-events: auto;
+  }
+  .boss-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "Outfit", sans-serif; font-size: 12.5px; font-weight: 900; color: #fecdd3;
+    margin-bottom: 5px;
+  }
+  .boss-hp-track {
+    width: 100%; height: 10px; border-radius: 99px; background: rgba(15, 5, 12, 0.9);
+    border: 1px solid rgba(244, 63, 94, 0.4); overflow: hidden;
+  }
+  .boss-hp-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #e11d48, #fb7185, #fde047);
+    transition: width 0.08s linear;
+  }
+
   .depth-bar-wrap {
-    position: absolute; bottom: 16px; left: 16px; right: 16px;
-    padding: 11px 16px; border-radius: 16px;
-    background: rgba(6, 14, 28, 0.88);
+    position: absolute; bottom: 14px; left: 14px; right: 14px;
+    padding: 10px 15px; border-radius: 15px;
+    background: rgba(6, 14, 28, 0.90);
     border: 1px solid var(--border);
     backdrop-filter: blur(10px);
-    pointer-events: none;
+    pointer-events: none; z-index: 6;
   }
   .depth-row {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 12px; font-weight: 700; margin-bottom: 6px;
+    font-size: 11.5px; font-weight: 700; margin-bottom: 5px; gap: 8px; flex-wrap: wrap;
   }
   .depth-row span b { color: var(--cyan); font-family: "JetBrains Mono", monospace; }
   .depth-track {
-    width: 100%; height: 12px; border-radius: 99px;
+    width: 100%; height: 11px; border-radius: 99px;
     background: rgba(15, 23, 42, 0.95);
     border: 1px solid rgba(148, 163, 184, 0.25); overflow: hidden;
   }
@@ -109,21 +136,21 @@
     height: 100%; width: 0%;
     background: linear-gradient(90deg, #0284c7, #22d3ee, #34d399);
     box-shadow: 0 0 14px rgba(34, 211, 238, 0.7);
-    transition: width 0.12s linear;
+    transition: width 0.1s linear;
   }
 
-  /* Center Banner Toast */
   .toast {
-    position: absolute; top: 88px; left: 50%; transform: translateX(-50%);
+    position: absolute; top: 175px; left: 50%; transform: translateX(-50%);
     padding: 8px 18px; border-radius: 999px;
-    background: rgba(8, 22, 42, 0.94); border: 1.5px solid var(--gold);
-    color: #fef3c7; font-family: "Outfit", sans-serif; font-size: 13.5px; font-weight: 800;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    background: rgba(8, 22, 42, 0.95); border: 1.5px solid var(--gold);
+    color: #fef3c7; font-family: "Outfit", sans-serif; font-size: 13px; font-weight: 800;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     pointer-events: none; opacity: 0; transition: opacity 0.22s ease; z-index: 20;
+    white-space: nowrap;
   }
   .toast.show { opacity: 1; }
 
-  /* Right Command & Upgrade Dock */
+  /* Right Command Dock */
   .sidebar {
     height: 100vh; display: flex; flex-direction: column;
     background: var(--panel-2);
@@ -132,116 +159,102 @@
     z-index: 10;
   }
   .side-header {
-    padding: 16px 18px 12px;
+    padding: 14px 16px 10px;
     border-bottom: 1px solid rgba(148, 163, 184, 0.14);
   }
   .side-title {
-    margin: 0; font-family: "Outfit", sans-serif; font-size: 19px; font-weight: 900;
-    letter-spacing: 0.02em; display: flex; align-items: center; justify-content: space-between;
+    margin: 0; font-family: "Outfit", sans-serif; font-size: 18px; font-weight: 900;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .side-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .side-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-  /* Brine & Mineral Refinery Action Card */
   .refinery-box {
-    margin: 12px 14px 6px; padding: 12px 14px; border-radius: 14px;
-    background: linear-gradient(135deg, rgba(14, 116, 144, 0.24), rgba(15, 23, 42, 0.9));
-    border: 1px solid rgba(34, 211, 238, 0.35);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 10px 12px 6px; padding: 10px 12px; border-radius: 13px;
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.26), rgba(15, 23, 42, 0.92));
+    border: 1px solid rgba(34, 211, 238, 0.36);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .ref-info { font-size: 12px; line-height: 1.4; }
-  .ref-info b { color: #bae6fd; font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  .ref-info { font-size: 11.5px; line-height: 1.4; }
+  .ref-info b { color: #bae6fd; font-family: "JetBrains Mono", monospace; font-size: 12.5px; }
   .btn-sell {
-    padding: 9px 14px; border-radius: 11px; border: none; cursor: pointer;
-    font-family: "Outfit", sans-serif; font-weight: 800; font-size: 12.5px;
+    padding: 8.5px 13px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: "Outfit", sans-serif; font-weight: 800; font-size: 12px;
     background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1002;
     box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
-    transition: transform 0.12s ease, filter 0.12s ease;
     white-space: nowrap;
   }
-  .btn-sell:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn-sell:hover { filter: brightness(1.08); }
 
   .side-nav {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-    padding: 8px 14px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    padding: 6px 12px;
   }
   .snav-btn {
-    padding: 7.5px 8px; border-radius: 9px; cursor: pointer;
+    padding: 7px 4px; border-radius: 9px; cursor: pointer;
     border: 1px solid rgba(148, 163, 184, 0.18);
     background: rgba(255,255,255,0.03); color: var(--muted);
-    font-size: 11.5px; font-weight: 800; text-align: center;
+    font-size: 11px; font-weight: 800; text-align: center;
   }
   .snav-btn.active {
     background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: #e0f2fe;
   }
 
   .scroll-list {
-    flex: 1; overflow-y: auto; padding: 8px 14px 18px;
-    display: flex; flex-direction: column; gap: 9px;
+    flex: 1; overflow-y: auto; padding: 6px 12px 16px;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .upg-card {
-    padding: 11px 13px; border-radius: 13px;
-    background: rgba(7, 13, 26, 0.78);
+    padding: 10px 11px; border-radius: 12px;
+    background: rgba(7, 13, 26, 0.8);
     border: 1px solid rgba(148, 163, 184, 0.16);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    display: flex; align-items: center; justify-content: space-between; gap: 9px;
   }
   .upg-card.can-buy {
-    border-color: rgba(56, 189, 248, 0.52);
-    background: rgba(12, 24, 46, 0.92);
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(12, 24, 46, 0.94);
   }
-  .upg-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .upg-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
   .upg-icon {
-    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
-    display: grid; place-items: center; font-size: 20px;
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 19px;
     background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.22);
   }
   .upg-meta { min-width: 0; }
   .upg-name {
-    font-family: "Outfit", sans-serif; font-size: 14px; font-weight: 800; color: #fff;
-    display: flex; align-items: center; gap: 6px;
+    font-family: "Outfit", sans-serif; font-size: 13.5px; font-weight: 800; color: #fff;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   }
   .upg-cnt {
     padding: 1px 6px; border-radius: 6px; font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px; background: rgba(255,255,255,0.08); color: #7dd3fc;
+    font-size: 10px; background: rgba(255,255,255,0.08); color: #7dd3fc;
   }
-  .upg-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .upg-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
   .btn-buy {
-    padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    padding: 7.5px 10px; border-radius: 9px; cursor: pointer;
     border: 1px solid rgba(148, 163, 184, 0.25);
     background: rgba(255, 255, 255, 0.05); color: #94a3b8;
-    font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800;
-    min-width: 88px; text-align: center; transition: all 0.12s ease;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800;
+    min-width: 82px; text-align: center;
   }
   .upg-card.can-buy .btn-buy {
     background: linear-gradient(135deg, #38bdf8, #0284c7);
     border-color: #bae6fd; color: #02101f;
-    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.28);
   }
-  .upg-card.can-buy .btn-buy:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
-  .relic-card {
-    padding: 11px 13px; border-radius: 13px;
-    background: rgba(15, 23, 42, 0.65);
-    border: 1px solid rgba(251, 191, 36, 0.22);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .relic-card.claimed {
-    border-color: rgba(52, 211, 153, 0.55);
-    background: rgba(6, 78, 59, 0.22);
-  }
   .prestige-banner {
-    margin: 8px 14px 14px; padding: 12px; border-radius: 14px;
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.26), rgba(15, 23, 42, 0.92));
-    border: 1.5px solid rgba(216, 180, 254, 0.5);
+    margin: 6px 12px 12px; padding: 11px; border-radius: 13px;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(15, 23, 42, 0.94));
+    border: 1.5px solid rgba(216, 180, 254, 0.55);
     text-align: center;
   }
   .btn-prestige {
-    margin-top: 8px; width: 100%; padding: 10px; border-radius: 10px; border: none;
-    cursor: pointer; font-family: "Outfit", sans-serif; font-weight: 900; font-size: 13px;
+    margin-top: 7px; width: 100%; padding: 9.5px; border-radius: 10px; border: none;
+    cursor: pointer; font-family: "Outfit", sans-serif; font-weight: 900; font-size: 12.5px;
     background: linear-gradient(135deg, #c084fc, #7e22ce); color: #fff;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 920px) {
     .app { grid-template-columns: 1fr; grid-template-rows: 54vh 46vh; }
     .sidebar { height: 46vh; border-left: none; border-top: 1px solid var(--border); }
   }
@@ -263,8 +276,8 @@
           <span class="stat-val cyan" id="rateLbl">0 L/s</span>
         </div>
         <div class="stat-pill">
-          <span class="stat-lbl">Water Depth</span>
-          <span class="stat-val" id="depthHudLbl">0 / 4,000m</span>
+          <span class="stat-lbl">Depth Exposed</span>
+          <span class="stat-val" id="depthHudLbl">0 / 500m</span>
         </div>
         <div class="stat-pill" id="pearlPill" style="display:none;">
           <span class="stat-lbl">Abyssal Pearls</span>
@@ -274,17 +287,36 @@
 
       <div class="mode-tabs">
         <button type="button" class="tab-btn active" id="btnViewSea">🌊 Trench Siphon</button>
-        <button type="button" class="tab-btn" id="btnViewTree">🧬 Hydro Skill Tree</button>
+        <button type="button" class="tab-btn" id="btnViewDive">🤿 Sub Dive (WASD)</button>
+        <button type="button" class="tab-btn" id="btnViewTree">🧬 Hydro Tree (20)</button>
         <button type="button" class="tab-btn" id="btnMute" title="Toggle Sound">🔊</button>
       </div>
     </div>
 
-    <div class="toast" id="toast">⚓ SUNKEN GALLEON UNCOVERED!</div>
+    <!-- Mined Deep-Sea Minerals & Active Overclock Buffs -->
+    <div class="mineral-strip">
+      <span class="min-chip">🧂 Salt: <b id="mSalt">0</b></span>
+      <span class="min-chip">🔩 Titanium: <b id="mTit">0</b></span>
+      <span class="min-chip">🪸 Coral Gold: <b id="mCor">0</b></span>
+      <span class="min-chip">💎 Orichalcum: <b id="mOri">0</b></span>
+      <span class="min-chip" id="surgeChip" style="display:none;border-color:#fde047;color:#fef08a;">⚡ 3× OVERCLOCK: <b id="surgeTimeLbl">0s</b></span>
+    </div>
 
-    <div class="depth-bar-wrap" id="depthBarWrap">
+    <!-- Trench Pressure Boss Seal Bar -->
+    <div class="boss-alert" id="bossAlert" style="display:none;">
+      <div class="boss-top">
+        <span id="bossNameLbl">🐙 TRENCH BOSS SEAL BLOCKING DRAIN!</span>
+        <span id="bossHpLbl">1,000 / 1,000 HP (CLICK BOSS!)</span>
+      </div>
+      <div class="boss-hp-track"><div class="boss-hp-fill" id="bossHpFill"></div></div>
+    </div>
+
+    <div class="toast" id="toast">⚓ SUNKEN RELIC EXCAVATED!</div>
+
+    <div class="depth-bar-wrap">
       <div class="depth-row">
-        <span>BASIN <b id="basinNameLbl">MARIANA TRENCH I</b> • REMAINING <b id="remLitersLbl">5.00B L</b></span>
-        <span>DRAINED <b id="pctLbl">0.00%</b></span>
+        <span>OCEAN <b id="basinNameLbl">1/5 • CORAL SHELF LAGOON</b> • REMAINING <b id="remLitersLbl">35.0M L</b></span>
+        <span>CONTRACT <b id="questLbl">Drain 25% Depth</b> • <b id="pctLbl">0.00%</b></span>
       </div>
       <div class="depth-track"><div class="depth-fill" id="depthFill"></div></div>
     </div>
@@ -293,93 +325,118 @@
   <aside class="sidebar">
     <div class="side-header">
       <h2 class="side-title">
-        <span>⚙️ RECLAMATION RIG</span>
+        <span>⚙️ RECLAMATION COMMAND</span>
         <span style="font-size:11px;color:#38bdf8;font-family:'JetBrains Mono',monospace;" id="multLbl">×1.00</span>
       </h2>
-      <div class="side-sub">Hold-click in the sea to vortex-siphon water &amp; click exposed sunken relics!</div>
+      <div class="side-sub">Siphon waves, pilot the WASD Bathysphere Sub to mine ores &amp; hunt sea bosses!</div>
     </div>
 
     <div class="refinery-box">
       <div class="ref-info">
         Brine Tank: <b id="brineLbl">0 L</b><br/>
-        <span style="color:#94a3b8;">Value: <b style="color:#fde047;" id="brineValLbl">$0</b></span>
+        <span style="color:#94a3b8;">Refine Value: <b style="color:#fde047;" id="brineValLbl">$0</b></span>
       </div>
       <button type="button" class="btn-sell" id="btnSellBrine">💰 Refine &amp; Sell</button>
     </div>
 
     <div class="side-nav">
-      <button type="button" class="snav-btn active" data-tab="machines"> Pumps &amp; Rigs</button>
-      <button type="button" class="snav-btn" data-tab="nozzle"> Nozzle Tech</button>
-      <button type="button" class="snav-btn" data-tab="relics"> Sunken Relics</button>
+      <button type="button" class="snav-btn active" data-tab="machines">⚙️ Rigs</button>
+      <button type="button" class="snav-btn" data-tab="nozzle">🌪️ Nozzle</button>
+      <button type="button" class="snav-btn" data-tab="lab">⚗️ Lab</button>
+      <button type="button" class="snav-btn" data-tab="relics">🏛️ Relics</button>
     </div>
 
     <div class="scroll-list" id="shopList"></div>
 
     <div class="prestige-banner" id="prestigeBox" style="display:none;">
-      <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:14px;color:#f3e8ff;">
-        🌀 TRENCH DRAINED! EXPAND TO DEEPER BASIN
+      <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:13.5px;color:#f3e8ff;" id="prestigeTitle">
+        🌀 OCEAN BASIN DRAINED! SAIL TO NEXT SEA
       </div>
-      <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;" id="prestigeDesc">
-        Claim +5 Abyssal Pearls (+250% permanent drain &amp; gold speed!)
+      <div style="font-size:11px;color:#cbd5e1;margin-top:3px;" id="prestigeDesc">
+        Advance to Ocean 2 &amp; claim Abyssal Pearls!
       </div>
-      <button type="button" class="btn-prestige" id="btnPrestige">🔮 Open Leviathan Gate (Prestige)</button>
+      <button type="button" class="btn-prestige" id="btnPrestige">🔮 Conquer Next World Ocean</button>
     </div>
   </aside>
 </div>
 
 <script>
 (() => {
-  const SAVE_KEY = "abyssal_siphon_save_v1";
-  const MAX_DEPTH_M = 4000;
-  const BASE_BASIN_LITERS = 5_000_000; // Scales smoothly so first 3 minutes feel crisp and fast, deeper basins scale 4x!
+  const SAVE_KEY = "abyssal_siphon_save_v2";
+
+  // 5 Massive Sequential World Oceans (Hours of Deep Progression!)
+  const OCEANS = [
+    { tier: 1, name: "CORAL SHELF LAGOON",     maxDepth: 500,   liters: 35_000_000,          skyTop: "#081a33", seaCol: "#0ea5e9" },
+    { tier: 2, name: "SUNKEN EMPIRE STRAIT",   maxDepth: 1500,  liters: 950_000_000,         skyTop: "#0b1536", seaCol: "#0284c7" },
+    { tier: 3, name: "MARIANA HADAL TRENCH",   maxDepth: 4000,  liters: 38_000_000_000,      skyTop: "#070f26", seaCol: "#0369a1" },
+    { tier: 4, name: "EUROPA SUB-GLACIAL SEA", maxDepth: 10000, liters: 1_800_000_000_000,   skyTop: "#090a24", seaCol: "#1d4ed8" },
+    { tier: 5, name: "PRIMORDIAL CORE OCEAN",  maxDepth: 25000, liters: 95_000_000_000_000,  skyTop: "#140720", seaCol: "#6d28d9" },
+  ];
 
   const MACHINES = [
-    { id: "bucket",   name: "Bailer Crew",        icon: "🪣", baseCost: 15,        baseLps: 4,       desc: "Deckhands scooping brine off the cliff jetty." },
-    { id: "bilge",    name: "Cliff Bilge Pump",   icon: "⚙️", baseCost: 110,       baseLps: 26,      desc: "Cast-iron piston pumps bolted into trench rock." },
-    { id: "train",    name: "Brine Tanker Train", icon: "🚂", baseCost: 780,       baseLps: 165,     desc: "Rail viaduct hauling pressurized water cars." },
-    { id: "solar",    name: "Helio Evaporator",   icon: "☀️", baseCost: 5200,      baseLps: 980,     desc: "Focused parabolic mirrors boiling surface waves." },
-    { id: "sub",      name: "Siphon Bathysphere", icon: "🤿", baseCost: 34000,     baseLps: 5600,    desc: "Deep-diving vacuum subs pumping trench pockets." },
-    { id: "thermal",  name: "Magma Boiler Tower", icon: "🌋", baseCost: 220000,    baseLps: 32000,   desc: "Superheats seawater into high-altitude steam." },
-    { id: "airship",  name: "Cloud-Barge Blimp",  icon: "🎈", baseCost: 1450000,   baseLps: 185000,  desc: "Sky tankers lifting lakes into the stratosphere." },
-    { id: "rift",     name: "Abyssal Rift Gate",  icon: "🌀", baseCost: 9800000,   baseLps: 1150000, desc: "Micro-wormhole venting oceans to dry exoplanets." },
+    { id: "bucket",   name: "Bailer Deckhands",     icon: "🪣", baseCost: 15,          baseLps: 12,         desc: "Bucket brigades bailing off the wooden jetty." },
+    { id: "bilge",    name: "Cliff Bilge Pump",     icon: "⚙️", baseCost: 120,         baseLps: 85,         desc: "Cast-iron piston pumps bolted into cliff rock." },
+    { id: "auger",    name: "Whirlpool Screw",      icon: "🔩", baseCost: 840,         baseLps: 520,        desc: "Archimedes turbine lifting brine up the gorge." },
+    { id: "train",    name: "Brine Tanker Train",   icon: "🚂", baseCost: 5600,        baseLps: 3100,       desc: "Steel viaduct hauling pressurized tanker cars." },
+    { id: "solar",    name: "Helio Mirror Array",   icon: "☀️", baseCost: 36000,       baseLps: 17500,      desc: "Parabolic sun-mirrors flash-boiling surface waves." },
+    { id: "sub",      name: "Dredge Bathysphere",   icon: "🤿", baseCost: 235000,      baseLps: 98000,      desc: "Autonomous deep-sea vacuum submarines." },
+    { id: "thermal",  name: "Magma Boiler Spire",   icon: "🌋", baseCost: 1550000,     baseLps: 560000,     desc: "Geothermal vents blasting seawater into clouds." },
+    { id: "airship",  name: "Cloud-Barge Blimp",    icon: "🎈", baseCost: 10500000,    baseLps: 3200000,    desc: "Stratospheric tankers lifting whole lakes skyward." },
+    { id: "elevator", name: "Orbital Hydro-Tether", icon: "🛰️", baseCost: 74000000,    baseLps: 19500000,   desc: "Space elevator pumping oceans to Mars colonies." },
+    { id: "rift",     name: "Abyssal Rift Gate",    icon: "🌀", baseCost: 540000000,   baseLps: 125000000,  desc: "Dimensional wormhole draining seas across worlds." },
   ];
 
   const NOZZLE_UPGS = [
-    { id: "power",  name: "Impeller Torque",     icon: "💧", baseCost: 25,   costMult: 1.75, max: 40, desc: "+65% manual cursor vortex drain per level." },
-    { id: "radius", name: "Vortex Cone Width",   icon: "🌪️", baseCost: 60,   costMult: 2.1,  max: 15, desc: "+12px suction radius & wider whirlpool funnel." },
-    { id: "value",  name: "Salt & Gold Sieve",   icon: "✨", baseCost: 95,   costMult: 1.95, max: 30, desc: "+45% gold earned per liter of refined brine." },
-    { id: "auto",   name: "Auto-Pipeline Valve", icon: "🏭", baseCost: 450,  costMult: 3.5,  max: 1,  desc: "Automatically refines & sells brine every second!" },
-    { id: "crit",   name: "Cavitation Surge",    icon: "⚡", baseCost: 320,  costMult: 2.25, max: 12, desc: "Chance for ×5 Golden Whirlpool bursts while siphoning." },
+    { id: "power",   name: "Impeller Torque",      icon: "💧", baseCost: 30,   costMult: 1.78, max: 50, desc: "+45% manual cursor siphon & boss damage." },
+    { id: "radius",  name: "Vortex Cone Width",    icon: "🌪️", baseCost: 75,   costMult: 2.15, max: 16, desc: "+10px whirlpool radius & wider boss lock." },
+    { id: "value",   name: "Gold-Sifting Sieve",   icon: "✨", baseCost: 110,  costMult: 1.92, max: 40, desc: "+35% Treasury Gold per liter refined." },
+    { id: "auto",    name: "Auto-Refinery Valve",  icon: "🏭", baseCost: 650,  costMult: 3.0,  max: 1,  desc: "Automatically refines & sells brine every 0.5s!" },
+    { id: "harpoon", name: "Sub Sonar Harpoon",    icon: "🔱", baseCost: 220,  costMult: 1.85, max: 30, desc: "+50% Sub Dive harpoon damage & mining yield!" },
+  ];
+
+  const LAB_RECIPES = [
+    { id: "surge",     name: "Overclock Fuel Rod",    icon: "⚡", costSalt: 25,  costTit: 5,  costCor: 0,  costOri: 0,  desc: "Triggers ×3.0 TOTAL Drain & Gold Surge for 45s!" },
+    { id: "charge",    name: "Abyssal Depth Charge",  icon: "💣", costSalt: 40,  costTit: 10, costCor: 3,  costOri: 0,  desc: "Instantly deals 45% Boss Seal HP or drains +4% Basin!" },
+    { id: "hull",      name: "Titanium Pump Pistons", icon: "🛠️", costSalt: 60,  costTit: 18, costCor: 5,  costOri: 0,  desc: "Permanent +30% All Automated Rig Speed (Stackable!)." },
+    { id: "lens",      name: "Coral Prism Condenser", icon: "🪸", costSalt: 90,  costTit: 22, costCor: 16, costOri: 2,  desc: "Permanent +35% Brine Gold Value & Mineral Drop Rate!" },
+    { id: "core",      name: "Orichalcum Vortex Core",icon: "💎", costSalt: 150, costTit: 40, costCor: 25, costOri: 10, desc: "Permanent +50% All Drain, Sub Harpoon & Boss Damage!" },
   ];
 
   const RELICS = [
-    { id: "galleon",  depthM: 220,  xFrac: 0.20, icon: "⛵", name: "Gilded Spanish Galleon",   bonusTxt: "×1.5 Brine Gold Value",       multType: "gold", mult: 1.5 },
-    { id: "ghostsub", depthM: 720,  xFrac: 0.78, icon: "🚤", name: "Ironclad Ghost Submarine", bonusTxt: "×1.6 All Pump & Rig Speed",   multType: "auto", mult: 1.6 },
-    { id: "viaduct",  depthM: 1320, xFrac: 0.27, icon: "🌉", name: "Sunken Coral Viaduct",     bonusTxt: "×1.75 Cursor Vortex Power",   multType: "click",mult: 1.75 },
-    { id: "kraken",   depthM: 1980, xFrac: 0.73, icon: "🦑", name: "Colossal Kraken Fossil",   bonusTxt: "×1.8 Brine Gold Value",       multType: "gold", mult: 1.8 },
-    { id: "atlantis", depthM: 2680, xFrac: 0.34, icon: "🏛️", name: "Clockwork Atlantis Spire", bonusTxt: "×2.2 All Pump & Rig Speed",   multType: "auto", mult: 2.2 },
-    { id: "caldera",  depthM: 3380, xFrac: 0.68, icon: "💎", name: "Hydrothermal Gold Vent",   bonusTxt: "×2.5 Brine Gold & Click",     multType: "all",  mult: 2.5 },
-    { id: "coregate", depthM: 3920, xFrac: 0.50, icon: "🔱", name: "Leviathan Core Monolith",  bonusTxt: "×3.5 Everything + Gate Key!", multType: "all",  mult: 3.5 },
+    { id: "anchor",   pct: 0.08, xFrac: 0.20, icon: "⚓", name: "Barnacle Admiral Anchor",  bonusTxt: "×1.35 Cursor Vortex Drain",    type: "click", mult: 1.35 },
+    { id: "galleon",  pct: 0.18, xFrac: 0.78, icon: "⛵", name: "Gilded Treasure Galleon",  bonusTxt: "×1.40 Brine Gold Value",       type: "gold",  mult: 1.40 },
+    { id: "ghostsub", pct: 0.32, xFrac: 0.24, icon: "🚤", name: "Ironclad Ghost Submarine", bonusTxt: "×1.45 All Pump & Rig Speed",   type: "auto",  mult: 1.45 },
+    { id: "viaduct",  pct: 0.46, xFrac: 0.74, icon: "🌉", name: "Sunken Steam Viaduct",     bonusTxt: "×1.50 Tanker Trains & Rigs",   type: "auto",  mult: 1.50 },
+    { id: "kraken",   pct: 0.60, xFrac: 0.28, icon: "🦑", name: "Colossal Kraken Skull",    bonusTxt: "×1.55 Boss & Sub Harpoon Dmg", type: "click", mult: 1.55 },
+    { id: "atlantis", pct: 0.74, xFrac: 0.70, icon: "🏛️", name: "Clockwork Atlantis Spire", bonusTxt: "×1.65 All Rig & Gold Output",  type: "all",   mult: 1.65 },
+    { id: "caldera",  pct: 0.86, xFrac: 0.34, icon: "🌋", name: "Auric Magma Vent",         bonusTxt: "×1.80 Brine Gold Value",       type: "gold",  mult: 1.80 },
+    { id: "monolith", pct: 0.96, xFrac: 0.50, icon: "🔱", name: "Poseidon Abyssal Gate",    bonusTxt: "×2.10 Everything!",            type: "all",   mult: 2.10 },
   ];
 
-  // patch.gg-Style Spatial Constellation Hydro Skill Tree Nodes!
+  // 20-Node Spatial Hydro-Engineering Skill Tree
   const TREE_NODES = [
-    { id: "root",     x: 0,    y: 0,    cost: 0,       icon: "⚓", name: "Reclamation Charter", desc: "Unlocks the Hydro Skill Tree (+25% Drain).", req: null },
-    { id: "n_click1", x: -160, y: -95,  cost: 120,     icon: "🌪️", name: "Twin-Vane Nozzle",    desc: "×1.8 Manual Cursor Vortex Drain.",          req: "root" },
-    { id: "n_click2", x: -300, y: -175, cost: 2400,    icon: "⚡", name: "Maelstrom Core",      desc: "Holding cursor builds up to ×2.5 Spin Fury!",req: "n_click1" },
-    { id: "n_click3", x: -430, y: -90,  cost: 48000,   icon: "🌊", name: "Abyssal Undertow",    desc: "Cursor siphoning also boosts Rigs by +45%!", req: "n_click2" },
-    { id: "n_gold1",  x: 0,    y: -140, cost: 180,     icon: "🧂", name: "Electro-Desalinator", desc: "×1.65 Gold from every liter refined.",       req: "root" },
-    { id: "n_gold2",  x: 0,    y: -275, cost: 4200,    icon: "💰", name: "Treasure Dredger",    desc: "Spawns floating Golden Chests on the waves!", req: "n_gold1" },
-    { id: "n_gold3",  x: 0,    y: -400, cost: 95000,   icon: "👑", name: "auric Brine Synthesis",desc: "×2.4 Brine Gold Value.",                   req: "n_gold2" },
-    { id: "n_auto1",  x: 160,  y: -95,  cost: 150,     icon: "⚙️", name: "High-Head Turbines",  desc: "×1.75 All Automated Pump & Rig Output.",     req: "root" },
-    { id: "n_auto2",  x: 300,  y: -175, cost: 3600,    icon: "🚂", name: "Double-Track Trestle",desc: "×2.0 Tanker Train & Helio Evaporators.",     req: "n_auto1" },
-    { id: "n_auto3",  x: 430,  y: -90,  cost: 75000,   icon: "🌀", name: "Zero-Point Siphons",  desc: "×2.5 All Rigs + Auto-Sells Brine at ×1.15!", req: "n_auto2" },
-    { id: "n_depth1", x: -150, y: 115,  cost: 900,     icon: "🧭", name: "Sonar Relic Scanner", desc: "+35% Drain Speed per Uncovered Relic!",      req: "root" },
-    { id: "n_depth2", x: 150,  y: 115,  cost: 1800,    icon: "🔥", name: "Trench Pressure Head",desc: "Deeper water depth grants up to ×3.0 Drain!",req: "root" },
-    { id: "n_apex",   x: 0,    y: 225,  cost: 350000,  icon: "🔱", name: "Poseidon Protocol",   desc: "×3.5 TOTAL Drain Rate & Gold Value!",        req: "n_depth2" },
+    { id: "root",     x: 0,    y: 0,    cost: 0,         icon: "⚓", name: "Reclamation Charter", desc: "+20% Total Drain Speed.",                    req: null },
+    { id: "c1",       x: -160, y: -85,  cost: 150,       icon: "🌪️", name: "Twin-Vane Impeller",  desc: "×1.55 Cursor Vortex Drain.",                 req: "root" },
+    { id: "c2",       x: -300, y: -155, cost: 2600,      icon: "⚡", name: "Spin Fury Dynamo",    desc: "Holding siphon ramps up to ×2.0 speed!",     req: "c1" },
+    { id: "c3",       x: -430, y: -75,  cost: 45000,     icon: "🎯", name: "Cavitation Lance",    desc: "×2.2 Boss Seal Damage & +25% Crit Chance!",  req: "c2" },
+    { id: "c4",       x: -430, y: 55,   cost: 750000,    icon: "🌊", name: "Maelstrom Resonance", desc: "Active siphoning boosts all Rigs by +50%!",  req: "c3" },
+    { id: "g1",       x: 0,    y: -135, cost: 220,       icon: "🧂", name: "Brine Electrolysis",  desc: "×1.45 Gold per liter + passive Salt drops!", req: "root" },
+    { id: "g2",       x: 0,    y: -265, cost: 5200,      icon: "🎁", name: "Flotsam Dredgers",    desc: "Spawns Golden Wave Chests on the surface!",  req: "g1" },
+    { id: "g3",       x: -120, y: -375, cost: 95000,     icon: "💎", name: "Mineral Centrifuge",  desc: "Siphoning water also sifts Titanium & Coral!",req: "g2" },
+    { id: "g4",       x: 120,  y: -375, cost: 160000,    icon: "👑", name: "Bullion Desalinator", desc: "×1.90 Brine Gold Value.",                    req: "g2" },
+    { id: "a1",       x: 160,  y: -85,  cost: 180,       icon: "⚙️", name: "High-Head Pistons",   desc: "×1.45 Automated Rig Output.",                req: "root" },
+    { id: "a2",       x: 300,  y: -155, cost: 4200,      icon: "🚂", name: "Express Viaduct",     desc: "×1.75 Tanker Train & Helio Mirrors.",        req: "a1" },
+    { id: "a3",       x: 430,  y: -75,  cost: 82000,     icon: "🤖", name: "Auto-Boss Cannons",   desc: "Your Rigs automatically bombard Boss Seals!",req: "a2" },
+    { id: "a4",       x: 430,  y: 55,   cost: 1200000,   icon: "🛰️", name: "Orbital Vacuum Grid", desc: "×2.2 All Automated Rigs!",                   req: "a3" },
+    { id: "s1",       x: -150, y: 115,  cost: 850,       icon: "🤿", name: "Bathysphere Thrusters",desc: "+45% Sub Dive Swim Speed & Harpoon Rate!",  req: "root" },
+    { id: "s2",       x: -275, y: 220,  cost: 18000,     icon: "⛏️", name: "Diamond Drill Laser", desc: "×2.2 Sub Dive Mineral & Gold Drops!",        req: "s1" },
+    { id: "s3",       x: -135, y: 315,  cost: 340000,    icon: "🦈", name: "Leviathan Hunter",    desc: "Slaying Sub Dive monsters drains +1.5% Sea!",req: "s2" },
+    { id: "d1",       x: 150,  y: 115,  cost: 1400,      icon: "🧭", name: "Relic Resonance",     desc: "+20% Drain Speed per Excavated Relic!",      req: "root" },
+    { id: "d2",       x: 275,  y: 220,  cost: 28000,     icon: "🔥", name: "Hydrostatic Pressure",desc: "Deeper water depth grants up to ×2.2 Drain!",req: "d1" },
+    { id: "d3",       x: 135,  y: 315,  cost: 480000,    icon: "⚡", name: "Extended Fuel Rods",  desc: "Lab Overclock Surges last 90s & give ×4.0!", req: "d2" },
+    { id: "apex",     x: 0,    y: 225,  cost: 3500000,   icon: "🔱", name: "Emperor of the Abyss",desc: "×3.0 TOTAL Drain, Gold & Mineral Yield!",    req: "d2" },
   ];
 
-  // Procedural WebAudio Water / Chime Synth
   class SeaAudio {
     constructor() { this.ctx = null; this.muted = false; }
     init() {
@@ -397,24 +454,29 @@
       const g = this.ctx.createGain();
       o.type = type;
       o.frequency.setValueAtTime(freq, t);
-      o.frequency.exponentialRampToValueAtTime(freq * 1.45, t + dur);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.4, t + dur);
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       o.connect(g).connect(this.ctx.destination);
       o.start(t); o.stop(t + dur);
     }
-    fanfare() {
-      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.blip(f, 0.16, "triangle", 0.11), i * 75));
-    }
+    boom() { this.blip(110, 0.22, "sawtooth", 0.13); }
+    fanfare() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.blip(f, 0.15, "triangle", 0.1), i * 70)); }
   }
   const sfx = new SeaAudio();
 
   const defaultState = () => ({
-    gold: 25,
+    gold: 30,
     brine: 0,
     drained: 0,
-    basinTier: 1,
+    oceanIdx: 0,
+    prestiges: 0,
     pearls: 0,
+    minerals: { salt: 0, tit: 0, cor: 0, ori: 0 },
+    crafted: { hull: 0, lens: 0, core: 0 },
+    surgeTimer: 0,
+    bossStageCleared: 0, // 0, 1 (30%), 2 (65%), 3 (92%)
+    questStage: 0,
     machines: Object.fromEntries(MACHINES.map((m) => [m.id, 0])),
     nozzle: Object.fromEntries(NOZZLE_UPGS.map((u) => [u.id, 0])),
     relics: {},
@@ -425,14 +487,16 @@
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
+      const p = JSON.parse(raw);
       state = {
         ...defaultState(),
-        ...parsed,
-        machines: { ...defaultState().machines, ...(parsed.machines || {}) },
-        nozzle: { ...defaultState().nozzle, ...(parsed.nozzle || {}) },
-        relics: { ...(parsed.relics || {}) },
-        tree: { root: true, ...(parsed.tree || {}) },
+        ...p,
+        minerals: { ...defaultState().minerals, ...(p.minerals || {}) },
+        crafted: { ...defaultState().crafted, ...(p.crafted || {}) },
+        machines: { ...defaultState().machines, ...(p.machines || {}) },
+        nozzle: { ...defaultState().nozzle, ...(p.nozzle || {}) },
+        relics: { ...(p.relics || {}) },
+        tree: { root: true, ...(p.tree || {}) },
       };
     }
   } catch {}
@@ -445,6 +509,7 @@
   function fmt(n) {
     if (!isFinite(n)) return "0";
     const abs = Math.abs(n);
+    if (abs >= 1e15) return (n / 1e15).toFixed(2) + "Qa";
     if (abs >= 1e12) return (n / 1e12).toFixed(2) + "T";
     if (abs >= 1e9)  return (n / 1e9).toFixed(2) + "B";
     if (abs >= 1e6)  return (n / 1e6).toFixed(2) + "M";
@@ -452,78 +517,107 @@
     return Math.floor(n).toLocaleString();
   }
 
+  function curOcean() {
+    return OCEANS[Math.min(OCEANS.length - 1, state.oceanIdx)] || OCEANS[0];
+  }
   function getBasinCap() {
-    return BASE_BASIN_LITERS * Math.pow(3.8, state.basinTier - 1);
+    const oc = curOcean();
+    const loopScale = state.oceanIdx >= OCEANS.length ? Math.pow(3.5, state.oceanIdx - OCEANS.length + 1) : 1;
+    return oc.liters * loopScale;
   }
-
+  function getDrainedFrac() {
+    return Math.min(1, state.drained / getBasinCap());
+  }
   function getCurrentDepthM() {
-    return Math.min(MAX_DEPTH_M, (state.drained / getBasinCap()) * MAX_DEPTH_M);
+    return getDrainedFrac() * curOcean().maxDepth;
   }
 
-  let pointer = { x: 0, y: 0, down: false, fury: 0, panX: 0, panY: 20, draggingTree: false, lastX: 0, lastY: 0 };
-  let viewMode = "sea"; // "sea" | "tree"
+  // Trench Boss Pressure Seals at 30%, 65%, 92% of every Ocean Basin!
+  const BOSS_THRESHOLDS = [
+    { stage: 1, frac: 0.30, name: "🦀 ARMORED BARNACLE COLOSSUS", icon: "🦀", hpMul: 28 },
+    { stage: 2, frac: 0.65, name: "🦑 VOLT KRAKEN PRESSURE SEAL", icon: "🦑", hpMul: 75 },
+    { stage: 3, frac: 0.92, name: "🐉 HADAL LEVIATHAN GATEKEEPER", icon: "🐉", hpMul: 165 },
+  ];
+  let activeBoss = null;
+
+  let pointer = { x: 0, y: 0, down: false, fury: 0, panX: 0, panY: 10, draggingTree: false, lastX: 0, lastY: 0 };
+  let viewMode = "sea"; // "sea" | "dive" | "tree"
   let activeShopTab = "machines";
 
   function getMultipliers() {
-    let clickM = 1 + state.pearls * 0.5;
-    let autoM = 1 + state.pearls * 0.5;
-    let goldM = 1 + state.pearls * 0.35;
+    const surgeM = state.surgeTimer > 0 ? (state.tree.d3 ? 4.0 : 3.0) : 1.0;
+    const pearlM = 1 + state.pearls * 0.45;
+    let clickM = pearlM * surgeM;
+    let autoM = pearlM * surgeM;
+    let goldM = (1 + state.pearls * 0.30) * surgeM;
+    let minM = 1 + (state.crafted.lens || 0) * 0.35;
 
-    if (state.tree.root) { clickM *= 1.25; autoM *= 1.25; }
-    if (state.tree.n_click1) clickM *= 1.8;
-    if (state.tree.n_click2) clickM *= (1 + pointer.fury * 1.5);
-    if (state.tree.n_gold1) goldM *= 1.65;
-    if (state.tree.n_gold3) goldM *= 2.4;
-    if (state.tree.n_auto1) autoM *= 1.75;
-    if (state.tree.n_auto3) { autoM *= 2.5; goldM *= 1.15; }
-    if (state.tree.n_click3 && pointer.down && viewMode === "sea") autoM *= 1.45;
+    if (state.tree.root) { clickM *= 1.2; autoM *= 1.2; }
+    if (state.tree.c1) clickM *= 1.55;
+    if (state.tree.c2) clickM *= (1 + pointer.fury * 1.0);
+    if (state.tree.c4 && pointer.down && viewMode === "sea") autoM *= 1.5;
+    if (state.tree.g1) goldM *= 1.45;
+    if (state.tree.g4) goldM *= 1.9;
+    if (state.tree.a1) autoM *= 1.45;
+    if (state.tree.a4) autoM *= 2.2;
 
-    let claimedCount = 0;
+    autoM *= (1 + (state.crafted.hull || 0) * 0.30);
+    goldM *= (1 + (state.crafted.lens || 0) * 0.35);
+    const coreB = 1 + (state.crafted.core || 0) * 0.50;
+    clickM *= coreB; autoM *= coreB;
+
+    let relicCnt = 0;
     for (const r of RELICS) {
       if (state.relics[r.id]) {
-        claimedCount++;
-        if (r.multType === "gold") goldM *= r.mult;
-        else if (r.multType === "auto") autoM *= r.mult;
-        else if (r.multType === "click") clickM *= r.mult;
+        relicCnt++;
+        if (r.type === "gold") goldM *= r.mult;
+        else if (r.type === "auto") autoM *= r.mult;
+        else if (r.type === "click") clickM *= r.mult;
         else { goldM *= r.mult; autoM *= r.mult; clickM *= r.mult; }
       }
     }
-    if (state.tree.n_depth1 && claimedCount > 0) {
-      const bonus = 1 + claimedCount * 0.35;
-      clickM *= bonus; autoM *= bonus;
+    if (state.tree.d1 && relicCnt > 0) {
+      const rb = 1 + relicCnt * 0.20;
+      clickM *= rb; autoM *= rb;
     }
-    if (state.tree.n_depth2) {
-      const dBonus = 1 + (getCurrentDepthM() / MAX_DEPTH_M) * 2.0;
-      clickM *= dBonus; autoM *= dBonus;
+    if (state.tree.d2) {
+      const db = 1 + getDrainedFrac() * 1.2;
+      clickM *= db; autoM *= db;
     }
-    if (state.tree.n_apex) {
-      clickM *= 3.5; autoM *= 3.5; goldM *= 3.5;
+    if (state.tree.apex) {
+      clickM *= 3.0; autoM *= 3.0; goldM *= 3.0; minM *= 3.0;
     }
 
-    clickM *= Math.pow(1.65, state.nozzle.power || 0);
-    goldM *= (1 + (state.nozzle.value || 0) * 0.45) * 0.22; // base $0.22/L -> scales fast!
+    clickM *= Math.pow(1.45, state.nozzle.power || 0);
+    // Calibrated gold/liter so each Ocean takes rewarding upgrades + diving + relics!
+    const oceanPriceNormalization = Math.pow(0.32, state.oceanIdx);
+    goldM *= (1 + (state.nozzle.value || 0) * 0.35) * 0.045 * oceanPriceNormalization;
 
-    return { clickM, autoM, goldM };
+    return { clickM, autoM, goldM, minM };
   }
 
   function getAutoLps() {
     const { autoM } = getMultipliers();
     let sum = 0;
     for (const m of MACHINES) {
-      let mLps = m.baseLps * (state.machines[m.id] || 0);
-      if ((m.id === "train" || m.id === "solar") && state.tree.n_auto2) mLps *= 2.0;
-      sum += mLps;
+      let lps = m.baseLps * (state.machines[m.id] || 0);
+      if ((m.id === "train" || m.id === "solar") && state.tree.a2) lps *= 1.75;
+      sum += lps;
     }
-    return sum * autoM;
+    return sum * autoM * Math.pow(2.4, state.oceanIdx);
   }
 
   function getCursorLps() {
     const { clickM } = getMultipliers();
-    return (18 + getAutoLps() * 0.08) * clickM;
+    return (35 * Math.pow(2.4, state.oceanIdx) + getAutoLps() * 0.09) * clickM;
+  }
+
+  function getHarpoonDmg() {
+    return (25 + (state.nozzle.harpoon || 0) * 18) * (1 + (state.crafted.core || 0) * 0.5) * (state.tree.c3 ? 2.2 : 1);
   }
 
   function getMachineCost(m) {
-    return Math.ceil(m.baseCost * Math.pow(1.17, state.machines[m.id] || 0));
+    return Math.ceil(m.baseCost * Math.pow(1.20, state.machines[m.id] || 0));
   }
   function getNozzleCost(u) {
     return Math.ceil(u.baseCost * Math.pow(u.costMult, state.nozzle[u.id] || 0));
@@ -535,25 +629,62 @@
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
   }
 
   function sellBrine(silent = false) {
-    if (state.brine <= 0.1) return;
+    if (state.brine <= 0.5) return;
     const { goldM } = getMultipliers();
     const earned = state.brine * goldM;
     state.gold += earned;
     state.brine = 0;
     if (!silent) {
       sfx.blip(740, 0.09, "triangle", 0.1);
-      spawnFloatText(canvas.width * 0.5, 110, `+$${fmt(earned)}`, "#fde047");
+      spawnFloatText(canvas.width * 0.5, 115, `+$${fmt(earned)}`, "#fde047");
     }
     refreshShopStates();
   }
-
   document.getElementById("btnSellBrine").addEventListener("click", () => { sfx.init(); sellBrine(false); });
 
-  // Shop Rendering (built cleanly and updated efficiently!)
+  function canAffordRecipe(rec) {
+    return state.minerals.salt >= rec.costSalt &&
+           state.minerals.tit >= rec.costTit &&
+           state.minerals.cor >= rec.costCor &&
+           state.minerals.ori >= rec.costOri;
+  }
+
+  function craftRecipe(rec) {
+    sfx.init();
+    if (!canAffordRecipe(rec)) return;
+    state.minerals.salt -= rec.costSalt;
+    state.minerals.tit  -= rec.costTit;
+    state.minerals.cor  -= rec.costCor;
+    state.minerals.ori  -= rec.costOri;
+
+    if (rec.id === "surge") {
+      state.surgeTimer += state.tree.d3 ? 90 : 45;
+      sfx.fanfare();
+      showToast("⚡ OVERCLOCK FUEL ROD IGNITED — MASSIVE DRAIN SURGE!");
+    } else if (rec.id === "charge") {
+      sfx.boom();
+      if (activeBoss) {
+        damageBoss(activeBoss.maxHp * 0.48, canvas.width * 0.5, getWaterSurfaceY() + 30);
+        showToast("💣 DEPTH CHARGE BLASTED TRENCH BOSS!");
+      } else {
+        const blast = getBasinCap() * 0.045;
+        drainWater(blast, true);
+        showToast(`💣 DEPTH CHARGE VAPORIZED ${fmt(blast)} LITERS!`);
+      }
+    } else {
+      state.crafted[rec.id] = (state.crafted[rec.id] || 0) + 1;
+      sfx.fanfare();
+      showToast(`🛠️ CRAFTED ${rec.name.toUpperCase()} (LV ${state.crafted[rec.id]})!`);
+    }
+    renderShop();
+    saveGame();
+  }
+
+  // Shop Rendering
   const shopList = document.getElementById("shopList");
   function renderShop() {
     shopList.innerHTML = "";
@@ -561,6 +692,7 @@
       for (const m of MACHINES) {
         const cnt = state.machines[m.id] || 0;
         const cost = getMachineCost(m);
+        const unitLps = m.baseLps * getMultipliers().autoM * Math.pow(2.4, state.oceanIdx);
         const card = document.createElement("div");
         card.className = "upg-card" + (state.gold >= cost ? " can-buy" : "");
         card.dataset.mid = m.id;
@@ -569,7 +701,7 @@
             <div class="upg-icon">${m.icon}</div>
             <div class="upg-meta">
               <div class="upg-name">${m.name} <span class="upg-cnt">×${cnt}</span></div>
-              <div class="upg-desc">${m.desc} (+${fmt(m.baseLps * getMultipliers().autoM)} L/s)</div>
+              <div class="upg-desc">${m.desc} (+${fmt(unitLps)} L/s)</div>
             </div>
           </div>
           <button type="button" class="btn-buy">$${fmt(cost)}</button>
@@ -618,23 +750,49 @@
         });
         shopList.appendChild(card);
       }
+    } else if (activeShopTab === "lab") {
+      for (const rec of LAB_RECIPES) {
+        const ok = canAffordRecipe(rec);
+        const cnt = state.crafted[rec.id] || 0;
+        const costParts = [];
+        if (rec.costSalt) costParts.push(`🧂${rec.costSalt}`);
+        if (rec.costTit)  costParts.push(`🔩${rec.costTit}`);
+        if (rec.costCor)  costParts.push(`🪸${rec.costCor}`);
+        if (rec.costOri)  costParts.push(`💎${rec.costOri}`);
+        const card = document.createElement("div");
+        card.className = "upg-card" + (ok ? " can-buy" : "");
+        card.dataset.recid = rec.id;
+        card.innerHTML = `
+          <div class="upg-left">
+            <div class="upg-icon">${rec.icon}</div>
+            <div class="upg-meta">
+              <div class="upg-name">${rec.name} ${cnt > 0 ? `<span class="upg-cnt">Lv ${cnt}</span>` : ""}</div>
+              <div class="upg-desc">${rec.desc}<br/><b style="color:#bae6fd;">Requires: ${costParts.join("  ")}</b></div>
+            </div>
+          </div>
+          <button type="button" class="btn-buy">CRAFT</button>
+        `;
+        card.querySelector(".btn-buy").addEventListener("click", () => craftRecipe(rec));
+        shopList.appendChild(card);
+      }
     } else {
-      const curD = getCurrentDepthM();
+      const frac = getDrainedFrac();
+      const maxD = curOcean().maxDepth;
       for (const r of RELICS) {
         const claimed = !!state.relics[r.id];
-        const exposed = curD >= r.depthM;
+        const exposed = frac >= r.pct;
         const card = document.createElement("div");
-        card.className = "relic-card" + (claimed ? " claimed" : "");
+        card.className = "upg-card" + (exposed && !claimed ? " can-buy" : "");
         card.innerHTML = `
           <div class="upg-left">
             <div class="upg-icon">${r.icon}</div>
             <div class="upg-meta">
-              <div class="upg-name">${r.name} <span class="upg-cnt">${r.depthM}m</span></div>
+              <div class="upg-name">${r.name} <span class="upg-cnt">${Math.round(r.pct * maxD)}m</span></div>
               <div class="upg-desc">${r.bonusTxt}</div>
             </div>
           </div>
-          <button type="button" class="btn-buy" style="${exposed && !claimed ? 'background:#fbbf24;color:#111;border-color:#fef08a;' : ''}">
-            ${claimed ? "✓ ACTIVE" : exposed ? "EXCAVATE!" : "SUNKEN"}
+          <button type="button" class="btn-buy" style="${claimed ? 'color:#34d399;border-color:#34d399;' : ''}">
+            ${claimed ? "✓ ACTIVE" : exposed ? "CLAIM!" : "SUNKEN"}
           </button>
         `;
         if (exposed && !claimed) {
@@ -656,17 +814,22 @@
         const u = NOZZLE_UPGS.find((x) => x.id === el.dataset.uid);
         if (u) el.classList.toggle("can-buy", (state.nozzle[u.id] || 0) < u.max && state.gold >= getNozzleCost(u));
       });
+    } else if (activeShopTab === "lab") {
+      shopList.querySelectorAll("[data-recid]").forEach((el) => {
+        const r = LAB_RECIPES.find((x) => x.id === el.dataset.recid);
+        if (r) el.classList.toggle("can-buy", canAffordRecipe(r));
+      });
     }
   }
 
   function claimRelic(r) {
     if (state.relics[r.id]) return;
     state.relics[r.id] = true;
-    sfx.init();
-    sfx.fanfare();
-    showToast(`${r.icon} ${r.name.toUpperCase()} EXCAVATED — ${r.bonusTxt}!`);
-    renderShop();
-    saveGame();
+    state.minerals.cor += 3;
+    state.minerals.ori += 1;
+    sfx.init(); sfx.fanfare();
+    showToast(`${r.icon} ${r.name.toUpperCase()} EXCAVATED (+3 Coral, +1 Orichalcum)!`);
+    renderShop(); saveGame();
   }
 
   document.querySelectorAll(".snav-btn").forEach((btn) => {
@@ -678,40 +841,89 @@
     });
   });
 
-  document.getElementById("btnViewSea").addEventListener("click", () => {
-    viewMode = "sea";
-    document.getElementById("btnViewSea").classList.add("active");
-    document.getElementById("btnViewTree").classList.remove("active");
+  function setViewMode(m) {
+    viewMode = m;
+    document.getElementById("btnViewSea").classList.toggle("active", m === "sea");
+    document.getElementById("btnViewDive").classList.toggle("active", m === "dive");
+    document.getElementById("btnViewTree").classList.toggle("active", m === "tree");
+  }
+  document.getElementById("btnViewSea").addEventListener("click", () => setViewMode("sea"));
+  document.getElementById("btnViewDive").addEventListener("click", () => {
+    setViewMode("dive");
+    showToast("🤿 WASD / ARROWS TO PILOT SUB • LEFT-CLICK TO FIRE SONAR HARPOON!");
   });
-  document.getElementById("btnViewTree").addEventListener("click", () => {
-    viewMode = "tree";
-    document.getElementById("btnViewTree").classList.add("active");
-    document.getElementById("btnViewSea").classList.remove("active");
-  });
+  document.getElementById("btnViewTree").addEventListener("click", () => setViewMode("tree"));
   document.getElementById("btnMute").addEventListener("click", (e) => {
     sfx.muted = !sfx.muted;
     e.currentTarget.textContent = sfx.muted ? "🔇" : "🔊";
   });
 
   document.getElementById("btnPrestige").addEventListener("click", () => {
-    if (state.drained < getBasinCap() * 0.999) return;
-    const gain = 4 + state.basinTier * 2;
+    if (getDrainedFrac() < 0.999) return;
+    const gain = 3 + (state.oceanIdx + 1) * 3;
     state.pearls += gain;
-    state.basinTier++;
-    state.gold = 50;
+    state.oceanIdx++;
+    state.prestiges++;
+    state.gold = 60;
     state.brine = 0;
     state.drained = 0;
+    state.bossStageCleared = 0;
+    state.questStage = 0;
+    activeBoss = null;
     state.machines = Object.fromEntries(MACHINES.map((m) => [m.id, 0]));
     state.nozzle = Object.fromEntries(NOZZLE_UPGS.map((u) => [u.id, 0]));
     state.relics = {};
-    sfx.init();
-    sfx.fanfare();
-    showToast(`🔮 BASIN ${state.basinTier} UNLOCKED! +${gain} ABYSSAL PEARLS!`);
-    renderShop();
-    saveGame();
+    sfx.init(); sfx.fanfare();
+    showToast(`🔮 SAILING TO ${curOcean().name}! +${gain} ABYSSAL PEARLS!`);
+    renderShop(); saveGame();
   });
 
-  // Canvas Setup & Interactive Particles / Floating Chests
+  // =========================================================================
+  // PILOTABLE BATHYSPHERE SUB DIVE MODE (WASD + HARPOON + ORES + MONSTERS!)
+  // =========================================================================
+  const keys = {};
+  window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+  window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+  const sub = { x: 260, y: 260, vx: 0, vy: 0, fireCd: 0, facing: 1 };
+  const diveBolts = [];
+  const diveNodes = [];
+  const diveMobs = [];
+
+  function populateDiveCavern(w, h) {
+    while (diveNodes.length < 11) {
+      const roll = Math.random();
+      const kind = roll < 0.38 ? { key: "salt", icon: "🧂", col: "#e2e8f0", hp: 35, name: "Salt Geode" }
+                 : roll < 0.68 ? { key: "tit",  icon: "🔩", col: "#38bdf8", hp: 65, name: "Titanium Vein" }
+                 : roll < 0.90 ? { key: "cor",  icon: "🪸", col: "#f472b6", hp: 110, name: "Coral Gold" }
+                 :               { key: "ori",  icon: "💎", col: "#c084fc", hp: 180, name: "Orichalcum Crystal" };
+      const onLeft = Math.random() < 0.5;
+      diveNodes.push({
+        ...kind,
+        maxHp: kind.hp,
+        x: onLeft ? 55 + Math.random() * 140 : w - 195 + Math.random() * 140,
+        y: 135 + Math.random() * Math.max(160, h - 245),
+      });
+    }
+    while (diveMobs.length < 5) {
+      const tier = Math.floor(Math.random() * 3);
+      const specs = [
+        { icon: "🐡", name: "Lantern Angler", hp: 85,  spd: 58, reward: 120 },
+        { icon: "🪼", name: "Volt Jellyfish", hp: 150, spd: 44, reward: 260 },
+        { icon: "🦈", name: "Abyssal Shark",  hp: 290, spd: 82, reward: 560 },
+      ][tier];
+      diveMobs.push({
+        ...specs,
+        maxHp: specs.hp,
+        x: 150 + Math.random() * Math.max(180, w - 300),
+        y: 150 + Math.random() * Math.max(160, h - 260),
+        vx: (Math.random() < 0.5 ? -1 : 1) * specs.spd,
+        vy: (Math.random() - 0.5) * 28,
+      });
+    }
+  }
+
+  // Canvas & VFX
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const viewport = document.getElementById("viewport");
@@ -727,21 +939,101 @@
   resize();
 
   function spawnFloatText(x, y, txt, color = "#7dd3fc") {
-    if (floatTexts.length > 36) floatTexts.shift();
-    floatTexts.push({ x, y, txt, color, age: 0, life: 1.05 });
+    if (floatTexts.length > 42) floatTexts.shift();
+    floatTexts.push({ x, y, txt, color, age: 0, life: 1.1 });
   }
 
   function getWaterSurfaceY() {
-    const topSeaY = 175;
-    const botSeaY = canvas.height - 92;
-    const frac = Math.min(1, state.drained / getBasinCap());
-    return topSeaY + frac * (botSeaY - topSeaY);
+    const topSeaY = 182;
+    const botSeaY = canvas.height - 88;
+    return topSeaY + getDrainedFrac() * (botSeaY - topSeaY);
+  }
+  function pctToScreenY(pct) {
+    const topSeaY = 182;
+    const botSeaY = canvas.height - 88;
+    return topSeaY + pct * (botSeaY - topSeaY);
   }
 
-  function depthMetersToScreenY(dm) {
-    const topSeaY = 175;
-    const botSeaY = canvas.height - 92;
-    return topSeaY + (dm / MAX_DEPTH_M) * (botSeaY - topSeaY);
+  function checkBossSpawn() {
+    if (activeBoss) return;
+    const frac = getDrainedFrac();
+    for (const bt of BOSS_THRESHOLDS) {
+      if (state.bossStageCleared < bt.stage && frac >= bt.frac - 0.002) {
+        const baseHp = Math.max(350, (getCursorLps() + getAutoLps() * 0.5) * bt.hpMul * 0.025);
+        activeBoss = {
+          stage: bt.stage,
+          name: bt.name,
+          icon: bt.icon,
+          hp: baseHp,
+          maxHp: baseHp,
+          x: canvas.width * 0.5,
+          y: getWaterSurfaceY() + 26,
+        };
+        sfx.boom();
+        showToast(`⚠️ ${bt.name} BLOCKING THE TRENCH — CLICK OR CRAFT DEPTH CHARGE!`);
+        break;
+      }
+    }
+  }
+
+  function damageBoss(dmg, fxX, fxY) {
+    if (!activeBoss) return;
+    activeBoss.hp -= dmg;
+    spawnFloatText(fxX + (Math.random() - 0.5) * 30, fxY - 18, `-${fmt(dmg)} HP`, "#fb7185");
+    if (activeBoss.hp <= 0) {
+      state.bossStageCleared = activeBoss.stage;
+      const goldJackpot = Math.max(250, getAutoLps() * 35 * getMultipliers().goldM + 350 * Math.pow(3, activeBoss.stage));
+      state.gold += goldJackpot;
+      state.minerals.tit += 6 * activeBoss.stage;
+      state.minerals.cor += 3 * activeBoss.stage;
+      if (activeBoss.stage >= 2) state.minerals.ori += 2;
+      sfx.fanfare();
+      showToast(`💥 ${activeBoss.name} SHATTERED! +$${fmt(goldJackpot)} & RARE MINERALS!`);
+      activeBoss = null;
+      renderShop();
+    }
+  }
+
+  function drainWater(liters, ignoreBoss = false) {
+    checkBossSpawn();
+    const cap = getBasinCap();
+    // If a Trench Boss Seal is active, water stops at that boss threshold until shattered!
+    if (activeBoss && !ignoreBoss) {
+      const bt = BOSS_THRESHOLDS.find((b) => b.stage === activeBoss.stage);
+      const maxAllowed = cap * bt.frac;
+      if (state.drained >= maxAllowed) return 0;
+      liters = Math.min(liters, maxAllowed - state.drained);
+    }
+    const rem = Math.max(0, cap - state.drained);
+    const actual = Math.min(rem, liters);
+    if (actual <= 0) return 0;
+    state.drained += actual;
+    state.brine += actual;
+
+    // Passive mineral sifting while draining!
+    const siftChance = state.tree.g3 ? 0.06 : (state.tree.g1 ? 0.025 : 0.01);
+    if (Math.random() < siftChance) {
+      const mMult = Math.ceil(getMultipliers().minM);
+      state.minerals.salt += mMult;
+      if (state.tree.g3 && Math.random() < 0.32) state.minerals.tit += 1;
+      if (state.tree.g3 && Math.random() < 0.12) state.minerals.cor += 1;
+    }
+    return actual;
+  }
+
+  function fireSubHarpoon(targetX, targetY) {
+    if (sub.fireCd > 0) return;
+    sub.fireCd = state.tree.s1 ? 0.16 : 0.25;
+    const dx = targetX - sub.x, dy = targetY - sub.y;
+    const len = Math.hypot(dx, dy) || 1;
+    sub.facing = dx >= 0 ? 1 : -1;
+    diveBolts.push({
+      x: sub.x, y: sub.y,
+      vx: (dx / len) * 520,
+      vy: (dy / len) * 520,
+      age: 0,
+    });
+    sfx.blip(680, 0.06, "triangle", 0.07);
   }
 
   canvas.addEventListener("mousedown", (e) => {
@@ -751,49 +1043,59 @@
     pointer.y = e.clientY - rect.top;
 
     if (viewMode === "tree") {
-      // Check skill tree node click!
       const cx = canvas.width * 0.5 + pointer.panX;
-      const cy = canvas.height * 0.52 + pointer.panY;
+      const cy = canvas.height * 0.50 + pointer.panY;
       for (const nd of TREE_NODES) {
-        const nx = cx + nd.x, ny = cy + nd.y;
-        if (Math.hypot(pointer.x - nx, pointer.y - ny) <= 30) {
+        if (Math.hypot(pointer.x - (cx + nd.x), pointer.y - (cy + nd.y)) <= 28) {
           if (!state.tree[nd.id] && (!nd.req || state.tree[nd.req]) && state.gold >= nd.cost) {
             state.gold -= nd.cost;
             state.tree[nd.id] = true;
             sfx.fanfare();
             showToast(`🧬 UNLOCKED: ${nd.name.toUpperCase()}!`);
-            renderShop();
-            saveGame();
+            renderShop(); saveGame();
             return;
           }
         }
       }
       pointer.draggingTree = true;
-      pointer.lastX = pointer.x;
-      pointer.lastY = pointer.y;
+      pointer.lastX = pointer.x; pointer.lastY = pointer.y;
       return;
     }
 
-    // Check Floating Wave Chests!
+    if (viewMode === "dive") {
+      pointer.down = true;
+      fireSubHarpoon(pointer.x, pointer.y);
+      return;
+    }
+
+    // Sea Mode: Check Boss Seal Direct Click
+    if (activeBoss && Math.hypot(pointer.x - activeBoss.x, pointer.y - activeBoss.y) < 55) {
+      damageBoss(getHarpoonDmg() * 1.4, activeBoss.x, activeBoss.y);
+      sfx.boom();
+    }
+
+    // Check Wave Chests
     for (let i = waveChests.length - 1; i >= 0; i--) {
       const ch = waveChests[i];
       if (Math.hypot(pointer.x - ch.x, pointer.y - ch.y) < 28) {
-        const bonus = Math.max(80, getAutoLps() * 14 * getMultipliers().goldM + 120);
+        const bonus = Math.max(100, getAutoLps() * 16 * getMultipliers().goldM + 150);
         state.gold += bonus;
+        state.minerals.salt += 4;
+        state.minerals.tit += 1;
         sfx.fanfare();
-        spawnFloatText(ch.x, ch.y - 12, `🎁 +$${fmt(bonus)}!`, "#fde047");
+        spawnFloatText(ch.x, ch.y - 12, `🎁 +$${fmt(bonus)} & ORES!`, "#fde047");
         waveChests.splice(i, 1);
         refreshShopStates();
         return;
       }
     }
 
-    // Check Exposed Sunken Relics in the Trench!
-    const curD = getCurrentDepthM();
+    // Check Exposed Relics
+    const frac = getDrainedFrac();
     for (const r of RELICS) {
-      if (curD >= r.depthM && !state.relics[r.id]) {
+      if (frac >= r.pct && !state.relics[r.id]) {
         const rx = canvas.width * r.xFrac;
-        const ry = depthMetersToScreenY(r.depthM);
+        const ry = pctToScreenY(r.pct);
         if (Math.hypot(pointer.x - rx, pointer.y - ry) < 34) {
           claimRelic(r);
           return;
@@ -806,8 +1108,7 @@
 
   window.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
-    const nx = e.clientX - rect.left;
-    const ny = e.clientY - rect.top;
+    const nx = e.clientX - rect.left, ny = e.clientY - rect.top;
     if (pointer.draggingTree && viewMode === "tree") {
       pointer.panX += nx - pointer.lastX;
       pointer.panY += ny - pointer.lastY;
@@ -815,153 +1116,272 @@
     pointer.x = nx; pointer.y = ny;
     pointer.lastX = nx; pointer.lastY = ny;
   });
+  window.addEventListener("mouseup", () => { pointer.down = false; pointer.draggingTree = false; });
 
-  window.addEventListener("mouseup", () => {
-    pointer.down = false;
-    pointer.draggingTree = false;
-  });
+  function renderDiveScene(tSec, dt) {
+    const w = canvas.width, h = canvas.height;
+    populateDiveCavern(w, h);
 
-  // Simulation & Render Loop
-  let lastT = performance.now();
-  let autoSellAcc = 0;
-  let popAcc = 0;
-  let chestAcc = 0;
+    // Deep Bioluminescent Hadal Cavern Background
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#051a30");
+    bg.addColorStop(0.5, "#030e1e");
+    bg.addColorStop(1, "#02060f");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
 
-  function drainWater(liters) {
-    const cap = getBasinCap();
-    const rem = Math.max(0, cap - state.drained);
-    const actual = Math.min(rem, liters);
-    if (actual <= 0) return 0;
-    state.drained += actual;
-    state.brine += actual;
-    return actual;
+    // Sub Controls (WASD / Arrows)
+    sub.fireCd = Math.max(0, sub.fireCd - dt);
+    const moveX = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const moveY = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+    const maxSpd = state.tree.s1 ? 280 : 200;
+    sub.vx += (moveX * maxSpd - sub.vx) * Math.min(1, 10 * dt);
+    sub.vy += (moveY * maxSpd - sub.vy) * Math.min(1, 10 * dt);
+    if (Math.abs(moveX) > 0) sub.facing = moveX > 0 ? 1 : -1;
+    sub.x = Math.max(45, Math.min(w - 45, sub.x + sub.vx * dt));
+    sub.y = Math.max(118, Math.min(h - 90, sub.y + sub.vy * dt));
+
+    if (pointer.down && sub.fireCd <= 0) {
+      fireSubHarpoon(pointer.x, pointer.y);
+    }
+
+    // Cavern Rock Walls
+    ctx.fillStyle = "#0b1526";
+    ctx.fillRect(0, 100, 34, h - 100);
+    ctx.fillRect(w - 34, 100, 34, h - 100);
+
+    // Sub Headlamp Volumetric Cone toward Cursor!
+    const aimA = Math.atan2(pointer.y - sub.y, pointer.x - sub.x);
+    ctx.save();
+    ctx.translate(sub.x, sub.y);
+    ctx.rotate(aimA);
+    const lampG = ctx.createLinearGradient(0, 0, 290, 0);
+    lampG.addColorStop(0, "rgba(254, 240, 138, 0.28)");
+    lampG.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = lampG;
+    ctx.beginPath();
+    ctx.moveTo(14, 0); ctx.lineTo(290, -78); ctx.lineTo(290, 78); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Draw & Hit-Check Mineral Nodes
+    const minYieldMult = Math.ceil(getMultipliers().minM * (state.tree.s2 ? 2.2 : 1) * (1 + (state.nozzle.harpoon || 0) * 0.25));
+    for (let i = diveNodes.length - 1; i >= 0; i--) {
+      const nd = diveNodes[i];
+      ctx.save();
+      ctx.translate(nd.x, nd.y);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+      ctx.strokeStyle = nd.col;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = "20px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(nd.icon, 0, 0);
+      if (nd.hp < nd.maxHp) {
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(-18, 24, 36, 5);
+        ctx.fillStyle = nd.col; ctx.fillRect(-18, 24, 36 * (nd.hp / nd.maxHp), 5);
+      }
+      ctx.restore();
+    }
+
+    // Update & Draw Swimming Abyssal Monsters
+    for (let i = diveMobs.length - 1; i >= 0; i--) {
+      const mb = diveMobs[i];
+      mb.x += mb.vx * dt;
+      mb.y += (mb.vy + Math.sin(tSec * 3 + i) * 18) * dt;
+      if (mb.x < 70 || mb.x > w - 70) mb.vx *= -1;
+      if (mb.y < 130 || mb.y > h - 105) mb.vy *= -1;
+
+      ctx.save();
+      ctx.translate(mb.x, mb.y);
+      ctx.scale(mb.vx < 0 ? 1 : -1, 1);
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(mb.icon, 0, 0);
+      ctx.restore();
+
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(mb.x - 20, mb.y - 24, 40, 5);
+      ctx.fillStyle = "#f43f5e"; ctx.fillRect(mb.x - 20, mb.y - 24, 40 * (mb.hp / mb.maxHp), 5);
+    }
+
+    // Update Harpoon Bolts
+    const hDmg = getHarpoonDmg();
+    for (let i = diveBolts.length - 1; i >= 0; i--) {
+      const b = diveBolts[i];
+      b.age += dt;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.age > 1.2 || b.x < 0 || b.x > w || b.y < 90 || b.y > h) {
+        diveBolts.splice(i, 1); continue;
+      }
+      ctx.strokeStyle = "#67e8f9";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - b.vx * 0.03, b.y - b.vy * 0.03);
+      ctx.stroke();
+
+      let hit = false;
+      for (let j = diveNodes.length - 1; j >= 0; j--) {
+        const nd = diveNodes[j];
+        if (Math.hypot(b.x - nd.x, b.y - nd.y) < 24) {
+          nd.hp -= hDmg;
+          hit = true;
+          sfx.blip(520, 0.04, "sine", 0.05);
+          if (nd.hp <= 0) {
+            state.minerals[nd.key] += minYieldMult;
+            const gBonus = Math.max(25, getAutoLps() * 3 * getMultipliers().goldM + 30);
+            state.gold += gBonus;
+            spawnFloatText(nd.x, nd.y - 14, `+${minYieldMult} ${nd.icon} +$${fmt(gBonus)}`, nd.col);
+            diveNodes.splice(j, 1);
+            refreshShopStates();
+          }
+          break;
+        }
+      }
+      if (!hit) {
+        for (let j = diveMobs.length - 1; j >= 0; j--) {
+          const mb = diveMobs[j];
+          if (Math.hypot(b.x - mb.x, b.y - mb.y) < 26) {
+            mb.hp -= hDmg;
+            hit = true;
+            sfx.blip(340, 0.05, "sawtooth", 0.06);
+            if (mb.hp <= 0) {
+              const gReward = Math.max(mb.reward, getAutoLps() * 8 * getMultipliers().goldM + mb.reward);
+              state.gold += gReward;
+              state.minerals.cor += 1;
+              if (Math.random() < 0.35) state.minerals.ori += 1;
+              if (state.tree.s3) drainWater(getBasinCap() * 0.015, false);
+              spawnFloatText(mb.x, mb.y - 16, `💥 +$${fmt(gReward)} +🪸!`, "#fde047");
+              sfx.boom();
+              diveMobs.splice(j, 1);
+              refreshShopStates();
+            }
+            break;
+          }
+        }
+      }
+      if (hit) diveBolts.splice(i, 1);
+    }
+
+    // Draw Player Yellow Bathysphere Sub!
+    ctx.save();
+    ctx.translate(sub.x, sub.y);
+    ctx.scale(sub.facing, 1);
+    ctx.fillStyle = "#facc15";
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-8, -22, 14, 9);
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath(); ctx.arc(10, -1, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
+
+  let lastT = performance.now();
+  let autoSellAcc = 0, popAcc = 0, chestAcc = 0, bossAutoAcc = 0;
 
   function renderSeaScene(tSec, dt) {
     const w = canvas.width, h = canvas.height;
     const surfY = getWaterSurfaceY();
+    const oc = curOcean();
 
-    // 1. Atmospheric Sky Gradient & Sun
     const skyG = ctx.createLinearGradient(0, 0, 0, 210);
-    skyG.addColorStop(0, "#061121");
-    skyG.addColorStop(0.6, "#102d4f");
-    skyG.addColorStop(1, "#1e4e79");
+    skyG.addColorStop(0, oc.skyTop);
+    skyG.addColorStop(1, "#1b456e");
     ctx.fillStyle = skyG;
     ctx.fillRect(0, 0, w, h);
 
     ctx.fillStyle = "rgba(253, 224, 71, 0.14)";
-    ctx.beginPath(); ctx.arc(w * 0.82, 62, 54, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.82, 60, 50, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fef08a";
-    ctx.beginPath(); ctx.arc(w * 0.82, 62, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.82, 60, 22, 0, Math.PI * 2); ctx.fill();
 
-    // 2. Exposed Trench Backdrop Strata Lines (Every 1,000m!)
-    ctx.fillStyle = "#081222";
-    ctx.fillRect(0, 175, w, h - 175);
-    for (const dm of [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000]) {
-      const sy = depthMetersToScreenY(dm);
+    // Trench Strata Lines
+    ctx.fillStyle = "#07101f";
+    ctx.fillRect(0, 182, w, h - 182);
+    for (let s = 1; s <= 8; s++) {
+      const pct = s / 8;
+      const sy = pctToScreenY(pct);
       ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
       ctx.setLineDash([5, 7]);
       ctx.beginPath(); ctx.moveTo(75, sy); ctx.lineTo(w - 75, sy); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(148, 163, 184, 0.42)";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.44)";
       ctx.font = "700 10px 'JetBrains Mono', monospace";
-      ctx.fillText(`-${dm}m`, 82, sy - 4);
+      ctx.fillText(`-${Math.round(pct * oc.maxDepth).toLocaleString()}m`, 82, sy - 4);
     }
 
-    // 3. Trestle Railway Bridge & Animated Tanker Train (if owned!)
+    // Viaduct Train & Airships & Orbital Tether
     ctx.fillStyle = "#1e293b";
-    ctx.fillRect(0, 134, w, 6);
-    for (let px = 80; px < w; px += 140) {
-      ctx.fillRect(px, 140, 5, 42);
-    }
+    ctx.fillRect(0, 140, w, 6);
     if ((state.machines.train || 0) > 0) {
-      const tx = ((tSec * 75) % (w + 180)) - 140;
+      const tx = ((tSec * 82) % (w + 180)) - 140;
       ctx.fillStyle = "#0284c7";
-      ctx.fillRect(tx, 118, 38, 15);
-      ctx.fillRect(tx + 42, 118, 38, 15);
+      ctx.fillRect(tx, 124, 38, 15); ctx.fillRect(tx + 42, 124, 38, 15);
       ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(tx + 84, 114, 28, 19);
+      ctx.fillRect(tx + 84, 120, 28, 19);
     }
-
-    // 4. Cloud-Barge Airships & Helio Evaporators (if owned!)
+    if ((state.machines.elevator || 0) > 0) {
+      ctx.strokeStyle = "rgba(165, 243, 252, 0.5)";
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(w * 0.65, 0); ctx.lineTo(w * 0.65, surfY); ctx.stroke();
+    }
     if ((state.machines.airship || 0) > 0) {
-      const ax = w * 0.32 + Math.sin(tSec * 0.6) * 70;
-      const ay = 66 + Math.cos(tSec * 1.1) * 6;
+      const ax = w * 0.30 + Math.sin(tSec * 0.6) * 65;
       ctx.fillStyle = "#334155";
-      ctx.beginPath(); ctx.ellipse(ax, ay, 44, 15, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(ax - 16, ay + 15, 32, 8);
-      if (surfY < h - 94) {
+      ctx.beginPath(); ctx.ellipse(ax, 66, 42, 14, 0, 0, Math.PI * 2); ctx.fill();
+      if (surfY < h - 90) {
         ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-        ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(ax, ay + 23); ctx.lineTo(ax, surfY); ctx.stroke();
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(ax, 80); ctx.lineTo(ax, surfY); ctx.stroke();
       }
     }
-    if ((state.machines.solar || 0) > 0 && surfY < h - 94) {
-      ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(w - 52, 128);
-      ctx.lineTo(w * 0.56 + Math.sin(tSec * 1.5) * 35, surfY);
-      ctx.stroke();
-    }
 
-    // 5. Sunken Relics Along the Trench Depth!
-    const curD = getCurrentDepthM();
+    // Sunken Relics
+    const frac = getDrainedFrac();
     for (const r of RELICS) {
       const rx = w * r.xFrac;
-      const ry = depthMetersToScreenY(r.depthM);
-      const exposed = curD >= r.depthM;
+      const ry = pctToScreenY(r.pct);
+      const exposed = frac >= r.pct;
       const claimed = !!state.relics[r.id];
-
       ctx.save();
       ctx.translate(rx, ry);
       if (exposed && !claimed) {
         const pulse = 1 + Math.sin(tSec * 6) * 0.12;
         ctx.scale(pulse, pulse);
-        ctx.fillStyle = "rgba(251, 191, 36, 0.24)";
-        ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.fillStyle = "rgba(251, 191, 36, 0.26)";
+        ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.stroke();
       }
       ctx.globalAlpha = claimed ? 0.95 : exposed ? 1.0 : 0.42;
-      ctx.font = "23px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(r.icon, 0, 0);
       if (exposed && !claimed) {
-        ctx.font = "800 10px 'JetBrains Mono', monospace";
+        ctx.font = "800 9.5px 'JetBrains Mono', monospace";
         ctx.fillStyle = "#fef08a";
-        ctx.fillText("CLICK RELIC!", 0, -24);
+        ctx.fillText("EXCAVATE!", 0, -23);
       }
       ctx.restore();
     }
 
-    // 6. Animated Ocean Water Volume!
-    if (surfY < h - 91) {
+    // Ocean Water Volume
+    if (surfY < h - 88) {
       const seaG = ctx.createLinearGradient(0, surfY, 0, h - 85);
-      seaG.addColorStop(0, "rgba(14, 165, 233, 0.86)");
-      seaG.addColorStop(0.45, "rgba(3, 105, 161, 0.92)");
-      seaG.addColorStop(1, "rgba(4, 15, 34, 0.97)");
+      seaG.addColorStop(0, oc.seaCol);
+      seaG.addColorStop(1, "rgba(4, 12, 28, 0.97)");
       ctx.fillStyle = seaG;
-
       ctx.beginPath();
-      ctx.moveTo(0, h);
-      ctx.lineTo(0, surfY);
+      ctx.moveTo(0, h); ctx.lineTo(0, surfY);
       for (let x = 0; x <= w; x += 24) {
-        let wy = surfY + Math.sin(x * 0.025 + tSec * 3.2) * 4.5 + Math.cos(x * 0.05 - tSec * 2.1) * 2.5;
+        let wy = surfY + Math.sin(x * 0.025 + tSec * 3.2) * 4.5;
         if (pointer.down && Math.abs(x - pointer.x) < 90 && pointer.y >= surfY - 45) {
-          // Physical Vortex Funnel Depression on the Wave Surface!
-          const pull = Math.cos(((x - pointer.x) / 90) * Math.PI * 0.5);
-          wy += pull * 18;
+          wy += Math.cos(((x - pointer.x) / 90) * Math.PI * 0.5) * 18;
         }
         ctx.lineTo(x, wy);
       }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
 
-      // Glowing wave foam crest
       ctx.strokeStyle = "#bae6fd";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -973,99 +1393,78 @@
         if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
       }
       ctx.stroke();
-
-      // Bathysphere Sub & Rift Gate under water
-      if ((state.machines.sub || 0) > 0 && h - 105 - surfY > 35) {
-        const sx = w * 0.45 + Math.sin(tSec * 1.1) * (w * 0.22);
-        const sy = Math.min(h - 115, surfY + 42);
-        ctx.fillStyle = "#eab308";
-        ctx.beginPath(); ctx.ellipse(sx, sy, 18, 11, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#bae6fd";
-        ctx.beginPath(); ctx.arc(sx + 8, sy - 1, 4, 0, Math.PI * 2); ctx.fill();
-      }
-      if ((state.machines.rift || 0) > 0) {
-        const rx = w * 0.5, ry = h - 112;
-        ctx.strokeStyle = "#c084fc";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(rx, ry, 18 + Math.sin(tSec * 7) * 4, 0, Math.PI * 2);
-        ctx.stroke();
-      }
     }
 
-    // 7. Stepped Mariana Cliff Walls + Brass Bilge Pipes
+    // Active Trench Boss Seal Visual on Waterline!
+    if (activeBoss) {
+      activeBoss.x = w * 0.5 + Math.sin(tSec * 2.2) * 55;
+      activeBoss.y = Math.min(h - 125, surfY + 28);
+      ctx.save();
+      ctx.translate(activeBoss.x, activeBoss.y);
+      ctx.fillStyle = "rgba(244, 63, 94, 0.26)";
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, 38 + Math.sin(tSec * 8) * 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = "42px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(activeBoss.icon, 0, 0);
+      ctx.restore();
+    }
+
+    // Cliff Walls
     ctx.fillStyle = "#162033";
-    ctx.beginPath();
-    ctx.moveTo(0, 115); ctx.lineTo(68, 115); ctx.lineTo(94, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(w, 115); ctx.lineTo(w - 68, 115); ctx.lineTo(w - 94, h); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, 120); ctx.lineTo(66, 120); ctx.lineTo(92, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w, 120); ctx.lineTo(w - 66, 120); ctx.lineTo(w - 92, h); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
 
-    if ((state.machines.bilge || 0) > 0) {
-      ctx.fillStyle = "#d97706";
-      ctx.fillRect(52, 102, 12, Math.max(40, surfY - 96));
-      ctx.fillRect(w - 64, 102, 12, Math.max(40, surfY - 96));
-    }
-
-    // 8. Floating Golden Treasure Chests
-    for (let i = waveChests.length - 1; i >= 0; i--) {
-      const ch = waveChests[i];
+    // Wave Chests
+    for (const ch of waveChests) {
       ch.x += ch.vx * dt;
-      ch.y = surfY + Math.sin(tSec * 4 + i) * 5;
+      ch.y = surfY + Math.sin(tSec * 4) * 5;
       if (ch.x < 85 || ch.x > w - 85) ch.vx *= -1;
-      ctx.font = "24px sans-serif";
-      ctx.textAlign = "center";
+      ctx.font = "24px sans-serif"; ctx.textAlign = "center";
       ctx.fillText("🎁", ch.x, ch.y);
     }
 
-    // 9. Active Cursor Hydro-Vortex Siphon Beam!
-    const rad = 34 + (state.nozzle.radius || 0) * 10;
+    // Cursor Vortex Siphon
+    const rad = 34 + (state.nozzle.radius || 0) * 9;
     ctx.save();
-    ctx.strokeStyle = pointer.down ? "rgba(186, 230, 253, 0.9)" : "rgba(56, 189, 248, 0.45)";
-    ctx.lineWidth = pointer.down ? 2.6 : 1.5;
-    ctx.beginPath();
-    ctx.arc(pointer.x, pointer.y, rad, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.strokeStyle = pointer.down ? "#bae6fd" : "rgba(56, 189, 248, 0.45)";
+    ctx.lineWidth = pointer.down ? 2.5 : 1.5;
+    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, rad, 0, Math.PI * 2); ctx.stroke();
 
-    if (pointer.down && pointer.y >= surfY - 40 && state.drained < getBasinCap()) {
+    if (pointer.down && pointer.y >= surfY - 45) {
       pointer.fury = Math.min(1, pointer.fury + dt * 0.45);
-      let cDrain = getCursorLps() * dt;
-      let isCrit = false;
-      if ((state.nozzle.crit || 0) > 0 && Math.random() < (state.nozzle.crit * 0.025) * dt * 12) {
-        cDrain *= 5;
-        isCrit = true;
+      if (activeBoss && Math.hypot(pointer.x - activeBoss.x, pointer.y - activeBoss.y) <= rad + 42) {
+        popAcc += dt;
+        if (popAcc >= 0.16) {
+          popAcc = 0;
+          damageBoss(getHarpoonDmg() * 0.85, activeBoss.x, activeBoss.y);
+          sfx.blip(300, 0.05, "sawtooth", 0.06);
+        }
+      } else if (frac < 1) {
+        let cDrain = getCursorLps() * dt;
+        let isCrit = state.tree.c3 && Math.random() < 0.25 * dt * 10;
+        if (isCrit) cDrain *= 4;
+        const got = drainWater(cDrain, false);
+        popAcc += dt;
+        if (popAcc >= 0.24 && got > 0) {
+          popAcc = 0;
+          sfx.blip(430 + pointer.fury * 160, 0.045, "sine", 0.04);
+          spawnFloatText(pointer.x, pointer.y - 18, `-${fmt(got / 0.24)} L`, isCrit ? "#fde047" : "#7dd3fc");
+        }
       }
-      const got = drainWater(cDrain);
-
-      // Swirling vortex rings & droplets sucked upward!
-      for (let r = 0; r < 3; r++) {
-        ctx.strokeStyle = isCrit ? "#fde047" : `rgba(125, 211, 252, ${0.7 - r * 0.2})`;
-        ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, rad * (0.35 + r * 0.25), tSec * 10 + r, tSec * 10 + r + 4.2);
-        ctx.stroke();
-      }
-      if (Math.random() < 0.75 && droplets.length < 90) {
+      if (Math.random() < 0.7 && droplets.length < 80) {
         const a = Math.random() * Math.PI * 2;
         droplets.push({
-          x: pointer.x + Math.cos(a) * rad,
-          y: Math.max(surfY, pointer.y + Math.sin(a) * rad * 0.6),
-          vx: -Math.cos(a) * 85,
-          vy: -130 - Math.random() * 90,
-          life: 0.45, age: 0,
-          col: isCrit ? "#fde047" : "#bae6fd",
+          x: pointer.x + Math.cos(a) * rad, y: Math.max(surfY, pointer.y),
+          vx: -Math.cos(a) * 80, vy: -130 - Math.random() * 80, age: 0, life: 0.42, col: "#bae6fd"
         });
-      }
-      popAcc += dt;
-      if (popAcc >= 0.24 && got > 0) {
-        popAcc = 0;
-        sfx.blip(isCrit ? 880 : 420 + pointer.fury * 180, 0.05, "sine", 0.045);
-        spawnFloatText(pointer.x + (Math.random() - 0.5) * 24, pointer.y - 18, `${isCrit ? "⚡CRIT " : ""}-${fmt(got / 0.24)} L`, isCrit ? "#fde047" : "#7dd3fc");
       }
     } else {
       pointer.fury = Math.max(0, pointer.fury - dt * 0.8);
     }
     ctx.restore();
 
-    // Update Droplets
     for (let i = droplets.length - 1; i >= 0; i--) {
       const d = droplets[i];
       d.age += dt;
@@ -1073,93 +1472,74 @@
       d.x += d.vx * dt; d.y += d.vy * dt;
       ctx.fillStyle = d.col;
       ctx.globalAlpha = 1 - d.age / d.life;
-      ctx.beginPath(); ctx.arc(d.x, d.y, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(d.x, d.y, 2.8, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     }
   }
 
-  function renderSkillTree(tSec) {
+  function renderSkillTree() {
     const w = canvas.width, h = canvas.height;
     ctx.fillStyle = "#050d1c";
     ctx.fillRect(0, 0, w, h);
 
-    // Blueprint grid
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
-    ctx.lineWidth = 1;
-    const step = 42;
-    for (let gx = (pointer.panX % step); gx < w; gx += step) {
-      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-    }
-    for (let gy = (pointer.panY % step); gy < h; gy += step) {
-      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-    }
-
     const cx = w * 0.5 + pointer.panX;
-    const cy = h * 0.52 + pointer.panY;
+    const cy = h * 0.50 + pointer.panY;
 
-    // Connecting lines
     for (const nd of TREE_NODES) {
       if (!nd.req) continue;
-      const parent = TREE_NODES.find((p) => p.id === nd.req);
-      if (!parent) continue;
+      const par = TREE_NODES.find((p) => p.id === nd.req);
+      if (!par) continue;
       const owned = !!state.tree[nd.id];
-      const avail = !!state.tree[parent.id];
-      ctx.strokeStyle = owned ? "#22d3ee" : avail ? "rgba(251, 191, 36, 0.55)" : "rgba(148, 163, 184, 0.18)";
-      ctx.lineWidth = owned ? 3.2 : 2;
-      ctx.beginPath();
-      ctx.moveTo(cx + parent.x, cy + parent.y);
-      ctx.lineTo(cx + nd.x, cy + nd.y);
-      ctx.stroke();
+      const avail = !!state.tree[par.id];
+      ctx.strokeStyle = owned ? "#22d3ee" : avail ? "rgba(251, 191, 36, 0.55)" : "rgba(148, 163, 184, 0.16)";
+      ctx.lineWidth = owned ? 3 : 1.8;
+      ctx.beginPath(); ctx.moveTo(cx + par.x, cy + par.y); ctx.lineTo(cx + nd.x, cy + nd.y); ctx.stroke();
     }
 
     let hovered = null;
     for (const nd of TREE_NODES) {
       const nx = cx + nd.x, ny = cy + nd.y;
       const owned = !!state.tree[nd.id];
-      const unlockedParent = !nd.req || !!state.tree[nd.req];
-      const canAfford = unlockedParent && !owned && state.gold >= nd.cost;
-      if (Math.hypot(pointer.x - nx, pointer.y - ny) <= 30) hovered = nd;
+      const parOk = !nd.req || !!state.tree[nd.req];
+      const canBuy = parOk && !owned && state.gold >= nd.cost;
+      if (Math.hypot(pointer.x - nx, pointer.y - ny) <= 28) hovered = nd;
 
       ctx.save();
       ctx.translate(nx, ny);
-      ctx.fillStyle = owned ? "#0e7490" : canAfford ? "#1e3a5f" : "#0f172a";
-      ctx.strokeStyle = owned ? "#67e8f9" : canAfford ? "#fde047" : unlockedParent ? "#64748b" : "#1e293b";
-      ctx.lineWidth = canAfford ? 3 : 2;
-      ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.font = "20px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = owned ? "#0e7490" : canBuy ? "#1e3a5f" : "#0f172a";
+      ctx.strokeStyle = owned ? "#67e8f9" : canBuy ? "#fde047" : parOk ? "#64748b" : "#1e293b";
+      ctx.lineWidth = canBuy ? 3 : 2;
+      ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = "19px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(nd.icon, 0, -1);
-
-      ctx.font = "800 10.5px 'Outfit', sans-serif";
-      ctx.fillStyle = owned ? "#a5f3fc" : canAfford ? "#fef08a" : "#94a3b8";
-      ctx.fillText(nd.name, 0, 40);
-      if (!owned && unlockedParent) {
-        ctx.font = "700 10px 'JetBrains Mono', monospace";
-        ctx.fillStyle = canAfford ? "#fde047" : "#64748b";
-        ctx.fillText(`$${fmt(nd.cost)}`, 0, 53);
+      ctx.font = "800 10px 'Outfit', sans-serif";
+      ctx.fillStyle = owned ? "#a5f3fc" : canBuy ? "#fef08a" : "#94a3b8";
+      ctx.fillText(nd.name, 0, 37);
+      if (!owned && parOk) {
+        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+        ctx.fillStyle = canBuy ? "#fde047" : "#64748b";
+        ctx.fillText(`$${fmt(nd.cost)}`, 0, 49);
       }
       ctx.restore();
     }
 
     if (hovered) {
       const owned = !!state.tree[hovered.id];
-      const boxW = 290, boxH = 74;
-      const bx = Math.min(w - boxW - 16, Math.max(16, pointer.x + 18));
-      const by = Math.min(h - boxH - 86, Math.max(82, pointer.y - 20));
+      const bw = 305, bh = 74;
+      const bx = Math.min(w - bw - 14, Math.max(14, pointer.x + 16));
+      const by = Math.min(h - bh - 86, Math.max(110, pointer.y - 20));
       ctx.fillStyle = "rgba(7, 15, 30, 0.96)";
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 13px 'Outfit', sans-serif";
-      ctx.textAlign = "left";
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "800 12.5px 'Outfit', sans-serif"; ctx.textAlign = "left";
       ctx.fillText(`${hovered.icon} ${hovered.name} ${owned ? "(OWNED)" : "— $" + fmt(hovered.cost)}`, bx + 12, by + 22);
-      ctx.fillStyle = "#bae6fd";
-      ctx.font = "600 11.5px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(hovered.desc, bx + 12, by + 46);
+      ctx.fillStyle = "#bae6fd"; ctx.font = "600 11px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(hovered.desc, bx + 12, by + 45);
     }
   }
+
+  // Depth Milestone Contracts!
+  const QUEST_MILESTONES = [0.15, 0.35, 0.55, 0.78, 1.0];
 
   function tick(now) {
     requestAnimationFrame(tick);
@@ -1167,76 +1547,119 @@
     lastT = now;
     const tSec = now * 0.001;
 
-    // Passive Rig Drain
-    const autoLps = getAutoLps();
-    if (autoLps > 0) drainWater(autoLps * dt);
+    if (state.surgeTimer > 0) state.surgeTimer = Math.max(0, state.surgeTimer - dt);
 
-    // Auto-Sell Pipeline Valve or Zero-Point Node
-    if ((state.nozzle.auto || 0) > 0 || state.tree.n_auto3) {
-      autoSellAcc += dt;
-      if (autoSellAcc >= 0.5) {
-        autoSellAcc = 0;
-        sellBrine(true);
+    const autoLps = getAutoLps();
+    if (autoLps > 0) drainWater(autoLps * dt, false);
+
+    // Auto-Boss Cannons skill node
+    if (activeBoss && state.tree.a3) {
+      bossAutoAcc += dt;
+      if (bossAutoAcc >= 0.4) {
+        bossAutoAcc = 0;
+        damageBoss(getHarpoonDmg() * 0.7, activeBoss.x, activeBoss.y);
       }
     }
 
-    // Treasure Dredger Wave Chests
-    if (state.tree.n_gold2 && state.drained < getBasinCap() * 0.98) {
+    if ((state.nozzle.auto || 0) > 0) {
+      autoSellAcc += dt;
+      if (autoSellAcc >= 0.5) { autoSellAcc = 0; sellBrine(true); }
+    }
+
+    if (state.tree.g2 && getDrainedFrac() < 0.98) {
       chestAcc += dt;
-      if (chestAcc >= 14 && waveChests.length < 3) {
+      if (chestAcc >= 13 && waveChests.length < 3) {
         chestAcc = 0;
         waveChests.push({ x: 140 + Math.random() * (canvas.width - 280), y: getWaterSurfaceY(), vx: (Math.random() < 0.5 ? -1 : 1) * 32 });
       }
     }
 
-    if (viewMode === "sea") renderSeaScene(tSec, dt);
-    else renderSkillTree(tSec);
+    // Check Depth Contract Milestone Rewards!
+    const frac = getDrainedFrac();
+    if (state.questStage < QUEST_MILESTONES.length && frac >= QUEST_MILESTONES[state.questStage]) {
+      const qReward = Math.max(200, getAutoLps() * 25 * getMultipliers().goldM + 250 * (state.questStage + 1));
+      state.gold += qReward;
+      state.minerals.salt += 8;
+      state.minerals.tit += 3;
+      state.questStage++;
+      sfx.fanfare();
+      showToast(`📜 DEPTH CONTRACT COMPLETE! +$${fmt(qReward)} +8🧂 +3🔩`);
+    }
 
-    // Floating Popups
+    if (viewMode === "sea") renderSeaScene(tSec, dt);
+    else if (viewMode === "dive") renderDiveScene(tSec, dt);
+    else renderSkillTree();
+
     for (let i = floatTexts.length - 1; i >= 0; i--) {
       const ft = floatTexts[i];
-      ft.age += dt;
-      ft.y -= 36 * dt;
+      ft.age += dt; ft.y -= 34 * dt;
       if (ft.age >= ft.life) { floatTexts.splice(i, 1); continue; }
       ctx.save();
       ctx.globalAlpha = 1 - ft.age / ft.life;
-      ctx.font = "800 13px 'JetBrains Mono', monospace";
-      ctx.fillStyle = ft.color;
-      ctx.textAlign = "center";
+      ctx.font = "800 12.5px 'JetBrains Mono', monospace";
+      ctx.fillStyle = ft.color; ctx.textAlign = "center";
       ctx.fillText(ft.txt, ft.x, ft.y);
       ctx.restore();
     }
 
-    // Update HUD Numbers
+    // Update HUD
+    const oc = curOcean();
     const cap = getBasinCap();
     const curD = getCurrentDepthM();
-    const pct = Math.min(100, (state.drained / cap) * 100);
-    const activeCursorRate = (pointer.down && viewMode === "sea" && state.drained < cap) ? getCursorLps() : 0;
+    const pct = frac * 100;
 
     document.getElementById("goldLbl").textContent = "$" + fmt(state.gold);
-    document.getElementById("rateLbl").textContent = fmt(autoLps + activeCursorRate) + " L/s";
-    document.getElementById("depthHudLbl").textContent = `${Math.floor(curD).toLocaleString()} / 4,000m`;
+    document.getElementById("rateLbl").textContent = fmt(autoLps + (pointer.down && viewMode === "sea" && !activeBoss ? getCursorLps() : 0)) + " L/s";
+    document.getElementById("depthHudLbl").textContent = `${Math.floor(curD).toLocaleString()} / ${oc.maxDepth.toLocaleString()}m`;
     document.getElementById("brineLbl").textContent = fmt(state.brine) + " L";
     document.getElementById("brineValLbl").textContent = "$" + fmt(state.brine * getMultipliers().goldM);
-    document.getElementById("basinNameLbl").textContent = `MARIANA TRENCH ${state.basinTier}`;
+    document.getElementById("basinNameLbl").textContent = `${state.oceanIdx + 1}/5 • ${oc.name}`;
     document.getElementById("remLitersLbl").textContent = fmt(Math.max(0, cap - state.drained)) + " L";
     document.getElementById("pctLbl").textContent = pct.toFixed(2) + "%";
     document.getElementById("depthFill").style.width = pct + "%";
     document.getElementById("multLbl").textContent = "×" + getMultipliers().autoM.toFixed(2);
 
+    const nextQ = QUEST_MILESTONES[state.questStage];
+    document.getElementById("questLbl").textContent = nextQ ? `Reach ${Math.round(nextQ * 100)}%` : "All Contracts ✓";
+
+    document.getElementById("mSalt").textContent = fmt(state.minerals.salt);
+    document.getElementById("mTit").textContent  = fmt(state.minerals.tit);
+    document.getElementById("mCor").textContent  = fmt(state.minerals.cor);
+    document.getElementById("mOri").textContent  = fmt(state.minerals.ori);
+
+    const sChip = document.getElementById("surgeChip");
+    if (state.surgeTimer > 0) {
+      sChip.style.display = "";
+      document.getElementById("surgeTimeLbl").textContent = Math.ceil(state.surgeTimer) + "s";
+    } else {
+      sChip.style.display = "none";
+    }
+
+    const bAlert = document.getElementById("bossAlert");
+    if (activeBoss) {
+      bAlert.style.display = "";
+      document.getElementById("bossNameLbl").textContent = activeBoss.name;
+      document.getElementById("bossHpLbl").textContent = `${fmt(Math.max(0, activeBoss.hp))} / ${fmt(activeBoss.maxHp)} HP`;
+      document.getElementById("bossHpFill").style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
+    } else {
+      bAlert.style.display = "none";
+    }
+
     if (state.pearls > 0) {
       document.getElementById("pearlPill").style.display = "";
       document.getElementById("pearlLbl").textContent = `${state.pearls} 🔮`;
     }
+
     const pBox = document.getElementById("prestigeBox");
-    if (state.drained >= cap * 0.999) {
+    if (frac >= 0.999) {
       pBox.style.display = "";
-      const gain = 4 + state.basinTier * 2;
-      document.getElementById("prestigeDesc").textContent =
-        `Claim +${gain} Abyssal Pearls (+${gain * 50}% permanent drain speed!)`;
+      const gain = 3 + (state.oceanIdx + 1) * 3;
+      const nextOc = OCEANS[Math.min(OCEANS.length - 1, state.oceanIdx + 1)].name;
+      document.getElementById("prestigeDesc").textContent = `Sail to ${nextOc} & claim +${gain} Abyssal Pearls!`;
     } else {
       pBox.style.display = "none";
     }
+
     refreshShopStates();
   }
 

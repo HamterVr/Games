@@ -44,14 +44,14 @@
 </head>
 <body>
 <div id="start">
-  <div class="sub-badge">SPIDER-SWING &amp; SKY NOODLES UPDATE • 5 CHARACTERS + 6 WEAPONS + 35 EVENTS</div>
+  <div class="sub-badge">SPIDER-SWING &amp; ORBITAL UPDATE • 6 CHARACTERS + 7 WEAPONS + 40 EVENTS</div>
   <h1>CHAOS</h1>
   <div id="startTxt" style="margin-top:6px">CLICK ARENA TO PLAY — PICK YOUR RUNNER:</div>
   <div id="charBar"></div>
   <div class="ctrl-grid">
     <div class="ctrl-chip"><b>Hold F</b> Spider-Man Web Swing (<b>Space</b> Web-Vault!)</div>
     <div class="ctrl-chip"><b>Sky Noodles</b> Walk, Jump &amp; Grab/Yeet with <b>[2] Magnet</b>!</div>
-    <div class="ctrl-chip"><b>1–6 / Scroll</b> Pulse • Magnet • TNT • Vortex • Tesla • Hammer</div>
+    <div class="ctrl-chip"><b>1–7 / Scroll</b> Pulse • Magnet • TNT • Vortex • Tesla • Hammer • Orbital</div>
     <div class="ctrl-chip"><b>Tab</b> Switch Runner • <b>Shift / RMB</b> Air-Dash</div>
     <div class="ctrl-chip"><b>C / Ctrl (Midair)</b> Meteor Ground-Slam • <b>E</b> Instant Event</div>
   </div>
@@ -74,6 +74,7 @@
   <div class="w-slot" data-w="3">[4] 🕳️ VORTEX</div>
   <div class="w-slot" data-w="4">[5] ⚡ TESLA</div>
   <div class="w-slot" data-w="5">[6] 🔨 HAMMER</div>
+  <div class="w-slot" data-w="6">[7] ☄️ ORBITAL</div>
 </div>
 <div id="event"></div>
 <div id="feed"></div>
@@ -349,6 +350,7 @@ const RUNNERS = [
   { id: 'volt', icon: '⚡', name: 'Volt Striker', perk: '+2 Tesla Chains & Rapid Air-Dash', color: 0x22d3ee },
   { id: 'demo', icon: '🧨', name: 'Demo King', perk: '+35% Blast Radius & Bonus TNT Spread', color: 0xf97316 },
   { id: 'astro', icon: '🪽', name: 'Astro Glider', perk: 'Feather Gravity & High-Speed Air Control', color: 0xa855f7 },
+  { id: 'nova', icon: '☄️', name: 'Hyper-Nova', perk: 'Twin Orbital Lasers & +30% Star Score', color: 0xf43f5e },
 ];
 
 const player = {
@@ -401,7 +403,7 @@ function renderRunnerBar() {
   });
 }
 renderRunnerBar();
-const WEAPON_COLORS = [0x22d3ee, 0xc084fc, 0xf97316, 0xa855f7, 0x38bdf8, 0xfacc15];
+const WEAPON_COLORS = [0x22d3ee, 0xc084fc, 0xf97316, 0xa855f7, 0x38bdf8, 0xfacc15, 0xf43f5e];
 const keys = {};
 let running = false, everStarted = false, elapsed = 0, chaos = 0, launches = 0, kos = 0, starsCollected = 0, shake = 0;
 let combo = 1, comboTimer = 0;
@@ -456,7 +458,7 @@ function addChaos(pts, label) {
 }
 
 function setWeapon(idx) {
-  player.weapon = (idx + 6) % 6;
+  player.weapon = (idx + 7) % 7;
   vmGlowMat.color.setHex(WEAPON_COLORS[player.weapon]);
   document.querySelectorAll('.w-slot').forEach((el, i) => el.classList.toggle('active', i === player.weapon));
   tone(420 + player.weapon * 75, 0.08, 'triangle', 0.08);
@@ -872,6 +874,25 @@ function fireWeapon() {
     swingGravHammer(muzzle, dir);
     player.fireCd = 0.58 * cdMul;
     vmKick = 0.36;
+  } else if (player.weapon === 6) {
+    // [7] Orbital Satellite Laser Strike!
+    const tDist = dir.y < -0.06 ? Math.min(72, Math.max(6, (camera.position.y - 0.5) / -dir.y)) : 34;
+    const hitPt = camera.position.clone().addScaledVector(dir, tDist);
+    hitPt.y = 0.5;
+    const count = (currentRunner().id === 'nova' || isTriple) ? 2 : 1;
+    for (let k = 0; k < count; k++) {
+      const ox = hitPt.x + (k === 0 ? 0 : rand(-5.5, 5.5));
+      const oz = hitPt.z + (k === 0 ? 0 : rand(-5.5, 5.5));
+      const beamMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.52, depthWrite: false });
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 130, 14), beamMat);
+      beam.position.set(ox, 65, oz);
+      scene.add(beam);
+      lasers.push({ mesh: beam, mat: beamMat, pos: new THREE.Vector3(ox, 0.5, oz), t: 0.38, fired: false });
+    }
+    player.fireCd = 0.62 * cdMul;
+    vmKick = 0.28;
+    tone(1140, 0.16, 'sawtooth', 0.13, 310);
+    addChaos(95, '☄️ ORBITAL LOCK!');
   }
 }
 
@@ -1079,6 +1100,11 @@ const EVENTS = [
   { id: 'thunderstorm', text: '⚡ CHAIN THUNDERSTORM!', dur: 10 },
   { id: 'icerink', text: '🧊 TURBO ICE DRIFT!', dur: 11 },
   { id: 'fireworks', text: '🎆 SKY FIREWORK FINALE!', dur: 9 },
+  { id: 'orbital_rain', text: '☄️ ORBITAL CARPET BOMB!', dur: 3, start() { for (let i = 0; i < 10; i++) spawnSkyLaser(); } },
+  { id: 'tripleboss', text: '👑 TRIPLE BOSS APOCALYPSE!', dur: 2, start() { spawnChaser(true); spawnChaser(true); spawnUfoBoss(); } },
+  { id: 'star_geyser', text: '⭐ STAR FOUNTAIN GEYSER!', dur: 2, start() { for (let i = 0; i < 20; i++) spawnStar(player.pos.clone().add(new THREE.Vector3(rand(-6, 6), rand(4, 14), rand(-6, 6)))); } },
+  { id: 'roller_derby', text: '🍩 HYPER ROLLER DERBY!', dur: 12, start() { for (let i = 0; i < 8; i++) spawnRoller(); } },
+  { id: 'crate_jackpot', text: '🎁 GOLDEN CRATE JACKPOT!', dur: 2, start() { for (let i = 0; i < 14; i++) spawnCrate(); } },
 ];
 
 let active = [], nextEvent = 3, evTimer;
@@ -1163,6 +1189,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'Digit4') setWeapon(3);
   else if (e.code === 'Digit5') setWeapon(4);
   else if (e.code === 'Digit6') setWeapon(5);
+  else if (e.code === 'Digit7') setWeapon(6);
   else if (e.code === 'KeyF' && !e.repeat) startWebSwing();
   else if (e.code === 'Space' && player.webActive && !e.repeat) {
     stopWebSwing(true);

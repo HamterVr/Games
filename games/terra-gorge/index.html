@@ -3,20 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TERRA GORGE: Planet Feast — Cosmic Scale Incremental</title>
+<title>TERRA GORGE: Cat Eats the Planet — Roaming Growth Action</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #050814;
-    --panel: rgba(11, 16, 33, 0.94);
-    --border: rgba(74, 222, 128, 0.25);
+    --bg: #0b1020;
+    --panel: rgba(11, 16, 32, 0.94);
+    --border: rgba(251, 191, 36, 0.32);
+    --amber: #fbbf24;
+    --pink: #fb7185;
     --green: #4ade80;
     --cyan: #38bdf8;
-    --gold: #fbbf24;
-    --violet: #c084fc;
-    --pink: #f472b6;
     --text: #f8fafc;
     --muted: #94a3b8;
   }
@@ -28,67 +27,77 @@
   }
   .app {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 385px;
+    grid-template-columns: minmax(0, 1fr) 365px;
     width: 100vw; height: 100vh;
   }
   .viewport {
     position: relative; width: 100%; height: 100%; overflow: hidden;
   }
-  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
-  canvas:active { cursor: grabbing; }
+  canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
 
   .hud-top {
-    position: absolute; top: 14px; left: 16px; right: 16px;
+    position: absolute; top: 12px; left: 14px; right: 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    pointer-events: none; flex-wrap: wrap;
+    pointer-events: none; flex-wrap: wrap; z-index: 6;
   }
-  .stats { display: flex; gap: 10px; flex-wrap: wrap; pointer-events: auto; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; pointer-events: auto; }
   .pill {
-    padding: 8px 14px; border-radius: 14px;
-    background: rgba(7, 12, 26, 0.86);
+    padding: 7px 13px; border-radius: 13px;
+    background: rgba(9, 14, 28, 0.88);
     border: 1px solid var(--border);
     backdrop-filter: blur(10px);
-    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
   }
   .pill-lbl {
-    font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 800;
+    font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 800;
     letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase;
   }
   .pill-val {
-    font-family: "Outfit", sans-serif; font-size: 20px; font-weight: 900; color: #fff;
+    font-family: "Outfit", sans-serif; font-size: 19px; font-weight: 900; color: #fff;
   }
+  .pill-val.amber { color: var(--amber); }
   .pill-val.green { color: var(--green); }
-  .pill-val.gold { color: var(--gold); }
-  .pill-val.violet { color: var(--violet); }
+  .pill-val.pink  { color: var(--pink); }
 
-  .top-btns { display: flex; gap: 8px; pointer-events: auto; }
+  .top-actions { display: flex; gap: 7px; pointer-events: auto; flex-wrap: wrap; }
   .t-btn {
-    padding: 9px 14px; border-radius: 12px; cursor: pointer;
+    padding: 8px 12px; border-radius: 11px; cursor: pointer;
     border: 1px solid var(--border);
-    background: rgba(11, 18, 36, 0.88);
-    color: #cbd5e1; font-family: "Outfit", sans-serif; font-weight: 800; font-size: 13px;
-    transition: all 0.15s ease;
+    background: rgba(12, 18, 36, 0.90);
+    color: #fef3c7; font-family: "Outfit", sans-serif; font-weight: 800; font-size: 12.5px;
+    transition: all 0.14s ease;
   }
-  .t-btn:hover { border-color: var(--green); color: #fff; transform: translateY(-1px); }
+  .t-btn:hover { border-color: #fde047; transform: translateY(-1px); }
   .t-btn.active {
-    background: linear-gradient(135deg, #22c55e, #38bdf8);
-    color: #04130a; border-color: #bbf7d0;
-    box-shadow: 0 0 22px rgba(74, 222, 128, 0.4);
+    background: linear-gradient(135deg, #f59e0b, #fb7185);
+    color: #160902; border-color: #fef08a;
   }
+
+  .ability-strip {
+    position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px; pointer-events: auto; z-index: 6; flex-wrap: wrap; justify-content: center;
+  }
+  .ab-btn {
+    padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    background: rgba(9, 14, 28, 0.88); border: 1.5px solid rgba(251, 191, 36, 0.55);
+    color: #fef3c7; font-family: "Outfit", sans-serif; font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+  .ab-btn.ready { border-color: #4ade80; color: #bbf7d0; }
 
   .era-bar {
-    position: absolute; bottom: 16px; left: 16px; right: 16px;
-    padding: 11px 16px; border-radius: 16px;
-    background: rgba(7, 12, 26, 0.88);
+    position: absolute; bottom: 14px; left: 14px; right: 14px;
+    padding: 10px 15px; border-radius: 15px;
+    background: rgba(9, 14, 28, 0.90);
     border: 1px solid var(--border);
     backdrop-filter: blur(10px);
-    pointer-events: none;
+    pointer-events: none; z-index: 6;
   }
   .era-top {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 12px; font-weight: 700; margin-bottom: 6px;
+    font-size: 11.5px; font-weight: 700; margin-bottom: 5px;
   }
-  .era-top b { color: var(--green); font-family: "JetBrains Mono", monospace; }
+  .era-top b { color: var(--amber); font-family: "JetBrains Mono", monospace; }
   .era-track {
     width: 100%; height: 11px; border-radius: 99px;
     background: rgba(15, 23, 42, 0.95);
@@ -96,22 +105,23 @@
   }
   .era-fill {
     height: 100%; width: 0%;
-    background: linear-gradient(90deg, #22c55e, #38bdf8, #c084fc);
-    box-shadow: 0 0 14px rgba(74, 222, 128, 0.7);
-    transition: width 0.12s linear;
+    background: linear-gradient(90deg, #f59e0b, #fb7185, #c084fc);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
+    transition: width 0.1s linear;
   }
 
   .toast {
-    position: absolute; top: 88px; left: 50%; transform: translateX(-50%);
+    position: absolute; top: 82px; left: 50%; transform: translateX(-50%);
     padding: 8px 18px; border-radius: 999px;
-    background: rgba(10, 18, 36, 0.95); border: 1.5px solid var(--green);
-    color: #dcfce7; font-family: "Outfit", sans-serif; font-size: 13.5px; font-weight: 800;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    background: rgba(14, 18, 36, 0.95); border: 1.5px solid var(--amber);
+    color: #fef3c7; font-family: "Outfit", sans-serif; font-size: 13.5px; font-weight: 800;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     pointer-events: none; opacity: 0; transition: opacity 0.22s ease; z-index: 20;
+    white-space: nowrap;
   }
   .toast.show { opacity: 1; }
 
-  /* Right Upgrade Panel */
+  /* Right Cat Evolution & Upgrade Dock */
   .sidebar {
     height: 100vh; display: flex; flex-direction: column;
     background: var(--panel);
@@ -120,94 +130,94 @@
     z-index: 10;
   }
   .side-head {
-    padding: 16px 18px 12px;
+    padding: 14px 16px 10px;
     border-bottom: 1px solid rgba(148, 163, 184, 0.14);
   }
   .side-head h2 {
-    margin: 0; font-family: "Outfit", sans-serif; font-size: 19px; font-weight: 900;
+    margin: 0; font-family: "Outfit", sans-serif; font-size: 18px; font-weight: 900;
     display: flex; justify-content: space-between; align-items: center;
   }
-  .side-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .side-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
   .menu-preview {
-    margin: 10px 14px 4px; padding: 10px 13px; border-radius: 13px;
-    background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(15, 23, 42, 0.9));
-    border: 1px solid rgba(74, 222, 128, 0.35);
-    font-size: 12px;
+    margin: 10px 12px 4px; padding: 9px 12px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.9));
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    font-size: 11.5px;
   }
   .menu-icons { font-size: 18px; margin-top: 4px; letter-spacing: 3px; }
 
   .side-tabs {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
-    padding: 8px 14px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    padding: 6px 12px;
   }
   .stab {
-    padding: 8px; border-radius: 9px; cursor: pointer;
+    padding: 7px 4px; border-radius: 9px; cursor: pointer;
     border: 1px solid rgba(148, 163, 184, 0.18);
     background: rgba(255,255,255,0.03); color: var(--muted);
-    font-size: 12px; font-weight: 800; text-align: center;
+    font-size: 11px; font-weight: 800; text-align: center;
   }
   .stab.active {
-    background: rgba(74, 222, 128, 0.18); border-color: var(--green); color: #dcfce7;
+    background: rgba(251, 191, 36, 0.18); border-color: var(--amber); color: #fef3c7;
   }
 
   .upg-list {
-    flex: 1; overflow-y: auto; padding: 8px 14px 18px;
-    display: flex; flex-direction: column; gap: 9px;
+    flex: 1; overflow-y: auto; padding: 6px 12px 16px;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .ucard {
-    padding: 11px 13px; border-radius: 13px;
-    background: rgba(6, 10, 22, 0.8);
+    padding: 10px 11px; border-radius: 12px;
+    background: rgba(6, 10, 22, 0.82);
     border: 1px solid rgba(148, 163, 184, 0.16);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 9px;
   }
   .ucard.can-buy {
-    border-color: rgba(74, 222, 128, 0.55);
-    background: rgba(12, 26, 36, 0.92);
+    border-color: rgba(251, 191, 36, 0.58);
+    background: rgba(20, 24, 42, 0.94);
   }
-  .uleft { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .uleft { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
   .uicon {
-    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
-    display: grid; place-items: center; font-size: 20px;
-    background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.24);
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 19px;
+    background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.25);
   }
   .uname {
-    font-family: "Outfit", sans-serif; font-size: 14px; font-weight: 800; color: #fff;
+    font-family: "Outfit", sans-serif; font-size: 13.5px; font-weight: 800; color: #fff;
     display: flex; align-items: center; gap: 6px;
   }
   .ulvl {
     padding: 1px 6px; border-radius: 6px; font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px; background: rgba(255,255,255,0.08); color: #86efac;
+    font-size: 10px; background: rgba(255,255,255,0.08); color: #fde68a;
   }
-  .udesc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .udesc { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .ubtn {
-    padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    padding: 7.5px 10px; border-radius: 9px; cursor: pointer;
     border: 1px solid rgba(148, 163, 184, 0.25);
     background: rgba(255,255,255,0.05); color: #94a3b8;
-    font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800;
-    min-width: 86px; text-align: center;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800;
+    min-width: 80px; text-align: center;
   }
   .ucard.can-buy .ubtn {
-    background: linear-gradient(135deg, #4ade80, #16a34a);
-    border-color: #bbf7d0; color: #031509;
-    box-shadow: 0 4px 14px rgba(74, 222, 128, 0.3);
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border-color: #fef08a; color: #190e02;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
   }
 
   .rebirth-card {
-    margin: 8px 14px 14px; padding: 12px; border-radius: 14px;
-    background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(15, 23, 42, 0.94));
-    border: 1.5px solid rgba(244, 114, 182, 0.55);
+    margin: 6px 12px 12px; padding: 11px; border-radius: 13px;
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.26), rgba(15, 23, 42, 0.95));
+    border: 1.5px solid rgba(244, 114, 182, 0.58);
     text-align: center;
   }
   .btn-rebirth {
-    margin-top: 8px; width: 100%; padding: 10px; border-radius: 10px; border: none;
-    cursor: pointer; font-family: "Outfit", sans-serif; font-weight: 900; font-size: 13px;
+    margin-top: 7px; width: 100%; padding: 9.5px; border-radius: 10px; border: none;
+    cursor: pointer; font-family: "Outfit", sans-serif; font-weight: 900; font-size: 12.5px;
     background: linear-gradient(135deg, #f472b6, #a855f7); color: #fff;
   }
 
   @media (max-width: 900px) {
-    .app { grid-template-columns: 1fr; grid-template-rows: 54vh 46vh; }
-    .sidebar { height: 46vh; border-left: none; border-top: 1px solid var(--border); }
+    .app { grid-template-columns: 1fr; grid-template-rows: 55vh 45vh; }
+    .sidebar { height: 45vh; border-left: none; border-top: 1px solid var(--border); }
   }
 </style>
 </head>
@@ -219,36 +229,41 @@
     <div class="hud-top">
       <div class="stats">
         <div class="pill">
-          <div class="pill-lbl">Terra Diameter</div>
-          <div class="pill-val green" id="sizeLbl">0.50 m</div>
+          <div class="pill-lbl">Cat Size</div>
+          <div class="pill-val amber" id="sizeLbl">2.0 cm</div>
         </div>
         <div class="pill">
-          <div class="pill-lbl">Calories (Currency)</div>
-          <div class="pill-val gold" id="calLbl">0 kcal</div>
+          <div class="pill-lbl">Fish Treats</div>
+          <div class="pill-val green" id="treatLbl">0 🐟</div>
         </div>
         <div class="pill">
-          <div class="pill-lbl">Passive Feast</div>
-          <div class="pill-val" id="cpsLbl">0 /s</div>
+          <div class="pill-lbl">Things Eaten</div>
+          <div class="pill-val" id="eatenLbl">0</div>
         </div>
-        <div class="pill" id="starPill" style="display:none;">
-          <div class="pill-lbl">Stardust Cores</div>
-          <div class="pill-val violet" id="starLbl">0 🌟</div>
+        <div class="pill" id="yarnPill" style="display:none;">
+          <div class="pill-lbl">Cosmic Yarn</div>
+          <div class="pill-val pink" id="yarnLbl">0 🧶</div>
         </div>
       </div>
 
-      <div class="top-btns">
-        <button type="button" class="t-btn active" id="btnModeOrbit">🌍 Feed Lil' Terra</button>
-        <button type="button" class="t-btn" id="btnModeTree">🧬 Cosmic Skill Tree</button>
+      <div class="top-actions">
+        <button type="button" class="t-btn" id="btnSteerMode" title="Toggle Mouse-Follow vs WASD">🖱️ Mouse + WASD</button>
+        <button type="button" class="t-btn" id="btnPlanetTheme" title="Switch Planet Flavor!">🌍 Classic Earth</button>
         <button type="button" class="t-btn" id="btnMute">🔊</button>
       </div>
     </div>
 
-    <div class="toast" id="toast">🌍 NEW SCALE ERA UNLOCKED!</div>
+    <div class="toast" id="toast">🐱 MOCHI GREW BIG ENOUGH TO EAT ROOMBAS!</div>
+
+    <div class="ability-strip">
+      <button type="button" class="ab-btn ready" id="btnPounce">🐾 [SPACE / CLICK] POUNCE DASH</button>
+      <button type="button" class="ab-btn ready" id="btnPurr">🌪️ [E / R-CLICK] PURR VORTEX</button>
+    </div>
 
     <div class="era-bar">
       <div class="era-top">
-        <span>ERA <b id="eraNameLbl">1 • PICNIC PATCH</b></span>
-        <span>NEXT ERA AT <b id="nextEraLbl">2.5 m</b></span>
+        <span>ZONE <b id="eraNameLbl">1/10 • KITCHEN TILE FLOOR</b></span>
+        <span>NEXT ZONE AT <b id="nextEraLbl">20 cm</b> • GOAL: <b>EAT PLANET EARTH (12,742 km)!</b></span>
       </div>
       <div class="era-track"><div class="era-fill" id="eraFill"></div></div>
     </div>
@@ -257,119 +272,145 @@
   <aside class="sidebar">
     <div class="side-head">
       <h2>
-        <span>🍽️ PLANET MENU</span>
-        <span style="font-size:11px;color:#4ade80;font-family:'JetBrains Mono',monospace;" id="multLbl">×1.00</span>
+        <span>🐱 MOCHI THE PLANET CAT</span>
+        <span style="font-size:11px;color:#fbbf24;font-family:'JetBrains Mono',monospace;" id="multLbl">×1.00</span>
       </h2>
-      <div class="side-sub">Hover or hold-click around space to tractor-lasso food into Terra's jaws!</div>
+      <div class="side-sub">Roam with WASD or Mouse! Eat smaller objects, dodge bigger chasers until you outgrow &amp; eat them!</div>
     </div>
 
     <div class="menu-preview">
-      <div style="font-weight:800;color:#bbf7d0;" id="edibleHeader">Bite-Sized Right Now:</div>
-      <div class="menu-icons" id="edibleIcons">🍓 🧁 🍕 🪴</div>
+      <div style="font-weight:800;color:#fde68a;">Edible Right Now (Touch to Chomp!):</div>
+      <div class="menu-icons" id="edibleIcons">🍪 🐜 🍬 🍣</div>
     </div>
 
     <div class="side-tabs">
-      <button type="button" class="stab active" data-tab="body">🦷 Jaws &amp; Lasso</button>
-      <button type="button" class="stab" data-tab="helpers">🌙 Orbit Helpers</button>
+      <button type="button" class="stab active" data-tab="upgs">🐾 Cat Upgrades</button>
+      <button type="button" class="stab" data-tab="cats">😺 6 Cat Breeds</button>
+      <button type="button" class="stab" data-tab="worlds">🪐 4 Planets</button>
     </div>
 
     <div class="upg-list" id="upgList"></div>
 
     <div class="rebirth-card" id="rebirthBox" style="display:none;">
-      <div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:14px;color:#fce7f3;">
-        💥 STELLAR MASS REACHED — BIG BANG REBIRTH!
+      <div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:13.5px;color:#fce7f3;" id="rebirthTitle">
+        🌍 YOU ATE THE ENTIRE PLANET EARTH!
       </div>
-      <div style="font-size:11.5px;color:#fbcfe8;margin-top:3px;" id="rebirthDesc">
-        Condense into +5 Stardust Cores (+300% permanent growth &amp; calorie gain!)
+      <div style="font-size:11px;color:#fbcfe8;margin-top:3px;" id="rebirthDesc">
+        Cough up a Galaxy Hairball for +5 Cosmic Yarn (+250% growth speed!)
       </div>
-      <button type="button" class="btn-rebirth" id="btnRebirth">🌟 Trigger Supernova Rebirth</button>
+      <button type="button" class="btn-rebirth" id="btnRebirth">🧶 Rebirth onto Next Tasty Planet</button>
     </div>
   </aside>
 </div>
 
 <script>
 (() => {
-  const SAVE_KEY = "terra_gorge_save_v1";
+  const SAVE_KEY = "mochi_cat_eats_planet_v2";
 
-  // 8 Seamless Scale Eras (0.5m Picnic -> 50,000m+ Stellar Cosmos!)
+  // Sizes are measured in METERS (0.02m = 2cm Kitchen Crumb -> 12,742,000m = Planet Earth -> 140,000,000m = The Sun!)
   const ERAS = [
-    { name: "1 • PICNIC PATCH",    minM: 0.5,   maxM: 2.5,   bg: "#0b1d16", items: [
-      { icon: "🍓", name: "Berry",       sizeM: 0.25, kcal: 5 },
-      { icon: "🧁", name: "Cupcake",     sizeM: 0.45, kcal: 11 },
-      { icon: "🍕", name: "Pizza",       sizeM: 0.90, kcal: 24 },
-      { icon: "🪴", name: "Bonsai",      sizeM: 1.60, kcal: 48 },
-    ]},
-    { name: "2 • SUBURBAN BLOCK",  minM: 2.5,   maxM: 12,    bg: "#0a1926", items: [
-      { icon: "📮", name: "Mailbox",     sizeM: 2.2,  kcal: 115 },
-      { icon: "🛵", name: "Scooter",     sizeM: 3.8,  kcal: 260 },
-      { icon: "🚚", name: "Taco Truck",  sizeM: 6.5,  kcal: 580 },
-      { icon: "🌳", name: "Oak Tree",    sizeM: 9.5,  kcal: 1250 },
-    ]},
-    { name: "3 • DOWNTOWN METRO",  minM: 12,    maxM: 60,    bg: "#0c1428", items: [
-      { icon: "🚌", name: "City Bus",    sizeM: 12,   kcal: 2900 },
-      { icon: "🏡", name: "Villa",       sizeM: 20,   kcal: 6400 },
-      { icon: "🎡", name: "Ferris Wheel",sizeM: 34,   kcal: 14500 },
-      { icon: "🏢", name: "Skyscraper",  sizeM: 48,   kcal: 32000 },
-    ]},
-    { name: "4 • HARBOR & PEAKS",  minM: 60,    maxM: 300,   bg: "#09152b", items: [
-      { icon: "🚢", name: "Cargo Ship",  sizeM: 62,   kcal: 75000 },
-      { icon: "🌉", name: "Mega Bridge", sizeM: 110,  kcal: 175000 },
-      { icon: "🏔️", name: "Alpine Peak", sizeM: 180,  kcal: 410000 },
-      { icon: "🌋", name: "Volcano",     sizeM: 250,  kcal: 950000 },
-    ]},
-    { name: "5 • CONTINENTAL",     minM: 300,   maxM: 1500,  bg: "#091026", items: [
-      { icon: "⛈️", name: "Supercell",   sizeM: 310,  kcal: 2.2e6 },
-      { icon: "🏝️", name: "Archipelago", sizeM: 540,  kcal: 5.2e6 },
-      { icon: "🏜️", name: "Plateaus",    sizeM: 920,  kcal: 1.25e7 },
-      { icon: "🗺️", name: "Continent",   sizeM: 1300, kcal: 2.9e7 },
-    ]},
-    { name: "6 • ORBITAL SPACE",   minM: 1500,  maxM: 8000,  bg: "#070b1d", items: [
-      { icon: "🛰️", name: "Space Station",sizeM: 1550, kcal: 6.8e7 },
-      { icon: "☄️", name: "Ice Comet",   sizeM: 2800, kcal: 1.6e8 },
-      { icon: "🪨", name: "Iron Asteroid",sizeM: 4600, kcal: 3.8e8 },
-      { icon: "🌕", name: "Crater Moon", sizeM: 6800, kcal: 9.0e8 },
-    ]},
-    { name: "7 • PLANETARY SYSTEM",minM: 8000,  maxM: 40000, bg: "#050714", items: [
-      { icon: "🌎", name: "Ocean World", sizeM: 8200,  kcal: 2.2e9 },
-      { icon: "🪐", name: "Ringed Giant",sizeM: 15000, kcal: 5.4e9 },
-      { icon: "☀️", name: "Yellow Sun",  sizeM: 26000, kcal: 1.35e10 },
-      { icon: "🌌", name: "Star Cluster",sizeM: 36000, kcal: 3.4e10 },
-    ]},
+    { name: "1/10 • KITCHEN TILE FLOOR", minM: 0.02, maxM: 0.22, floorCol: "#1e293b", gridCol: "rgba(148,163,184,0.18)", kind: "tile", items: [
+      { icon: "🍪", name: "Crumb",      sizeM: 0.012, val: 2 },
+      { icon: "🐜", name: "Sugar Ant",  sizeM: 0.018, val: 4,  moves: true },
+      { icon: "🍬", name: "Jellybean",  sizeM: 0.032, val: 7 },
+      { icon: "🍣", name: "Salmon Roll",sizeM: 0.060, val: 14 },
+      { icon: "🐁", name: "Kitchen Mouse",sizeM:0.105,val: 28, moves: true },
+      { icon: "☕", name: "Teacup",     sizeM: 0.155, val: 52 },
+    ], chaser: { icon: "🤖", name: "Angry Roomba", sizeM: 0.24, val: 130 } },
+
+    { name: "2/10 • LIVING ROOM & YARD", minM: 0.22, maxM: 2.0, floorCol: "#163020", gridCol: "rgba(74,222,128,0.15)", kind: "yard", items: [
+      { icon: "🤖", name: "Roomba",     sizeM: 0.24,  val: 110, moves: true },
+      { icon: "👟", name: "Sneaker",    sizeM: 0.34,  val: 185 },
+      { icon: "💻", name: "Laptop",     sizeM: 0.52,  val: 320 },
+      { icon: "🪴", name: "Garden Gnome",sizeM:0.82,  val: 560 },
+      { icon: "🪑", name: "Armchair",   sizeM: 1.25,  val: 980 },
+    ], chaser: { icon: "🐕", name: "Guard Bulldog", sizeM: 1.85, val: 2200 } },
+
+    { name: "3/10 • SUBURBAN STREET", minM: 2.0, maxM: 15, floorCol: "#1c2430", gridCol: "rgba(250,204,21,0.18)", kind: "street", items: [
+      { icon: "🐕", name: "Bulldog",    sizeM: 1.85,  val: 1800, moves: true },
+      { icon: "📮", name: "Mailbox",    sizeM: 2.4,   val: 3000 },
+      { icon: "🛵", name: "Scooter",    sizeM: 3.8,   val: 5200, moves: true },
+      { icon: "🚗", name: "Sedan",      sizeM: 6.2,   val: 9400, moves: true },
+      { icon: "🚚", name: "Taco Truck", sizeM: 9.8,   val: 17500, moves: true },
+    ], chaser: { icon: "🚓", name: "Police Cruiser", sizeM: 13.5, val: 38000 } },
+
+    { name: "4/10 • DOWNTOWN CITY", minM: 15, maxM: 95, floorCol: "#151c2e", gridCol: "rgba(56,189,248,0.16)", kind: "city", items: [
+      { icon: "🚓", name: "Police Car", sizeM: 13.5,  val: 32000, moves: true },
+      { icon: "🌳", name: "Park Oak",   sizeM: 18,    val: 55000 },
+      { icon: "🚌", name: "City Bus",   sizeM: 27,    val: 98000, moves: true },
+      { icon: "🏡", name: "Townhouse",  sizeM: 42,    val: 175000 },
+      { icon: "🎡", name: "Ferris Wheel",sizeM:65,    val: 320000 },
+    ], chaser: { icon: "🚁", name: "SWAT Chopper", sizeM: 86, val: 720000 } },
+
+    { name: "5/10 • METROPOLIS & HARBOR", minM: 95, maxM: 650, floorCol: "#0e1b33", gridCol: "rgba(96,165,250,0.16)", kind: "city", items: [
+      { icon: "🚁", name: "Chopper",    sizeM: 86,    val: 600000, moves: true },
+      { icon: "🏟️", name: "Stadium",    sizeM: 140,   val: 1.1e6 },
+      { icon: "🏢", name: "Skyscraper", sizeM: 230,   val: 2.1e6 },
+      { icon: "🌉", name: "Mega Bridge",sizeM: 360,   val: 4.0e6 },
+      { icon: "🚢", name: "Cruise Ship",sizeM: 510,   val: 7.5e6, moves: true },
+    ], chaser: { icon: "🤖", name: " Kaiju Defense Mech", sizeM: 620, val: 1.6e7 } },
+
+    { name: "6/10 • PEAKS & VOLCANOES", minM: 650, maxM: 4500, floorCol: "#122321", gridCol: "rgba(52,211,153,0.15)", kind: "topo", items: [
+      { icon: "🌲", name: "Redwood Woods",sizeM: 620,  val: 1.4e7 },
+      { icon: "🏰", name: "Citadel",     sizeM: 1050,  val: 2.7e7 },
+      { icon: "🏔️", name: "Alpine Peak", sizeM: 1850,  val: 5.4e7 },
+      { icon: "🌋", name: "Volcano",     sizeM: 3100,  val: 1.1e8 },
+    ], chaser: { icon: "⛈️", name: "Supercell Storm", sizeM: 4200, val: 2.4e8 } },
+
+    { name: "7/10 • ISLANDS & OCEANS", minM: 4500, maxM: 180000, floorCol: "#082038", gridCol: "rgba(34,211,238,0.15)", kind: "topo", items: [
+      { icon: "⛈️", name: "Storm Cell",  sizeM: 4200,   val: 2.1e8, moves: true },
+      { icon: "🏝️", name: "Tropical Isle",sizeM:14000,  val: 4.6e8 },
+      { icon: "🗻", name: "Andes Chain", sizeM: 48000,  val: 1.1e9 },
+      { icon: "🌀", name: "Hurricane",   sizeM: 120000, val: 2.6e9, moves: true },
+    ], chaser: { icon: "☄️", name: "Meteoroid", sizeM: 165000, val: 6.0e9 } },
+
+    { name: "8/10 • CONTINENTS", minM: 180000, maxM: 3800000, floorCol: "#06152b", gridCol: "rgba(56,189,248,0.14)", kind: "space", items: [
+      { icon: "🗾", name: "Archipelago", sizeM: 175000,  val: 5.2e9 },
+      { icon: "🧊", name: "Polar Icecap",sizeM: 580000,  val: 1.3e10 },
+      { icon: "🗺️", name: "Continent",   sizeM: 1600000, val: 3.2e10 },
+      { icon: "🌊", name: "Pacific Sea", sizeM: 2900000, val: 7.5e10 },
+    ], chaser: { icon: "🌕", name: "The Moon", sizeM: 3474000, val: 1.8e11 } },
+
+    { name: "9/10 • EAT PLANET EARTH!", minM: 3800000, maxM: 18000000, floorCol: "#040817", gridCol: "rgba(192,132,252,0.16)", kind: "space", items: [
+      { icon: "🛰️", name: "Orbital Ring",sizeM: 3600000,  val: 1.5e11, moves: true },
+      { icon: "🌕", name: "The Moon",    sizeM: 4500000,  val: 3.6e11, moves: true },
+      { icon: "🔴", name: "Planet Mars", sizeM: 6779000,  val: 8.5e11, moves: true },
+      { icon: "🌍", name: "PLANET EARTH",sizeM: 12742000, val: 3.5e12, isEarth: true },
+    ], chaser: { icon: "🪐", name: "Saturn", sizeM: 17500000, val: 8.0e12 } },
+
+    { name: "10/10 • SOLAR SYSTEM FEAST", minM: 18000000, maxM: 160000000, floorCol: "#03040c", gridCol: "rgba(244,114,182,0.18)", kind: "space", items: [
+      { icon: "🪐", name: "Ringed Saturn",sizeM: 18000000,  val: 7.5e12, moves: true },
+      { icon: "🟠", name: "Giant Jupiter",sizeM: 42000000,  val: 2.2e13, moves: true },
+      { icon: "☀️", name: "THE SUN",      sizeM: 95000000,  val: 8.0e13, isEarth: true },
+      { icon: "🌌", name: "Milky Way Core",sizeM:140000000, val: 2.5e14 },
+    ], chaser: null },
   ];
 
-  const BODY_UPGS = [
-    { id: "bite",   name: "Tectonic Jaw Bite",   icon: "🦷", baseCost: 20,   mult: 1.72, max: 50, desc: "+55% Calories & Mass gained from every bite." },
-    { id: "lasso",  name: "Gravity Lasso Reach", icon: "🧲", baseCost: 45,   mult: 1.95, max: 18, desc: "+16px cursor tractor-beam radius & pull speed." },
-    { id: "spawn",  name: "Rich Ecosystem",      icon: "✨", baseCost: 85,   mult: 2.05, max: 20, desc: "Spawns denser snacks & +8% Golden Feast chance!" },
-    { id: "gape",   name: "Elastic Core Maw",    icon: "😮", baseCost: 240,  mult: 2.45, max: 10, desc: "Lets Terra swallow items up to +15% larger!" },
+  const CAT_BREEDS = [
+    { id: "mochi",  name: "Mochi Ginger Tabby", icon: "🐱", fur: "#f59e0b", ear: "#fda4af", stripe: "#92400e", cost: 0,      perk: "Balanced Planet-Chomper (+15% All Growth)" },
+    { id: "luna",   name: "Luna Void Cat",      icon: "🐈‍⬛", fur: "#1e1b4b", ear: "#c084fc", stripe: "#4c1d95", cost: 350,    perk: "+35% Purr-Vortex Suction Radius!" },
+    { id: "calico", name: "Chef Calico",        icon: "😺", fur: "#fef3c7", ear: "#fb7185", stripe: "#ea580c", cost: 4500,   perk: "+45% Fish Treats from every snack!" },
+    { id: "tiger",  name: "Tiger Chonk",        icon: "🐯", fur: "#ea580c", ear: "#fde68a", stripe: "#1c1917", cost: 65000,  perk: "+35% Pounce Dash Speed & Bite Reach!" },
+    { id: "cyber",  name: "Cyber Neko-9000",    icon: "🤖", fur: "#0284c7", ear: "#67e8f9", stripe: "#e0f2fe", cost: 1.2e6,  perk: "+50% Movement Speed & Faster Cooldowns!" },
+    { id: "cosmic", name: "Galactic Star-Lion", icon: "🦁", fur: "#a855f7", ear: "#fde047", stripe: "#f472b6", cost: 3.5e7,  perk: "×2.2 TOTAL Growth & Treat Multiplier!" },
   ];
 
-  const HELPER_UPGS = [
-    { id: "moon",     name: "Chomp-Moon Buddy",   icon: "🌑", baseCost: 65,      mult: 1.32, baseCps: 14,      desc: "Orbiting mini-moon that chases & eats snacks!" },
-    { id: "vine",     name: "World-Tree Vine",    icon: "🌿", baseCost: 480,     mult: 1.34, baseCps: 115,     desc: "Whip-vines snatching drifting snacks automatically." },
-    { id: "furnace",  name: "Mantle Core Furnace",icon: "🔥", baseCost: 3800,    mult: 1.35, baseCps: 960,     desc: "Digests planetary crust into pure growth mass." },
-    { id: "well",     name: "Gravity Well Ring",  icon: "🌀", baseCost: 32000,   mult: 1.36, baseCps: 8400,    desc: "Pulls entire orbital belts straight into Terra." },
-    { id: "singul",   name: "Black-Hole Stomach", icon: "🕳️", baseCost: 280000,  mult: 1.38, baseCps: 78000,   desc: "Compresses galaxies into bite-sized calories." },
-    { id: "quasar",   name: "Quasar Feast Beam",  icon: "🌟", baseCost: 2600000, mult: 1.40, baseCps: 750000,  desc: "Devours starlight across the observable cosmos." },
+  const PLANET_THEMES = [
+    { id: "earth", name: "🌍 Classic Earth",     tint: 0 },
+    { id: "candy", name: "🍭 Candy Cake Earth",  tint: 1 },
+    { id: "cyber", name: "霓 Neon Cyber Earth",  tint: 2 },
+    { id: "dino",  name: "🦖 Prehistoric Earth", tint: 3 },
   ];
 
-  const SKILL_TREE = [
-    { id: "t_root",  x: 0,    y: 0,    cost: 0,       icon: "🌱", name: "Living Core",       desc: "Awakens Lil' Terra (+30% Growth & Calories).", req: null },
-    { id: "t_pull1", x: -165, y: -95,  cost: 140,     icon: "🧲", name: "Dual Tractor Beam", desc: "×1.8 Lasso Pull Speed & +35px Beam Width.",    req: "t_root" },
-    { id: "t_pull2", x: -310, y: -170, cost: 3200,    icon: "⚡", name: "Hyper-Slurp",       desc: "Holding click doubles Lasso pull & ×1.75 Bite!",req: "t_pull1" },
-    { id: "t_pull3", x: -430, y: -75,  cost: 85000,   icon: "🌪️", name: "Event Horizon Maw", desc: "Terra passively pulls nearby snacks by itself!",req: "t_pull2" },
-    { id: "t_cal1",  x: 0,    y: -145, cost: 200,     icon: "🍯", name: "Sweet Glaze",       desc: "×1.75 Calories from every eaten object.",      req: "t_root" },
-    { id: "t_cal2",  x: 0,    y: -280, cost: 5400,    icon: "👑", name: "Golden Banquets",   desc: "Golden Snacks appear 3× more & pay ×6!",       req: "t_cal1" },
-    { id: "t_cal3",  x: 0,    y: -405, cost: 160000,  icon: "💎", name: "Cosmic Spice",      desc: "×2.8 All Calorie & Diameter Growth!",          req: "t_cal2" },
-    { id: "t_orb1",  x: 165,  y: -95,  cost: 180,     icon: "🌙", name: "Lunar Pack",        desc: "×1.85 All Orbit Helper Passive Feast.",        req: "t_root" },
-    { id: "t_orb2",  x: 310,  y: -170, cost: 4800,    icon: "🪐", name: "Shepherd Rings",    desc: "Chomp-Moons physically lasso snacks twice as fast!", req: "t_orb1" },
-    { id: "t_orb3",  x: 430,  y: -75,  cost: 120000,  icon: "☀️", name: "Solar Swarm",       desc: "×2.6 All Helpers + Helpers feed Diameter too!",req: "t_orb2" },
-    { id: "t_era1",  x: -140, y: 125,  cost: 1200,    icon: "📈", name: "Scale Momentum",    desc: "+35% All Gains per Scale Era unlocked!",       req: "t_root" },
-    { id: "t_era2",  x: 140,  y: 125,  cost: 2600,    icon: "🔥", name: "Combo Frenzy",      desc: "Rapidly eating builds up to a ×3.0 Feast Combo!",req: "t_root" },
-    { id: "t_apex",  x: 0,    y: 235,  cost: 650000,  icon: "🌌", name: "World-Eater Apex",  desc: "×4.0 TOTAL Calories & Planet Growth Speed!",   req: "t_era2" },
+  const UPGRADES = [
+    { id: "stomach", name: "Bottomless Belly",   icon: "🍖", baseCost: 18,   mult: 1.68, max: 60, desc: "+38% Size Growth & Fish Treats per snack!" },
+    { id: "paws",    name: "Zoomies Paw Speed",  icon: "🐾", baseCost: 35,   mult: 1.85, max: 25, desc: "+12% Cat Roaming & Pounce Dash Speed." },
+    { id: "whisker", name: "Whisker Magnet",     icon: "🧲", baseCost: 65,   mult: 1.92, max: 20, desc: "Passively pulls nearby smaller snacks into mouth!" },
+    { id: "kittens", name: "Follower Kittens",   icon: "🐱", baseCost: 160,  mult: 2.35, max: 8,  desc: "Adopts a mini-kitten that trails you & eats snacks!" },
+    { id: "jaw",     name: "Stretch Cheeks",     icon: "😸", baseCost: 420,  mult: 2.55, max: 10, desc: "Eat objects up to +8% bigger than your size!" },
   ];
 
-  class GorgeAudio {
+  class CatAudio {
     constructor() { this.ctx = null; this.muted = false; }
     init() {
       if (this.muted) return;
@@ -379,45 +420,47 @@
       }
       if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
     }
-    chomp(pitch = 280) {
+    nom(pitch = 380) {
       if (this.muted || !this.ctx) return;
       const t = this.ctx.currentTime;
       const o = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       o.type = "triangle";
       o.frequency.setValueAtTime(pitch, t);
-      o.frequency.exponentialRampToValueAtTime(pitch * 0.45, t + 0.09);
-      g.gain.setValueAtTime(0.11, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+      o.frequency.exponentialRampToValueAtTime(pitch * 1.45, t + 0.065);
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
       o.connect(g).connect(this.ctx.destination);
-      o.start(t); o.stop(t + 0.1);
+      o.start(t); o.stop(t + 0.075);
     }
-    chime() {
-      [587, 740, 880, 1174].forEach((f, i) => {
-        setTimeout(() => {
-          if (this.muted || !this.ctx) return;
-          const t = this.ctx.currentTime;
-          const o = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          o.type = "sine"; o.frequency.value = f;
-          g.gain.setValueAtTime(0.09, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-          o.connect(g).connect(this.ctx.destination);
-          o.start(t); o.stop(t + 0.17);
-        }, i * 70);
-      });
+    meow() {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(520, t);
+      o.frequency.linearRampToValueAtTime(780, t + 0.09);
+      o.frequency.exponentialRampToValueAtTime(420, t + 0.24);
+      g.gain.setValueAtTime(0.11, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t); o.stop(t + 0.26);
     }
   }
-  const sfx = new GorgeAudio();
+  const sfx = new CatAudio();
 
   const defaultState = () => ({
-    cal: 15,
-    massPoints: 0, // directly drives Terra's diameter!
-    stardust: 0,
+    sizeM: 0.02, // Starts at 2.0 cm on the Kitchen Floor!
+    treats: 10,
+    eaten: 0,
+    yarn: 0,
+    ateEarth: false,
     highestEra: 0,
-    body: Object.fromEntries(BODY_UPGS.map((u) => [u.id, 0])),
-    helpers: Object.fromEntries(HELPER_UPGS.map((h) => [h.id, 0])),
-    tree: { t_root: true },
+    catId: "mochi",
+    unlockedCats: { mochi: true },
+    planetIdx: 0,
+    upgs: Object.fromEntries(UPGRADES.map((u) => [u.id, 0])),
   });
 
   let state = defaultState();
@@ -428,9 +471,8 @@
       state = {
         ...defaultState(),
         ...p,
-        body: { ...defaultState().body, ...(p.body || {}) },
-        helpers: { ...defaultState().helpers, ...(p.helpers || {}) },
-        tree: { t_root: true, ...(p.tree || {}) },
+        unlockedCats: { mochi: true, ...(p.unlockedCats || {}) },
+        upgs: { ...defaultState().upgs, ...(p.upgs || {}) },
       };
     }
   } catch {}
@@ -443,6 +485,7 @@
   function fmt(n) {
     if (!isFinite(n)) return "0";
     const a = Math.abs(n);
+    if (a >= 1e15) return (n / 1e15).toFixed(2) + "Qa";
     if (a >= 1e12) return (n / 1e12).toFixed(2) + "T";
     if (a >= 1e9)  return (n / 1e9).toFixed(2) + "B";
     if (a >= 1e6)  return (n / 1e6).toFixed(2) + "M";
@@ -450,68 +493,44 @@
     return Math.floor(n).toLocaleString();
   }
 
-  function fmtSize(m) {
-    if (m >= 1000) return (m / 1000).toFixed(2) + " km";
-    if (m >= 10) return m.toFixed(1) + " m";
-    return m.toFixed(2) + " m";
+  function fmtMetric(m) {
+    if (m < 1) return (m * 100).toFixed(1) + " cm";
+    if (m < 1000) return m.toFixed(m < 10 ? 2 : 1) + " m";
+    return (m / 1000).toFixed(m < 10000 ? 2 : 0) + " km";
   }
 
-  // Smooth power-curve mapping from digested massPoints -> Terra Diameter (0.5m up to 50,000m+!)
-  function getTerraSizeM() {
-    return 0.50 * Math.pow(1 + state.massPoints / 32, 0.56);
-  }
-
-  function getCurrentEraIdx(sizeM) {
+  function getEraIdx(m) {
     let idx = 0;
     for (let i = 0; i < ERAS.length; i++) {
-      if (sizeM >= ERAS[i].minM) idx = i;
+      if (m >= ERAS[i].minM) idx = i;
     }
     return idx;
   }
 
-  let viewMode = "orbit";
-  let activeTab = "body";
-  let comboTimer = 0;
-  let comboStacks = 0;
-  let chompAnim = 0;
-  let camZoom = 1;
-  let pointer = { x: 0, y: 0, down: false, panX: 0, panY: 15, dragging: false, lx: 0, ly: 0 };
-
-  function getMults() {
-    const sizeM = getTerraSizeM();
-    const eraIdx = getCurrentEraIdx(sizeM);
-    let calM = 1 + state.stardust * 0.6;
-    let helperM = 1 + state.stardust * 0.6;
-
-    calM *= Math.pow(1.55, state.body.bite || 0);
-    if (state.tree.t_root)   { calM *= 1.3; helperM *= 1.3; }
-    if (state.tree.t_pull2 && pointer.down) calM *= 1.75;
-    if (state.tree.t_cal1)   calM *= 1.75;
-    if (state.tree.t_cal3)   calM *= 2.8;
-    if (state.tree.t_orb1)   helperM *= 1.85;
-    if (state.tree.t_orb3)   helperM *= 2.6;
-    if (state.tree.t_era1)   { const eb = 1 + eraIdx * 0.35; calM *= eb; helperM *= eb; }
-    if (state.tree.t_era2 && comboStacks > 0) calM *= (1 + Math.min(2.0, comboStacks * 0.12));
-    if (state.tree.t_apex)   { calM *= 4.0; helperM *= 4.0; }
-
-    return { calM, helperM };
+  function curBreed() {
+    return CAT_BREEDS.find((c) => c.id === state.catId) || CAT_BREEDS[0];
   }
 
-  function getSwallowLimitM() {
-    return getTerraSizeM() * (1.05 + (state.body.gape || 0) * 0.15);
+  function getGrowthMult() {
+    let m = (1 + state.yarn * 0.55) * Math.pow(1.38, state.upgs.stomach || 0);
+    if (state.catId === "mochi")  m *= 1.15;
+    if (state.catId === "cosmic") m *= 2.20;
+    return m;
   }
 
-  function getPassiveCps() {
-    const { helperM } = getMults();
-    let sum = 0;
-    for (const h of HELPER_UPGS) {
-      sum += h.baseCps * (state.helpers[h.id] || 0);
-    }
-    return sum * helperM;
+  function getTreatMult() {
+    let m = getGrowthMult();
+    if (state.catId === "calico") m *= 1.45;
+    return m;
   }
 
-  function getBodyCost(u) { return Math.ceil(u.baseCost * Math.pow(u.mult, state.body[u.id] || 0)); }
-  function getHelperCost(h) { return Math.ceil(h.baseCost * Math.pow(h.mult, state.helpers[h.id] || 0)); }
+  function getEdibleLimitM() {
+    return state.sizeM * (1.04 + (state.upgs.jaw || 0) * 0.08 + (state.catId === "tiger" ? 0.12 : 0));
+  }
+
+  function getUpgCost(u) {
+    return Math.ceil(u.baseCost * Math.pow(u.mult, state.upgs[u.id] || 0));
+  }
 
   let toastTm = null;
   function showToast(msg) {
@@ -519,20 +538,23 @@
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTm);
-    toastTm = setTimeout(() => el.classList.remove("show"), 2400);
+    toastTm = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
+  // Shop / Breeds / Worlds Sidebar
+  let activeTab = "upgs";
   const upgList = document.getElementById("upgList");
-  function renderShop() {
+
+  function renderSidebar() {
     upgList.innerHTML = "";
-    if (activeTab === "body") {
-      for (const u of BODY_UPGS) {
-        const lvl = state.body[u.id] || 0;
+    if (activeTab === "upgs") {
+      for (const u of UPGRADES) {
+        const lvl = state.upgs[u.id] || 0;
         const maxed = lvl >= u.max;
-        const cost = getBodyCost(u);
+        const cost = getUpgCost(u);
         const card = document.createElement("div");
-        card.className = "ucard" + (!maxed && state.cal >= cost ? " can-buy" : "");
-        card.dataset.bid = u.id;
+        card.className = "ucard" + (!maxed && state.treats >= cost ? " can-buy" : "");
+        card.dataset.uid = u.id;
         card.innerHTML = `
           <div class="uleft">
             <div class="uicon">${u.icon}</div>
@@ -541,66 +563,91 @@
               <div class="udesc">${u.desc}</div>
             </div>
           </div>
-          <button type="button" class="ubtn">${maxed ? "MAXED" : fmt(cost)}</button>
+          <button type="button" class="ubtn">${maxed ? "MAXED" : fmt(cost) + " 🐟"}</button>
         `;
         card.querySelector(".ubtn").addEventListener("click", () => {
           sfx.init();
-          const l = state.body[u.id] || 0;
+          const l = state.upgs[u.id] || 0;
           if (l >= u.max) return;
-          const c = getBodyCost(u);
-          if (state.cal >= c) {
-            state.cal -= c;
-            state.body[u.id] = l + 1;
-            sfx.chomp(440);
-            renderShop();
+          const c = getUpgCost(u);
+          if (state.treats >= c) {
+            state.treats -= c;
+            state.upgs[u.id] = l + 1;
+            sfx.meow();
+            renderSidebar();
+          }
+        });
+        upgList.appendChild(card);
+      }
+    } else if (activeTab === "cats") {
+      for (const cb of CAT_BREEDS) {
+        const unlocked = !!state.unlockedCats[cb.id];
+        const equipped = state.catId === cb.id;
+        const canBuy = !unlocked && state.treats >= cb.cost;
+        const card = document.createElement("div");
+        card.className = "ucard" + ((canBuy || (unlocked && !equipped)) ? " can-buy" : "");
+        card.innerHTML = `
+          <div class="uleft">
+            <div class="uicon">${cb.icon}</div>
+            <div>
+              <div class="uname">${cb.name}</div>
+              <div class="udesc">${cb.perk}</div>
+            </div>
+          </div>
+          <button type="button" class="ubtn">
+            ${equipped ? "✓ ACTIVE" : unlocked ? "EQUIP" : fmt(cb.cost) + " 🐟"}
+          </button>
+        `;
+        card.querySelector(".ubtn").addEventListener("click", () => {
+          sfx.init();
+          if (unlocked) {
+            state.catId = cb.id;
+            sfx.meow();
+            renderSidebar(); saveGame();
+          } else if (state.treats >= cb.cost) {
+            state.treats -= cb.cost;
+            state.unlockedCats[cb.id] = true;
+            state.catId = cb.id;
+            sfx.meow();
+            showToast(`${cb.icon} UNLOCKED ${cb.name.toUpperCase()}!`);
+            renderSidebar(); saveGame();
           }
         });
         upgList.appendChild(card);
       }
     } else {
-      for (const h of HELPER_UPGS) {
-        const cnt = state.helpers[h.id] || 0;
-        const cost = getHelperCost(h);
+      PLANET_THEMES.forEach((pt, idx) => {
+        const sel = state.planetIdx === idx;
         const card = document.createElement("div");
-        card.className = "ucard" + (state.cal >= cost ? " can-buy" : "");
-        card.dataset.hid = h.id;
+        card.className = "ucard" + (!sel ? " can-buy" : "");
         card.innerHTML = `
           <div class="uleft">
-            <div class="uicon">${h.icon}</div>
+            <div class="uicon">${pt.name.split(" ")[0]}</div>
             <div>
-              <div class="uname">${h.name} <span class="ulvl">×${cnt}</span></div>
-              <div class="udesc">${h.desc} (+${fmt(h.baseCps * getMults().helperM)}/s)</div>
+              <div class="uname">${pt.name}</div>
+              <div class="udesc">Switch world palette &amp; themed planetary snacks!</div>
             </div>
           </div>
-          <button type="button" class="ubtn">${fmt(cost)}</button>
+          <button type="button" class="ubtn">${sel ? "✓ CURRENT" : "TRAVEL"}</button>
         `;
         card.querySelector(".ubtn").addEventListener("click", () => {
-          sfx.init();
-          const c = getHelperCost(h);
-          if (state.cal >= c) {
-            state.cal -= c;
-            state.helpers[h.id] = (state.helpers[h.id] || 0) + 1;
-            sfx.chomp(520);
-            renderShop();
-          }
+          state.planetIdx = idx;
+          document.getElementById("btnPlanetTheme").textContent = pt.name;
+          worldProps.length = 0;
+          sfx.init(); sfx.meow();
+          renderSidebar(); saveGame();
         });
         upgList.appendChild(card);
-      }
+      });
     }
   }
 
-  function refreshShopButtons() {
-    if (activeTab === "body") {
-      upgList.querySelectorAll("[data-bid]").forEach((el) => {
-        const u = BODY_UPGS.find((x) => x.id === el.dataset.bid);
-        if (u) el.classList.toggle("can-buy", (state.body[u.id] || 0) < u.max && state.cal >= getBodyCost(u));
-      });
-    } else {
-      upgList.querySelectorAll("[data-hid]").forEach((el) => {
-        const h = HELPER_UPGS.find((x) => x.id === el.dataset.hid);
-        if (h) el.classList.toggle("can-buy", state.cal >= getHelperCost(h));
-      });
-    }
+  function refreshUpgButtons() {
+    if (activeTab !== "upgs") return;
+    upgList.querySelectorAll("[data-uid]").forEach((el) => {
+      const u = UPGRADES.find((x) => x.id === el.dataset.uid);
+      if (u) el.classList.toggle("can-buy", (state.upgs[u.id] || 0) < u.max && state.treats >= getUpgCost(u));
+    });
   }
 
   document.querySelectorAll(".stab").forEach((b) => {
@@ -608,19 +655,22 @@
       document.querySelectorAll(".stab").forEach((x) => x.classList.remove("active"));
       b.classList.add("active");
       activeTab = b.dataset.tab;
-      renderShop();
+      renderSidebar();
     });
   });
 
-  document.getElementById("btnModeOrbit").addEventListener("click", () => {
-    viewMode = "orbit";
-    document.getElementById("btnModeOrbit").classList.add("active");
-    document.getElementById("btnModeTree").classList.remove("active");
+  // Top Controls & Rebirth
+  let mouseSteerEnabled = true;
+  document.getElementById("btnSteerMode").addEventListener("click", (e) => {
+    mouseSteerEnabled = !mouseSteerEnabled;
+    e.currentTarget.textContent = mouseSteerEnabled ? "🖱️ Mouse + WASD" : "⌨️ WASD Only";
   });
-  document.getElementById("btnModeTree").addEventListener("click", () => {
-    viewMode = "tree";
-    document.getElementById("btnModeTree").classList.add("active");
-    document.getElementById("btnModeOrbit").classList.remove("active");
+  document.getElementById("btnPlanetTheme").textContent = PLANET_THEMES[state.planetIdx || 0].name;
+  document.getElementById("btnPlanetTheme").addEventListener("click", (e) => {
+    state.planetIdx = ((state.planetIdx || 0) + 1) % PLANET_THEMES.length;
+    e.currentTarget.textContent = PLANET_THEMES[state.planetIdx].name;
+    worldProps.length = 0;
+    showToast(`🪐 TRAVELED TO ${PLANET_THEMES[state.planetIdx].name.toUpperCase()}!`);
   });
   document.getElementById("btnMute").addEventListener("click", (e) => {
     sfx.muted = !sfx.muted;
@@ -628,32 +678,29 @@
   });
 
   document.getElementById("btnRebirth").addEventListener("click", () => {
-    if (getTerraSizeM() < 25000) return;
-    const cores = Math.max(5, Math.floor(Math.log10(state.cal + 10) * 1.5));
-    state.stardust += cores;
-    state.cal = 30;
-    state.massPoints = 0;
+    if (!state.ateEarth && state.sizeM < 12742000) return;
+    const bonusYarn = Math.max(5, Math.floor(Math.log10(state.sizeM * 100) * 1.6));
+    state.yarn += bonusYarn;
+    state.sizeM = 0.02;
+    state.treats = 25;
+    state.ateEarth = false;
     state.highestEra = 0;
-    state.body = Object.fromEntries(BODY_UPGS.map((u) => [u.id, 0]));
-    state.helpers = Object.fromEntries(HELPER_UPGS.map((h) => [h.id, 0]));
-    foods.length = 0;
-    sfx.init();
-    sfx.chime();
-    showToast(`🌟 SUPERNOVA REBIRTH! +${cores} STARDUST CORES!`);
-    renderShop();
-    saveGame();
+    state.planetIdx = ((state.planetIdx || 0) + 1) % PLANET_THEMES.length;
+    document.getElementById("btnPlanetTheme").textContent = PLANET_THEMES[state.planetIdx].name;
+    state.upgs = Object.fromEntries(UPGRADES.map((u) => [u.id, 0]));
+    cat.wx = 0; cat.wy = 0;
+    worldProps.length = 0;
+    sfx.init(); sfx.meow();
+    showToast(`🧶 GALAXY HAIRBALL REBIRTH! +${bonusYarn} COSMIC YARN!`);
+    renderSidebar(); saveGame();
   });
 
-  // Canvas & Orbiting Edible Objects
+  // =========================================================================
+  // ROAMING 2D CONTINUOUS-ZOOM WORLD ENGINE (Cat screen radius stays ~42px while world zooms 1,000,000,000x!)
+  // =========================================================================
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const viewport = document.getElementById("viewport");
-  const foods = [];
-  const crumbs = [];
-  const popups = [];
-  const stars = Array.from({ length: 75 }, () => ({
-    x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.6, p: Math.random() * 6.28
-  }));
 
   function resize() {
     canvas.width = viewport.clientWidth;
@@ -662,455 +709,500 @@
   window.addEventListener("resize", resize);
   resize();
 
-  function addPopup(x, y, txt, col = "#86efac") {
-    if (popups.length > 35) popups.shift();
-    popups.push({ x, y, txt, col, age: 0, life: 0.95 });
+  // Cat position is stored in world meters (`wx`, `wy`).
+  // Smooth camera scale `pxPerMeter` smoothly tracks `CAT_SCREEN_R / state.sizeM`!
+  const CAT_SCREEN_R = 40;
+  let smoothSizeM = state.sizeM;
+
+  const cat = {
+    wx: 0, wy: 0,
+    ang: 0,
+    chomp: 0,
+    pounceTimer: 0,
+    pounceCd: 0,
+    purrTimer: 0,
+    purrCd: 0,
+    bumpStun: 0,
+    pawPhase: 0,
+    trail: [], // history for Follower Kittens!
+  };
+
+  const keys = {};
+  const mouse = { x: canvas.width * 0.5, y: canvas.height * 0.5, active: false };
+  const worldProps = [];
+  const particles = [];
+  const popups = [];
+
+  function triggerPounce() {
+    sfx.init();
+    if (cat.pounceCd > 0) return;
+    cat.pounceTimer = 0.34;
+    cat.pounceCd = state.catId === "cyber" ? 1.0 : 1.45;
+    sfx.meow();
   }
 
-  function spawnFoodItem() {
-    const sizeM = getTerraSizeM();
-    const eraIdx = getCurrentEraIdx(sizeM);
-    // Pick items from current era + tease 1 larger item from next era so you see giants become snacks!
-    const pool = [...ERAS[eraIdx].items];
-    if (eraIdx + 1 < ERAS.length) pool.push(ERAS[eraIdx + 1].items[0]);
-    const spec = pool[Math.floor(Math.random() * pool.length)];
-
-    const ang = Math.random() * Math.PI * 2;
-    const minOrbit = 115;
-    const maxOrbit = Math.min(canvas.width, canvas.height) * 0.46;
-    const dist = minOrbit + Math.random() * Math.max(90, maxOrbit - minOrbit);
-    const goldenChance = 0.05 + (state.body.spawn || 0) * 0.015 + (state.tree.t_cal2 ? 0.12 : 0);
-    const golden = Math.random() < goldenChance;
-
-    foods.push({
-      spec,
-      ang,
-      dist,
-      angVel: (0.18 + Math.random() * 0.28) * (Math.random() < 0.5 ? 1 : -1),
-      x: 0, y: 0,
-      vx: 0, vy: 0,
-      lassoed: false,
-      golden,
-      wobble: Math.random() * 6.28,
-    });
+  function triggerPurrVortex() {
+    sfx.init();
+    if (cat.purrCd > 0) return;
+    cat.purrTimer = 3.2;
+    cat.purrCd = state.catId === "cyber" ? 5.0 : 7.0;
+    sfx.meow();
+    showToast("🌪️ MEGA PURR-VORTEX ACTIVATED!");
   }
 
+  document.getElementById("btnPounce").addEventListener("click", triggerPounce);
+  document.getElementById("btnPurr").addEventListener("click", triggerPurrVortex);
+
+  window.addEventListener("keydown", (e) => {
+    keys[e.code] = true;
+    if (e.code === "Space") { e.preventDefault(); triggerPounce(); }
+    if (e.code === "KeyE") triggerPurrVortex();
+  });
+  window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+  canvas.addEventListener("mousemove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+    mouse.active = true;
+  });
   canvas.addEventListener("mousedown", (e) => {
     sfx.init();
-    const rect = canvas.getBoundingClientRect();
-    pointer.x = e.clientX - rect.left;
-    pointer.y = e.clientY - rect.top;
+    if (e.button === 2) triggerPurrVortex();
+    else triggerPounce();
+  });
+  window.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    if (viewMode === "tree") {
-      const cx = canvas.width * 0.5 + pointer.panX;
-      const cy = canvas.height * 0.52 + pointer.panY;
-      for (const nd of SKILL_TREE) {
-        if (Math.hypot(pointer.x - (cx + nd.x), pointer.y - (cy + nd.y)) <= 30) {
-          if (!state.tree[nd.id] && (!nd.req || state.tree[nd.req]) && state.cal >= nd.cost) {
-            state.cal -= nd.cost;
-            state.tree[nd.id] = true;
-            sfx.chime();
-            showToast(`🧬 EVOLVED: ${nd.name.toUpperCase()}!`);
-            renderShop();
-            saveGame();
-            return;
-          }
-        }
+  function addPopup(sx, sy, txt, col = "#fde047") {
+    if (popups.length > 35) popups.shift();
+    popups.push({ x: sx, y: sy, txt, col, age: 0, life: 0.9 });
+  }
+
+  function maintainWorldObjects(pxPerMeter) {
+    const viewSpanM = (Math.max(canvas.width, canvas.height) / pxPerMeter) * 1.45;
+    // Despawn objects way too far away OR microscopic (< 3% of cat size) so new era objects fill the screen!
+    for (let i = worldProps.length - 1; i >= 0; i--) {
+      const p = worldProps[i];
+      const distM = Math.hypot(p.wx - cat.wx, p.wy - cat.wy);
+      if (distM > viewSpanM * 1.35 || p.spec.sizeM < state.sizeM * 0.045) {
+        worldProps.splice(i, 1);
       }
-      pointer.dragging = true;
-      pointer.lx = pointer.x; pointer.ly = pointer.y;
-      return;
     }
-    pointer.down = true;
-  });
 
-  window.addEventListener("mousemove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const nx = e.clientX - rect.left, ny = e.clientY - rect.top;
-    if (pointer.dragging && viewMode === "tree") {
-      pointer.panX += nx - pointer.lx;
-      pointer.panY += ny - pointer.ly;
-    }
-    pointer.x = nx; pointer.y = ny;
-    pointer.lx = nx; pointer.ly = ny;
-  });
-  window.addEventListener("mouseup", () => { pointer.down = false; pointer.dragging = false; });
+    const eraIdx = getEraIdx(state.sizeM);
+    const era = ERAS[eraIdx];
+    const pool = [...era.items];
+    if (era.chaser) pool.push({ ...era.chaser, isChaser: true, moves: true });
+    if (eraIdx + 1 < ERAS.length) pool.push(ERAS[eraIdx + 1].items[0]);
 
-  function eatFood(f, cx, cy) {
-    const { calM } = getMults();
-    const goldMult = f.golden ? (state.tree.t_cal2 ? 6 : 4) : 1;
-    const gain = f.spec.kcal * calM * goldMult;
-    state.cal += gain;
-    state.massPoints += Math.pow(gain, 0.62) * 0.35;
-    chompAnim = 1.0;
-    comboStacks = Math.min(25, comboStacks + 1);
-    comboTimer = 2.5;
-
-    sfx.chomp(f.golden ? 520 : 250 + Math.random() * 110);
-    addPopup(cx + (Math.random() - 0.5) * 44, cy - 58, `${f.golden ? "★ " : ""}+${fmt(gain)} kcal`, f.golden ? "#fde047" : "#86efac");
-
-    for (let c = 0; c < 8; c++) {
-      const a = Math.random() * Math.PI * 2;
-      crumbs.push({
-        x: cx + Math.cos(a) * 32, y: cy + Math.sin(a) * 32,
-        vx: Math.cos(a) * (60 + Math.random() * 80),
-        vy: Math.sin(a) * (60 + Math.random() * 80),
-        col: f.golden ? "#fde047" : "#4ade80",
-        age: 0, life: 0.42,
+    // Ensure Planet Earth is always nearby when in Era 9!
+    const hasEarth = worldProps.some((p) => p.spec.isEarth);
+    while (worldProps.length < 44) {
+      let spec = pool[Math.floor(Math.random() * pool.length)];
+      if (eraIdx === 8 && !hasEarth && !worldProps.some((p) => p.spec.isEarth)) {
+        spec = era.items.find((x) => x.isEarth) || spec;
+      }
+      const ang = Math.random() * Math.PI * 2;
+      const minD = worldProps.length < 18 ? state.sizeM * 2.2 : viewSpanM * 0.35;
+      const dist = minD + Math.random() * (viewSpanM * 0.85 - minD);
+      worldProps.push({
+        spec,
+        wx: cat.wx + Math.cos(ang) * dist,
+        wy: cat.wy + Math.sin(ang) * dist,
+        dir: Math.random() * Math.PI * 2,
+        golden: !spec.isEarth && Math.random() < 0.07,
       });
     }
   }
 
-  let lastT = performance.now();
-  function renderOrbitScene(tSec, dt) {
-    const w = canvas.width, h = canvas.height;
-    const cx = w * 0.5, cy = h * 0.5;
-    const sizeM = getTerraSizeM();
-    const swallowMax = getSwallowLimitM();
-    const eraIdx = getCurrentEraIdx(sizeM);
-    const era = ERAS[eraIdx];
+  function consumeObject(p, sx, sy) {
+    const gMult = getGrowthMult();
+    const tMult = getTreatMult() * (p.golden ? 5 : 1);
+    const earnedTreats = Math.max(1, p.spec.val * tMult * 0.35);
+    state.treats += earnedTreats;
+    state.eaten++;
 
-    if (eraIdx > state.highestEra) {
-      state.highestEra = eraIdx;
-      sfx.chime();
-      showToast(`🌍 ERA ${era.name} REACHED — CAMERA ZOOMING OUT!`);
+    // Tasty Planet Volume-Based Growth: eating items close to your size grows diameter significantly!
+    const rel = Math.min(1.2, p.spec.sizeM / state.sizeM);
+    const growthDelta = state.sizeM * (0.016 + rel * rel * 0.052) * Math.pow(gMult, 0.24) * (p.golden ? 2.2 : 1);
+    state.sizeM += growthDelta;
+    cat.chomp = 1.0;
+
+    if (p.spec.isEarth) {
+      state.ateEarth = true;
+      sfx.meow();
+      showToast(`🌍 CHOMP!! MOCHI ATE ${p.spec.name} WHOLE!!`);
+    } else {
+      sfx.nom(320 + Math.random() * 180);
     }
 
-    // Background & Twinkling Stars
-    const bgG = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(w, h) * 0.7);
-    bgG.addColorStop(0, era.bg);
-    bgG.addColorStop(1, "#03050c");
-    ctx.fillStyle = bgG;
-    ctx.fillRect(0, 0, w, h);
-
-    for (const st of stars) {
-      ctx.fillStyle = `rgba(248, 250, 252, ${0.35 + 0.45 * Math.sin(tSec * 2.5 + st.p)})`;
-      ctx.beginPath(); ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Scale Rings Expanding/Contracting Smoothly as Terra Grows!
-    const targetZoom = 1 / (1 + (sizeM - era.minM) / Math.max(1, era.maxM - era.minM) * 0.45);
-    camZoom += (targetZoom - camZoom) * Math.min(1, 5 * dt);
-
-    for (const ringR of [125, 205, 295]) {
-      ctx.strokeStyle = "rgba(74, 222, 128, 0.10)";
-      ctx.setLineDash([5, 9]);
-      ctx.beginPath(); ctx.arc(cx, cy, ringR * camZoom + 20, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Target food population
-    const desiredCount = Math.min(34, 15 + (state.body.spawn || 0));
-    while (foods.length < desiredCount) spawnFoodItem();
-
-    // Lasso Tractor Radius
-    const lassoR = 54 + (state.body.lasso || 0) * 14 + (state.tree.t_pull1 ? 35 : 0);
-    const pullMult = (1 + (state.body.lasso || 0) * 0.18) * (state.tree.t_pull1 ? 1.8 : 1) * (state.tree.t_pull2 && pointer.down ? 1.9 : 1);
-    const terraR = 52 + chompAnim * 7;
-
-    // Orbiting Chomp-Moon Helpers!
-    const moonCount = Math.min(8, state.helpers.moon || 0);
-    const moonPositions = [];
-    for (let m = 0; m < moonCount; m++) {
-      const ma = tSec * (1.2 + (state.tree.t_orb2 ? 0.9 : 0)) + (m / moonCount) * Math.PI * 2;
-      const mr = 108 + (m % 2) * 34;
-      const mx = cx + Math.cos(ma) * mr;
-      const my = cy + Math.sin(ma) * mr;
-      moonPositions.push([mx, my]);
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath(); ctx.arc(mx - 3, my - 2, 2, 0, Math.PI * 2); ctx.arc(mx + 3, my - 2, 2, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Draw Cursor Tractor Beam Cone to Terra!
-    ctx.save();
-    const beamG = ctx.createLinearGradient(cx, cy, pointer.x, pointer.y);
-    beamG.addColorStop(0, "rgba(74, 222, 128, 0.24)");
-    beamG.addColorStop(1, pointer.down ? "rgba(192, 132, 252, 0.30)" : "rgba(56, 189, 248, 0.12)");
-    ctx.strokeStyle = beamG;
-    ctx.lineWidth = pointer.down ? 18 : 8;
-    ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
-
-    ctx.strokeStyle = pointer.down ? "#e879f9" : "rgba(74, 222, 128, 0.58)";
-    ctx.lineWidth = pointer.down ? 2.5 : 1.6;
-    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, lassoR, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-
-    // Update & Render Orbiting Edible Items!
-    for (let i = foods.length - 1; i >= 0; i--) {
-      const f = foods[i];
-      const edible = f.spec.sizeM <= swallowMax;
-
-      if (!f.lassoed) {
-        f.ang += f.angVel * dt;
-        f.x = cx + Math.cos(f.ang) * f.dist;
-        f.y = cy + Math.sin(f.ang) * f.dist;
-
-        if (edible) {
-          const dCursor = Math.hypot(f.x - pointer.x, f.y - pointer.y);
-          const dTerra = Math.hypot(f.x - cx, f.y - cy);
-          const hitMoon = moonPositions.some(([mx, my]) => Math.hypot(f.x - mx, f.y - my) < (state.tree.t_orb2 ? 46 : 28));
-          if (dCursor <= lassoR || hitMoon || (state.tree.t_pull3 && dTerra < 175)) {
-            f.lassoed = true;
-          }
-        }
-      }
-
-      if (f.lassoed) {
-        const dx = cx - f.x, dy = cy - f.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const speed = 260 * pullMult;
-        // Spiral inward into Terra's jaws!
-        f.x += ((dx / dist) * speed + (-dy / dist) * 65) * dt;
-        f.y += ((dy / dist) * speed + (dx / dist) * 65) * dt;
-
-        ctx.strokeStyle = f.golden ? "#fde047" : "rgba(74, 222, 128, 0.55)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(cx, cy); ctx.stroke();
-
-        if (dist <= terraR * 0.85) {
-          eatFood(f, cx, cy);
-          foods.splice(i, 1);
-          continue;
-        }
-      }
-
-      // Draw Item Scaled Relative to Terra's Current Size!
-      const relRatio = Math.max(0.48, Math.min(1.9, Math.pow(f.spec.sizeM / sizeM, 0.35)));
-      const drawPx = Math.round(24 * relRatio);
-
-      ctx.save();
-      ctx.translate(f.x, f.y);
-      if (f.golden) {
-        ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
-        ctx.beginPath(); ctx.arc(0, 0, drawPx * 0.85, 0, Math.PI * 2); ctx.fill();
-      }
-      if (!edible) {
-        ctx.strokeStyle = "rgba(248, 113, 113, 0.55)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(0, 0, drawPx * 0.82, 0, Math.PI * 2); ctx.stroke();
-        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
-        ctx.fillStyle = "#fca5a5";
-        ctx.textAlign = "center";
-        ctx.fillText(`Need ${fmtSize(f.spec.sizeM)}`, 0, drawPx * 0.95 + 8);
-      }
-      ctx.rotate(Math.sin(tSec * 2.5 + f.wobble) * 0.16);
-      ctx.font = `${drawPx}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(f.spec.icon, 0, 0);
-      ctx.restore();
-    }
-
-    // Draw Central Hungry Planetoid "Lil' Terra"!
-    chompAnim = Math.max(0, chompAnim - dt * 4.5);
-    const lookAng = Math.atan2(pointer.y - cy, pointer.x - cx);
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    const aura = ctx.createRadialGradient(0, 0, terraR * 0.6, 0, 0, terraR * 1.65);
-    aura.addColorStop(0, "rgba(74, 222, 128, 0.42)");
-    aura.addColorStop(1, "rgba(56, 189, 248, 0)");
-    ctx.fillStyle = aura;
-    ctx.beginPath(); ctx.arc(0, 0, terraR * 1.65, 0, Math.PI * 2); ctx.fill();
-
-    // Ocean Sphere
-    const pGrad = ctx.createRadialGradient(-14, -16, 8, 0, 0, terraR);
-    pGrad.addColorStop(0, "#38bdf8");
-    pGrad.addColorStop(0.65, "#0284c7");
-    pGrad.addColorStop(1, "#1e3a8a");
-    ctx.fillStyle = pGrad;
-    ctx.strokeStyle = "#bae6fd";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, terraR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    // Continents
-    ctx.fillStyle = "#22c55e";
-    ctx.beginPath(); ctx.arc(-terraR * 0.35, -terraR * 0.25, terraR * 0.34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#16a34a";
-    ctx.beginPath(); ctx.arc(terraR * 0.25, terraR * 0.38, terraR * 0.28, 0, Math.PI * 2); ctx.fill();
-
-    // Expressive Eyes Tracking Cursor & Chomping Planet Mouth!
-    const ex = Math.cos(lookAng) * 6, ey = Math.sin(lookAng) * 6;
-    for (const sx of [-15, 15]) {
-      ctx.fillStyle = "#090d16";
-      ctx.beginPath(); ctx.arc(sx + ex * 0.6, -12 + ey * 0.6, 7.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(sx + 2 + ex * 0.8, -14 + ey * 0.8, 2.8, 0, Math.PI * 2); ctx.fill();
-    }
-
-    const mouthH = 10 + chompAnim * 14 + (pointer.down ? 6 : 0);
-    ctx.fillStyle = "#450a0a";
-    ctx.beginPath();
-    ctx.ellipse(ex * 0.8, 13 + ey * 0.5, 22, mouthH, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Little crystal teeth
-    ctx.fillStyle = "#fffbeb";
-    for (const tx of [-11, 0, 11]) {
-      ctx.beginPath();
-      ctx.moveTo(tx - 4 + ex * 0.8, 13 - mouthH * 0.82 + ey * 0.5);
-      ctx.lineTo(tx + 4 + ex * 0.8, 13 - mouthH * 0.82 + ey * 0.5);
-      ctx.lineTo(tx + ex * 0.8, 13 - mouthH * 0.3 + ey * 0.5);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Combo Badge
-    if (state.tree.t_era2 && comboStacks >= 3) {
-      ctx.font = "900 13px 'Outfit', sans-serif";
-      ctx.fillStyle = "#fde047";
-      ctx.textAlign = "center";
-      ctx.fillText(`🔥 FEAST COMBO ×${(1 + Math.min(2, comboStacks * 0.12)).toFixed(2)}`, cx, cy + terraR + 28);
-    }
-
-    // Crumbs
-    for (let i = crumbs.length - 1; i >= 0; i--) {
-      const c = crumbs[i];
-      c.age += dt;
-      if (c.age >= c.life) { crumbs.splice(i, 1); continue; }
-      c.x += c.vx * dt; c.y += c.vy * dt;
-      ctx.fillStyle = c.col;
-      ctx.globalAlpha = 1 - c.age / c.life;
-      ctx.beginPath(); ctx.arc(c.x, c.y, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
+    addPopup(sx, sy - 16, `${p.golden ? "★ " : ""}+${fmt(earnedTreats)} 🐟`, p.golden ? "#fde047" : "#86efac");
+    for (let k = 0; k < 6; k++) {
+      const a = Math.random() * Math.PI * 2;
+      particles.push({
+        x: sx, y: sy,
+        vx: Math.cos(a) * (45 + Math.random() * 75),
+        vy: Math.sin(a) * (45 + Math.random() * 75),
+        col: p.golden ? "#fde047" : "#fbbf24",
+        age: 0, life: 0.35,
+      });
     }
   }
 
-  function renderSkillTree() {
+  function drawproceduralWorldGrid(era, pxPerMeter, cx, cy) {
     const w = canvas.width, h = canvas.height;
-    ctx.fillStyle = "#060a18";
+    // Planet flavor background tint
+    const themeIdx = state.planetIdx || 0;
+    const baseColors = [era.floorCol, "#2b1228", "#09182e", "#1f2412"];
+    ctx.fillStyle = baseColors[themeIdx] || era.floorCol;
     ctx.fillRect(0, 0, w, h);
 
-    const cx = w * 0.5 + pointer.panX;
-    const cy = h * 0.52 + pointer.panY;
+    // Multi-octave logarithmic world grid that smoothly subdivides as you zoom out across 9 orders of magnitude!
+    const rawCellM = 110 / pxPerMeter;
+    const pow10 = Math.pow(10, Math.floor(Math.log10(rawCellM)));
+    const frac = rawCellM / pow10;
+    const gridM = pow10 * (frac > 5 ? 5 : frac > 2 ? 2 : 1);
+    const stepPx = gridM * pxPerMeter;
 
-    for (const nd of SKILL_TREE) {
-      if (!nd.req) continue;
-      const par = SKILL_TREE.find((p) => p.id === nd.req);
-      if (!par) continue;
-      const owned = !!state.tree[nd.id];
-      const avail = !!state.tree[par.id];
-      ctx.strokeStyle = owned ? "#4ade80" : avail ? "rgba(251, 191, 36, 0.55)" : "rgba(148, 163, 184, 0.16)";
-      ctx.lineWidth = owned ? 3.2 : 2;
+    const startX = cx - ((cat.wx % gridM) * pxPerMeter);
+    const startY = cy - ((cat.wy % gridM) * pxPerMeter);
+
+    ctx.strokeStyle = era.gridCol;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let x = (startX % stepPx) - stepPx; x < w + stepPx; x += stepPx) {
+      ctx.moveTo(x, 0); ctx.lineTo(x, h);
+    }
+    for (let y = (startY % stepPx) - stepPx; y < h + stepPx; y += stepPx) {
+      ctx.moveTo(0, y); ctx.lineTo(w, y);
+    }
+    ctx.stroke();
+  }
+
+  function drawCatCharacter(sx, sy, rPx, ang, breed, isKitten = false) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(ang);
+
+    // Wagging Tail
+    const wag = Math.sin(performance.now() * 0.01) * 0.35;
+    ctx.strokeStyle = breed.fur;
+    ctx.lineWidth = rPx * 0.32;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-rPx * 0.75, 0);
+    ctx.quadraticCurveTo(-rPx * 1.4, wag * rPx, -rPx * 1.55, wag * rPx * 1.4);
+    ctx.stroke();
+
+    // Little Paws Paddling!
+    const pawOff = Math.sin(cat.pawPhase) * rPx * 0.22;
+    ctx.fillStyle = "#fef3c7";
+    ctx.beginPath();
+    ctx.arc(rPx * 0.68 + pawOff, -rPx * 0.58, rPx * 0.24, 0, Math.PI * 2);
+    ctx.arc(rPx * 0.68 - pawOff,  rPx * 0.58, rPx * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Chubby Round Cat Body
+    ctx.fillStyle = breed.fur;
+    ctx.strokeStyle = "#451a03";
+    ctx.lineWidth = isKitten ? 1.5 : 2.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Tabby Back Stripes
+    ctx.strokeStyle = breed.stripe;
+    ctx.lineWidth = rPx * 0.13;
+    for (const bx of [-0.38, -0.12]) {
       ctx.beginPath();
-      ctx.moveTo(cx + par.x, cy + par.y);
-      ctx.lineTo(cx + nd.x, cy + nd.y);
+      ctx.moveTo(rPx * bx, -rPx * 0.55);
+      ctx.lineTo(rPx * bx,  rPx * 0.55);
       ctx.stroke();
     }
 
-    let hovered = null;
-    for (const nd of SKILL_TREE) {
-      const nx = cx + nd.x, ny = cy + nd.y;
-      const owned = !!state.tree[nd.id];
-      const parOk = !nd.req || !!state.tree[nd.req];
-      const canBuy = parOk && !owned && state.cal >= nd.cost;
-      if (Math.hypot(pointer.x - nx, pointer.y - ny) <= 30) hovered = nd;
+    // Pointed Cat Ears
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = breed.fur;
+      ctx.beginPath();
+      ctx.moveTo(rPx * 0.15, s * rPx * 0.58);
+      ctx.lineTo(rPx * 0.55, s * rPx * 1.18);
+      ctx.lineTo(rPx * 0.72, s * rPx * 0.35);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
 
-      ctx.save();
-      ctx.translate(nx, ny);
-      ctx.fillStyle = owned ? "#14532d" : canBuy ? "#1e3a2f" : "#0f172a";
-      ctx.strokeStyle = owned ? "#86efac" : canBuy ? "#fde047" : parOk ? "#64748b" : "#1e293b";
-      ctx.lineWidth = canBuy ? 3 : 2;
-      ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.font = "20px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(nd.icon, 0, -1);
-
-      ctx.font = "800 10.5px 'Outfit', sans-serif";
-      ctx.fillStyle = owned ? "#bbf7d0" : canBuy ? "#fef08a" : "#94a3b8";
-      ctx.fillText(nd.name, 0, 40);
-      if (!owned && parOk) {
-        ctx.font = "700 10px 'JetBrains Mono', monospace";
-        ctx.fillStyle = canBuy ? "#fde047" : "#64748b";
-        ctx.fillText(`${fmt(nd.cost)} kcal`, 0, 53);
-      }
-      ctx.restore();
+      ctx.fillStyle = breed.ear;
+      ctx.beginPath();
+      ctx.moveTo(rPx * 0.26, s * rPx * 0.60);
+      ctx.lineTo(rPx * 0.52, s * rPx * 1.00);
+      ctx.lineTo(rPx * 0.64, s * rPx * 0.44);
+      ctx.closePath();
+      ctx.fill();
     }
 
-    if (hovered) {
-      const owned = !!state.tree[hovered.id];
-      const bw = 300, bh = 74;
-      const bx = Math.min(w - bw - 16, Math.max(16, pointer.x + 18));
-      const by = Math.min(h - bh - 86, Math.max(82, pointer.y - 20));
-      ctx.fillStyle = "rgba(8, 14, 28, 0.96)";
-      ctx.strokeStyle = "#4ade80";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 13px 'Outfit', sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(`${hovered.icon} ${hovered.name} ${owned ? "(EVOLVED)" : "— " + fmt(hovered.cost) + " kcal"}`, bx + 12, by + 22);
-      ctx.fillStyle = "#bbf7d0";
-      ctx.font = "600 11.5px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(hovered.desc, bx + 12, by + 46);
+    // Sparkly Eyes
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath(); ctx.arc(rPx * 0.42, s * rPx * 0.32, rPx * 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(rPx * 0.47, s * rPx * 0.32 - rPx * 0.04, rPx * 0.06, 0, Math.PI * 2); ctx.fill();
     }
+
+    // Pink Nose & Chomping Mouth!
+    if (!isKitten && (cat.chomp > 0.05 || cat.pounceTimer > 0)) {
+      ctx.fillStyle = "#7f1d1d";
+      ctx.beginPath();
+      ctx.arc(rPx * 0.74, 0, rPx * (0.24 + cat.chomp * 0.18), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#fb7185";
+    ctx.beginPath(); ctx.arc(rPx * 0.76, 0, rPx * 0.10, 0, Math.PI * 2); ctx.fill();
+
+    ctx.restore();
   }
 
+  let lastT = performance.now();
   function tick(now) {
     requestAnimationFrame(tick);
-    const dt = Math.min(0.1, (now - lastT) / 1000);
+    const dt = Math.min(0.08, (now - lastT) / 1000);
     lastT = now;
     const tSec = now * 0.001;
 
-    if (comboTimer > 0) {
-      comboTimer -= dt;
-      if (comboTimer <= 0) comboStacks = 0;
+    const w = canvas.width, h = canvas.height;
+    const cx = w * 0.5, cy = h * 0.5;
+
+    smoothSizeM += (state.sizeM - smoothSizeM) * Math.min(1, 7.5 * dt);
+    const pxPerMeter = CAT_SCREEN_R / smoothSizeM;
+
+    const eraIdx = getEraIdx(state.sizeM);
+    const era = ERAS[eraIdx];
+    if (eraIdx > state.highestEra) {
+      state.highestEra = eraIdx;
+      sfx.meow();
+      showToast(`🐱 NEW ZONE: ${era.name}! BIGGER PREY UNLOCKED!`);
     }
 
-    const cps = getPassiveCps();
-    if (cps > 0) {
-      const passiveGain = cps * dt;
-      state.cal += passiveGain;
-      state.massPoints += Math.pow(passiveGain, 0.56) * (state.tree.t_orb3 ? 0.22 : 0.10);
+    // Cooldowns & Movement Speed (scaled seamlessly to cat's physical meter size!)
+    cat.pounceTimer = Math.max(0, cat.pounceTimer - dt);
+    cat.pounceCd    = Math.max(0, cat.pounceCd - dt);
+    cat.purrTimer   = Math.max(0, cat.purrTimer - dt);
+    cat.purrCd      = Math.max(0, cat.purrCd - dt);
+    cat.bumpStun    = Math.max(0, cat.bumpStun - dt);
+    cat.chomp       = Math.max(0, cat.chomp - dt * 5);
+
+    const kX = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const kY = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+    let moveDirX = kX, moveDirY = kY;
+
+    if (kX === 0 && kY === 0 && mouseSteerEnabled && mouse.active) {
+      const mdx = mouse.x - cx, mdy = mouse.y - cy;
+      const mDist = Math.hypot(mdx, mdy);
+      if (mDist > 18) {
+        const throttle = Math.min(1, (mDist - 18) / 110);
+        moveDirX = (mdx / mDist) * throttle;
+        moveDirY = (mdy / mDist) * throttle;
+      }
+    } else if (kX !== 0 || kY !== 0) {
+      const kl = Math.hypot(kX, kY);
+      moveDirX /= kl; moveDirY /= kl;
     }
 
-    if (viewMode === "orbit") renderOrbitScene(tSec, dt);
-    else renderSkillTree();
+    const speedBonus = (1 + (state.upgs.paws || 0) * 0.12) * (state.catId === "cyber" ? 1.5 : 1) * (cat.pounceTimer > 0 ? (state.catId === "tiger" ? 3.1 : 2.6) : 1);
+    const worldSpeedMps = smoothSizeM * 4.8 * speedBonus;
 
-    for (let i = popups.length - 1; i >= 0; i--) {
-      const p = popups[i];
-      p.age += dt; p.y -= 34 * dt;
-      if (p.age >= p.life) { popups.splice(i, 1); continue; }
+    if (cat.bumpStun <= 0 && (Math.abs(moveDirX) > 0.01 || Math.abs(moveDirY) > 0.01)) {
+      cat.ang = Math.atan2(moveDirY, moveDirX);
+      cat.wx += moveDirX * worldSpeedMps * dt;
+      cat.wy += moveDirY * worldSpeedMps * dt;
+      cat.pawPhase += dt * (cat.pounceTimer > 0 ? 28 : 15);
+    } else if (cat.pounceTimer > 0) {
+      cat.wx += Math.cos(cat.ang) * worldSpeedMps * dt;
+      cat.wy += Math.sin(cat.ang) * worldSpeedMps * dt;
+    }
+
+    // Record breadcrumb trail for Follower Kittens
+    cat.trail.unshift({ wx: cat.wx, wy: cat.wy, ang: cat.ang });
+    if (cat.trail.length > 140) cat.trail.pop();
+
+    maintainWorldObjects(pxPerMeter);
+    drawproceduralWorldGrid(era, pxPerMeter, cx, cy);
+
+    // Purr-Vortex & Whisker Magnet Ring Visual
+    const breed = curBreed();
+    const magnetM = smoothSizeM * (1.4 + (state.upgs.whisker || 0) * 0.35 + (cat.purrTimer > 0 ? (state.catId === "luna" ? 4.8 : 3.6) : 0));
+    if ((state.upgs.whisker || 0) > 0 || cat.purrTimer > 0) {
       ctx.save();
-      ctx.globalAlpha = 1 - p.age / p.life;
-      ctx.font = "800 13px 'JetBrains Mono', monospace";
-      ctx.fillStyle = p.col;
-      ctx.textAlign = "center";
-      ctx.fillText(p.txt, p.x, p.y);
+      ctx.strokeStyle = cat.purrTimer > 0 ? "rgba(244, 114, 182, 0.7)" : "rgba(251, 191, 36, 0.22)";
+      ctx.lineWidth = cat.purrTimer > 0 ? 3 : 1.5;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, magnetM * pxPerMeter, tSec * 3, tSec * 3 + Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
 
-    const sizeM = getTerraSizeM();
-    const eraIdx = getCurrentEraIdx(sizeM);
-    const era = ERAS[eraIdx];
-    const eraPct = Math.min(100, Math.max(0, ((sizeM - era.minM) / (era.maxM - era.minM)) * 100));
-
-    document.getElementById("sizeLbl").textContent = fmtSize(sizeM);
-    document.getElementById("calLbl").textContent = fmt(state.cal) + " kcal";
-    document.getElementById("cpsLbl").textContent = fmt(cps) + " /s";
-    document.getElementById("eraNameLbl").textContent = era.name;
-    document.getElementById("nextEraLbl").textContent = fmtSize(era.maxM);
-    document.getElementById("eraFill").style.width = eraPct + "%";
-    document.getElementById("multLbl").textContent = "×" + getMults().calM.toFixed(2);
-
-    const edibleNow = era.items.filter((it) => it.sizeM <= getSwallowLimitM()).map((it) => it.icon).join(" ");
-    document.getElementById("edibleIcons").textContent = edibleNow || era.items[0].icon;
-
-    if (state.stardust > 0) {
-      document.getElementById("starPill").style.display = "";
-      document.getElementById("starLbl").textContent = `${state.stardust} 🌟`;
+    // Follower Kitten Positions
+    const kittenCount = state.upgs.kittens || 0;
+    const kittenCoords = [];
+    for (let k = 1; k <= kittenCount; k++) {
+      const sample = cat.trail[Math.min(cat.trail.length - 1, k * 14)];
+      if (sample) {
+        const ksx = cx + (sample.wx - cat.wx) * pxPerMeter;
+        const ksy = cy + (sample.wy - cat.wy) * pxPerMeter;
+        kittenCoords.push({ wx: sample.wx, wy: sample.wy, sx: ksx, sy: ksy, ang: sample.ang });
+      }
     }
-    document.getElementById("rebirthBox").style.display = sizeM >= 25000 ? "" : "none";
-    refreshShopButtons();
+
+    // Update & Render World Props & Chasers!
+    const maxEatM = getEdibleLimitM();
+    for (let i = worldProps.length - 1; i >= 0; i--) {
+      const p = worldProps[i];
+      const edible = p.spec.sizeM <= maxEatM;
+      const dxM = cat.wx - p.wx, dyM = cat.wy - p.wy;
+      const distM = Math.hypot(dxM, dyM) || 0.0001;
+
+      if (p.spec.moves) {
+        if (p.spec.isChaser && !edible && distM < smoothSizeM * 8.5) {
+          // Larger Roomba / Bulldog / Police Car chases & bumps you!
+          p.wx += (dxM / distM) * (smoothSizeM * 2.1) * dt;
+          p.wy += (dyM / distM) * (smoothSizeM * 2.1) * dt;
+        } else if (edible && p.spec.moves && distM < smoothSizeM * 4.5) {
+          // Tiny mice & cars scurry away slightly!
+          p.wx -= (dxM / distM) * (smoothSizeM * 1.1) * dt;
+          p.wy -= (dyM / distM) * (smoothSizeM * 1.1) * dt;
+        } else {
+          p.wx += Math.cos(p.dir) * (p.spec.sizeM * 0.8) * dt;
+          p.wy += Math.sin(p.dir) * (p.spec.sizeM * 0.8) * dt;
+        }
+      }
+
+      // Whisker Magnet / Purr-Vortex Suction!
+      if (edible && distM < magnetM) {
+        const pullSpd = smoothSizeM * (cat.purrTimer > 0 ? 11.5 : 4.6);
+        p.wx += (dxM / distM) * pullSpd * dt;
+        p.wy += (dyM / distM) * pullSpd * dt;
+      }
+
+      const sx = cx + (p.wx - cat.wx) * pxPerMeter;
+      const sy = cy + (p.wy - cat.wy) * pxPerMeter;
+      const drawR = Math.max(9, Math.min(185, (p.spec.sizeM * pxPerMeter) * 0.82));
+
+      // Check Cat Bite or Kitten Bite!
+      const touchDist = smoothSizeM * 0.85 + p.spec.sizeM * 0.45;
+      const eatenByKitten = edible && kittenCoords.some((kc) => Math.hypot(p.wx - kc.wx, p.wy - kc.wy) < smoothSizeM * 0.6 + p.spec.sizeM * 0.4);
+
+      if (distM <= touchDist || eatenByKitten) {
+        if (edible) {
+          consumeObject(p, sx, sy);
+          worldProps.splice(i, 1);
+          continue;
+        } else if (cat.bumpStun <= 0 && cat.pounceTimer <= 0) {
+          // Boing! Bumped off a bigger object!
+          cat.wx -= (dxM / distM) * smoothSizeM * 0.9;
+          cat.wy -= (dyM / distM) * smoothSizeM * 0.9;
+          cat.bumpStun = 0.22;
+          addPopup(cx, cy - 46, `Too Big! Need ${fmtMetric(p.spec.sizeM)}`, "#fca5a5");
+          sfx.nom(160);
+        }
+      }
+
+      if (sx < -200 || sx > w + 200 || sy < -200 || sy > h + 200) continue;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      if (p.spec.isEarth) {
+        // Special Glowing Aura Around Planet Earth / The Sun!
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.beginPath(); ctx.arc(0, 0, drawR * 1.25, 0, Math.PI * 2); ctx.fill();
+      } else if (p.golden) {
+        ctx.fillStyle = "rgba(251, 191, 36, 0.28)";
+        ctx.beginPath(); ctx.arc(0, 0, drawR * 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!edible) {
+        ctx.strokeStyle = p.spec.isChaser ? "rgba(244, 63, 94, 0.85)" : "rgba(248, 113, 113, 0.42)";
+        ctx.lineWidth = p.spec.isChaser ? 2.5 : 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, drawR * 0.92, 0, Math.PI * 2); ctx.stroke();
+        ctx.font = "800 9.5px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#fecaca";
+        ctx.textAlign = "center";
+        ctx.fillText(fmtMetric(p.spec.sizeM), 0, drawR + 11);
+      }
+      ctx.font = `${Math.round(drawR * 1.55)}px sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(p.spec.icon, 0, 0);
+      ctx.restore();
+    }
+
+    // Draw Follower Kittens
+    for (const kc of kittenCoords) {
+      drawCatCharacter(kc.sx, kc.sy, CAT_SCREEN_R * 0.48, kc.ang, breed, true);
+    }
+
+    // Pounce Dash Ring
+    if (cat.pounceTimer > 0) {
+      ctx.strokeStyle = "rgba(254, 240, 138, 0.75)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, CAT_SCREEN_R * 1.35, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Draw Player Cat!
+    const catDrawR = CAT_SCREEN_R * (1 + cat.chomp * 0.14);
+    drawCatCharacter(cx, cy, catDrawR, cat.ang, breed, false);
+
+    // Particles & Popups
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.age += dt;
+      if (pt.age >= pt.life) { particles.splice(i, 1); continue; }
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+      ctx.fillStyle = pt.col;
+      ctx.globalAlpha = 1 - pt.age / pt.life;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pp = popups[i];
+      pp.age += dt; pp.y -= 32 * dt;
+      if (pp.age >= pp.life) { popups.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = 1 - pp.age / pp.life;
+      ctx.font = "800 12.5px 'JetBrains Mono', monospace";
+      ctx.fillStyle = pp.col; ctx.textAlign = "center";
+      ctx.fillText(pp.txt, pp.x, pp.y);
+      ctx.restore();
+    }
+
+    // Update HUD
+    const eraPct = Math.min(100, Math.max(0, ((Math.log10(state.sizeM) - Math.log10(era.minM)) / (Math.log10(era.maxM) - Math.log10(era.minM))) * 100));
+    document.getElementById("sizeLbl").textContent = fmtMetric(state.sizeM);
+    document.getElementById("treatLbl").textContent = fmt(state.treats) + " 🐟";
+    document.getElementById("eatenLbl").textContent = state.eaten.toLocaleString();
+    document.getElementById("eraNameLbl").textContent = era.name;
+    document.getElementById("nextEraLbl").textContent = fmtMetric(era.maxM);
+    document.getElementById("eraFill").style.width = eraPct + "%";
+    document.getElementById("multLbl").textContent = "×" + getGrowthMult().toFixed(2);
+
+    const edibleIcons = era.items.filter((x) => x.sizeM <= maxEatM).map((x) => x.icon);
+    if (era.chaser && era.chaser.sizeM <= maxEatM) edibleIcons.push(era.chaser.icon);
+    document.getElementById("edibleIcons").textContent = edibleIcons.join(" ") || era.items[0].icon;
+
+    const pBtn = document.getElementById("btnPounce");
+    pBtn.className = "ab-btn" + (cat.pounceCd <= 0 ? " ready" : "");
+    pBtn.textContent = cat.pounceCd <= 0 ? "🐾 [SPACE / CLICK] POUNCE DASH" : `🐾 POUNCE (${cat.pounceCd.toFixed(1)}s)`;
+
+    const vBtn = document.getElementById("btnPurr");
+    vBtn.className = "ab-btn" + (cat.purrCd <= 0 ? " ready" : "");
+    vBtn.textContent = cat.purrTimer > 0 ? `🌪️ PURR ACTIVE (${cat.purrTimer.toFixed(1)}s)` : cat.purrCd <= 0 ? "🌪️ [E / R-CLICK] PURR VORTEX" : `🌪️ PURR (${cat.purrCd.toFixed(1)}s)`;
+
+    if (state.yarn > 0) {
+      document.getElementById("yarnPill").style.display = "";
+      document.getElementById("yarnLbl").textContent = `${state.yarn} 🧶`;
+    }
+    document.getElementById("rebirthBox").style.display = (state.ateEarth || state.sizeM >= 12742000) ? "" : "none";
+
+    refreshUpgButtons();
   }
 
-  renderShop();
+  renderSidebar();
   requestAnimationFrame(tick);
 })();
 </script>

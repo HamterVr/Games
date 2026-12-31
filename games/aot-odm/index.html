@@ -431,14 +431,14 @@
         <button type="button" class="serum-buy-btn" id="btnOrderSerum">📦 DROP SERUM (FREE)</button>
       </div>
 
-      <div class="rarity-title">⚡ THE NINE TITANS — WEAKEST TO STRONGEST &amp; RARITIES</div>
-      <div class="rarity-grid">
+      <div class="rarity-title">⚡ THE NINE TITANS — WEAKEST TO STRONGEST (4 PLAYABLE • CLICK OR [1]–[4] TO EQUIP!)</div>
+      <div class="rarity-grid" id="nineTitansGrid">
         <div class="r-item"><span>1. Cart Titan (Common)</span><span class="r-pct">32.0%</span></div>
-        <div class="r-item"><span>2. Jaw Titan (Uncommon)</span><span class="r-pct">24.0%</span></div>
+        <div class="r-item active-pool" data-shifter="jaw" style="cursor:pointer;" title="Click or press [1] once unlocked!"><span>★ 2. Jaw Titan (9.5m Agile)</span><span class="r-pct" id="rPct-jaw" style="color:#fde047;">24.0% • [1]</span></div>
         <div class="r-item"><span>3. Female Titan (Rare)</span><span class="r-pct">16.0%</span></div>
-        <div class="r-item"><span>4. Armored Titan (Rare)</span><span class="r-pct">12.0%</span></div>
-        <div class="r-item"><span>5. Beast Titan (Epic)</span><span class="r-pct">8.0%</span></div>
-        <div class="r-item active-pool"><span>★ 6. Attack Titan (Mythic)</span><span class="r-pct" style="color:#34d399;">5.0% • ACTIVE</span></div>
+        <div class="r-item active-pool" data-shifter="armored" style="cursor:pointer;" title="Click or press [2] once unlocked!"><span>★ 4. Armored Titan (15m Ram)</span><span class="r-pct" id="rPct-armored" style="color:#fb923c;">12.0% • [2]</span></div>
+        <div class="r-item active-pool" data-shifter="beast" style="cursor:pointer;" title="Click or press [3] once unlocked!"><span>★ 5. Beast Titan (17m Pitch)</span><span class="r-pct" id="rPct-beast" style="color:#f59e0b;">8.0% • [3]</span></div>
+        <div class="r-item active-pool" data-shifter="attack" style="cursor:pointer;" title="Click or press [4] once unlocked!"><span>★ 6. Attack Titan (15m MMA)</span><span class="r-pct" id="rPct-attack" style="color:#34d399;">5.0% • [4]</span></div>
         <div class="r-item"><span>7. War Hammer (Legendary)</span><span class="r-pct" style="color:#fbbf24;">2.0%</span></div>
         <div class="r-item"><span>8. Colossal Titan (Legendary)</span><span class="r-pct" style="color:#f97316;">0.9%</span></div>
         <div class="r-item" style="border-color:rgba(244,63,94,0.45);color:#fda4af;"><span>9. Founding Titan (Super Rare)</span><span class="r-pct" style="color:#fb7185;">0.1%</span></div>
@@ -463,8 +463,8 @@
         <div class="gas-ticks"></div>
       </div>
       <div class="action-subrow" id="actionSubRow">
-        <span><b>[L-CLICK]</b> Slice  <b>[R-CLICK]</b> Spin</span>
-        <span><b>[L]</b> Shop  <b>[X]</b> Flare</span>
+        <span><b>[L/R-CLICK]</b> Slice/Spin  <b>[Z]</b> Spear</span>
+        <span><b>[L]</b> Shop  <b>[1-4]</b> Titans  <b>[X]</b> Flare</span>
       </div>
     </div>
 
@@ -502,15 +502,15 @@
     <h1>WINGS OF FREEDOM</h1>
     <div class="ov-divider"></div>
     <div class="ov-sub">
-      Press <b>[L]</b> to open the Shop and air-drop a free <b>Titan Serum</b> box! Open the crate, inject the spinal fluid, and transform in a golden lightning strike into the 15-Meter <b>Attack Titan</b> — or shift &amp; unshift anytime with <b>[C]</b>!
+      Press <b>[L]</b> to air-drop a free <b>Titan Serum</b> crate and awaken <b>4 Playable Nine Titans</b> (<b>[1] Jaw</b> • <b>[2] Armored</b> • <b>[3] Beast</b> • <b>[4] Attack</b>), launch explosive <b>[Z] Thunder Spears</b>, and soar across Paradis!
     </div>
     <div class="ov-cta">DEPLOY ODM GEAR</div>
     <div class="ctrl-grid">
-      <div class="ctrl-card"><b>L (Shop • Free Titan Serum!)</b><br/>Air-Drop Serum Box → Open Crate [F] → Inject → Awaken Attack Titan!</div>
-      <div class="ctrl-card"><b>C (Shift / Unshift) • E (Boulder) • R (Roar)</b><br/>Shift into 15m Attack Titan, Hurl Molten Boulders [E], Roar [R], or Eject!</div>
-      <div class="ctrl-card"><b>Left-Click &amp; Right-Click</b><br/>Scout: Blade Slice &amp; Levi Spin • Titan: 3-Hit Combo, Hard Smash &amp; Air Slam!</div>
+      <div class="ctrl-card"><b>L (Shop • Free Titan Serum!)</b><br/>Drop Serum Crate → Open [F] → Inject → Roll Jaw, Armored, Beast &amp; Attack!</div>
+      <div class="ctrl-card"><b>C (Shift) • [1–4] Switch Titan • E / R</b><br/>Jaw Pounce, Armored Ram Charge, Beast 5-Rock Shotgun Pitch &amp; Attack MMA!</div>
+      <div class="ctrl-card"><b>[Z] Explosive Thunder Spears + Click</b><br/>Fire Rocket Thunder Spears [Z] + Dual-Blade Slice &amp; Levi Whirlwind Spin!</div>
       <div class="ctrl-card"><b>Q &amp; E (ODM Hooks) • W + Space (Wall-Climb)</b><br/>Grapple Curved 115m Walls, Houses &amp; Titans — Run Straight Up Any Wall!</div>
-      <div class="ctrl-card"><b>Shift (Jet ×2 / Titan Sprint) • Space</b><br/>360° Aimed Jet Launch &amp; Gas Turbine (Titan: Berserk Sprint &amp; Colossal Leap)</div>
+      <div class="ctrl-card"><b>Shift (Jet ×2 / Armored Ram) • Space</b><br/>360° Aimed Jet Launch &amp; Gas Turbine (Armored Titan: Plow Through Titans!)</div>
       <div class="ctrl-card"><b>T</b> Warp (Outer Titans!) • <b>K</b> 5 Skies • <b>B</b> Bloom • <b>V</b> POV • <b>G</b> Gas</div>
     </div>
   </div>
@@ -2520,11 +2520,32 @@
     pushTransform(instQueues.gableRed, side * 33, 2.4, 1128, 3.1, 1.5, 5.4, side * 0.18);
     addBoxCollider(side * 33, 1.6, 1128, 3.2, 3.0, 5.6, true, false, side * 0.18);
   }
-  // Royal Mitras Marble Obelisk Monument (Wall Sina Plaza)
+  // Royal Mitras Marble Obelisk Monument & Triumphal Colonnade Archway (Wall Sina Plaza)
   pushTransform(instQueues.wallSina, 42, 3.0, 82, 7.5, 6.0, 7.5, 0);
   pushTransform(instQueues.wallSina, 42, 16.0, 82, 3.2, 20.0, 3.2, 0);
   pushTransform(instQueues.spireSlate, 42, 28.5, 82, 3.0, 5.0, 3.0, Math.PI * 0.25);
   addBoxCollider(42, 14.0, 82, 7.5, 28.0, 7.5, true);
+  for (const colX of [-30, 30]) {
+    pushTransform(instQueues.wallSina, colX, 9.0, 56, 3.4, 18.0, 3.4, 0);
+    pushTransform(instQueues.wallSina, colX, 18.6, 56, 4.6, 1.4, 4.6, 0);
+    addBoxCollider(colX, 9.5, 56, 3.8, 19.0, 3.8, true);
+  }
+  // Outer Expedition Garrison Signal Brazier Watchtowers & Trost Artillery Redoubt (v24 Map Upgrade!)
+  const brazierFlameMat = new THREE.MeshBasicMaterial({ color: "#fb923c" });
+  for (const [bx, bz] of [[-42, 1188], [42, 1188], [-42, 1345], [42, 1345]]) {
+    pushTransform(instQueues.bastionDark, bx, 6.5, bz, 6.4, 13.0, 6.4, 0);
+    pushTransform(instQueues.timber, bx, 13.4, bz, 7.4, 0.9, 7.4, 0);
+    pushTransform(instQueues.ironMetal, bx, 14.3, bz, 2.4, 1.1, 2.4, 0);
+    addBoxCollider(bx, 6.8, bz, 6.8, 13.8, 6.8, true);
+    const beaconFire = new THREE.Mesh(new THREE.OctahedronGeometry(1.25, 1), brazierFlameMat);
+    beaconFire.position.set(bx, 15.3, bz);
+    scene.add(beaconFire);
+    if (bz === 1345 && bx > 0) addGasSupplyDepot(bx - 7.2, 0.05, bz, 0);
+  }
+  // Trost Central Artillery Redoubt Bastion
+  pushTransform(instQueues.bastionDark, -36, 3.2, 502, 12.5, 6.4, 9.5, 0.12);
+  pushTransform(instQueues.ironMetal, -36, 7.1, 504.2, 1.2, 1.2, 4.8, 0.12);
+  addBoxCollider(-36, 3.2, 502, 12.5, 6.4, 9.5, true, false, 0.12);
 
   // Sculpted Granite Crags, Ruined Expedition Watchtowers & Abandoned Outposts (Grapple Anchors Outside the Walls!)
   const outerAnchorSpots = [
@@ -2913,7 +2934,15 @@
     opacity: 0.0,
   });
 
+  const thunderSpearConeMat = new THREE.MeshStandardMaterial({
+    color: "#dc2626",
+    emissive: new THREE.Color("#ea580c"),
+    emissiveIntensity: 0.45,
+    roughness: 0.28,
+    metalness: 0.65,
+  });
   const elbowPivots = [];
+  const thunderSpearHolsters = [];
   for (const [armIdx, piv] of [leftArmPivot, rightArmPivot].entries()) {
     const s = armIdx === 0 ? 1 : -1;
     const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.058, 0.28, 10), jacketMat);
@@ -2935,6 +2964,21 @@
     forearm.position.y = -0.12;
     forearm.castShadow = true;
     elbow.add(forearm);
+
+    // 3D Forearm-Mounted Explosive Thunder Spear Rail & Warhead Rocket!
+    const tsHolster = new THREE.Group();
+    tsHolster.position.set(s * 0.072, -0.13, 0.03);
+    const tsRail = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.22, 0.036), brassMat);
+    tsHolster.add(tsRail);
+    const tsTube = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.44, 10), darkSteelMat);
+    tsTube.rotation.x = 0.08;
+    tsHolster.add(tsTube);
+    const tsWarhead = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.14, 10), thunderSpearConeMat);
+    tsWarhead.rotation.x = Math.PI;
+    tsWarhead.position.set(0, -0.27, 0.02);
+    tsHolster.add(tsWarhead);
+    elbow.add(tsHolster);
+    thunderSpearHolsters.push(tsHolster);
 
     const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.054, 0.05, 10), bootMat);
     cuff.position.y = -0.23;
@@ -4166,10 +4210,14 @@
     grabbedArmIdx: 0,
     grabTimer: 0,
     grabImmunity: 0,
-    // Nine Titans Serum & Playable 15m Attack Titan Shifter State!
+    // Nine Titans Serum & 4 Playable Nine Titans Shifter State!
+    thunderSpearCd: 0,
+    thunderSpearSide: 0,
     serumHolding: false,
     injectTimer: 0,
     unlockedShifter: null,
+    unlockedTitans: new Set(),
+    activeShifterId: "attack",
     isTitanShifted: false,
     shiftCooldown: 0,
     shifterScarTimer: 0,
@@ -4178,6 +4226,7 @@
     titanPunchCombo: 0,
     titanPunchHeavy: false,
     titanPunchHitSet: new Set(),
+    titanRamHitCd: new Map(),
     titanHardeningTimer: 0,
     titanRoarTimer: 0,
     titanAirSlamActive: false,
@@ -4198,6 +4247,44 @@
 
   const combatPopups = [];
   const thrownBoulders = [];
+  const activeThunderSpears = [];
+  const PLAYABLE_SHIFTER_CONFIGS = {
+    jaw: {
+      id: "jaw", keyNum: "1", rank: 2, name: "Jaw Titan", shortName: "JAW",
+      rarity: "UNCOMMON (24.0%)", heightM: 9.5, modelScale: 0.64,
+      walkSpd: 31.0, sprintSpd: 46.0, jumpVel: 30.5,
+      radius: 1.15, height: 9.2, camDist: 14.8, anchorH: 8.8, eyeH: 9.0,
+      eyeHex: "#fde047", lightHex: "#facc15", skinHex: "#d6a489", muscleHex: "#b88064", hairHex: "#a16207",
+      specialLbl: "🐾 [E] POUNCE", hudTitle: "⚡ 9.5M JAW TITAN • HYPER AGILE",
+    },
+    armored: {
+      id: "armored", keyNum: "2", rank: 4, name: "Armored Titan", shortName: "ARMORED",
+      rarity: "RARE (12.0%)", heightM: 15, modelScale: 1.04,
+      walkSpd: 21.5, sprintSpd: 43.0, jumpVel: 22.5,
+      radius: 1.72, height: 14.6, camDist: 20.5, anchorH: 13.8, eyeH: 14.1,
+      eyeHex: "#fb923c", lightHex: "#f97316", skinHex: "#991b1b", muscleHex: "#7f1d1d", hairHex: "#fef08a",
+      specialLbl: "🛡️ [SHIFT] RAM", hudTitle: "🛡️ 15M ARMORED TITAN • SIEGE BREAKER",
+    },
+    beast: {
+      id: "beast", keyNum: "3", rank: 5, name: "Beast Titan", shortName: "BEAST",
+      rarity: "EPIC (8.0%)", heightM: 17, modelScale: 1.14,
+      walkSpd: 20.0, sprintSpd: 30.0, jumpVel: 23.5,
+      radius: 1.78, height: 16.2, camDist: 22.5, anchorH: 15.2, eyeH: 15.5,
+      eyeHex: "#f59e0b", lightHex: "#fbbf24", skinHex: "#8c6249", muscleHex: "#6e4730", hairHex: "#2e1a0f",
+      specialLbl: "🪨 [E] 5× PITCH", hudTitle: "🦍 17M BEAST TITAN • ARTILLERY APE",
+    },
+    attack: {
+      id: "attack", keyNum: "4", rank: 6, name: "Attack Titan", shortName: "ATTACK",
+      rarity: "MYTHIC (5.0%)", heightM: 15, modelScale: 1.0,
+      walkSpd: 23.5, sprintSpd: 34.5, jumpVel: 24.5,
+      radius: 1.55, height: 14.2, camDist: 19.5, anchorH: 13.4, eyeH: 13.8,
+      eyeHex: "#34d399", lightHex: "#34d399", skinHex: "#cf9b82", muscleHex: "#b0765c", hairHex: "#111318",
+      specialLbl: "🪨 [E] BOULDER", hudTitle: "⚡ 15M ATTACK TITAN • BERSERK MMA",
+    },
+  };
+  function getActiveShifterCfg() {
+    return PLAYABLE_SHIFTER_CONFIGS[player.activeShifterId] || PLAYABLE_SHIFTER_CONFIGS.attack;
+  }
   const boulderRockMat = new THREE.MeshStandardMaterial({
     color: "#4a443f",
     emissive: new THREE.Color("#d97706"),
@@ -4235,11 +4322,11 @@
   // =========================================================================
   const NINE_TITANS_POOL = [
     { rank: 1, name: "Cart Titan", rarity: "Common", pct: "32.0%" },
-    { rank: 2, name: "Jaw Titan", rarity: "Uncommon", pct: "24.0%" },
+    { rank: 2, name: "Jaw Titan", rarity: "Uncommon", pct: "24.0%", shifterId: "jaw", weight: 24 },
     { rank: 3, name: "Female Titan", rarity: "Rare", pct: "16.0%" },
-    { rank: 4, name: "Armored Titan", rarity: "Rare", pct: "12.0%" },
-    { rank: 5, name: "Beast Titan", rarity: "Epic", pct: "8.0%" },
-    { rank: 6, name: "Attack Titan", rarity: "Mythic", pct: "5.0%", active: true },
+    { rank: 4, name: "Armored Titan", rarity: "Rare", pct: "12.0%", shifterId: "armored", weight: 12 },
+    { rank: 5, name: "Beast Titan", rarity: "Epic", pct: "8.0%", shifterId: "beast", weight: 8 },
+    { rank: 6, name: "Attack Titan", rarity: "Mythic", pct: "5.0%", shifterId: "attack", weight: 5 },
     { rank: 7, name: "War Hammer Titan", rarity: "Legendary", pct: "2.0%" },
     { rank: 8, name: "Colossal Titan", rarity: "Legendary", pct: "0.9%" },
     { rank: 9, name: "Founding Titan", rarity: "Super Rare", pct: "0.1%" },
@@ -4673,6 +4760,85 @@
       legData.push({ side, hipP, kneeP });
     }
 
+    // Modular Outfit Layers for Armored Titan, Jaw Titan & Beast Titan!
+    const armorPlateMat = new THREE.MeshStandardMaterial({ color: "#e5c07b", roughness: 0.34, metalness: 0.32 });
+    const armorVentMat = new THREE.MeshStandardMaterial({ color: "#ea580c", emissive: new THREE.Color("#f97316"), emissiveIntensity: 1.5, roughness: 0.35 });
+    const jawBoneMaskMat = new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.28, metalness: 0.14 });
+    const beastFurMat = new THREE.MeshStandardMaterial({ color: "#3b2314", roughness: 0.92 });
+
+    const armorMeshes = [];
+    const jawMaskMeshes = [];
+    const beastFurMeshes = [];
+    const addMod = (arr, parent, mesh) => { mesh.visible = false; parent.add(mesh); arr.push(mesh); return mesh; };
+
+    // A) ARMORED TITAN Sculpted Golden-Bone Armor Plates & Molten Vents!
+    for (const s of [-1, 1]) {
+      const pecArmor = addMod(armorMeshes, torsoPivot, new THREE.Mesh(new THREE.BoxGeometry(0.88 * u, 0.78 * u, 0.44 * u), armorPlateMat));
+      pecArmor.position.set(s * 0.48 * u, 2.58 * u, 0.54 * u);
+      pecArmor.rotation.y = s * 0.14;
+      for (let r = 0; r < 3; r++) {
+        const abPlate = addMod(armorMeshes, torsoPivot, new THREE.Mesh(new THREE.BoxGeometry(0.42 * u, 0.32 * u, 0.30 * u), armorPlateMat));
+        abPlate.position.set(s * 0.24 * u, (0.85 + r * 0.42) * u, 0.58 * u);
+      }
+    }
+    const collarVent = addMod(armorMeshes, torsoPivot, new THREE.Mesh(new THREE.CylinderGeometry(0.56 * u, 0.66 * u, 0.38 * u, 12), armorVentMat));
+    collarVent.position.set(0, 3.35 * u, 0.06 * u);
+    const faceArmorVisor = addMod(armorMeshes, headPivotAT, new THREE.Mesh(new THREE.BoxGeometry(1.14 * u, 0.46 * u, 0.56 * u), armorPlateMat));
+    faceArmorVisor.position.set(0, 0.64 * u, 0.54 * u);
+    const jawArmorChin = addMod(armorMeshes, jawPivotAT, new THREE.Mesh(new THREE.BoxGeometry(0.88 * u, 0.32 * u, 0.76 * u), armorPlateMat));
+    jawArmorChin.position.set(0, -0.12 * u, 0.36 * u);
+
+    for (const ad of armData) {
+      const pauldron = addMod(armorMeshes, ad.shoul, new THREE.Mesh(new THREE.BoxGeometry(0.84 * u, 0.96 * u, 0.84 * u), armorPlateMat));
+      pauldron.position.set(ad.side * 0.14 * u, -0.22 * u, 0);
+      const gauntlet = addMod(armorMeshes, ad.elb, new THREE.Mesh(new THREE.BoxGeometry(0.62 * u, 1.55 * u, 0.62 * u), armorPlateMat));
+      gauntlet.position.set(0, -0.95 * u, 0.04 * u);
+    }
+    for (const ld of legData) {
+      const cuisse = addMod(armorMeshes, ld.hipP, new THREE.Mesh(new THREE.BoxGeometry(0.86 * u, 1.85 * u, 0.88 * u), armorPlateMat));
+      cuisse.position.set(0, -1.20 * u, 0.06 * u);
+      const greave = addMod(armorMeshes, ld.kneeP, new THREE.Mesh(new THREE.BoxGeometry(0.72 * u, 1.85 * u, 0.76 * u), armorPlateMat));
+      greave.position.set(0, -1.18 * u, 0.08 * u);
+    }
+
+    // B) JAW TITAN Hardened Bone Skull Face-Shield, Razor Fangs & White Claws!
+    const jawSkullMask = addMod(jawMaskMeshes, headPivotAT, new THREE.Mesh(new THREE.BoxGeometry(1.08 * u, 0.56 * u, 0.66 * u), jawBoneMaskMat));
+    jawSkullMask.position.set(0, 0.52 * u, 0.54 * u);
+    const jawLowerMask = addMod(jawMaskMeshes, jawPivotAT, new THREE.Mesh(new THREE.BoxGeometry(0.88 * u, 0.34 * u, 0.82 * u), jawBoneMaskMat));
+    jawLowerMask.position.set(0, -0.10 * u, 0.42 * u);
+    for (let f = -2; f <= 2; f++) {
+      const fang = addMod(jawMaskMeshes, jawPivotAT, new THREE.Mesh(new THREE.ConeGeometry(0.08 * u, 0.28 * u, 5), jawBoneMaskMat));
+      fang.position.set(f * 0.16 * u, 0.12 * u, 0.74 * u);
+    }
+    for (const ad of armData) {
+      for (let c = -1; c <= 1; c++) {
+        const claw = addMod(jawMaskMeshes, ad.fistGrp, new THREE.Mesh(new THREE.ConeGeometry(0.09 * u, 0.62 * u, 5), jawBoneMaskMat));
+        claw.position.set(c * 0.16 * u, -0.44 * u, 0.18 * u);
+        claw.rotation.x = Math.PI - 0.25;
+      }
+    }
+
+    // C) BEAST TITAN Shaggy Dark Simian Fur Mantle, Ape Belly & Full Beard!
+    const beastChestFur = addMod(beastFurMeshes, torsoPivot, new THREE.Mesh(new THREE.SphereGeometry(1.48 * u, 14, 12), beastFurMat));
+    beastChestFur.position.set(0, 2.15 * u, -0.04 * u);
+    beastChestFur.scale.set(1.16, 1.24, 0.86);
+    const beastBelly = addMod(beastFurMeshes, torsoPivot, new THREE.Mesh(new THREE.SphereGeometry(1.18 * u, 14, 12), beastFurMat));
+    beastBelly.position.set(0, 0.92 * u, 0.16 * u);
+    beastBelly.scale.set(1.08, 1.05, 0.94);
+    const beastBeard = addMod(beastFurMeshes, jawPivotAT, new THREE.Mesh(new THREE.ConeGeometry(0.58 * u, 0.95 * u, 8), beastFurMat));
+    beastBeard.position.set(0, -0.34 * u, 0.36 * u);
+    beastBeard.rotation.x = Math.PI;
+    for (const ad of armData) {
+      const shoulFur = addMod(beastFurMeshes, ad.shoul, new THREE.Mesh(new THREE.CylinderGeometry(0.52 * u, 0.42 * u, 2.05 * u, 12), beastFurMat));
+      shoulFur.position.y = -0.95 * u;
+      const foreFur = addMod(beastFurMeshes, ad.elb, new THREE.Mesh(new THREE.CylinderGeometry(0.44 * u, 0.34 * u, 1.92 * u, 12), beastFurMat));
+      foreFur.position.y = -0.94 * u;
+    }
+    for (const ld of legData) {
+      const legFur = addMod(beastFurMeshes, ld.hipP, new THREE.Mesh(new THREE.CylinderGeometry(0.64 * u, 0.50 * u, 2.45 * u, 12), beastFurMat));
+      legFur.position.y = -1.24 * u;
+    }
+
     return {
       u,
       root,
@@ -4684,9 +4850,121 @@
       legData,
       atHairLocks,
       hardFistMat,
+      atSkinMat,
+      atMuscleMat,
+      atHairMat,
+      atEmeraldEyeMat,
+      armorMeshes,
+      jawMaskMeshes,
+      beastFurMeshes,
     };
   }
   const attackTitan = buildPlayableAttackTitan();
+
+  function applyShifterVisualForm(formId) {
+    const cfg = PLAYABLE_SHIFTER_CONFIGS[formId] || PLAYABLE_SHIFTER_CONFIGS.attack;
+    player.activeShifterId = cfg.id;
+    attackTitan.root.scale.setScalar(cfg.modelScale);
+    attackTitan.atSkinMat.color.set(cfg.skinHex);
+    attackTitan.atMuscleMat.color.set(cfg.muscleHex);
+    attackTitan.atHairMat.color.set(cfg.hairHex);
+    attackTitan.atEmeraldEyeMat.color.set(cfg.eyeHex);
+    for (const m of attackTitan.armorMeshes) m.visible = (cfg.id === "armored");
+    for (const m of attackTitan.jawMaskMeshes) m.visible = (cfg.id === "jaw");
+    for (const m of attackTitan.beastFurMeshes) m.visible = (cfg.id === "beast");
+    const armScaleY = cfg.id === "beast" ? 1.28 : 1.0;
+    for (const ad of attackTitan.armData) {
+      ad.shoul.scale.set(1, armScaleY, 1);
+    }
+    refreshShopTitanBadges();
+  }
+
+  function refreshShopTitanBadges() {
+    for (const id of ["jaw", "armored", "beast", "attack"]) {
+      const cfg = PLAYABLE_SHIFTER_CONFIGS[id];
+      const el = document.getElementById("rPct-" + id);
+      const card = document.querySelector(`.r-item[data-shifter="${id}"]`);
+      if (!el || !card) continue;
+      const owned = player.unlockedTitans.has(id);
+      const active = player.unlockedShifter && player.activeShifterId === id;
+      el.textContent = active
+        ? `★ EQUIPPED [${cfg.keyNum}]`
+        : owned
+        ? `UNLOCKED [${cfg.keyNum}]`
+        : `${id === "jaw" ? "24.0%" : id === "armored" ? "12.0%" : id === "beast" ? "8.0%" : "5.0%"} • [${cfg.keyNum}]`;
+      card.style.borderColor = active ? "#fde047" : owned ? "rgba(52, 211, 153, 0.85)" : "";
+    }
+  }
+
+  function selectUnlockedShifterForm(formId) {
+    const cfg = PLAYABLE_SHIFTER_CONFIGS[formId];
+    if (!cfg) return;
+    if (!player.unlockedTitans.has(formId)) {
+      showBannerToast(`🔒 #${cfg.rank} ${cfg.name.toUpperCase()} NOT AWAKENED YET — PRESS [L] TO DROP FREE SERUM!`, 2400);
+      return;
+    }
+    applyShifterVisualForm(formId);
+    if (player.isTitanShifted) {
+      spawnGoldenTransformationLightning(player.pos);
+      player.shiftFlashAlpha = 0.55;
+      player.camShake = Math.max(player.camShake, 0.52);
+      audio.playTitanShiftLightning();
+      showBannerToast(`⚡ MORPHED INTO ${cfg.heightM}M ${cfg.name.toUpperCase()}!`, 2200);
+    } else {
+      showBannerToast(`🧬 EQUIPPED ${cfg.heightM}M ${cfg.name.toUpperCase()} — PRESS [C] TO SHIFT!`, 2200);
+    }
+  }
+
+  // Scout [Z] Explosive Rocket-Propelled Thunder Spear!
+  function fireThunderSpear() {
+    if (player.isTitanShifted || player.thunderSpearCd > 0) return;
+    player.thunderSpearCd = 1.45;
+    const armSide = player.thunderSpearSide % 2;
+    player.thunderSpearSide++;
+    if (thunderSpearHolsters[armSide]) thunderSpearHolsters[armSide].visible = false;
+
+    const dir = getLookDir();
+    const sy = player.modelYaw;
+    const sideSign = armSide === 0 ? 1 : -1;
+    const startPos = new THREE.Vector3(
+      player.pos.x + sideSign * 0.36 * Math.cos(sy) + dir.x * 0.8,
+      player.pos.y + 1.25 + dir.y * 0.4,
+      player.pos.z - sideSign * 0.36 * Math.sin(sy) + dir.z * 0.8
+    );
+
+    const spearGrp = new THREE.Group();
+    spearGrp.position.copy(startPos);
+    spearGrp.lookAt(startPos.clone().add(dir));
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.15, 8), darkSteelMat);
+    body.rotation.x = Math.PI * 0.5;
+    spearGrp.add(body);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 8), thunderSpearConeMat);
+    tip.rotation.x = Math.PI * 0.5;
+    tip.position.z = 0.72;
+    spearGrp.add(tip);
+    const plume = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.65, 8), new THREE.MeshBasicMaterial({ color: "#fde047" }));
+    plume.rotation.x = -Math.PI * 0.5;
+    plume.position.z = -0.82;
+    spearGrp.add(plume);
+    scene.add(spearGrp);
+
+    activeThunderSpears.push({
+      group: spearGrp,
+      plume,
+      vel: dir.clone().multiplyScalar(98.0),
+      age: 0,
+      smokeAcc: 0,
+      stuck: false,
+      fuseTimer: 0.52,
+      stuckTitan: null,
+      localOffset: new THREE.Vector3(),
+    });
+
+    player.camShake = Math.max(player.camShake, 0.22);
+    spawnLaunchShockwave(startPos, dir, "#fb923c");
+    audio.playShiftLaunch();
+    showBannerToast("🚀 THUNDER SPEAR LAUNCHED!", 1300);
+  }
   const shifterLight = new THREE.PointLight("#fde047", 0, 55, 1.6);
   scene.add(shifterLight);
 
@@ -4921,9 +5199,29 @@
     return false;
   }
 
-  function shiftIntoAttackTitan() {
+  function rollPlayableNineTitan() {
+    const playableIds = ["jaw", "armored", "beast", "attack"];
+    const unowned = playableIds.filter((id) => !player.unlockedTitans.has(id));
+    const poolIds = unowned.length > 0 ? unowned : playableIds;
+    const weights = { jaw: 24, armored: 12, beast: 8, attack: 5 };
+    let totalW = 0;
+    for (const id of poolIds) totalW += weights[id];
+    let r = Math.random() * totalW;
+    for (const id of poolIds) {
+      r -= weights[id];
+      if (r <= 0) return id;
+    }
+    return poolIds[poolIds.length - 1];
+  }
+
+  function shiftIntoAttackTitan(forcedId = null) {
     if (player.isTitanShifted) return;
-    player.unlockedShifter = "attack";
+    const chosenId = forcedId || player.activeShifterId || "attack";
+    player.unlockedTitans.add(chosenId);
+    player.unlockedShifter = chosenId;
+    applyShifterVisualForm(chosenId);
+    const cfg = getActiveShifterCfg();
+
     player.isTitanShifted = true;
     player.serumHolding = false;
     player.injectTimer = 0;
@@ -4946,15 +5244,15 @@
     player.camShake = 0.85;
     player.shiftFlashAlpha = 0.92;
     player.titanRoarTimer = 0.82;
-    shifterLight.color.set("#fde047");
+    shifterLight.color.set(cfg.lightHex);
     shifterLight.intensity = 16.0;
-    shifterLight.position.set(player.pos.x, player.pos.y + 9.0, player.pos.z);
+    shifterLight.position.set(player.pos.x, player.pos.y + cfg.anchorH * 0.7, player.pos.z);
     spawnGoldenTransformationLightning(player.pos);
     audio.playTitanShiftLightning();
     setTimeout(() => { if (player.isTitanShifted) audio.playAttackTitanRoar(); }, 180);
 
     document.getElementById("shifterPill").classList.remove("hidden");
-    showBannerToast("⚡ ★ MYTHIC (5.0%) • 15M ATTACK TITAN AWAKENED! [C] UNSHIFT • [R] ROAR", 3600);
+    showBannerToast(`⚡ ★ ${cfg.rarity} • ${cfg.heightM}M ${cfg.name.toUpperCase()} AWAKENED! [C] UNSHIFT • [1-4] SWITCH`, 3600);
   }
 
   function unshiftFromAttackTitan() {
@@ -5100,37 +5398,70 @@
 
   function triggerAttackTitanBoulderThrow() {
     if (!player.isTitanShifted || player.titanBoulderCd > 0) return;
-    player.titanBoulderCd = 1.35;
+    const cfg = getActiveShifterCfg();
+
+    // JAW TITAN [E]: SONIC PREDATOR POUNCE LUNGE!
+    if (cfg.id === "jaw") {
+      player.titanBoulderCd = 1.05;
+      player.titanPunchHeavy = true;
+      player.titanPunchDuration = 0.44;
+      player.titanPunchTimer = 0.44;
+      player.titanPunchHitSet.clear();
+      const lunge = getLookDir();
+      lunge.y = Math.max(0.24, lunge.y + 0.18);
+      lunge.normalize();
+      player.vel.copy(lunge).multiplyScalar(48.0);
+      player.onGround = false;
+      player.camShake = Math.max(player.camShake, 0.42);
+      spawnLaunchShockwave(new THREE.Vector3(player.pos.x, player.pos.y + 4.5, player.pos.z), lunge, "#fde047");
+      audio.playShiftLaunch();
+      showBannerToast("🐾 JAW TITAN PREDATOR POUNCE!", 1400);
+      return;
+    }
+
+    player.titanBoulderCd = cfg.id === "beast" ? 1.55 : 1.35;
     player.titanPunchHeavy = true;
-    player.titanPunchDuration = 0.46;
-    player.titanPunchTimer = 0.46;
-    player.camShake = Math.max(player.camShake, 0.36);
+    player.titanPunchDuration = 0.48;
+    player.titanPunchTimer = 0.48;
+    player.camShake = Math.max(player.camShake, 0.42);
 
     const aim = getLookDir();
     aim.y = Math.max(-0.35, aim.y + 0.08);
     aim.normalize();
 
-    const spawnPos = new THREE.Vector3(
-      player.pos.x + aim.x * 3.8,
-      player.pos.y + 11.8,
-      player.pos.z + aim.z * 3.8
-    );
-    const bMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(1.75, 1), boulderRockMat);
-    bMesh.position.copy(spawnPos);
-    bMesh.castShadow = true;
-    scene.add(bMesh);
+    // BEAST TITAN [E]: ZEKE'S SUPERSONIC 5-SHARD SHOTGUN BOULDER PITCH!
+    const shardCount = cfg.id === "beast" ? 5 : 1;
+    const rightVec = new THREE.Vector3(Math.cos(player.yaw), 0, Math.sin(player.yaw));
+    for (let s = 0; s < shardCount; s++) {
+      const spread = shardCount === 1 ? 0 : (s - 2) * 0.075;
+      const pitchJit = shardCount === 1 ? 0 : ((s % 2 === 0 ? 1 : -1) * 0.025);
+      const dir = aim.clone().addScaledVector(rightVec, spread);
+      dir.y += pitchJit;
+      dir.normalize();
 
-    thrownBoulders.push({
-      mesh: bMesh,
-      vel: aim.clone().multiplyScalar(70.0),
-      age: 0,
-      smokeAcc: 0,
-    });
+      const spawnPos = new THREE.Vector3(
+        player.pos.x + dir.x * 4.2,
+        player.pos.y + cfg.anchorH * 0.88,
+        player.pos.z + dir.z * 4.2
+      );
+      const rad = cfg.id === "beast" ? 1.35 : 1.75;
+      const bMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), boulderRockMat);
+      bMesh.position.copy(spawnPos);
+      bMesh.castShadow = true;
+      scene.add(bMesh);
 
-    spawnGroundSlamRing(player.pos, 1.35);
-    audio.playDiveImpact(0.95);
+      thrownBoulders.push({
+        mesh: bMesh,
+        vel: dir.multiplyScalar(cfg.id === "beast" ? 86.0 : 70.0),
+        age: 0,
+        smokeAcc: 0,
+      });
+    }
+
+    spawnGroundSlamRing(player.pos, 1.45);
+    audio.playDiveImpact(1.0);
     audio.playShiftLaunch();
-    showBannerToast("🪨 ATTACK TITAN BOULDER HURL!", 1500);
+    showBannerToast(cfg.id === "beast" ? "🦍 BEAST TITAN SUPERSONIC SHOTGUN PITCH (5× SHARDS)!" : `🪨 ${cfg.name.toUpperCase()} BOULDER HURL!`, 1600);
   }
 
   function triggerAttackTitanRoar() {
@@ -5157,10 +5488,113 @@
     player.shiftCooldown = Math.max(0, player.shiftCooldown - dt);
     player.shiftFlashAlpha = Math.max(0, player.shiftFlashAlpha - dt * 1.65);
     player.titanBoulderCd = Math.max(0, player.titanBoulderCd - dt);
+    if (player.thunderSpearCd > 0) {
+      player.thunderSpearCd = Math.max(0, player.thunderSpearCd - dt);
+      if (player.thunderSpearCd <= 0) {
+        for (const h of thunderSpearHolsters) h.visible = true;
+      }
+    }
     player.hitMarkerTimer = Math.max(0, player.hitMarkerTimer - dt);
     if (player.streakTimer > 0) {
       player.streakTimer = Math.max(0, player.streakTimer - dt);
       if (player.streakTimer <= 0) player.killStreak = 0;
+    }
+
+    // Update Scout [Z] Rocket-Propelled Explosive Thunder Spears!
+    for (let i = activeThunderSpears.length - 1; i >= 0; i--) {
+      const ts = activeThunderSpears[i];
+      ts.age += dt;
+      if (!ts.stuck) {
+        const prevP = ts.group.position.clone();
+        ts.vel.y -= 4.5 * dt;
+        ts.group.position.addScaledVector(ts.vel, dt);
+        ts.smokeAcc += dt;
+        if (ts.smokeAcc >= 0.025) {
+          ts.smokeAcc = 0;
+          spawnGasPuff(ts.group.position, new THREE.Vector3((Math.random() - 0.5) * 2.5, 1.0, (Math.random() - 0.5) * 2.5), 0.78, false, "#fdba74");
+        }
+        // Check Pure Titan stick!
+        for (const ti of pureTitans) {
+          if (ti.dead) continue;
+          const tCenter = new THREE.Vector3(ti.root.position.x, ti.root.position.y + 6.8 * ti.u, ti.root.position.z);
+          if (tCenter.distanceTo(ts.group.position) <= 3.6 + 1.5 * ti.u) {
+            ts.stuck = true;
+            ts.stuckTitan = ti;
+            ts.localOffset.subVectors(ts.group.position, ti.root.position);
+            ts.plume.visible = false;
+            audio.playHookLatch();
+            spawnCombatPopup(ts.group.position, "📌 SPEAR EMBEDDED!", "#fb923c", false);
+            break;
+          }
+        }
+        if (!ts.stuck) {
+          const stepVec = new THREE.Vector3().subVectors(ts.group.position, prevP);
+          const stepLen = stepVec.length();
+          if (ts.group.position.y <= 0.35 || ts.age >= 2.8) {
+            ts.stuck = true;
+            ts.group.position.y = Math.max(0.35, ts.group.position.y);
+            ts.plume.visible = false;
+          } else if (stepLen > 0.04) {
+            const dir = stepVec.clone().divideScalar(stepLen);
+            const wHit = raycastGrapple(prevP.x, prevP.y, prevP.z, dir.x, dir.y, dir.z, stepLen + 0.6, true);
+            if (wHit && wHit.dist <= stepLen + 0.6) {
+              ts.stuck = true;
+              ts.group.position.copy(wHit.point);
+              ts.plume.visible = false;
+              audio.playHookLatch();
+            }
+          }
+        }
+      } else {
+        if (ts.stuckTitan && !ts.stuckTitan.dead) {
+          ts.group.position.copy(ts.stuckTitan.root.position).add(ts.localOffset);
+        }
+        ts.fuseTimer -= dt;
+        if (ts.fuseTimer <= 0) {
+          const boomPos = ts.group.position.clone();
+          scene.remove(ts.group);
+          activeThunderSpears.splice(i, 1);
+
+          spawnGroundSlamRing(boomPos, 2.2);
+          spawnLaunchShockwave(boomPos, new THREE.Vector3(0, 1, 0), "#f97316");
+          spawnLaunchShockwave(boomPos, new THREE.Vector3(0, 1, 0), "#fde047");
+          for (let f = 0; f < 22; f++) {
+            spawnGasPuff(
+              boomPos,
+              new THREE.Vector3((Math.random() - 0.5) * 26, 3 + Math.random() * 16, (Math.random() - 0.5) * 26),
+              1.35,
+              f % 2 === 0,
+              f % 2 === 0 ? "#fde047" : "#ea580c"
+            );
+          }
+          const dP = boomPos.distanceTo(player.pos);
+          if (dP < 140) {
+            player.camShake = Math.max(player.camShake, (1 - dP / 140) * 0.62);
+            audio.playDiveImpact(1.3);
+          }
+          let blown = 0;
+          for (const ti of pureTitans) {
+            if (ti.dead) continue;
+            const dTi = Math.hypot(ti.root.position.x - boomPos.x, ti.root.position.z - boomPos.z);
+            if (dTi <= 12.0 + 1.5 * ti.u) {
+              ti.dead = true;
+              ti.deathTimer = 0;
+              ti.slammedGround = false;
+              ti.napeGash.visible = true;
+              player.napeScore++;
+              blown++;
+              const popP = new THREE.Vector3(ti.root.position.x, ti.root.position.y + 8.0 * ti.u, ti.root.position.z);
+              spawnBloodBurst(popP, 26, 1.5);
+              spawnCombatPopup(popP, "💥 THUNDER SPEAR!", "#fde047", true);
+            }
+          }
+          if (blown > 0) {
+            document.getElementById("napeScoreLbl").textContent = player.napeScore;
+            showBannerToast(`💥 THUNDER SPEAR DETONATED — ${blown} TITAN${blown > 1 ? "S" : ""} SLAIN!`);
+            audio.playTitanWound(true);
+          }
+        }
+      }
     }
 
     for (let i = combatPopups.length - 1; i >= 0; i--) {
@@ -5364,7 +5798,8 @@
       }
       if (player.injectTimer <= 0) {
         player.injectTimer = 0;
-        shiftIntoAttackTitan();
+        const rolledId = rollPlayableNineTitan();
+        shiftIntoAttackTitan(rolledId);
       }
     }
 
@@ -6067,11 +6502,13 @@
     shopOpen = typeof forceState === "boolean" ? forceState : !shopOpen;
     shopModal.classList.toggle("hidden", !shopOpen);
     if (shopOpen) {
+      refreshShopTitanBadges();
       const statusBadge = document.getElementById("shopShifterStatusBadge");
       if (statusBadge) {
+        const cfg = getActiveShifterCfg();
         statusBadge.textContent = player.unlockedShifter
-          ? "★ ATTACK TITAN AWAKENED ([C] TO SHIFT) • FREE RE-DROP"
-          : "FREE • AIR-DROP SUPPLY CRATE";
+          ? `★ ${player.unlockedTitans.size}/4 TITANS AWAKENED (EQUIPPED: ${cfg.name.toUpperCase()}) • FREE RE-DROP`
+          : "FREE • AIR-DROP SUPPLY CRATE (ROLLS 4 PLAYABLE NINE TITANS!)";
       }
       overlay.classList.add("hidden");
       if (document.pointerLockElement) document.exitPointerLock();
@@ -6169,6 +6606,12 @@
   document.getElementById("btnShop").addEventListener("click", (e) => { e.stopPropagation(); toggleShopModal(); });
   document.getElementById("btnCloseShop").addEventListener("click", (e) => { e.stopPropagation(); toggleShopModal(false); });
   document.getElementById("btnOrderSerum").addEventListener("click", (e) => { e.stopPropagation(); orderTitanSerumDrop(); });
+  document.getElementById("nineTitansGrid").addEventListener("click", (e) => {
+    const card = e.target.closest(".r-item[data-shifter]");
+    if (!card) return;
+    e.stopPropagation();
+    selectUnlockedShifterForm(card.dataset.shifter);
+  });
   document.getElementById("shifterPill").addEventListener("click", (e) => { e.stopPropagation(); toggleTitanShift(); });
   shopModal.addEventListener("click", (e) => { if (e.target === shopModal) toggleShopModal(false); });
   document.getElementById("btnTeleport").addEventListener("click", (e) => { e.stopPropagation(); cycleSpawn(); });
@@ -6194,6 +6637,16 @@
 
     if (e.code === "KeyF") {
       tryInteractSerumCrateOrSyringe();
+    } else if (e.code === "Digit1") {
+      selectUnlockedShifterForm("jaw");
+    } else if (e.code === "Digit2") {
+      selectUnlockedShifterForm("armored");
+    } else if (e.code === "Digit3") {
+      selectUnlockedShifterForm("beast");
+    } else if (e.code === "Digit4") {
+      selectUnlockedShifterForm("attack");
+    } else if (e.code === "KeyZ" && pointerLocked && !player.isTitanShifted) {
+      fireThunderSpear();
     } else if (e.code === "KeyC") {
       toggleTitanShift();
     } else if (e.code === "KeyR" && player.isTitanShifted) {
@@ -6221,7 +6674,7 @@
     } else if (e.code === "Space" && pointerLocked) {
       if (player.isTitanShifted) {
         if (player.onGround) {
-          player.vel.y = 24.5;
+          player.vel.y = getActiveShifterCfg().jumpVel;
           player.onGround = false;
           player.airTime = 0.0;
           player.camShake = Math.max(player.camShake, 0.30);
@@ -6259,8 +6712,9 @@
     const impactDownSpeed = -player.vel.y;
     player.onGround = false;
     player.onWall = false;
-    const r = player.isTitanShifted ? 1.55 : player.radius;
-    const h = player.isTitanShifted ? 14.2 : player.height;
+    const shCfg = getActiveShifterCfg();
+    const r = player.isTitanShifted ? shCfg.radius : player.radius;
+    const h = player.isTitanShifted ? shCfg.height : player.height;
 
     const inCanal = Math.abs(player.pos.x) < CANAL_HALF_W;
     const floorY = inCanal ? -2.15 : 0.0;
@@ -6550,7 +7004,34 @@
       const moveFT = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
       const moveRT = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
       const sprintingT = !!(keys.ShiftLeft || keys.ShiftRight);
-      const runSpdT = sprintingT ? 34.0 : 23.0;
+      const shCfg = getActiveShifterCfg();
+      const runSpdT = sprintingT ? shCfg.sprintSpd : shCfg.walkSpd;
+
+      // ARMORED TITAN [SHIFT] SIEGE RAMMING CHARGE — Plows straight through Pure Titans on contact!
+      if (shCfg.id === "armored" && sprintingT && Math.hypot(player.vel.x, player.vel.z) > 24.0) {
+        for (const ti of pureTitans) {
+          if (ti.dead) continue;
+          const dRam = Math.hypot(ti.root.position.x - player.pos.x, ti.root.position.z - player.pos.z);
+          if (dRam <= 6.8 + 1.6 * ti.u) {
+            ti.dead = true;
+            ti.deathTimer = 0;
+            ti.slammedGround = false;
+            ti.napeGash.visible = true;
+            ti.root.position.x += fwdFlatT.x * 11.5;
+            ti.root.position.z += fwdFlatT.z * 11.5;
+            player.napeScore++;
+            document.getElementById("napeScoreLbl").textContent = player.napeScore;
+            player.camShake = Math.max(player.camShake, 0.65);
+            const ramP = new THREE.Vector3(ti.root.position.x, ti.root.position.y + 7.5 * ti.u, ti.root.position.z);
+            spawnLaunchShockwave(ramP, fwdFlatT, "#f97316");
+            spawnBloodBurst(ramP, 26, 1.55);
+            spawnCombatPopup(ramP, "🛡️ ARMORED RAM!", "#fb923c", true);
+            showBannerToast(`🛡️ ARMORED TITAN BULLDOZED ${ti.heightM}M TITAN!`);
+            audio.playTitanWound(true);
+            audio.playDiveImpact(1.15);
+          }
+        }
+      }
 
       const T_SUBS = 6;
       const sdtT = dt / T_SUBS;
@@ -7178,10 +7659,11 @@
     camera.updateProjectionMatrix();
 
     if (player.thirdPerson) {
+      const shCfgCam = getActiveShifterCfg();
       const distBack = player.isTitanShifted
-        ? (19.5 + Math.min(4.5, spd * 0.08))
+        ? (shCfgCam.camDist + Math.min(4.5, spd * 0.08))
         : (5.4 + Math.min(2.4, spd * 0.048));
-      const anchorH = player.isTitanShifted ? 13.4 : 2.05;
+      const anchorH = player.isTitanShifted ? shCfgCam.anchorH : 2.05;
       const anchorOrigin = new THREE.Vector3(player.pos.x, player.pos.y + anchorH, player.pos.z);
 
       let targetCamDist = distBack;
@@ -7215,11 +7697,11 @@
         camera.position.y += (Math.random() - 0.5) * player.camShake;
         camera.position.z += (Math.random() - 0.5) * player.camShake;
       }
-      const focusH = player.isTitanShifted ? 11.8 : 1.55;
+      const focusH = player.isTitanShifted ? shCfgCam.anchorH * 0.88 : 1.55;
       const focus = new THREE.Vector3(player.pos.x, player.pos.y + focusH, player.pos.z).addScaledVector(lookDir, player.isTitanShifted ? 38 : 24);
       camera.lookAt(focus);
     } else {
-      const eyeH = player.isTitanShifted ? 13.8 : 1.66;
+      const eyeH = player.isTitanShifted ? getActiveShifterCfg().eyeH : 1.66;
       camera.position.set(
         player.pos.x + (Math.random() - 0.5) * player.camShake * 0.6,
         player.pos.y + eyeH + (Math.random() - 0.5) * player.camShake * 0.6,
@@ -7702,28 +8184,30 @@
 
     const gasPct = player.infiniteGas ? 100 : Math.round(player.gas);
     if (player.isTitanShifted) {
-      document.getElementById("coreTitleLbl").textContent = "⚡ 15M ATTACK TITAN • BERSERK";
-      document.getElementById("gasPctLbl").textContent = player.titanBoulderCd > 0 ? `🪨 ${player.titanBoulderCd.toFixed(1)}s` : "🪨 [E] READY";
+      const shHud = getActiveShifterCfg();
+      document.getElementById("coreTitleLbl").textContent = shHud.hudTitle;
+      document.getElementById("gasPctLbl").textContent = player.titanBoulderCd > 0 ? `⏳ ${player.titanBoulderCd.toFixed(1)}s` : shHud.specialLbl;
       document.getElementById("gasFill").style.width = "100%";
       document.getElementById("actionSubRow").innerHTML =
-        `<span><b>[LMB]</b> Combo  <b>[RMB]</b> Hard Smash</span><span><b>[E]</b> Boulder  <b>[C]</b> Unshift  <b>[R]</b> Roar</span>`;
+        `<span><b>[LMB]</b> Combo  <b>[RMB]</b> Smash  <b>[1-4]</b> Form</span><span><b>[E]</b> Special  <b>[C]</b> Unshift  <b>[R]</b> Roar</span>`;
     } else {
       document.getElementById("coreTitleLbl").textContent = "SPACE • 360° GAS TURBINE";
-      document.getElementById("gasPctLbl").textContent = player.infiniteGas ? "∞ INF" : `${gasPct}%`;
+      document.getElementById("gasPctLbl").textContent = player.thunderSpearCd > 0 ? `🚀 ${player.thunderSpearCd.toFixed(1)}s` : (player.infiniteGas ? "∞ INF" : `${gasPct}%`);
       document.getElementById("gasFill").style.width = `${gasPct}%`;
       document.getElementById("actionSubRow").innerHTML =
-        `<span><b>[L-CLICK]</b> Slice  <b>[R-CLICK]</b> Spin</span><span><b>[L]</b> Shop  <b>[X]</b> Flare</span>`;
+        `<span><b>[L/R-CLICK]</b> Slice/Spin  <b>[Z]</b> Spear</span><span><b>[L]</b> Shop  <b>[1-4]</b> Titans  <b>[X]</b> Flare</span>`;
     }
 
     const shifterPill = document.getElementById("shifterPill");
     if (player.unlockedShifter) {
+      const shHud = getActiveShifterCfg();
       shifterPill.classList.remove("hidden");
       if (player.isTitanShifted) {
-        shifterPill.textContent = "💨 [C] UNSHIFT TITAN";
+        shifterPill.textContent = `💨 [C] UNSHIFT ${shHud.shortName}`;
       } else if (player.shiftCooldown > 0) {
         shifterPill.textContent = `⚡ REGEN ${player.shiftCooldown.toFixed(1)}s`;
       } else {
-        shifterPill.textContent = "⚡ [C] SHIFT: ATTACK";
+        shifterPill.textContent = `⚡ [C] SHIFT: ${shHud.shortName}`;
       }
     }
 

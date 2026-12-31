@@ -126,6 +126,7 @@
     <div class="top-btns">
       <button class="btn" id="btnChar" type="button" title="Click to switch Farmer Character & Perk!">🧑‍🌾 Farmer ▾</button>
       <button class="btn btn-shop" id="btnOpenShop" type="button">🐄 Animals &amp; Upgrades</button>
+      <button class="btn" id="btnFestival" type="button" style="background:#fef08a;border-color:#eab308;color:#854d0e" title="Doubles ALL Crop, Animal &amp; Fish payouts for 25s!">🎉 Festival ($150)</button>
       <button class="btn btn-rain" id="btnRain" type="button" title="Waters entire farm for 2.5x growth speed!">🌧️ Summon Rain ($40)</button>
       <button class="btn" id="btnHarvestAll" type="button">🧺 Collect All Ripe</button>
       <button class="btn" id="btnReset" type="button" title="Start a fresh farm">↺ Reset</button>
@@ -179,6 +180,8 @@
     { id: "melon", kind: "crop", name: "Watermelon", icon: "🍉", cost: 700, sell: 1950, sec: 16, regrow: false, col: "#22c55e" },
     { id: "goldapple", kind: "crop", name: "Gold Apple (Regrows)", icon: "🍎", cost: 1500, sell: 1300, sec: 14, regrow: true, col: "#fbbf24" },
     { id: "starfruit", kind: "crop", name: "Starfruit", icon: "✨", cost: 3200, sell: 9200, sec: 18, regrow: false, col: "#a855f7" },
+    { id: "crystalberry", kind: "crop", name: "Crystal Berry (Regrows)", icon: "💎", cost: 6500, sell: 5800, sec: 15, regrow: true, col: "#38bdf8" },
+    { id: "celestial", kind: "crop", name: "Celestial Melon", icon: "🌌", cost: 14000, sell: 42000, sec: 20, regrow: false, col: "#f472b6" },
     // Easy Farm Helpers placed right on the grid!
     { id: "sprinkler", kind: "helper", name: "3×3 Sprinkler", icon: "💦", cost: 120, desc: "Makes nearby 3×3 crops grow 2.5× faster!" },
     { id: "harvester", kind: "helper", name: "Auto-Harvester", icon: "🤖", cost: 350, desc: "Automatically collects ripe crops in a 3×3 area!" },
@@ -194,6 +197,7 @@
     { id: "pig", name: "Truffle Pig", icon: "🐖", prod: "🍄", cost: 1400, income: 280, sec: 9, desc: "Digs up $280 Truffles every 9s" },
     { id: "bee", name: "Golden Beehive", icon: "🐝", prod: "🍯", cost: 3000, income: 620, sec: 9, desc: "Makes $620 Honey every 9s" },
     { id: "alpaca", name: "Royal Alpaca", icon: "🦙", prod: "👑", cost: 7500, income: 1650, sec: 10, desc: "Drops $1,650 Royal Fleece every 10s" },
+    { id: "unicorn", name: "Mystic Unicorn", icon: "🦄", prod: "🌟", cost: 18000, income: 4400, sec: 10, desc: "Drops $4,400 Star Gems every 10s!" },
   ];
 
   const UPGRADES = [
@@ -270,6 +274,7 @@
       wood: 0,
       stone: 0,
       rainTimer: 0,
+      festivalTimer: 0,
       charIdx: 0,
       order: { cropId: "carrot", need: 4, done: 0, reward: 95 },
       upgrades: { soilLv: 0, growLv: 0, dogLv: 0, expansionLv: 0 },
@@ -307,7 +312,8 @@
   }
 
   function getValueMult() {
-    return (1 + (state.upgrades.soilLv || 0) * 0.30) * (curFarmer().id === "farmer" ? 1.25 : 1.0);
+    const festM = (state.festivalTimer || 0) > 0 ? 2.0 : 1.0;
+    return (1 + (state.upgrades.soilLv || 0) * 0.30) * (curFarmer().id === "farmer" ? 1.25 : 1.0) * festM;
   }
   function getGrowMult(tx, ty) {
     let m = (1 + (state.upgrades.growLv || 0) * 0.22) * (curFarmer().id === "witch" ? 1.35 : 1.0);
@@ -410,6 +416,17 @@
       state.gold -= 40;
       state.rainTimer = 25;
       sfx(420, 0.14, "sine", 0.08, 660);
+      updateUI();
+    }
+  });
+
+  document.getElementById("btnFestival").addEventListener("click", () => {
+    ensureAudio();
+    if ((state.festivalTimer || 0) <= 0 && state.gold >= 150) {
+      state.gold -= 150;
+      state.festivalTimer = 25;
+      floaters.push({ x: state.player.x, y: state.player.y - 26, text: "🎉 2× HARVEST FESTIVAL!", col: "#854d0e", bg: "#fde047", life: 1.5 });
+      sfx(520, 0.18, "triangle", 0.1, 1040);
       updateUI();
     }
   });
@@ -537,6 +554,14 @@
     } else {
       rBtn.textContent = "🌧️ Summon Rain ($40)";
       rBtn.disabled = state.gold < 40;
+    }
+    const fBtn = document.getElementById("btnFestival");
+    if ((state.festivalTimer || 0) > 0) {
+      fBtn.textContent = `🎉 2× Festival (${Math.ceil(state.festivalTimer)}s)`;
+      fBtn.disabled = true;
+    } else {
+      fBtn.textContent = "🎉 Festival ($150)";
+      fBtn.disabled = state.gold < 150;
     }
   }
 
@@ -695,6 +720,7 @@
   function update(dt) {
     fishCd = Math.max(0, fishCd - dt);
     if (state.rainTimer > 0) state.rainTimer = Math.max(0, state.rainTimer - dt);
+    if ((state.festivalTimer || 0) > 0) state.festivalTimer = Math.max(0, state.festivalTimer - dt);
 
     // Walk with WASD / Arrows (and auto-collect any ripe crops you walk over!)
     const mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);

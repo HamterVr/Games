@@ -119,6 +119,7 @@
         <option value="reactor">⚗️ Acid &amp; Cryo Reactor</option>
         <option value="terrarium">🌿 Termite &amp; Vine Terrarium</option>
         <option value="desert">⚡ Lightning Glass Desert</option>
+        <option value="midas">👑 Midas Nanite Gold Vault</option>
       </select>
       <button class="ctrl-btn" id="btnWalker" type="button" title="Spawn a playable character (WASD to walk/jump, F for superpower!)">🏃 Spawn Hero</button>
       <button class="ctrl-btn" id="btnWalkerSkin" type="button" title="Switch Sandbox Hero Character!">🤖 Pyro-Bot ▾</button>
@@ -147,12 +148,14 @@
     LAVA: 8, OIL: 9, GUNPOWDER: 10, ACID: 11, PLANT: 12, ICE: 13, C4: 14, FUSE: 15,
     SPOUT_WATER: 16, SPOUT_LAVA: 17, SPOUT_SAND: 18, VOID: 19, FIREWORK: 20, OBSIDIAN: 21,
     GLASS: 22, CRYO: 23, TERMITE: 24, CLONE: 25, PLASMA: 26, METEOR: 27,
+    GOLD: 28, NANITE: 29,
     TOOL_LIGHTNING: 101, TOOL_VORTEX: 102
   };
 
   const PALETTE = [
     // Powders & Liquids
     { id: E.SAND, cat: "All", sub: "Liquids & Powders", name: "Sand", col: "#eab308", desc: "Falling sand — superheats into Glass under Lightning or Plasma!" },
+    { id: E.GOLD, cat: "All", sub: "Liquids & Powders", name: "✨ Gold Dust", col: "#fde047", desc: "Heavy glittering precious gold — immune to Acid & Fire!" },
     { id: E.WATER, cat: "All", sub: "Liquids & Powders", name: "Water", col: "#38bdf8", desc: "Flows, cools lava into obsidian, feeds living vines" },
     { id: E.LAVA, cat: "All", sub: "Liquids & Powders", name: "Lava", col: "#f97316", desc: "Molten magma — boils water, melts ice, ignites fuel" },
     { id: E.CRYO, cat: "All", sub: "Liquids & Powders", name: "Cryo Nitrogen", col: "#67e8f9", desc: "Ultra-cold liquid! Flash-freezes water to ice & turns lava to stone" },
@@ -170,6 +173,7 @@
     // Solids, Life & Machines
     { id: E.PLANT, cat: "All", sub: "Solids & Life", name: "Vine Seed", col: "#22c55e", desc: "Drinks water to sprout climbing green vines!" },
     { id: E.TERMITE, cat: "All", sub: "Solids & Life", name: "🐛 Termites", col: "#facc15", desc: "Living bugs that crawl & chew tunnels through Wood and Vines!" },
+    { id: E.NANITE, cat: "All", sub: "Machines & Tools", name: "🤖 Midas Nanites", col: "#38bdf8", desc: "Self-replicating cyber-nanites that transmute Stone & Sand into glittering Gold Dust!" },
     { id: E.WOOD, cat: "All", sub: "Solids & Life", name: "Wood", col: "#92400e", desc: "Sturdy flammable timber" },
     { id: E.STONE, cat: "All", sub: "Solids & Life", name: "Stone", col: "#64748b", desc: "Heavy castle stone" },
     { id: E.GLASS, cat: "All", sub: "Solids & Life", name: "Glass", col: "#a5f3fc", desc: "Acid-proof crystal wall! Formed when Lightning hits Sand" },
@@ -195,10 +199,10 @@
     [E.SPOUT_SAND]: [180, 130, 18], [E.VOID]: [138, 48, 225], [E.FIREWORK]: [232, 121, 249],
     [E.OBSIDIAN]: [46, 36, 66], [E.GLASS]: [165, 243, 252], [E.CRYO]: [103, 232, 249],
     [E.TERMITE]: [250, 204, 21], [E.CLONE]: [20, 184, 166], [E.PLASMA]: [232, 62, 255],
-    [E.METEOR]: [251, 113, 133],
+    [E.METEOR]: [251, 113, 133], [E.GOLD]: [253, 224, 71], [E.NANITE]: [56, 189, 248],
   };
 
-  const GLOWING_SET = new Set([E.FIRE, E.LAVA, E.ACID, E.PLASMA, E.FIREWORK, E.METEOR, E.VOID, E.CRYO]);
+  const GLOWING_SET = new Set([E.FIRE, E.LAVA, E.ACID, E.PLASMA, E.FIREWORK, E.METEOR, E.VOID, E.CRYO, E.GOLD, E.NANITE]);
 
   // Audio
   let actx = null, soundOn = true, lastBoom = 0;
@@ -290,6 +294,7 @@
     { id: "cryo", name: "Cryo-Diver", icon: "🧑‍🚀", col: "#38bdf8", head: "#e0f2fe", powerEl: E.CRYO, fireproof: false },
     { id: "alch", name: "Alchemist", icon: "🧙", col: "#c084fc", head: "#fae8ff", powerEl: E.FIREWORK, fireproof: true },
     { id: "vine", name: "Druid", icon: "🧚", col: "#4ade80", head: "#dcfce7", powerEl: E.PLANT, fireproof: false },
+    { id: "midas", name: "Cyber-Midas", icon: "👑", col: "#facc15", head: "#fef9c3", powerEl: E.NANITE, fireproof: true },
   ];
   let heroIdx = 0;
   let walker = null; // { x, y, vx, vy, dir }
@@ -577,6 +582,13 @@
       renderPalette();
       strikeLightning((W * 0.35) | 0, 6);
       strikeLightning((W * 0.65) | 0, 6);
+    } else if (name === "midas") {
+      for (let x = 20; x < W - 20; x++) {
+        for (let y = H - 52; y < H - 10; y++) setCell(x, y, y < H - 30 ? E.SAND : E.STONE);
+      }
+      paintCircle(midX, H - 34, 10, E.GOLD);
+      paintCircle(midX - 35, H - 55, 5, E.NANITE);
+      paintCircle(midX + 35, H - 55, 5, E.NANITE);
     }
   }
 
@@ -604,7 +616,7 @@
 
   function isDensityLighter(mover, target) {
     if (target === E.EMPTY || target === E.SMOKE || target === E.STEAM || target === E.FIRE) return true;
-    if ((mover === E.SAND || mover === E.GUNPOWDER) && (target === E.WATER || target === E.OIL || target === E.ACID || target === E.CRYO)) return true;
+    if ((mover === E.SAND || mover === E.GOLD || mover === E.GUNPOWDER) && (target === E.WATER || target === E.OIL || target === E.ACID || target === E.CRYO)) return true;
     if ((mover === E.WATER || mover === E.ACID || mover === E.CRYO) && target === E.OIL) return true;
     if (mover === E.LAVA && (target === E.WATER || target === E.OIL)) return true;
     return false;
@@ -740,8 +752,28 @@
           continue;
         }
 
-        // Powders: Sand & Gunpowder
-        if (t === E.SAND || t === E.GUNPOWDER) {
+        // Midas Nanites transmute Stone & Sand into glittering Gold Dust!
+        if (t === E.NANITE) {
+          if (meta[i] > 42) { grid[i] = E.GOLD; continue; }
+          meta[i]++;
+          const ox = ((Math.random() * 3) | 0) - 1;
+          const oy = ((Math.random() * 3) | 0) - 1;
+          const nx = x + ox, ty = y + oy;
+          if (nx >= 0 && nx < W && ty >= 0 && ty < H) {
+            const ni = ty * W + nx;
+            const nb = grid[ni];
+            if (nb === E.STONE || nb === E.SAND || nb === E.WOOD) {
+              grid[ni] = Math.random() < 0.18 ? E.NANITE : E.GOLD;
+              meta[ni] = 0;
+            } else if (nb === E.EMPTY) {
+              swapCells(i, ni, pBit);
+            }
+          }
+          continue;
+        }
+
+        // Powders: Sand, Gold Dust & Gunpowder
+        if (t === E.SAND || t === E.GOLD || t === E.GUNPOWDER) {
           const ny = y + gY;
           if (ny >= 0 && ny < H) {
             const below = ny * W + x;
@@ -1022,7 +1054,7 @@
   function isSolidAt(gx, gy) {
     if (gx < 0 || gx >= W || gy < 0 || gy >= H) return true;
     const c = grid[gy * W + gx];
-    return c === E.STONE || c === E.WOOD || c === E.GLASS || c === E.OBSIDIAN || c === E.ICE || c === E.C4 || c === E.CLONE || c === E.SAND || c === E.GUNPOWDER || c === E.PLANT;
+    return c === E.STONE || c === E.WOOD || c === E.GLASS || c === E.OBSIDIAN || c === E.ICE || c === E.C4 || c === E.CLONE || c === E.SAND || c === E.GOLD || c === E.GUNPOWDER || c === E.PLANT;
   }
 
   function updateWalker() {

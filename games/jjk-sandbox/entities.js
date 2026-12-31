@@ -365,6 +365,78 @@
         { key: "E", name: "Titan Bound", color: [255, 215, 105], cost: 10, cd: 1.4 },
       ],
     },
+    {
+      id: "heian_sukuna",
+      fkey: "",
+      name: "Heian Era Sukuna",
+      title: "True Form • Four-Armed King",
+      theme_rgb: [255, 48, 78],
+      sleeve_col: [0.92, 0.89, 0.86, 1.0],
+      hand_col: [0.88, 0.72, 0.66, 1.0],
+      aura_col: [1.0, 0.16, 0.28, 0.95],
+      moves: [
+        { key: "1", name: "Kamutoke Vajra", color: [255, 218, 85], cost: 15, cd: 1.5 },
+        { key: "2", name: "Chanted World-Cut", color: [255, 45, 82], cost: 26, cd: 2.8 },
+        { key: "3", name: "Instant Kamino", color: [255, 145, 38], cost: 32, cd: 4.2 },
+        { key: "4", name: "4-Arm Chant Aura", color: [255, 75, 105], cost: 0, cd: 0.4 },
+        { key: "5", name: "True Shrine", color: [225, 24, 52], cost: 50, cd: 13.0 },
+        { key: "E", name: "Heian Rush", color: [255, 95, 115], cost: 10, cd: 1.3 },
+      ],
+    },
+    {
+      id: "shinjuku_yuji",
+      fkey: "",
+      name: "Shinjuku Yuji",
+      title: "Awakened • Shrine & Blood",
+      theme_rgb: [255, 38, 88],
+      sleeve_col: [0.10, 0.10, 0.14, 1.0],
+      hand_col: [0.78, 0.14, 0.22, 1.0],
+      aura_col: [1.0, 0.12, 0.32, 0.95],
+      moves: [
+        { key: "1", name: "Soul Scissors", color: [255, 62, 112], cost: 14, cd: 1.3 },
+        { key: "2", name: "8x Black Flash", color: [255, 28, 68], cost: 24, cd: 2.8 },
+        { key: "3", name: "Blood Supernova", color: [235, 25, 58], cost: 28, cd: 3.6 },
+        { key: "4", name: "Blood Gauntlets", color: [255, 75, 105], cost: 0, cd: 0.4 },
+        { key: "5", name: "Hometown Domain", color: [255, 142, 178], cost: 50, cd: 12.5 },
+        { key: "E", name: "Awakened Bound", color: [255, 95, 85], cost: 8, cd: 1.2 },
+      ],
+    },
+    {
+      id: "takaba",
+      fkey: "",
+      name: "Fumihiko Takaba",
+      title: "The Comedian • Reality Gag",
+      theme_rgb: [255, 185, 55],
+      sleeve_col: [0.96, 0.96, 0.98, 1.0],
+      hand_col: [0.94, 0.80, 0.72, 1.0],
+      aura_col: [1.0, 0.75, 0.22, 0.92],
+      moves: [
+        { key: "1", name: "Truck-Kun!", color: [115, 225, 255], cost: 15, cd: 1.6 },
+        { key: "2", name: "Fanta Sea Wave", color: [255, 158, 42], cost: 20, cd: 2.4 },
+        { key: "3", name: "Slapstick Smash", color: [255, 98, 205], cost: 26, cd: 3.2 },
+        { key: "4", name: "No Red Paint!", color: [255, 224, 85], cost: 0, cd: 0.4 },
+        { key: "5", name: "Manzai Stage", color: [255, 188, 72], cost: 50, cd: 12.5 },
+        { key: "E", name: "Banana Slide", color: [255, 232, 92], cost: 8, cd: 1.2 },
+      ],
+    },
+    {
+      id: "mba_kashimo",
+      fkey: "",
+      name: "MBA Kashimo",
+      title: "Mythic Beast Amber • God",
+      theme_rgb: [95, 248, 255],
+      sleeve_col: [0.14, 0.28, 0.36, 1.0],
+      hand_col: [0.42, 0.95, 1.0, 1.0],
+      aura_col: [0.28, 0.96, 1.0, 0.96],
+      moves: [
+        { key: "1", name: "Twin Amber Beam", color: [85, 245, 255], cost: 15, cd: 1.4 },
+        { key: "2", name: "Thunder Roar", color: [165, 135, 255], cost: 22, cd: 2.4 },
+        { key: "3", name: "X-Ray Vaporizer", color: [115, 255, 235], cost: 28, cd: 3.5 },
+        { key: "4", name: "Lightning Flight", color: [95, 248, 255], cost: 0, cd: 0.4 },
+        { key: "5", name: "Raijin Cataclysm", color: [145, 250, 255], cost: 50, cd: 12.5 },
+        { key: "E", name: "Flash-Bolt Warp", color: [110, 245, 255], cost: 8, cd: 1.1 },
+      ],
+    },
   ];
 
   const SPECIAL_NPC_TYPES = ["mahoraga", "jogo", "mahito", "hanami", "toji", "kenjaku"];
@@ -2563,6 +2635,61 @@
     }
   }
 
+  // 3D Japanese Kei-Truck Construct for Fumihiko Takaba's "Truck-Kun Impact!"
+  class TakabaTruck3D {
+    constructor(x, y, z, dx, dz) {
+      const hl = Math.max(1e-5, Math.hypot(dx, dz));
+      this.dx = dx / hl;
+      this.dz = dz / hl;
+      this.yaw = Math.atan2(this.dz, this.dx);
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      this.speed = 36.0;
+      this.age = 0;
+      this.life = 1.45;
+      this.hitSet = new Set();
+    }
+    update(dt, g) {
+      this.age += dt;
+      if (this.age >= this.life) return false;
+      this.x += this.dx * this.speed * dt;
+      this.z += this.dz * this.speed * dt;
+      if (Math.abs(this.x) > ARENA_HALF_SIZE - 1.5 || Math.abs(this.z) > ARENA_HALF_SIZE - 1.5) return false;
+      this.y = g.world.getFloorHeight(this.x, this.z);
+      g.world.damageHousesSphere(this.x, this.y + 1.4, this.z, 3.8, 320, "repel");
+      for (const e of g.enemies) {
+        if (!e.alive || this.hitSet.has(e)) continue;
+        if (Math.hypot(e.x - this.x, e.z - this.z) < 3.6) {
+          this.hitSet.add(e);
+          e.takeDamage(340);
+          e.applyImpulse(this.dx * 28, 19, this.dz * 28, 1.1);
+          g.rings.push(new RingWave3D(e.x, e.y + 1.0, e.z, this.dx, 0.2, this.dz, 0.4, 5.5, 0.2, [1.0, 0.85, 0.25], 0.28));
+          if (!e.alive) g.onEnemyDefeated(e, "flame");
+        }
+      }
+      return true;
+    }
+    append(opaqueCubes, _opaqueSpheres, additiveCubes, _additiveSpheres, glowLights) {
+      const fx = this.dx, fz = this.dz;
+      const rx = -fz, rz = fx;
+      // White Cargo Bed & Front Cab
+      pushInst(opaqueCubes, this.x - fx * 0.6, this.y + 1.15, this.z - fz * 0.6, 2.3, 1.45, 3.2, this.yaw, 0, 0, 0.96, 0.97, 0.99, 1, 0.15);
+      pushInst(opaqueCubes, this.x + fx * 1.45, this.y + 1.35, this.z + fz * 1.45, 2.2, 1.85, 1.45, this.yaw, 0, 0, 0.94, 0.96, 1.0, 1, 0.18);
+      // Cyan Windshield
+      pushInst(opaqueCubes, this.x + fx * 2.12, this.y + 1.62, this.z + fz * 2.12, 1.9, 0.78, 0.18, this.yaw, 0, 0, 0.32, 0.82, 0.98, 1, 0.65);
+      // 4 Black Wheels
+      for (const s of [-1, 1]) {
+        for (const fb of [-1.3, 1.35]) {
+          pushInst(opaqueCubes, this.x + fx * fb + rx * s * 1.15, this.y + 0.42, this.z + fz * fb + rz * s * 1.15, 0.36, 0.82, 0.82, this.yaw, 0, 0, 0.10, 0.11, 0.14, 1, 0.05);
+        }
+        // Blazing Golden Headlights
+        pushInst(additiveCubes, this.x + fx * 2.22 + rx * s * 0.72, this.y + 0.95, this.z + fz * 2.22 + rz * s * 0.72, 0.35, 0.28, 0.25, this.yaw, 0, 0, 1.0, 0.92, 0.35, 0.95, 1.0);
+      }
+      glowLights.push([[this.x + fx * 2.4, this.y + 1.2, this.z + fz * 2.4], [1.0, 0.9, 0.35], 65]);
+    }
+  }
+
   window.JJKEntities = {
     PLAYABLE_CHARACTERS,
     SPECIAL_NPC_TYPES,
@@ -2598,6 +2725,7 @@
     BloodBuzzsaw,
     UzumakiSpiral,
     NyoiStaffBeacon,
+    TakabaTruck3D,
     ActiveDomain,
   };
 })();

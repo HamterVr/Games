@@ -366,7 +366,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3.5">
         <div>
           <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold mb-1">
-            OVERDRIVE EXPANSION v2.0 | 6 FRAMES | 12 EVOLUTIONS | 8 BOSS RELICS | 6 BOSSES
+            OVERDRIVE EXPANSION v3.0 | 10 FRAMES | 12 EVOLUTIONS | 8 BOSS RELICS | 6 BOSSES
           </div>
           <h1 class="text-2xl sm:text-3xl font-black tracking-tight">CHRONO DRIFT: OVERDRIVE</h1>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -763,6 +763,18 @@
         starter: 'drone', icon: 'drone', color: '#38bdf8',
         desc: 'Starts with Combat Drone & 10s Aegis Shield (-14% Cooldowns). Dashing grants +22% Overdrive Charge and pulses a drone shockwave!',
         stats: { hp: 110, speed: 264, dmg: 1.06, crit: 0.12, cd: 0.86, area: 1.08, shieldCd: 10 }
+      },
+      {
+        id: 'nova', name: 'Celestial Nova', tag: 'Singularity AoE | Vortex Wake',
+        starter: 'mortar', icon: 'mortar', color: '#e879f9',
+        desc: 'Starts with Gravity Mortar (+22% Area & +14% Damage). Dashing implodes a Singularity Blast that crushes & pulls nearby hostiles!',
+        stats: { hp: 118, speed: 262, dmg: 1.14, crit: 0.12, cd: 0.94, area: 1.22, shieldCd: 0 }
+      },
+      {
+        id: 'chronos', name: 'Chronos Prime', tag: 'Time Freeze | Subzero Shield',
+        starter: 'cryo', icon: 'cryo', color: '#60a5fa',
+        desc: 'Starts with Cryo Nova & 9s Aegis Shield. Dashing unleashes a 2.4s Chrono-Freeze Pulse that freezes surrounding threats solid!',
+        stats: { hp: 125, speed: 268, dmg: 1.10, crit: 0.15, cd: 0.88, area: 1.14, shieldCd: 9 }
       }
     ];
 
@@ -1314,6 +1326,23 @@
         G.overdriveCharge = Math.min(100, G.overdriveCharge + 22);
         G.slashes.push({ kind: 'ring', x: startX, y: startY, r: 12, maxR: 135 * p.areaMult, color: '#7dd3fc', life: 0.24, maxLife: 0.24 });
         G.floats.push({ x: p.x, y: p.y - 18, text: '+22% OVERDRIVE!', color: '#38bdf8', big: true, life: 0.7 });
+      } else if (G.cls.id === 'nova') {
+        G.slashes.push({ kind: 'ring', x: startX, y: startY, r: 18, maxR: 175 * p.areaMult, color: '#e879f9', life: 0.30, maxLife: 0.30 });
+        for (const e of G.enemies) {
+          if (Math.hypot(e.x - startX, e.y - startY) < 175 * p.areaMult + e.r) {
+            damageEnemy(e, 58 * p.dmgMult, 'mortar', true);
+            knockbackEnemy(e, startX, startY, -38);
+          }
+        }
+      } else if (G.cls.id === 'chronos') {
+        G.slashes.push({ kind: 'ring', x: startX, y: startY, r: 14, maxR: 180 * p.areaMult, color: '#93c5fd', life: 0.30, maxLife: 0.30 });
+        for (const e of G.enemies) {
+          if (Math.hypot(e.x - startX, e.y - startY) < 180 * p.areaMult + e.r) {
+            e.freezeTimer = Math.max(e.freezeTimer || 0, e.isBoss ? 0.9 : 2.4);
+            damageEnemy(e, 44 * p.dmgMult, 'cryo', true);
+          }
+        }
+        G.floats.push({ x: p.x, y: p.y - 18, text: 'CHRONO FREEZE!', color: '#93c5fd', big: true, life: 0.7 });
       }
     }
 

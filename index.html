@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GAME VAULT — Antigravity Arcade</title>
   <meta name="description" content="Personal HTML5 browser game storefront built with Antigravity and hosted on GitHub Pages." />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=22" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=23" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,7 +13,7 @@
     .hidden { display: none !important; }
     .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; }
   </style>
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
@@ -53,6 +53,12 @@
         <button class="nav-btn" id="btnRandomGame" type="button" title="Launch a random game">
           <span>🎲</span><span>Surprise Me</span>
         </button>
+        <button class="nav-btn" id="btnCycleTheme" type="button" title="Switch Vault Color Theme">
+          <span>🎨</span><span id="themeNameLbl">Cyber</span>
+        </button>
+        <button class="nav-btn" id="btnOpenProfile" type="button" title="View Arcade Rank, Playtime, Achievements & Save Backups">
+          <span>🏆</span><span id="navRankLbl">Lv.1</span>
+        </button>
         <button class="nav-btn" id="btnTestLocalHtml" type="button" title="Play any local .html file right in the browser">
           <span>📂</span><span>Run .HTML</span>
         </button>
@@ -83,15 +89,25 @@
       <div class="showcase-rail" id="showcaseRail" role="tablist" aria-label="Featured games selector"></div>
     </section>
 
+    <!-- Continue Playing Quick-Resume Shelf (auto-shows once you play 1+ games) -->
+    <section class="recent-section hidden" id="recentSection" aria-label="Continue Playing">
+      <div class="recent-head">
+        <h3 class="recent-heading">⚡ Continue Playing</h3>
+        <span class="recent-sub" id="recentTotalTimeLbl">0m total arcade time</span>
+      </div>
+      <div class="recent-rail" id="recentRail"></div>
+    </section>
+
     <!-- Library Header, Filters & Sort -->
     <section class="library-section" aria-label="Game Library">
       <div class="library-header">
         <div class="library-title-group">
           <h2 class="section-heading">Game Library</h2>
           <div class="vault-stats">
-            <span class="vault-pill"><strong id="statTotalGames">12</strong> Hosted</span>
+            <span class="vault-pill"><strong id="statTotalGames">14</strong> Hosted</span>
             <span class="vault-pill"><strong id="statFavorites">0</strong> Starred</span>
             <span class="vault-pill"><strong id="statSessions">0</strong> Plays</span>
+            <span class="vault-pill"><strong id="statPlaytime">0m</strong> Time</span>
           </div>
         </div>
 
@@ -140,9 +156,11 @@
         <div class="player-meta">
           <span class="player-title" id="playerTitle">Game</span>
           <span class="player-genre" id="playerCategory">Arcade</span>
+          <span class="player-timer" id="playerSessionTimer" title="Current session duration">⏱ 00:00</span>
         </div>
       </div>
       <div class="player-right">
+        <button class="p-btn" id="btnNextGame" type="button" title="Hop directly to the next game in the Vault">⏭ Next Game</button>
         <button class="p-btn" id="btnToggleControls" type="button" title="Toggle controls guide">⌨ Controls</button>
         <button class="p-btn" id="btnReloadGame" type="button" title="Restart game">↻ Restart</button>
         <button class="p-btn" id="btnCopyShareLink" type="button" title="Copy direct link to this game">🔗 Share</button>
@@ -195,6 +213,51 @@
     </div>
   </div>
 
+  <!-- Arcade Profile, Achievements & All-Save Backup Modal -->
+  <div class="modal-backdrop hidden" id="profileModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="profileModalTitle">🏆 Vault Profile &amp; Achievements</h2>
+        <button class="p-btn" id="btnCloseProfileModal" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-hero-card">
+          <div class="profile-rank-row">
+            <div>
+              <div class="guide-kicker" id="profileRankTitle">ARCADE EXPLORER</div>
+              <div class="profile-level-big" id="profileLevelBig">Level 1</div>
+            </div>
+            <div class="profile-kpis">
+              <div class="pkpi"><strong id="pkpiTime">0m</strong><span>Playtime</span></div>
+              <div class="pkpi"><strong id="pkpiExplored">0/14</strong><span>Explored</span></div>
+              <div class="pkpi"><strong id="pkpiAch">0/10</strong><span>Trophies</span></div>
+            </div>
+          </div>
+          <div class="xp-track"><div class="xp-fill" id="profileXpFill"></div></div>
+          <div class="xp-sub" id="profileXpSub">0 / 100 XP to next rank</div>
+        </div>
+
+        <div>
+          <div class="guide-kicker" style="margin-bottom:10px;">🎖️ VAULT ACHIEVEMENTS</div>
+          <div class="ach-grid" id="achGrid"></div>
+        </div>
+
+        <div class="guide-card">
+          <div class="guide-kicker">💾 UNIVERSAL SAVE BACKUP (ALL 14 GAMES)</div>
+          <p>Download all your local browser progress across every game in Game Vault as a single <code>.json</code> file, or restore an existing backup.</p>
+          <div class="backup-row">
+            <button class="btn-primary-glow" id="btnExportSaves" type="button">⬇ Export Saves (.JSON)</button>
+            <button class="btn-secondary" id="btnImportSaves" type="button">⬆ Restore Backup</button>
+            <input type="file" id="importSavesInput" accept=".json,application/json" class="visually-hidden" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievement / Vault Toast Notification -->
+  <div class="vault-toast hidden" id="vaultToast" role="status" aria-live="polite"></div>
+
   <!-- Full-Window Drag & Drop HTML Overlay -->
   <div class="drop-overlay hidden" id="dropOverlay" aria-hidden="true">
     <div class="drop-card">
@@ -204,7 +267,7 @@
     </div>
   </div>
 
-  <script src="games.js?v=22"></script>
-  <script src="hub.js?v=22"></script>
+  <script src="games.js?v=23"></script>
+  <script src="hub.js?v=23"></script>
 </body>
 </html>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <radialGradient id="spaceBg" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#14213d"/>
+      <stop offset="55%" stop-color="#090e21"/>
+      <stop offset="100%" stop-color="#03050c"/>
+    </radialGradient>
+    <radialGradient id="terraAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#03050c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="terraOcean" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="tractorBeam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#spaceBg)"/>
+
+  <!-- Scale-Ring Grid & Twinkling Stars -->
+  <g stroke="#38bdf8" stroke-opacity="0.14" fill="none">
+    <circle cx="380" cy="230" r="145" stroke-dasharray="6 8"/>
+    <circle cx="380" cy="230" r="235" stroke-dasharray="6 10"/>
+    <circle cx="380" cy="230" r="330"/>
+  </g>
+  <g fill="#f8fafc" opacity="0.8">
+    <circle cx="88" cy="66" r="2"/><circle cx="176" cy="44" r="1.4"/><circle cx="655" cy="52" r="2.2"/>
+    <circle cx="728" cy="128" r="1.6"/><circle cx="96" cy="378" r="1.8"/><circle cx="705" cy="384" r="2.2"/>
+    <circle cx="525" cy="42" r="1.5"/><circle cx="245" cy="406" r="1.7"/>
+  </g>
+
+  <!-- Gravity Tractor Beam Pulling Snacks, Skyscrapers & Mountains Into Terra's Mouth! -->
+  <polygon points="435,215 735,96 755,235" fill="url(#tractorBeam)"/>
+
+  <!-- Orbiting Chomp-Moon Helpers -->
+  <g transform="translate(208,142)">
+    <circle cx="0" cy="0" r="22" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2"/>
+    <circle cx="-6" cy="-4" r="3" fill="#0f172a"/><circle cx="6" cy="-4" r="3" fill="#0f172a"/>
+    <path d="M-8,5 Q0,13 8,5" fill="#7f1d1d" stroke="#f8fafc" stroke-width="1.5"/>
+  </g>
+
+  <!-- Spiraling Edible World Objects Across Multiple Scales (Cupcake, Bus, Skyscraper, Volcano, Ringed Planet!) -->
+  <!-- Frosted Cupcake -->
+  <g transform="translate(525,186) rotate(-18)">
+    <polygon points="-14,4 14,4 10,20 -10,20" fill="#f59e0b"/>
+    <circle cx="0" cy="-2" r="15" fill="#f472b6"/>
+    <circle cx="0" cy="-16" r="5" fill="#ef4444"/>
+  </g>
+  <!-- Glass Skyscraper Being Pulled In -->
+  <g transform="translate(612,150) rotate(24)">
+    <rect x="-16" y="-34" width="32" height="68" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <g fill="#fde047">
+      <rect x="-10" y="-26" width="6" height="6"/><rect x="4" y="-26" width="6" height="6"/>
+      <rect x="-10" y="-12" width="6" height="6"/><rect x="4" y="-12" width="6" height="6"/>
+      <rect x="-10" y="2" width="6" height="6"/><rect x="4" y="2" width="6" height="6"/>
+    </g>
+  </g>
+  <!-- Snow-Capped Volcano -->
+  <g transform="translate(692,216) rotate(-14)">
+    <polygon points="-32,26 -10,-22 10,-22 32,26" fill="#57534e" stroke="#a8a29e" stroke-width="2"/>
+    <polygon points="-10,-22 10,-22 16,-8 -16,-8" fill="#f8fafc"/>
+    <circle cx="0" cy="-25" r="7" fill="#f97316"/>
+  </g>
+  <!-- Distant Ringed Gas Giant (Next Scale Tier!) -->
+  <g transform="translate(132,306)">
+    <ellipse cx="0" cy="0" rx="64" ry="16" transform="rotate(-20)" fill="none" stroke="#fcd34d" stroke-width="5" opacity="0.65"/>
+    <circle cx="0" cy="0" r="34" fill="#fb923c" stroke="#fed7aa" stroke-width="2"/>
+  </g>
+
+  <!-- Central Sentient Hungry Planetoid "Lil' Terra" -->
+  <circle cx="380" cy="230" r="158" fill="url(#terraAura)"/>
+  <g transform="translate(380,230)">
+    <circle cx="0" cy="0" r="98" fill="url(#terraOcean)" stroke="#bae6fd" stroke-width="4"/>
+    <!-- Lush Green Continents -->
+    <path d="M-74,-34 C-48,-68 -8,-62 6,-36 C20,-12 -14,18 -46,8 C-70,0 -84,-16 -74,-34 Z" fill="#22c55e"/>
+    <path d="M-44,44 C-18,28 24,42 36,68 C10,88 -34,84 -52,62 Z" fill="#16a34a"/>
+    <path d="M22,-68 C52,-64 78,-38 72,-12 C48,-16 26,-38 22,-68 Z" fill="#4ade80"/>
+    <!-- Cute Fierce Glowing Eyes -->
+    <ellipse cx="-14" cy="-26" rx="11" ry="13" fill="#090d16"/>
+    <circle cx="-10" cy="-30" r="4.5" fill="#ffffff"/>
+    <ellipse cx="32" cy="-28" rx="11" ry="13" fill="#090d16"/>
+    <circle cx="36" cy="-32" r="4.5" fill="#ffffff"/>
+    <!-- Wide Chomping Planet Mouth & Crystal Teeth -->
+    <path d="M-12,4 Q48,-12 88,8 Q72,54 10,42 Z" fill="#450a0a" stroke="#14532d" stroke-width="3"/>
+    <polygon points="4,1 14,16 24,0" fill="#fffbeb"/>
+    <polygon points="32,-2 42,14 52,-1" fill="#fffbeb"/>
+    <polygon points="58,1 66,17 76,4" fill="#fffbeb"/>
+    <polygon points="16,41 26,26 36,43" fill="#fffbeb"/>
+    <polygon points="46,42 55,27 64,40" fill="#fffbeb"/>
+  </g>
+</svg>

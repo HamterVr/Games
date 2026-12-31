@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TERRA GORGE: Planet Feast — Cosmic Scale Incremental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #050814;
+    --panel: rgba(11, 16, 33, 0.94);
+    --border: rgba(74, 222, 128, 0.25);
+    --green: #4ade80;
+    --cyan: #38bdf8;
+    --gold: #fbbf24;
+    --violet: #c084fc;
+    --pink: #f472b6;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 385px;
+    width: 100vw; height: 100vh;
+  }
+  .viewport {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    pointer-events: none; flex-wrap: wrap;
+  }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; pointer-events: auto; }
+  .pill {
+    padding: 8px 14px; border-radius: 14px;
+    background: rgba(7, 12, 26, 0.86);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  }
+  .pill-lbl {
+    font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 800;
+    letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase;
+  }
+  .pill-val {
+    font-family: "Outfit", sans-serif; font-size: 20px; font-weight: 900; color: #fff;
+  }
+  .pill-val.green { color: var(--green); }
+  .pill-val.gold { color: var(--gold); }
+  .pill-val.violet { color: var(--violet); }
+
+  .top-btns { display: flex; gap: 8px; pointer-events: auto; }
+  .t-btn {
+    padding: 9px 14px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--border);
+    background: rgba(11, 18, 36, 0.88);
+    color: #cbd5e1; font-family: "Outfit", sans-serif; font-weight: 800; font-size: 13px;
+    transition: all 0.15s ease;
+  }
+  .t-btn:hover { border-color: var(--green); color: #fff; transform: translateY(-1px); }
+  .t-btn.active {
+    background: linear-gradient(135deg, #22c55e, #38bdf8);
+    color: #04130a; border-color: #bbf7d0;
+    box-shadow: 0 0 22px rgba(74, 222, 128, 0.4);
+  }
+
+  .era-bar {
+    position: absolute; bottom: 16px; left: 16px; right: 16px;
+    padding: 11px 16px; border-radius: 16px;
+    background: rgba(7, 12, 26, 0.88);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+  }
+  .era-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 700; margin-bottom: 6px;
+  }
+  .era-top b { color: var(--green); font-family: "JetBrains Mono", monospace; }
+  .era-track {
+    width: 100%; height: 11px; border-radius: 99px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.24); overflow: hidden;
+  }
+  .era-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #22c55e, #38bdf8, #c084fc);
+    box-shadow: 0 0 14px rgba(74, 222, 128, 0.7);
+    transition: width 0.12s linear;
+  }
+
+  .toast {
+    position: absolute; top: 88px; left: 50%; transform: translateX(-50%);
+    padding: 8px 18px; border-radius: 999px;
+    background: rgba(10, 18, 36, 0.95); border: 1.5px solid var(--green);
+    color: #dcfce7; font-family: "Outfit", sans-serif; font-size: 13.5px; font-weight: 800;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    pointer-events: none; opacity: 0; transition: opacity 0.22s ease; z-index: 20;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Right Upgrade Panel */
+  .sidebar {
+    height: 100vh; display: flex; flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    box-shadow: -14px 0 38px rgba(0,0,0,0.5);
+    z-index: 10;
+  }
+  .side-head {
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .side-head h2 {
+    margin: 0; font-family: "Outfit", sans-serif; font-size: 19px; font-weight: 900;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .side-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .menu-preview {
+    margin: 10px 14px 4px; padding: 10px 13px; border-radius: 13px;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(15, 23, 42, 0.9));
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    font-size: 12px;
+  }
+  .menu-icons { font-size: 18px; margin-top: 4px; letter-spacing: 3px; }
+
+  .side-tabs {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+    padding: 8px 14px;
+  }
+  .stab {
+    padding: 8px; border-radius: 9px; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(255,255,255,0.03); color: var(--muted);
+    font-size: 12px; font-weight: 800; text-align: center;
+  }
+  .stab.active {
+    background: rgba(74, 222, 128, 0.18); border-color: var(--green); color: #dcfce7;
+  }
+
+  .upg-list {
+    flex: 1; overflow-y: auto; padding: 8px 14px 18px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .ucard {
+    padding: 11px 13px; border-radius: 13px;
+    background: rgba(6, 10, 22, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .ucard.can-buy {
+    border-color: rgba(74, 222, 128, 0.55);
+    background: rgba(12, 26, 36, 0.92);
+  }
+  .uleft { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .uicon {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 20px;
+    background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.24);
+  }
+  .uname {
+    font-family: "Outfit", sans-serif; font-size: 14px; font-weight: 800; color: #fff;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ulvl {
+    padding: 1px 6px; border-radius: 6px; font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px; background: rgba(255,255,255,0.08); color: #86efac;
+  }
+  .udesc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .ubtn {
+    padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(255,255,255,0.05); color: #94a3b8;
+    font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800;
+    min-width: 86px; text-align: center;
+  }
+  .ucard.can-buy .ubtn {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    border-color: #bbf7d0; color: #031509;
+    box-shadow: 0 4px 14px rgba(74, 222, 128, 0.3);
+  }
+
+  .rebirth-card {
+    margin: 8px 14px 14px; padding: 12px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(15, 23, 42, 0.94));
+    border: 1.5px solid rgba(244, 114, 182, 0.55);
+    text-align: center;
+  }
+  .btn-rebirth {
+    margin-top: 8px; width: 100%; padding: 10px; border-radius: 10px; border: none;
+    cursor: pointer; font-family: "Outfit", sans-serif; font-weight: 900; font-size: 13px;
+    background: linear-gradient(135deg, #f472b6, #a855f7); color: #fff;
+  }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 54vh 46vh; }
+    .sidebar { height: 46vh; border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="viewport" id="viewport">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="stats">
+        <div class="pill">
+          <div class="pill-lbl">Terra Diameter</div>
+          <div class="pill-val green" id="sizeLbl">0.50 m</div>
+        </div>
+        <div class="pill">
+          <div class="pill-lbl">Calories (Currency)</div>
+          <div class="pill-val gold" id="calLbl">0 kcal</div>
+        </div>
+        <div class="pill">
+          <div class="pill-lbl">Passive Feast</div>
+          <div class="pill-val" id="cpsLbl">0 /s</div>
+        </div>
+        <div class="pill" id="starPill" style="display:none;">
+          <div class="pill-lbl">Stardust Cores</div>
+          <div class="pill-val violet" id="starLbl">0 🌟</div>
+        </div>
+      </div>
+
+      <div class="top-btns">
+        <button type="button" class="t-btn active" id="btnModeOrbit">🌍 Feed Lil' Terra</button>
+        <button type="button" class="t-btn" id="btnModeTree">🧬 Cosmic Skill Tree</button>
+        <button type="button" class="t-btn" id="btnMute">🔊</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">🌍 NEW SCALE ERA UNLOCKED!</div>
+
+    <div class="era-bar">
+      <div class="era-top">
+        <span>ERA <b id="eraNameLbl">1 • PICNIC PATCH</b></span>
+        <span>NEXT ERA AT <b id="nextEraLbl">2.5 m</b></span>
+      </div>
+      <div class="era-track"><div class="era-fill" id="eraFill"></div></div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="side-head">
+      <h2>
+        <span>🍽️ PLANET MENU</span>
+        <span style="font-size:11px;color:#4ade80;font-family:'JetBrains Mono',monospace;" id="multLbl">×1.00</span>
+      </h2>
+      <div class="side-sub">Hover or hold-click around space to tractor-lasso food into Terra's jaws!</div>
+    </div>
+
+    <div class="menu-preview">
+      <div style="font-weight:800;color:#bbf7d0;" id="edibleHeader">Bite-Sized Right Now:</div>
+      <div class="menu-icons" id="edibleIcons">🍓 🧁 🍕 🪴</div>
+    </div>
+
+    <div class="side-tabs">
+      <button type="button" class="stab active" data-tab="body">🦷 Jaws &amp; Lasso</button>
+      <button type="button" class="stab" data-tab="helpers">🌙 Orbit Helpers</button>
+    </div>
+
+    <div class="upg-list" id="upgList"></div>
+
+    <div class="rebirth-card" id="rebirthBox" style="display:none;">
+      <div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:14px;color:#fce7f3;">
+        💥 STELLAR MASS REACHED — BIG BANG REBIRTH!
+      </div>
+      <div style="font-size:11.5px;color:#fbcfe8;margin-top:3px;" id="rebirthDesc">
+        Condense into +5 Stardust Cores (+300% permanent growth &amp; calorie gain!)
+      </div>
+      <button type="button" class="btn-rebirth" id="btnRebirth">🌟 Trigger Supernova Rebirth</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const SAVE_KEY = "terra_gorge_save_v1";
+
+  // 8 Seamless Scale Eras (0.5m Picnic -> 50,000m+ Stellar Cosmos!)
+  const ERAS = [
+    { name: "1 • PICNIC PATCH",    minM: 0.5,   maxM: 2.5,   bg: "#0b1d16", items: [
+      { icon: "🍓", name: "Berry",       sizeM: 0.25, kcal: 5 },
+      { icon: "🧁", name: "Cupcake",     sizeM: 0.45, kcal: 11 },
+      { icon: "🍕", name: "Pizza",       sizeM: 0.90, kcal: 24 },
+      { icon: "🪴", name: "Bonsai",      sizeM: 1.60, kcal: 48 },
+    ]},
+    { name: "2 • SUBURBAN BLOCK",  minM: 2.5,   maxM: 12,    bg: "#0a1926", items: [
+      { icon: "📮", name: "Mailbox",     sizeM: 2.2,  kcal: 115 },
+      { icon: "🛵", name: "Scooter",     sizeM: 3.8,  kcal: 260 },
+      { icon: "🚚", name: "Taco Truck",  sizeM: 6.5,  kcal: 580 },
+      { icon: "🌳", name: "Oak Tree",    sizeM: 9.5,  kcal: 1250 },
+    ]},
+    { name: "3 • DOWNTOWN METRO",  minM: 12,    maxM: 60,    bg: "#0c1428", items: [
+      { icon: "🚌", name: "City Bus",    sizeM: 12,   kcal: 2900 },
+      { icon: "🏡", name: "Villa",       sizeM: 20,   kcal: 6400 },
+      { icon: "🎡", name: "Ferris Wheel",sizeM: 34,   kcal: 14500 },
+      { icon: "🏢", name: "Skyscraper",  sizeM: 48,   kcal: 32000 },
+    ]},
+    { name: "4 • HARBOR & PEAKS",  minM: 60,    maxM: 300,   bg: "#09152b", items: [
+      { icon: "🚢", name: "Cargo Ship",  sizeM: 62,   kcal: 75000 },
+      { icon: "🌉", name: "Mega Bridge", sizeM: 110,  kcal: 175000 },
+      { icon: "🏔️", name: "Alpine Peak", sizeM: 180,  kcal: 410000 },
+      { icon: "🌋", name: "Volcano",     sizeM: 250,  kcal: 950000 },
+    ]},
+    { name: "5 • CONTINENTAL",     minM: 300,   maxM: 1500,  bg: "#091026", items: [
+      { icon: "⛈️", name: "Supercell",   sizeM: 310,  kcal: 2.2e6 },
+      { icon: "🏝️", name: "Archipelago", sizeM: 540,  kcal: 5.2e6 },
+      { icon: "🏜️", name: "Plateaus",    sizeM: 920,  kcal: 1.25e7 },
+      { icon: "🗺️", name: "Continent",   sizeM: 1300, kcal: 2.9e7 },
+    ]},
+    { name: "6 • ORBITAL SPACE",   minM: 1500,  maxM: 8000,  bg: "#070b1d", items: [
+      { icon: "🛰️", name: "Space Station",sizeM: 1550, kcal: 6.8e7 },
+      { icon: "☄️", name: "Ice Comet",   sizeM: 2800, kcal: 1.6e8 },
+      { icon: "🪨", name: "Iron Asteroid",sizeM: 4600, kcal: 3.8e8 },
+      { icon: "🌕", name: "Crater Moon", sizeM: 6800, kcal: 9.0e8 },
+    ]},
+    { name: "7 • PLANETARY SYSTEM",minM: 8000,  maxM: 40000, bg: "#050714", items: [
+      { icon: "🌎", name: "Ocean World", sizeM: 8200,  kcal: 2.2e9 },
+      { icon: "🪐", name: "Ringed Giant",sizeM: 15000, kcal: 5.4e9 },
+      { icon: "☀️", name: "Yellow Sun",  sizeM: 26000, kcal: 1.35e10 },
+      { icon: "🌌", name: "Star Cluster",sizeM: 36000, kcal: 3.4e10 },
+    ]},
+  ];
+
+  const BODY_UPGS = [
+    { id: "bite",   name: "Tectonic Jaw Bite",   icon: "🦷", baseCost: 20,   mult: 1.72, max: 50, desc: "+55% Calories & Mass gained from every bite." },
+    { id: "lasso",  name: "Gravity Lasso Reach", icon: "🧲", baseCost: 45,   mult: 1.95, max: 18, desc: "+16px cursor tractor-beam radius & pull speed." },
+    { id: "spawn",  name: "Rich Ecosystem",      icon: "✨", baseCost: 85,   mult: 2.05, max: 20, desc: "Spawns denser snacks & +8% Golden Feast chance!" },
+    { id: "gape",   name: "Elastic Core Maw",    icon: "😮", baseCost: 240,  mult: 2.45, max: 10, desc: "Lets Terra swallow items up to +15% larger!" },
+  ];
+
+  const HELPER_UPGS = [
+    { id: "moon",     name: "Chomp-Moon Buddy",   icon: "🌑", baseCost: 65,      mult: 1.32, baseCps: 14,      desc: "Orbiting mini-moon that chases & eats snacks!" },
+    { id: "vine",     name: "World-Tree Vine",    icon: "🌿", baseCost: 480,     mult: 1.34, baseCps: 115,     desc: "Whip-vines snatching drifting snacks automatically." },
+    { id: "furnace",  name: "Mantle Core Furnace",icon: "🔥", baseCost: 3800,    mult: 1.35, baseCps: 960,     desc: "Digests planetary crust into pure growth mass." },
+    { id: "well",     name: "Gravity Well Ring",  icon: "🌀", baseCost: 32000,   mult: 1.36, baseCps: 8400,    desc: "Pulls entire orbital belts straight into Terra." },
+    { id: "singul",   name: "Black-Hole Stomach", icon: "🕳️", baseCost: 280000,  mult: 1.38, baseCps: 78000,   desc: "Compresses galaxies into bite-sized calories." },
+    { id: "quasar",   name: "Quasar Feast Beam",  icon: "🌟", baseCost: 2600000, mult: 1.40, baseCps: 750000,  desc: "Devours starlight across the observable cosmos." },
+  ];
+
+  const SKILL_TREE = [
+    { id: "t_root",  x: 0,    y: 0,    cost: 0,       icon: "🌱", name: "Living Core",       desc: "Awakens Lil' Terra (+30% Growth & Calories).", req: null },
+    { id: "t_pull1", x: -165, y: -95,  cost: 140,     icon: "🧲", name: "Dual Tractor Beam", desc: "×1.8 Lasso Pull Speed & +35px Beam Width.",    req: "t_root" },
+    { id: "t_pull2", x: -310, y: -170, cost: 3200,    icon: "⚡", name: "Hyper-Slurp",       desc: "Holding click doubles Lasso pull & ×1.75 Bite!",req: "t_pull1" },
+    { id: "t_pull3", x: -430, y: -75,  cost: 85000,   icon: "🌪️", name: "Event Horizon Maw", desc: "Terra passively pulls nearby snacks by itself!",req: "t_pull2" },
+    { id: "t_cal1",  x: 0,    y: -145, cost: 200,     icon: "🍯", name: "Sweet Glaze",       desc: "×1.75 Calories from every eaten object.",      req: "t_root" },
+    { id: "t_cal2",  x: 0,    y: -280, cost: 5400,    icon: "👑", name: "Golden Banquets",   desc: "Golden Snacks appear 3× more & pay ×6!",       req: "t_cal1" },
+    { id: "t_cal3",  x: 0,    y: -405, cost: 160000,  icon: "💎", name: "Cosmic Spice",      desc: "×2.8 All Calorie & Diameter Growth!",          req: "t_cal2" },
+    { id: "t_orb1",  x: 165,  y: -95,  cost: 180,     icon: "🌙", name: "Lunar Pack",        desc: "×1.85 All Orbit Helper Passive Feast.",        req: "t_root" },
+    { id: "t_orb2",  x: 310,  y: -170, cost: 4800,    icon: "🪐", name: "Shepherd Rings",    desc: "Chomp-Moons physically lasso snacks twice as fast!", req: "t_orb1" },
+    { id: "t_orb3",  x: 430,  y: -75,  cost: 120000,  icon: "☀️", name: "Solar Swarm",       desc: "×2.6 All Helpers + Helpers feed Diameter too!",req: "t_orb2" },
+    { id: "t_era1",  x: -140, y: 125,  cost: 1200,    icon: "📈", name: "Scale Momentum",    desc: "+35% All Gains per Scale Era unlocked!",       req: "t_root" },
+    { id: "t_era2",  x: 140,  y: 125,  cost: 2600,    icon: "🔥", name: "Combo Frenzy",      desc: "Rapidly eating builds up to a ×3.0 Feast Combo!",req: "t_root" },
+    { id: "t_apex",  x: 0,    y: 235,  cost: 650000,  icon: "🌌", name: "World-Eater Apex",  desc: "×4.0 TOTAL Calories & Planet Growth Speed!",   req: "t_era2" },
+  ];
+
+  class GorgeAudio {
+    constructor() { this.ctx = null; this.muted = false; }
+    init() {
+      if (this.muted) return;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    }
+    chomp(pitch = 280) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(pitch, t);
+      o.frequency.exponentialRampToValueAtTime(pitch * 0.45, t + 0.09);
+      g.gain.setValueAtTime(0.11, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t); o.stop(t + 0.1);
+    }
+    chime() {
+      [587, 740, 880, 1174].forEach((f, i) => {
+        setTimeout(() => {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          o.connect(g).connect(this.ctx.destination);
+          o.start(t); o.stop(t + 0.17);
+        }, i * 70);
+      });
+    }
+  }
+  const sfx = new GorgeAudio();
+
+  const defaultState = () => ({
+    cal: 15,
+    massPoints: 0, // directly drives Terra's diameter!
+    stardust: 0,
+    highestEra: 0,
+    body: Object.fromEntries(BODY_UPGS.map((u) => [u.id, 0])),
+    helpers: Object.fromEntries(HELPER_UPGS.map((h) => [h.id, 0])),
+    tree: { t_root: true },
+  });
+
+  let state = defaultState();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      state = {
+        ...defaultState(),
+        ...p,
+        body: { ...defaultState().body, ...(p.body || {}) },
+        helpers: { ...defaultState().helpers, ...(p.helpers || {}) },
+        tree: { t_root: true, ...(p.tree || {}) },
+      };
+    }
+  } catch {}
+
+  function saveGame() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+  }
+  setInterval(saveGame, 4000);
+
+  function fmt(n) {
+    if (!isFinite(n)) return "0";
+    const a = Math.abs(n);
+    if (a >= 1e12) return (n / 1e12).toFixed(2) + "T";
+    if (a >= 1e9)  return (n / 1e9).toFixed(2) + "B";
+    if (a >= 1e6)  return (n / 1e6).toFixed(2) + "M";
+    if (a >= 1e3)  return (n / 1e3).toFixed(1) + "K";
+    return Math.floor(n).toLocaleString();
+  }
+
+  function fmtSize(m) {
+    if (m >= 1000) return (m / 1000).toFixed(2) + " km";
+    if (m >= 10) return m.toFixed(1) + " m";
+    return m.toFixed(2) + " m";
+  }
+
+  // Smooth power-curve mapping from digested massPoints -> Terra Diameter (0.5m up to 50,000m+!)
+  function getTerraSizeM() {
+    return 0.50 * Math.pow(1 + state.massPoints / 32, 0.56);
+  }
+
+  function getCurrentEraIdx(sizeM) {
+    let idx = 0;
+    for (let i = 0; i < ERAS.length; i++) {
+      if (sizeM >= ERAS[i].minM) idx = i;
+    }
+    return idx;
+  }
+
+  let viewMode = "orbit";
+  let activeTab = "body";
+  let comboTimer = 0;
+  let comboStacks = 0;
+  let chompAnim = 0;
+  let camZoom = 1;
+  let pointer = { x: 0, y: 0, down: false, panX: 0, panY: 15, dragging: false, lx: 0, ly: 0 };
+
+  function getMults() {
+    const sizeM = getTerraSizeM();
+    const eraIdx = getCurrentEraIdx(sizeM);
+    let calM = 1 + state.stardust * 0.6;
+    let helperM = 1 + state.stardust * 0.6;
+
+    calM *= Math.pow(1.55, state.body.bite || 0);
+    if (state.tree.t_root)   { calM *= 1.3; helperM *= 1.3; }
+    if (state.tree.t_pull2 && pointer.down) calM *= 1.75;
+    if (state.tree.t_cal1)   calM *= 1.75;
+    if (state.tree.t_cal3)   calM *= 2.8;
+    if (state.tree.t_orb1)   helperM *= 1.85;
+    if (state.tree.t_orb3)   helperM *= 2.6;
+    if (state.tree.t_era1)   { const eb = 1 + eraIdx * 0.35; calM *= eb; helperM *= eb; }
+    if (state.tree.t_era2 && comboStacks > 0) calM *= (1 + Math.min(2.0, comboStacks * 0.12));
+    if (state.tree.t_apex)   { calM *= 4.0; helperM *= 4.0; }
+
+    return { calM, helperM };
+  }
+
+  function getSwallowLimitM() {
+    return getTerraSizeM() * (1.05 + (state.body.gape || 0) * 0.15);
+  }
+
+  function getPassiveCps() {
+    const { helperM } = getMults();
+    let sum = 0;
+    for (const h of HELPER_UPGS) {
+      sum += h.baseCps * (state.helpers[h.id] || 0);
+    }
+    return sum * helperM;
+  }
+
+  function getBodyCost(u) { return Math.ceil(u.baseCost * Math.pow(u.mult, state.body[u.id] || 0)); }
+  function getHelperCost(h) { return Math.ceil(h.baseCost * Math.pow(h.mult, state.helpers[h.id] || 0)); }
+
+  let toastTm = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTm);
+    toastTm = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  const upgList = document.getElementById("upgList");
+  function renderShop() {
+    upgList.innerHTML = "";
+    if (activeTab === "body") {
+      for (const u of BODY_UPGS) {
+        const lvl = state.body[u.id] || 0;
+        const maxed = lvl >= u.max;
+        const cost = getBodyCost(u);
+        const card = document.createElement("div");
+        card.className = "ucard" + (!maxed && state.cal >= cost ? " can-buy" : "");
+        card.dataset.bid = u.id;
+        card.innerHTML = `
+          <div class="uleft">
+            <div class="uicon">${u.icon}</div>
+            <div>
+              <div class="uname">${u.name} <span class="ulvl">Lv ${lvl}/${u.max}</span></div>
+              <div class="udesc">${u.desc}</div>
+            </div>
+          </div>
+          <button type="button" class="ubtn">${maxed ? "MAXED" : fmt(cost)}</button>
+        `;
+        card.querySelector(".ubtn").addEventListener("click", () => {
+          sfx.init();
+          const l = state.body[u.id] || 0;
+          if (l >= u.max) return;
+          const c = getBodyCost(u);
+          if (state.cal >= c) {
+            state.cal -= c;
+            state.body[u.id] = l + 1;
+            sfx.chomp(440);
+            renderShop();
+          }
+        });
+        upgList.appendChild(card);
+      }
+    } else {
+      for (const h of HELPER_UPGS) {
+        const cnt = state.helpers[h.id] || 0;
+        const cost = getHelperCost(h);
+        const card = document.createElement("div");
+        card.className = "ucard" + (state.cal >= cost ? " can-buy" : "");
+        card.dataset.hid = h.id;
+        card.innerHTML = `
+          <div class="uleft">
+            <div class="uicon">${h.icon}</div>
+            <div>
+              <div class="uname">${h.name} <span class="ulvl">×${cnt}</span></div>
+              <div class="udesc">${h.desc} (+${fmt(h.baseCps * getMults().helperM)}/s)</div>
+            </div>
+          </div>
+          <button type="button" class="ubtn">${fmt(cost)}</button>
+        `;
+        card.querySelector(".ubtn").addEventListener("click", () => {
+          sfx.init();
+          const c = getHelperCost(h);
+          if (state.cal >= c) {
+            state.cal -= c;
+            state.helpers[h.id] = (state.helpers[h.id] || 0) + 1;
+            sfx.chomp(520);
+            renderShop();
+          }
+        });
+        upgList.appendChild(card);
+      }
+    }
+  }
+
+  function refreshShopButtons() {
+    if (activeTab === "body") {
+      upgList.querySelectorAll("[data-bid]").forEach((el) => {
+        const u = BODY_UPGS.find((x) => x.id === el.dataset.bid);
+        if (u) el.classList.toggle("can-buy", (state.body[u.id] || 0) < u.max && state.cal >= getBodyCost(u));
+      });
+    } else {
+      upgList.querySelectorAll("[data-hid]").forEach((el) => {
+        const h = HELPER_UPGS.find((x) => x.id === el.dataset.hid);
+        if (h) el.classList.toggle("can-buy", state.cal >= getHelperCost(h));
+      });
+    }
+  }
+
+  document.querySelectorAll(".stab").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".stab").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      activeTab = b.dataset.tab;
+      renderShop();
+    });
+  });
+
+  document.getElementById("btnModeOrbit").addEventListener("click", () => {
+    viewMode = "orbit";
+    document.getElementById("btnModeOrbit").classList.add("active");
+    document.getElementById("btnModeTree").classList.remove("active");
+  });
+  document.getElementById("btnModeTree").addEventListener("click", () => {
+    viewMode = "tree";
+    document.getElementById("btnModeTree").classList.add("active");
+    document.getElementById("btnModeOrbit").classList.remove("active");
+  });
+  document.getElementById("btnMute").addEventListener("click", (e) => {
+    sfx.muted = !sfx.muted;
+    e.currentTarget.textContent = sfx.muted ? "🔇" : "🔊";
+  });
+
+  document.getElementById("btnRebirth").addEventListener("click", () => {
+    if (getTerraSizeM() < 25000) return;
+    const cores = Math.max(5, Math.floor(Math.log10(state.cal + 10) * 1.5));
+    state.stardust += cores;
+    state.cal = 30;
+    state.massPoints = 0;
+    state.highestEra = 0;
+    state.body = Object.fromEntries(BODY_UPGS.map((u) => [u.id, 0]));
+    state.helpers = Object.fromEntries(HELPER_UPGS.map((h) => [h.id, 0]));
+    foods.length = 0;
+    sfx.init();
+    sfx.chime();
+    showToast(`🌟 SUPERNOVA REBIRTH! +${cores} STARDUST CORES!`);
+    renderShop();
+    saveGame();
+  });
+
+  // Canvas & Orbiting Edible Objects
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const viewport = document.getElementById("viewport");
+  const foods = [];
+  const crumbs = [];
+  const popups = [];
+  const stars = Array.from({ length: 75 }, () => ({
+    x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.6, p: Math.random() * 6.28
+  }));
+
+  function resize() {
+    canvas.width = viewport.clientWidth;
+    canvas.height = viewport.clientHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function addPopup(x, y, txt, col = "#86efac") {
+    if (popups.length > 35) popups.shift();
+    popups.push({ x, y, txt, col, age: 0, life: 0.95 });
+  }
+
+  function spawnFoodItem() {
+    const sizeM = getTerraSizeM();
+    const eraIdx = getCurrentEraIdx(sizeM);
+    // Pick items from current era + tease 1 larger item from next era so you see giants become snacks!
+    const pool = [...ERAS[eraIdx].items];
+    if (eraIdx + 1 < ERAS.length) pool.push(ERAS[eraIdx + 1].items[0]);
+    const spec = pool[Math.floor(Math.random() * pool.length)];
+
+    const ang = Math.random() * Math.PI * 2;
+    const minOrbit = 115;
+    const maxOrbit = Math.min(canvas.width, canvas.height) * 0.46;
+    const dist = minOrbit + Math.random() * Math.max(90, maxOrbit - minOrbit);
+    const goldenChance = 0.05 + (state.body.spawn || 0) * 0.015 + (state.tree.t_cal2 ? 0.12 : 0);
+    const golden = Math.random() < goldenChance;
+
+    foods.push({
+      spec,
+      ang,
+      dist,
+      angVel: (0.18 + Math.random() * 0.28) * (Math.random() < 0.5 ? 1 : -1),
+      x: 0, y: 0,
+      vx: 0, vy: 0,
+      lassoed: false,
+      golden,
+      wobble: Math.random() * 6.28,
+    });
+  }
+
+  canvas.addEventListener("mousedown", (e) => {
+    sfx.init();
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+
+    if (viewMode === "tree") {
+      const cx = canvas.width * 0.5 + pointer.panX;
+      const cy = canvas.height * 0.52 + pointer.panY;
+      for (const nd of SKILL_TREE) {
+        if (Math.hypot(pointer.x - (cx + nd.x), pointer.y - (cy + nd.y)) <= 30) {
+          if (!state.tree[nd.id] && (!nd.req || state.tree[nd.req]) && state.cal >= nd.cost) {
+            state.cal -= nd.cost;
+            state.tree[nd.id] = true;
+            sfx.chime();
+            showToast(`🧬 EVOLVED: ${nd.name.toUpperCase()}!`);
+            renderShop();
+            saveGame();
+            return;
+          }
+        }
+      }
+      pointer.dragging = true;
+      pointer.lx = pointer.x; pointer.ly = pointer.y;
+      return;
+    }
+    pointer.down = true;
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = e.clientX - rect.left, ny = e.clientY - rect.top;
+    if (pointer.dragging && viewMode === "tree") {
+      pointer.panX += nx - pointer.lx;
+      pointer.panY += ny - pointer.ly;
+    }
+    pointer.x = nx; pointer.y = ny;
+    pointer.lx = nx; pointer.ly = ny;
+  });
+  window.addEventListener("mouseup", () => { pointer.down = false; pointer.dragging = false; });
+
+  function eatFood(f, cx, cy) {
+    const { calM } = getMults();
+    const goldMult = f.golden ? (state.tree.t_cal2 ? 6 : 4) : 1;
+    const gain = f.spec.kcal * calM * goldMult;
+    state.cal += gain;
+    state.massPoints += Math.pow(gain, 0.62) * 0.35;
+    chompAnim = 1.0;
+    comboStacks = Math.min(25, comboStacks + 1);
+    comboTimer = 2.5;
+
+    sfx.chomp(f.golden ? 520 : 250 + Math.random() * 110);
+    addPopup(cx + (Math.random() - 0.5) * 44, cy - 58, `${f.golden ? "★ " : ""}+${fmt(gain)} kcal`, f.golden ? "#fde047" : "#86efac");
+
+    for (let c = 0; c < 8; c++) {
+      const a = Math.random() * Math.PI * 2;
+      crumbs.push({
+        x: cx + Math.cos(a) * 32, y: cy + Math.sin(a) * 32,
+        vx: Math.cos(a) * (60 + Math.random() * 80),
+        vy: Math.sin(a) * (60 + Math.random() * 80),
+        col: f.golden ? "#fde047" : "#4ade80",
+        age: 0, life: 0.42,
+      });
+    }
+  }
+
+  let lastT = performance.now();
+  function renderOrbitScene(tSec, dt) {
+    const w = canvas.width, h = canvas.height;
+    const cx = w * 0.5, cy = h * 0.5;
+    const sizeM = getTerraSizeM();
+    const swallowMax = getSwallowLimitM();
+    const eraIdx = getCurrentEraIdx(sizeM);
+    const era = ERAS[eraIdx];
+
+    if (eraIdx > state.highestEra) {
+      state.highestEra = eraIdx;
+      sfx.chime();
+      showToast(`🌍 ERA ${era.name} REACHED — CAMERA ZOOMING OUT!`);
+    }
+
+    // Background & Twinkling Stars
+    const bgG = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(w, h) * 0.7);
+    bgG.addColorStop(0, era.bg);
+    bgG.addColorStop(1, "#03050c");
+    ctx.fillStyle = bgG;
+    ctx.fillRect(0, 0, w, h);
+
+    for (const st of stars) {
+      ctx.fillStyle = `rgba(248, 250, 252, ${0.35 + 0.45 * Math.sin(tSec * 2.5 + st.p)})`;
+      ctx.beginPath(); ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Scale Rings Expanding/Contracting Smoothly as Terra Grows!
+    const targetZoom = 1 / (1 + (sizeM - era.minM) / Math.max(1, era.maxM - era.minM) * 0.45);
+    camZoom += (targetZoom - camZoom) * Math.min(1, 5 * dt);
+
+    for (const ringR of [125, 205, 295]) {
+      ctx.strokeStyle = "rgba(74, 222, 128, 0.10)";
+      ctx.setLineDash([5, 9]);
+      ctx.beginPath(); ctx.arc(cx, cy, ringR * camZoom + 20, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Target food population
+    const desiredCount = Math.min(34, 15 + (state.body.spawn || 0));
+    while (foods.length < desiredCount) spawnFoodItem();
+
+    // Lasso Tractor Radius
+    const lassoR = 54 + (state.body.lasso || 0) * 14 + (state.tree.t_pull1 ? 35 : 0);
+    const pullMult = (1 + (state.body.lasso || 0) * 0.18) * (state.tree.t_pull1 ? 1.8 : 1) * (state.tree.t_pull2 && pointer.down ? 1.9 : 1);
+    const terraR = 52 + chompAnim * 7;
+
+    // Orbiting Chomp-Moon Helpers!
+    const moonCount = Math.min(8, state.helpers.moon || 0);
+    const moonPositions = [];
+    for (let m = 0; m < moonCount; m++) {
+      const ma = tSec * (1.2 + (state.tree.t_orb2 ? 0.9 : 0)) + (m / moonCount) * Math.PI * 2;
+      const mr = 108 + (m % 2) * 34;
+      const mx = cx + Math.cos(ma) * mr;
+      const my = cy + Math.sin(ma) * mr;
+      moonPositions.push([mx, my]);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(mx - 3, my - 2, 2, 0, Math.PI * 2); ctx.arc(mx + 3, my - 2, 2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Draw Cursor Tractor Beam Cone to Terra!
+    ctx.save();
+    const beamG = ctx.createLinearGradient(cx, cy, pointer.x, pointer.y);
+    beamG.addColorStop(0, "rgba(74, 222, 128, 0.24)");
+    beamG.addColorStop(1, pointer.down ? "rgba(192, 132, 252, 0.30)" : "rgba(56, 189, 248, 0.12)");
+    ctx.strokeStyle = beamG;
+    ctx.lineWidth = pointer.down ? 18 : 8;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+
+    ctx.strokeStyle = pointer.down ? "#e879f9" : "rgba(74, 222, 128, 0.58)";
+    ctx.lineWidth = pointer.down ? 2.5 : 1.6;
+    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, lassoR, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // Update & Render Orbiting Edible Items!
+    for (let i = foods.length - 1; i >= 0; i--) {
+      const f = foods[i];
+      const edible = f.spec.sizeM <= swallowMax;
+
+      if (!f.lassoed) {
+        f.ang += f.angVel * dt;
+        f.x = cx + Math.cos(f.ang) * f.dist;
+        f.y = cy + Math.sin(f.ang) * f.dist;
+
+        if (edible) {
+          const dCursor = Math.hypot(f.x - pointer.x, f.y - pointer.y);
+          const dTerra = Math.hypot(f.x - cx, f.y - cy);
+          const hitMoon = moonPositions.some(([mx, my]) => Math.hypot(f.x - mx, f.y - my) < (state.tree.t_orb2 ? 46 : 28));
+          if (dCursor <= lassoR || hitMoon || (state.tree.t_pull3 && dTerra < 175)) {
+            f.lassoed = true;
+          }
+        }
+      }
+
+      if (f.lassoed) {
+        const dx = cx - f.x, dy = cy - f.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const speed = 260 * pullMult;
+        // Spiral inward into Terra's jaws!
+        f.x += ((dx / dist) * speed + (-dy / dist) * 65) * dt;
+        f.y += ((dy / dist) * speed + (dx / dist) * 65) * dt;
+
+        ctx.strokeStyle = f.golden ? "#fde047" : "rgba(74, 222, 128, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(cx, cy); ctx.stroke();
+
+        if (dist <= terraR * 0.85) {
+          eatFood(f, cx, cy);
+          foods.splice(i, 1);
+          continue;
+        }
+      }
+
+      // Draw Item Scaled Relative to Terra's Current Size!
+      const relRatio = Math.max(0.48, Math.min(1.9, Math.pow(f.spec.sizeM / sizeM, 0.35)));
+      const drawPx = Math.round(24 * relRatio);
+
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      if (f.golden) {
+        ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+        ctx.beginPath(); ctx.arc(0, 0, drawPx * 0.85, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!edible) {
+        ctx.strokeStyle = "rgba(248, 113, 113, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, drawPx * 0.82, 0, Math.PI * 2); ctx.stroke();
+        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#fca5a5";
+        ctx.textAlign = "center";
+        ctx.fillText(`Need ${fmtSize(f.spec.sizeM)}`, 0, drawPx * 0.95 + 8);
+      }
+      ctx.rotate(Math.sin(tSec * 2.5 + f.wobble) * 0.16);
+      ctx.font = `${drawPx}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(f.spec.icon, 0, 0);
+      ctx.restore();
+    }
+
+    // Draw Central Hungry Planetoid "Lil' Terra"!
+    chompAnim = Math.max(0, chompAnim - dt * 4.5);
+    const lookAng = Math.atan2(pointer.y - cy, pointer.x - cx);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    const aura = ctx.createRadialGradient(0, 0, terraR * 0.6, 0, 0, terraR * 1.65);
+    aura.addColorStop(0, "rgba(74, 222, 128, 0.42)");
+    aura.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath(); ctx.arc(0, 0, terraR * 1.65, 0, Math.PI * 2); ctx.fill();
+
+    // Ocean Sphere
+    const pGrad = ctx.createRadialGradient(-14, -16, 8, 0, 0, terraR);
+    pGrad.addColorStop(0, "#38bdf8");
+    pGrad.addColorStop(0.65, "#0284c7");
+    pGrad.addColorStop(1, "#1e3a8a");
+    ctx.fillStyle = pGrad;
+    ctx.strokeStyle = "#bae6fd";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, terraR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Continents
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath(); ctx.arc(-terraR * 0.35, -terraR * 0.25, terraR * 0.34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#16a34a";
+    ctx.beginPath(); ctx.arc(terraR * 0.25, terraR * 0.38, terraR * 0.28, 0, Math.PI * 2); ctx.fill();
+
+    // Expressive Eyes Tracking Cursor & Chomping Planet Mouth!
+    const ex = Math.cos(lookAng) * 6, ey = Math.sin(lookAng) * 6;
+    for (const sx of [-15, 15]) {
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath(); ctx.arc(sx + ex * 0.6, -12 + ey * 0.6, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(sx + 2 + ex * 0.8, -14 + ey * 0.8, 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const mouthH = 10 + chompAnim * 14 + (pointer.down ? 6 : 0);
+    ctx.fillStyle = "#450a0a";
+    ctx.beginPath();
+    ctx.ellipse(ex * 0.8, 13 + ey * 0.5, 22, mouthH, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Little crystal teeth
+    ctx.fillStyle = "#fffbeb";
+    for (const tx of [-11, 0, 11]) {
+      ctx.beginPath();
+      ctx.moveTo(tx - 4 + ex * 0.8, 13 - mouthH * 0.82 + ey * 0.5);
+      ctx.lineTo(tx + 4 + ex * 0.8, 13 - mouthH * 0.82 + ey * 0.5);
+      ctx.lineTo(tx + ex * 0.8, 13 - mouthH * 0.3 + ey * 0.5);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Combo Badge
+    if (state.tree.t_era2 && comboStacks >= 3) {
+      ctx.font = "900 13px 'Outfit', sans-serif";
+      ctx.fillStyle = "#fde047";
+      ctx.textAlign = "center";
+      ctx.fillText(`🔥 FEAST COMBO ×${(1 + Math.min(2, comboStacks * 0.12)).toFixed(2)}`, cx, cy + terraR + 28);
+    }
+
+    // Crumbs
+    for (let i = crumbs.length - 1; i >= 0; i--) {
+      const c = crumbs[i];
+      c.age += dt;
+      if (c.age >= c.life) { crumbs.splice(i, 1); continue; }
+      c.x += c.vx * dt; c.y += c.vy * dt;
+      ctx.fillStyle = c.col;
+      ctx.globalAlpha = 1 - c.age / c.life;
+      ctx.beginPath(); ctx.arc(c.x, c.y, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function renderSkillTree() {
+    const w = canvas.width, h = canvas.height;
+    ctx.fillStyle = "#060a18";
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5 + pointer.panX;
+    const cy = h * 0.52 + pointer.panY;
+
+    for (const nd of SKILL_TREE) {
+      if (!nd.req) continue;
+      const par = SKILL_TREE.find((p) => p.id === nd.req);
+      if (!par) continue;
+      const owned = !!state.tree[nd.id];
+      const avail = !!state.tree[par.id];
+      ctx.strokeStyle = owned ? "#4ade80" : avail ? "rgba(251, 191, 36, 0.55)" : "rgba(148, 163, 184, 0.16)";
+      ctx.lineWidth = owned ? 3.2 : 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + par.x, cy + par.y);
+      ctx.lineTo(cx + nd.x, cy + nd.y);
+      ctx.stroke();
+    }
+
+    let hovered = null;
+    for (const nd of SKILL_TREE) {
+      const nx = cx + nd.x, ny = cy + nd.y;
+      const owned = !!state.tree[nd.id];
+      const parOk = !nd.req || !!state.tree[nd.req];
+      const canBuy = parOk && !owned && state.cal >= nd.cost;
+      if (Math.hypot(pointer.x - nx, pointer.y - ny) <= 30) hovered = nd;
+
+      ctx.save();
+      ctx.translate(nx, ny);
+      ctx.fillStyle = owned ? "#14532d" : canBuy ? "#1e3a2f" : "#0f172a";
+      ctx.strokeStyle = owned ? "#86efac" : canBuy ? "#fde047" : parOk ? "#64748b" : "#1e293b";
+      ctx.lineWidth = canBuy ? 3 : 2;
+      ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.font = "20px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(nd.icon, 0, -1);
+
+      ctx.font = "800 10.5px 'Outfit', sans-serif";
+      ctx.fillStyle = owned ? "#bbf7d0" : canBuy ? "#fef08a" : "#94a3b8";
+      ctx.fillText(nd.name, 0, 40);
+      if (!owned && parOk) {
+        ctx.font = "700 10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = canBuy ? "#fde047" : "#64748b";
+        ctx.fillText(`${fmt(nd.cost)} kcal`, 0, 53);
+      }
+      ctx.restore();
+    }
+
+    if (hovered) {
+      const owned = !!state.tree[hovered.id];
+      const bw = 300, bh = 74;
+      const bx = Math.min(w - bw - 16, Math.max(16, pointer.x + 18));
+      const by = Math.min(h - bh - 86, Math.max(82, pointer.y - 20));
+      ctx.fillStyle = "rgba(8, 14, 28, 0.96)";
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "800 13px 'Outfit', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${hovered.icon} ${hovered.name} ${owned ? "(EVOLVED)" : "— " + fmt(hovered.cost) + " kcal"}`, bx + 12, by + 22);
+      ctx.fillStyle = "#bbf7d0";
+      ctx.font = "600 11.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(hovered.desc, bx + 12, by + 46);
+    }
+  }
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.1, (now - lastT) / 1000);
+    lastT = now;
+    const tSec = now * 0.001;
+
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) comboStacks = 0;
+    }
+
+    const cps = getPassiveCps();
+    if (cps > 0) {
+      const passiveGain = cps * dt;
+      state.cal += passiveGain;
+      state.massPoints += Math.pow(passiveGain, 0.56) * (state.tree.t_orb3 ? 0.22 : 0.10);
+    }
+
+    if (viewMode === "orbit") renderOrbitScene(tSec, dt);
+    else renderSkillTree();
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.age += dt; p.y -= 34 * dt;
+      if (p.age >= p.life) { popups.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = 1 - p.age / p.life;
+      ctx.font = "800 13px 'JetBrains Mono', monospace";
+      ctx.fillStyle = p.col;
+      ctx.textAlign = "center";
+      ctx.fillText(p.txt, p.x, p.y);
+      ctx.restore();
+    }
+
+    const sizeM = getTerraSizeM();
+    const eraIdx = getCurrentEraIdx(sizeM);
+    const era = ERAS[eraIdx];
+    const eraPct = Math.min(100, Math.max(0, ((sizeM - era.minM) / (era.maxM - era.minM)) * 100));
+
+    document.getElementById("sizeLbl").textContent = fmtSize(sizeM);
+    document.getElementById("calLbl").textContent = fmt(state.cal) + " kcal";
+    document.getElementById("cpsLbl").textContent = fmt(cps) + " /s";
+    document.getElementById("eraNameLbl").textContent = era.name;
+    document.getElementById("nextEraLbl").textContent = fmtSize(era.maxM);
+    document.getElementById("eraFill").style.width = eraPct + "%";
+    document.getElementById("multLbl").textContent = "×" + getMults().calM.toFixed(2);
+
+    const edibleNow = era.items.filter((it) => it.sizeM <= getSwallowLimitM()).map((it) => it.icon).join(" ");
+    document.getElementById("edibleIcons").textContent = edibleNow || era.items[0].icon;
+
+    if (state.stardust > 0) {
+      document.getElementById("starPill").style.display = "";
+      document.getElementById("starLbl").textContent = `${state.stardust} 🌟`;
+    }
+    document.getElementById("rebirthBox").style.display = sizeM >= 25000 ? "" : "none";
+    refreshShopButtons();
+  }
+
+  renderShop();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ABYSSAL SIPHON: Sunken Sea — Ocean Reclamation Incremental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #040b16;
+    --panel: rgba(9, 18, 34, 0.90);
+    --panel-2: rgba(13, 25, 46, 0.95);
+    --border: rgba(56, 189, 248, 0.24);
+    --cyan: #38bdf8;
+    --aqua: #22d3ee;
+    --gold: #fbbf24;
+    --emerald: #34d399;
+    --violet: #a855f7;
+    --text: #f0f9ff;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    width: 100vw; height: 100vh;
+  }
+  /* Left Interactive Ocean Viewport */
+  .viewport {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: #040b16;
+  }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+  /* Top Telemetry Strip */
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    pointer-events: none; flex-wrap: wrap;
+  }
+  .stat-cluster {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  .stat-pill {
+    padding: 8px 14px; border-radius: 14px;
+    background: rgba(6, 14, 28, 0.86);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .stat-lbl {
+    font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 800;
+    letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase;
+  }
+  .stat-val {
+    font-family: "Outfit", sans-serif; font-size: 20px; font-weight: 900;
+    letter-spacing: -0.01em; color: #fff;
+  }
+  .stat-val.gold { color: var(--gold); }
+  .stat-val.cyan { color: var(--cyan); }
+  .stat-val.violet { color: #e879f9; }
+
+  .mode-tabs {
+    display: flex; gap: 8px; pointer-events: auto;
+  }
+  .tab-btn {
+    padding: 9px 15px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--border);
+    background: rgba(9, 19, 36, 0.86);
+    color: #cbd5e1; font-family: "Outfit", sans-serif; font-weight: 800; font-size: 13px;
+    transition: all 0.15s ease; backdrop-filter: blur(8px);
+  }
+  .tab-btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #22d3ee);
+    color: #031120; border-color: #bae6fd;
+    box-shadow: 0 0 22px rgba(34, 211, 238, 0.4);
+  }
+
+  /* Bottom Depth Progress Bar */
+  .depth-bar-wrap {
+    position: absolute; bottom: 16px; left: 16px; right: 16px;
+    padding: 11px 16px; border-radius: 16px;
+    background: rgba(6, 14, 28, 0.88);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+  }
+  .depth-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 700; margin-bottom: 6px;
+  }
+  .depth-row span b { color: var(--cyan); font-family: "JetBrains Mono", monospace; }
+  .depth-track {
+    width: 100%; height: 12px; border-radius: 99px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.25); overflow: hidden;
+  }
+  .depth-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #0284c7, #22d3ee, #34d399);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.7);
+    transition: width 0.12s linear;
+  }
+
+  /* Center Banner Toast */
+  .toast {
+    position: absolute; top: 88px; left: 50%; transform: translateX(-50%);
+    padding: 8px 18px; border-radius: 999px;
+    background: rgba(8, 22, 42, 0.94); border: 1.5px solid var(--gold);
+    color: #fef3c7; font-family: "Outfit", sans-serif; font-size: 13.5px; font-weight: 800;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    pointer-events: none; opacity: 0; transition: opacity 0.22s ease; z-index: 20;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Right Command & Upgrade Dock */
+  .sidebar {
+    height: 100vh; display: flex; flex-direction: column;
+    background: var(--panel-2);
+    border-left: 1px solid var(--border);
+    box-shadow: -14px 0 38px rgba(0,0,0,0.5);
+    z-index: 10;
+  }
+  .side-header {
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .side-title {
+    margin: 0; font-family: "Outfit", sans-serif; font-size: 19px; font-weight: 900;
+    letter-spacing: 0.02em; display: flex; align-items: center; justify-content: space-between;
+  }
+  .side-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* Brine & Mineral Refinery Action Card */
+  .refinery-box {
+    margin: 12px 14px 6px; padding: 12px 14px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.24), rgba(15, 23, 42, 0.9));
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .ref-info { font-size: 12px; line-height: 1.4; }
+  .ref-info b { color: #bae6fd; font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  .btn-sell {
+    padding: 9px 14px; border-radius: 11px; border: none; cursor: pointer;
+    font-family: "Outfit", sans-serif; font-weight: 800; font-size: 12.5px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1002;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
+    transition: transform 0.12s ease, filter 0.12s ease;
+    white-space: nowrap;
+  }
+  .btn-sell:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+  .side-nav {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 8px 14px;
+  }
+  .snav-btn {
+    padding: 7.5px 8px; border-radius: 9px; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(255,255,255,0.03); color: var(--muted);
+    font-size: 11.5px; font-weight: 800; text-align: center;
+  }
+  .snav-btn.active {
+    background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: #e0f2fe;
+  }
+
+  .scroll-list {
+    flex: 1; overflow-y: auto; padding: 8px 14px 18px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .upg-card {
+    padding: 11px 13px; border-radius: 13px;
+    background: rgba(7, 13, 26, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .upg-card.can-buy {
+    border-color: rgba(56, 189, 248, 0.52);
+    background: rgba(12, 24, 46, 0.92);
+  }
+  .upg-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .upg-icon {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 20px;
+    background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.22);
+  }
+  .upg-meta { min-width: 0; }
+  .upg-name {
+    font-family: "Outfit", sans-serif; font-size: 14px; font-weight: 800; color: #fff;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .upg-cnt {
+    padding: 1px 6px; border-radius: 6px; font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px; background: rgba(255,255,255,0.08); color: #7dd3fc;
+  }
+  .upg-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .btn-buy {
+    padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(255, 255, 255, 0.05); color: #94a3b8;
+    font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800;
+    min-width: 88px; text-align: center; transition: all 0.12s ease;
+  }
+  .upg-card.can-buy .btn-buy {
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    border-color: #bae6fd; color: #02101f;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+  }
+  .upg-card.can-buy .btn-buy:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  .relic-card {
+    padding: 11px 13px; border-radius: 13px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(251, 191, 36, 0.22);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .relic-card.claimed {
+    border-color: rgba(52, 211, 153, 0.55);
+    background: rgba(6, 78, 59, 0.22);
+  }
+  .prestige-banner {
+    margin: 8px 14px 14px; padding: 12px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.26), rgba(15, 23, 42, 0.92));
+    border: 1.5px solid rgba(216, 180, 254, 0.5);
+    text-align: center;
+  }
+  .btn-prestige {
+    margin-top: 8px; width: 100%; padding: 10px; border-radius: 10px; border: none;
+    cursor: pointer; font-family: "Outfit", sans-serif; font-weight: 900; font-size: 13px;
+    background: linear-gradient(135deg, #c084fc, #7e22ce); color: #fff;
+  }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 54vh 46vh; }
+    .sidebar { height: 46vh; border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="viewport" id="viewport">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="stat-cluster">
+        <div class="stat-pill">
+          <span class="stat-lbl">Treasury</span>
+          <span class="stat-val gold" id="goldLbl">$0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-lbl">Drain Rate</span>
+          <span class="stat-val cyan" id="rateLbl">0 L/s</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-lbl">Water Depth</span>
+          <span class="stat-val" id="depthHudLbl">0 / 4,000m</span>
+        </div>
+        <div class="stat-pill" id="pearlPill" style="display:none;">
+          <span class="stat-lbl">Abyssal Pearls</span>
+          <span class="stat-val violet" id="pearlLbl">0 🔮</span>
+        </div>
+      </div>
+
+      <div class="mode-tabs">
+        <button type="button" class="tab-btn active" id="btnViewSea">🌊 Trench Siphon</button>
+        <button type="button" class="tab-btn" id="btnViewTree">🧬 Hydro Skill Tree</button>
+        <button type="button" class="tab-btn" id="btnMute" title="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">⚓ SUNKEN GALLEON UNCOVERED!</div>
+
+    <div class="depth-bar-wrap" id="depthBarWrap">
+      <div class="depth-row">
+        <span>BASIN <b id="basinNameLbl">MARIANA TRENCH I</b> • REMAINING <b id="remLitersLbl">5.00B L</b></span>
+        <span>DRAINED <b id="pctLbl">0.00%</b></span>
+      </div>
+      <div class="depth-track"><div class="depth-fill" id="depthFill"></div></div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="side-header">
+      <h2 class="side-title">
+        <span>⚙️ RECLAMATION RIG</span>
+        <span style="font-size:11px;color:#38bdf8;font-family:'JetBrains Mono',monospace;" id="multLbl">×1.00</span>
+      </h2>
+      <div class="side-sub">Hold-click in the sea to vortex-siphon water &amp; click exposed sunken relics!</div>
+    </div>
+
+    <div class="refinery-box">
+      <div class="ref-info">
+        Brine Tank: <b id="brineLbl">0 L</b><br/>
+        <span style="color:#94a3b8;">Value: <b style="color:#fde047;" id="brineValLbl">$0</b></span>
+      </div>
+      <button type="button" class="btn-sell" id="btnSellBrine">💰 Refine &amp; Sell</button>
+    </div>
+
+    <div class="side-nav">
+      <button type="button" class="snav-btn active" data-tab="machines"> Pumps &amp; Rigs</button>
+      <button type="button" class="snav-btn" data-tab="nozzle"> Nozzle Tech</button>
+      <button type="button" class="snav-btn" data-tab="relics"> Sunken Relics</button>
+    </div>
+
+    <div class="scroll-list" id="shopList"></div>
+
+    <div class="prestige-banner" id="prestigeBox" style="display:none;">
+      <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:14px;color:#f3e8ff;">
+        🌀 TRENCH DRAINED! EXPAND TO DEEPER BASIN
+      </div>
+      <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;" id="prestigeDesc">
+        Claim +5 Abyssal Pearls (+250% permanent drain &amp; gold speed!)
+      </div>
+      <button type="button" class="btn-prestige" id="btnPrestige">🔮 Open Leviathan Gate (Prestige)</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const SAVE_KEY = "abyssal_siphon_save_v1";
+  const MAX_DEPTH_M = 4000;
+  const BASE_BASIN_LITERS = 5_000_000; // Scales smoothly so first 3 minutes feel crisp and fast, deeper basins scale 4x!
+
+  const MACHINES = [
+    { id: "bucket",   name: "Bailer Crew",        icon: "🪣", baseCost: 15,        baseLps: 4,       desc: "Deckhands scooping brine off the cliff jetty." },
+    { id: "bilge",    name: "Cliff Bilge Pump",   icon: "⚙️", baseCost: 110,       baseLps: 26,      desc: "Cast-iron piston pumps bolted into trench rock." },
+    { id: "train",    name: "Brine Tanker Train", icon: "🚂", baseCost: 780,       baseLps: 165,     desc: "Rail viaduct hauling pressurized water cars." },
+    { id: "solar",    name: "Helio Evaporator",   icon: "☀️", baseCost: 5200,      baseLps: 980,     desc: "Focused parabolic mirrors boiling surface waves." },
+    { id: "sub",      name: "Siphon Bathysphere", icon: "🤿", baseCost: 34000,     baseLps: 5600,    desc: "Deep-diving vacuum subs pumping trench pockets." },
+    { id: "thermal",  name: "Magma Boiler Tower", icon: "🌋", baseCost: 220000,    baseLps: 32000,   desc: "Superheats seawater into high-altitude steam." },
+    { id: "airship",  name: "Cloud-Barge Blimp",  icon: "🎈", baseCost: 1450000,   baseLps: 185000,  desc: "Sky tankers lifting lakes into the stratosphere." },
+    { id: "rift",     name: "Abyssal Rift Gate",  icon: "🌀", baseCost: 9800000,   baseLps: 1150000, desc: "Micro-wormhole venting oceans to dry exoplanets." },
+  ];
+
+  const NOZZLE_UPGS = [
+    { id: "power",  name: "Impeller Torque",     icon: "💧", baseCost: 25,   costMult: 1.75, max: 40, desc: "+65% manual cursor vortex drain per level." },
+    { id: "radius", name: "Vortex Cone Width",   icon: "🌪️", baseCost: 60,   costMult: 2.1,  max: 15, desc: "+12px suction radius & wider whirlpool funnel." },
+    { id: "value",  name: "Salt & Gold Sieve",   icon: "✨", baseCost: 95,   costMult: 1.95, max: 30, desc: "+45% gold earned per liter of refined brine." },
+    { id: "auto",   name: "Auto-Pipeline Valve", icon: "🏭", baseCost: 450,  costMult: 3.5,  max: 1,  desc: "Automatically refines & sells brine every second!" },
+    { id: "crit",   name: "Cavitation Surge",    icon: "⚡", baseCost: 320,  costMult: 2.25, max: 12, desc: "Chance for ×5 Golden Whirlpool bursts while siphoning." },
+  ];
+
+  const RELICS = [
+    { id: "galleon",  depthM: 220,  xFrac: 0.20, icon: "⛵", name: "Gilded Spanish Galleon",   bonusTxt: "×1.5 Brine Gold Value",       multType: "gold", mult: 1.5 },
+    { id: "ghostsub", depthM: 720,  xFrac: 0.78, icon: "🚤", name: "Ironclad Ghost Submarine", bonusTxt: "×1.6 All Pump & Rig Speed",   multType: "auto", mult: 1.6 },
+    { id: "viaduct",  depthM: 1320, xFrac: 0.27, icon: "🌉", name: "Sunken Coral Viaduct",     bonusTxt: "×1.75 Cursor Vortex Power",   multType: "click",mult: 1.75 },
+    { id: "kraken",   depthM: 1980, xFrac: 0.73, icon: "🦑", name: "Colossal Kraken Fossil",   bonusTxt: "×1.8 Brine Gold Value",       multType: "gold", mult: 1.8 },
+    { id: "atlantis", depthM: 2680, xFrac: 0.34, icon: "🏛️", name: "Clockwork Atlantis Spire", bonusTxt: "×2.2 All Pump & Rig Speed",   multType: "auto", mult: 2.2 },
+    { id: "caldera",  depthM: 3380, xFrac: 0.68, icon: "💎", name: "Hydrothermal Gold Vent",   bonusTxt: "×2.5 Brine Gold & Click",     multType: "all",  mult: 2.5 },
+    { id: "coregate", depthM: 3920, xFrac: 0.50, icon: "🔱", name: "Leviathan Core Monolith",  bonusTxt: "×3.5 Everything + Gate Key!", multType: "all",  mult: 3.5 },
+  ];
+
+  // patch.gg-Style Spatial Constellation Hydro Skill Tree Nodes!
+  const TREE_NODES = [
+    { id: "root",     x: 0,    y: 0,    cost: 0,       icon: "⚓", name: "Reclamation Charter", desc: "Unlocks the Hydro Skill Tree (+25% Drain).", req: null },
+    { id: "n_click1", x: -160, y: -95,  cost: 120,     icon: "🌪️", name: "Twin-Vane Nozzle",    desc: "×1.8 Manual Cursor Vortex Drain.",          req: "root" },
+    { id: "n_click2", x: -300, y: -175, cost: 2400,    icon: "⚡", name: "Maelstrom Core",      desc: "Holding cursor builds up to ×2.5 Spin Fury!",req: "n_click1" },
+    { id: "n_click3", x: -430, y: -90,  cost: 48000,   icon: "🌊", name: "Abyssal Undertow",    desc: "Cursor siphoning also boosts Rigs by +45%!", req: "n_click2" },
+    { id: "n_gold1",  x: 0,    y: -140, cost: 180,     icon: "🧂", name: "Electro-Desalinator", desc: "×1.65 Gold from every liter refined.",       req: "root" },
+    { id: "n_gold2",  x: 0,    y: -275, cost: 4200,    icon: "💰", name: "Treasure Dredger",    desc: "Spawns floating Golden Chests on the waves!", req: "n_gold1" },
+    { id: "n_gold3",  x: 0,    y: -400, cost: 95000,   icon: "👑", name: "auric Brine Synthesis",desc: "×2.4 Brine Gold Value.",                   req: "n_gold2" },
+    { id: "n_auto1",  x: 160,  y: -95,  cost: 150,     icon: "⚙️", name: "High-Head Turbines",  desc: "×1.75 All Automated Pump & Rig Output.",     req: "root" },
+    { id: "n_auto2",  x: 300,  y: -175, cost: 3600,    icon: "🚂", name: "Double-Track Trestle",desc: "×2.0 Tanker Train & Helio Evaporators.",     req: "n_auto1" },
+    { id: "n_auto3",  x: 430,  y: -90,  cost: 75000,   icon: "🌀", name: "Zero-Point Siphons",  desc: "×2.5 All Rigs + Auto-Sells Brine at ×1.15!", req: "n_auto2" },
+    { id: "n_depth1", x: -150, y: 115,  cost: 900,     icon: "🧭", name: "Sonar Relic Scanner", desc: "+35% Drain Speed per Uncovered Relic!",      req: "root" },
+    { id: "n_depth2", x: 150,  y: 115,  cost: 1800,    icon: "🔥", name: "Trench Pressure Head",desc: "Deeper water depth grants up to ×3.0 Drain!",req: "root" },
+    { id: "n_apex",   x: 0,    y: 225,  cost: 350000,  icon: "🔱", name: "Poseidon Protocol",   desc: "×3.5 TOTAL Drain Rate & Gold Value!",        req: "n_depth2" },
+  ];
+
+  // Procedural WebAudio Water / Chime Synth
+  class SeaAudio {
+    constructor() { this.ctx = null; this.muted = false; }
+    init() {
+      if (this.muted) return;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    }
+    blip(freq = 520, dur = 0.08, type = "sine", vol = 0.08) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.45, t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t); o.stop(t + dur);
+    }
+    fanfare() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.blip(f, 0.16, "triangle", 0.11), i * 75));
+    }
+  }
+  const sfx = new SeaAudio();
+
+  const defaultState = () => ({
+    gold: 25,
+    brine: 0,
+    drained: 0,
+    basinTier: 1,
+    pearls: 0,
+    machines: Object.fromEntries(MACHINES.map((m) => [m.id, 0])),
+    nozzle: Object.fromEntries(NOZZLE_UPGS.map((u) => [u.id, 0])),
+    relics: {},
+    tree: { root: true },
+  });
+
+  let state = defaultState();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = {
+        ...defaultState(),
+        ...parsed,
+        machines: { ...defaultState().machines, ...(parsed.machines || {}) },
+        nozzle: { ...defaultState().nozzle, ...(parsed.nozzle || {}) },
+        relics: { ...(parsed.relics || {}) },
+        tree: { root: true, ...(parsed.tree || {}) },
+      };
+    }
+  } catch {}
+
+  function saveGame() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+  }
+  setInterval(saveGame, 4000);
+
+  function fmt(n) {
+    if (!isFinite(n)) return "0";
+    const abs = Math.abs(n);
+    if (abs >= 1e12) return (n / 1e12).toFixed(2) + "T";
+    if (abs >= 1e9)  return (n / 1e9).toFixed(2) + "B";
+    if (abs >= 1e6)  return (n / 1e6).toFixed(2) + "M";
+    if (abs >= 1e3)  return (n / 1e3).toFixed(1) + "K";
+    return Math.floor(n).toLocaleString();
+  }
+
+  function getBasinCap() {
+    return BASE_BASIN_LITERS * Math.pow(3.8, state.basinTier - 1);
+  }
+
+  function getCurrentDepthM() {
+    return Math.min(MAX_DEPTH_M, (state.drained / getBasinCap()) * MAX_DEPTH_M);
+  }
+
+  let pointer = { x: 0, y: 0, down: false, fury: 0, panX: 0, panY: 20, draggingTree: false, lastX: 0, lastY: 0 };
+  let viewMode = "sea"; // "sea" | "tree"
+  let activeShopTab = "machines";
+
+  function getMultipliers() {
+    let clickM = 1 + state.pearls * 0.5;
+    let autoM = 1 + state.pearls * 0.5;
+    let goldM = 1 + state.pearls * 0.35;
+
+    if (state.tree.root) { clickM *= 1.25; autoM *= 1.25; }
+    if (state.tree.n_click1) clickM *= 1.8;
+    if (state.tree.n_click2) clickM *= (1 + pointer.fury * 1.5);
+    if (state.tree.n_gold1) goldM *= 1.65;
+    if (state.tree.n_gold3) goldM *= 2.4;
+    if (state.tree.n_auto1) autoM *= 1.75;
+    if (state.tree.n_auto3) { autoM *= 2.5; goldM *= 1.15; }
+    if (state.tree.n_click3 && pointer.down && viewMode === "sea") autoM *= 1.45;
+
+    let claimedCount = 0;
+    for (const r of RELICS) {
+      if (state.relics[r.id]) {
+        claimedCount++;
+        if (r.multType === "gold") goldM *= r.mult;
+        else if (r.multType === "auto") autoM *= r.mult;
+        else if (r.multType === "click") clickM *= r.mult;
+        else { goldM *= r.mult; autoM *= r.mult; clickM *= r.mult; }
+      }
+    }
+    if (state.tree.n_depth1 && claimedCount > 0) {
+      const bonus = 1 + claimedCount * 0.35;
+      clickM *= bonus; autoM *= bonus;
+    }
+    if (state.tree.n_depth2) {
+      const dBonus = 1 + (getCurrentDepthM() / MAX_DEPTH_M) * 2.0;
+      clickM *= dBonus; autoM *= dBonus;
+    }
+    if (state.tree.n_apex) {
+      clickM *= 3.5; autoM *= 3.5; goldM *= 3.5;
+    }
+
+    clickM *= Math.pow(1.65, state.nozzle.power || 0);
+    goldM *= (1 + (state.nozzle.value || 0) * 0.45) * 0.22; // base $0.22/L -> scales fast!
+
+    return { clickM, autoM, goldM };
+  }
+
+  function getAutoLps() {
+    const { autoM } = getMultipliers();
+    let sum = 0;
+    for (const m of MACHINES) {
+      let mLps = m.baseLps * (state.machines[m.id] || 0);
+      if ((m.id === "train" || m.id === "solar") && state.tree.n_auto2) mLps *= 2.0;
+      sum += mLps;
+    }
+    return sum * autoM;
+  }
+
+  function getCursorLps() {
+    const { clickM } = getMultipliers();
+    return (18 + getAutoLps() * 0.08) * clickM;
+  }
+
+  function getMachineCost(m) {
+    return Math.ceil(m.baseCost * Math.pow(1.17, state.machines[m.id] || 0));
+  }
+  function getNozzleCost(u) {
+    return Math.ceil(u.baseCost * Math.pow(u.costMult, state.nozzle[u.id] || 0));
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function sellBrine(silent = false) {
+    if (state.brine <= 0.1) return;
+    const { goldM } = getMultipliers();
+    const earned = state.brine * goldM;
+    state.gold += earned;
+    state.brine = 0;
+    if (!silent) {
+      sfx.blip(740, 0.09, "triangle", 0.1);
+      spawnFloatText(canvas.width * 0.5, 110, `+$${fmt(earned)}`, "#fde047");
+    }
+    refreshShopStates();
+  }
+
+  document.getElementById("btnSellBrine").addEventListener("click", () => { sfx.init(); sellBrine(false); });
+
+  // Shop Rendering (built cleanly and updated efficiently!)
+  const shopList = document.getElementById("shopList");
+  function renderShop() {
+    shopList.innerHTML = "";
+    if (activeShopTab === "machines") {
+      for (const m of MACHINES) {
+        const cnt = state.machines[m.id] || 0;
+        const cost = getMachineCost(m);
+        const card = document.createElement("div");
+        card.className = "upg-card" + (state.gold >= cost ? " can-buy" : "");
+        card.dataset.mid = m.id;
+        card.innerHTML = `
+          <div class="upg-left">
+            <div class="upg-icon">${m.icon}</div>
+            <div class="upg-meta">
+              <div class="upg-name">${m.name} <span class="upg-cnt">×${cnt}</span></div>
+              <div class="upg-desc">${m.desc} (+${fmt(m.baseLps * getMultipliers().autoM)} L/s)</div>
+            </div>
+          </div>
+          <button type="button" class="btn-buy">$${fmt(cost)}</button>
+        `;
+        card.querySelector(".btn-buy").addEventListener("click", () => {
+          sfx.init();
+          const c = getMachineCost(m);
+          if (state.gold >= c) {
+            state.gold -= c;
+            state.machines[m.id] = (state.machines[m.id] || 0) + 1;
+            sfx.blip(580, 0.08, "sine", 0.09);
+            renderShop();
+          }
+        });
+        shopList.appendChild(card);
+      }
+    } else if (activeShopTab === "nozzle") {
+      for (const u of NOZZLE_UPGS) {
+        const lvl = state.nozzle[u.id] || 0;
+        const maxed = lvl >= u.max;
+        const cost = getNozzleCost(u);
+        const card = document.createElement("div");
+        card.className = "upg-card" + (!maxed && state.gold >= cost ? " can-buy" : "");
+        card.dataset.uid = u.id;
+        card.innerHTML = `
+          <div class="upg-left">
+            <div class="upg-icon">${u.icon}</div>
+            <div class="upg-meta">
+              <div class="upg-name">${u.name} <span class="upg-cnt">Lv ${lvl}/${u.max}</span></div>
+              <div class="upg-desc">${u.desc}</div>
+            </div>
+          </div>
+          <button type="button" class="btn-buy">${maxed ? "MAXED" : "$" + fmt(cost)}</button>
+        `;
+        card.querySelector(".btn-buy").addEventListener("click", () => {
+          sfx.init();
+          const l = state.nozzle[u.id] || 0;
+          if (l >= u.max) return;
+          const c = getNozzleCost(u);
+          if (state.gold >= c) {
+            state.gold -= c;
+            state.nozzle[u.id] = l + 1;
+            sfx.blip(660, 0.09, "triangle", 0.1);
+            renderShop();
+          }
+        });
+        shopList.appendChild(card);
+      }
+    } else {
+      const curD = getCurrentDepthM();
+      for (const r of RELICS) {
+        const claimed = !!state.relics[r.id];
+        const exposed = curD >= r.depthM;
+        const card = document.createElement("div");
+        card.className = "relic-card" + (claimed ? " claimed" : "");
+        card.innerHTML = `
+          <div class="upg-left">
+            <div class="upg-icon">${r.icon}</div>
+            <div class="upg-meta">
+              <div class="upg-name">${r.name} <span class="upg-cnt">${r.depthM}m</span></div>
+              <div class="upg-desc">${r.bonusTxt}</div>
+            </div>
+          </div>
+          <button type="button" class="btn-buy" style="${exposed && !claimed ? 'background:#fbbf24;color:#111;border-color:#fef08a;' : ''}">
+            ${claimed ? "✓ ACTIVE" : exposed ? "EXCAVATE!" : "SUNKEN"}
+          </button>
+        `;
+        if (exposed && !claimed) {
+          card.querySelector(".btn-buy").addEventListener("click", () => claimRelic(r));
+        }
+        shopList.appendChild(card);
+      }
+    }
+  }
+
+  function refreshShopStates() {
+    if (activeShopTab === "machines") {
+      shopList.querySelectorAll("[data-mid]").forEach((el) => {
+        const m = MACHINES.find((x) => x.id === el.dataset.mid);
+        if (m) el.classList.toggle("can-buy", state.gold >= getMachineCost(m));
+      });
+    } else if (activeShopTab === "nozzle") {
+      shopList.querySelectorAll("[data-uid]").forEach((el) => {
+        const u = NOZZLE_UPGS.find((x) => x.id === el.dataset.uid);
+        if (u) el.classList.toggle("can-buy", (state.nozzle[u.id] || 0) < u.max && state.gold >= getNozzleCost(u));
+      });
+    }
+  }
+
+  function claimRelic(r) {
+    if (state.relics[r.id]) return;
+    state.relics[r.id] = true;
+    sfx.init();
+    sfx.fanfare();
+    showToast(`${r.icon} ${r.name.toUpperCase()} EXCAVATED — ${r.bonusTxt}!`);
+    renderShop();
+    saveGame();
+  }
+
+  document.querySelectorAll(".snav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".snav-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeShopTab = btn.dataset.tab;
+      renderShop();
+    });
+  });
+
+  document.getElementById("btnViewSea").addEventListener("click", () => {
+    viewMode = "sea";
+    document.getElementById("btnViewSea").classList.add("active");
+    document.getElementById("btnViewTree").classList.remove("active");
+  });
+  document.getElementById("btnViewTree").addEventListener("click", () => {
+    viewMode = "tree";
+    document.getElementById("btnViewTree").classList.add("active");
+    document.getElementById("btnViewSea").classList.remove("active");
+  });
+  document.getElementById("btnMute").addEventListener("click", (e) => {
+    sfx.muted = !sfx.muted;
+    e.currentTarget.textContent = sfx.muted ? "🔇" : "🔊";
+  });
+
+  document.getElementById("btnPrestige").addEventListener("click", () => {
+    if (state.drained < getBasinCap() * 0.999) return;
+    const gain = 4 + state.basinTier * 2;
+    state.pearls += gain;
+    state.basinTier++;
+    state.gold = 50;
+    state.brine = 0;
+    state.drained = 0;
+    state.machines = Object.fromEntries(MACHINES.map((m) => [m.id, 0]));
+    state.nozzle = Object.fromEntries(NOZZLE_UPGS.map((u) => [u.id, 0]));
+    state.relics = {};
+    sfx.init();
+    sfx.fanfare();
+    showToast(`🔮 BASIN ${state.basinTier} UNLOCKED! +${gain} ABYSSAL PEARLS!`);
+    renderShop();
+    saveGame();
+  });
+
+  // Canvas Setup & Interactive Particles / Floating Chests
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const viewport = document.getElementById("viewport");
+  const droplets = [];
+  const floatTexts = [];
+  const waveChests = [];
+
+  function resize() {
+    canvas.width = viewport.clientWidth;
+    canvas.height = viewport.clientHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function spawnFloatText(x, y, txt, color = "#7dd3fc") {
+    if (floatTexts.length > 36) floatTexts.shift();
+    floatTexts.push({ x, y, txt, color, age: 0, life: 1.05 });
+  }
+
+  function getWaterSurfaceY() {
+    const topSeaY = 175;
+    const botSeaY = canvas.height - 92;
+    const frac = Math.min(1, state.drained / getBasinCap());
+    return topSeaY + frac * (botSeaY - topSeaY);
+  }
+
+  function depthMetersToScreenY(dm) {
+    const topSeaY = 175;
+    const botSeaY = canvas.height - 92;
+    return topSeaY + (dm / MAX_DEPTH_M) * (botSeaY - topSeaY);
+  }
+
+  canvas.addEventListener("mousedown", (e) => {
+    sfx.init();
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+
+    if (viewMode === "tree") {
+      // Check skill tree node click!
+      const cx = canvas.width * 0.5 + pointer.panX;
+      const cy = canvas.height * 0.52 + pointer.panY;
+      for (const nd of TREE_NODES) {
+        const nx = cx + nd.x, ny = cy + nd.y;
+        if (Math.hypot(pointer.x - nx, pointer.y - ny) <= 30) {
+          if (!state.tree[nd.id] && (!nd.req || state.tree[nd.req]) && state.gold >= nd.cost) {
+            state.gold -= nd.cost;
+            state.tree[nd.id] = true;
+            sfx.fanfare();
+            showToast(`🧬 UNLOCKED: ${nd.name.toUpperCase()}!`);
+            renderShop();
+            saveGame();
+            return;
+          }
+        }
+      }
+      pointer.draggingTree = true;
+      pointer.lastX = pointer.x;
+      pointer.lastY = pointer.y;
+      return;
+    }
+
+    // Check Floating Wave Chests!
+    for (let i = waveChests.length - 1; i >= 0; i--) {
+      const ch = waveChests[i];
+      if (Math.hypot(pointer.x - ch.x, pointer.y - ch.y) < 28) {
+        const bonus = Math.max(80, getAutoLps() * 14 * getMultipliers().goldM + 120);
+        state.gold += bonus;
+        sfx.fanfare();
+        spawnFloatText(ch.x, ch.y - 12, `🎁 +$${fmt(bonus)}!`, "#fde047");
+        waveChests.splice(i, 1);
+        refreshShopStates();
+        return;
+      }
+    }
+
+    // Check Exposed Sunken Relics in the Trench!
+    const curD = getCurrentDepthM();
+    for (const r of RELICS) {
+      if (curD >= r.depthM && !state.relics[r.id]) {
+        const rx = canvas.width * r.xFrac;
+        const ry = depthMetersToScreenY(r.depthM);
+        if (Math.hypot(pointer.x - rx, pointer.y - ry) < 34) {
+          claimRelic(r);
+          return;
+        }
+      }
+    }
+
+    pointer.down = true;
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = e.clientX - rect.left;
+    const ny = e.clientY - rect.top;
+    if (pointer.draggingTree && viewMode === "tree") {
+      pointer.panX += nx - pointer.lastX;
+      pointer.panY += ny - pointer.lastY;
+    }
+    pointer.x = nx; pointer.y = ny;
+    pointer.lastX = nx; pointer.lastY = ny;
+  });
+
+  window.addEventListener("mouseup", () => {
+    pointer.down = false;
+    pointer.draggingTree = false;
+  });
+
+  // Simulation & Render Loop
+  let lastT = performance.now();
+  let autoSellAcc = 0;
+  let popAcc = 0;
+  let chestAcc = 0;
+
+  function drainWater(liters) {
+    const cap = getBasinCap();
+    const rem = Math.max(0, cap - state.drained);
+    const actual = Math.min(rem, liters);
+    if (actual <= 0) return 0;
+    state.drained += actual;
+    state.brine += actual;
+    return actual;
+  }
+
+  function renderSeaScene(tSec, dt) {
+    const w = canvas.width, h = canvas.height;
+    const surfY = getWaterSurfaceY();
+
+    // 1. Atmospheric Sky Gradient & Sun
+    const skyG = ctx.createLinearGradient(0, 0, 0, 210);
+    skyG.addColorStop(0, "#061121");
+    skyG.addColorStop(0.6, "#102d4f");
+    skyG.addColorStop(1, "#1e4e79");
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "rgba(253, 224, 71, 0.14)";
+    ctx.beginPath(); ctx.arc(w * 0.82, 62, 54, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.arc(w * 0.82, 62, 24, 0, Math.PI * 2); ctx.fill();
+
+    // 2. Exposed Trench Backdrop Strata Lines (Every 1,000m!)
+    ctx.fillStyle = "#081222";
+    ctx.fillRect(0, 175, w, h - 175);
+    for (const dm of [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000]) {
+      const sy = depthMetersToScreenY(dm);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
+      ctx.setLineDash([5, 7]);
+      ctx.beginPath(); ctx.moveTo(75, sy); ctx.lineTo(w - 75, sy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(148, 163, 184, 0.42)";
+      ctx.font = "700 10px 'JetBrains Mono', monospace";
+      ctx.fillText(`-${dm}m`, 82, sy - 4);
+    }
+
+    // 3. Trestle Railway Bridge & Animated Tanker Train (if owned!)
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, 134, w, 6);
+    for (let px = 80; px < w; px += 140) {
+      ctx.fillRect(px, 140, 5, 42);
+    }
+    if ((state.machines.train || 0) > 0) {
+      const tx = ((tSec * 75) % (w + 180)) - 140;
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(tx, 118, 38, 15);
+      ctx.fillRect(tx + 42, 118, 38, 15);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(tx + 84, 114, 28, 19);
+    }
+
+    // 4. Cloud-Barge Airships & Helio Evaporators (if owned!)
+    if ((state.machines.airship || 0) > 0) {
+      const ax = w * 0.32 + Math.sin(tSec * 0.6) * 70;
+      const ay = 66 + Math.cos(tSec * 1.1) * 6;
+      ctx.fillStyle = "#334155";
+      ctx.beginPath(); ctx.ellipse(ax, ay, 44, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(ax - 16, ay + 15, 32, 8);
+      if (surfY < h - 94) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(ax, ay + 23); ctx.lineTo(ax, surfY); ctx.stroke();
+      }
+    }
+    if ((state.machines.solar || 0) > 0 && surfY < h - 94) {
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(w - 52, 128);
+      ctx.lineTo(w * 0.56 + Math.sin(tSec * 1.5) * 35, surfY);
+      ctx.stroke();
+    }
+
+    // 5. Sunken Relics Along the Trench Depth!
+    const curD = getCurrentDepthM();
+    for (const r of RELICS) {
+      const rx = w * r.xFrac;
+      const ry = depthMetersToScreenY(r.depthM);
+      const exposed = curD >= r.depthM;
+      const claimed = !!state.relics[r.id];
+
+      ctx.save();
+      ctx.translate(rx, ry);
+      if (exposed && !claimed) {
+        const pulse = 1 + Math.sin(tSec * 6) * 0.12;
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = "rgba(251, 191, 36, 0.24)";
+        ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = claimed ? 0.95 : exposed ? 1.0 : 0.42;
+      ctx.font = "23px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(r.icon, 0, 0);
+      if (exposed && !claimed) {
+        ctx.font = "800 10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#fef08a";
+        ctx.fillText("CLICK RELIC!", 0, -24);
+      }
+      ctx.restore();
+    }
+
+    // 6. Animated Ocean Water Volume!
+    if (surfY < h - 91) {
+      const seaG = ctx.createLinearGradient(0, surfY, 0, h - 85);
+      seaG.addColorStop(0, "rgba(14, 165, 233, 0.86)");
+      seaG.addColorStop(0.45, "rgba(3, 105, 161, 0.92)");
+      seaG.addColorStop(1, "rgba(4, 15, 34, 0.97)");
+      ctx.fillStyle = seaG;
+
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, surfY);
+      for (let x = 0; x <= w; x += 24) {
+        let wy = surfY + Math.sin(x * 0.025 + tSec * 3.2) * 4.5 + Math.cos(x * 0.05 - tSec * 2.1) * 2.5;
+        if (pointer.down && Math.abs(x - pointer.x) < 90 && pointer.y >= surfY - 45) {
+          // Physical Vortex Funnel Depression on the Wave Surface!
+          const pull = Math.cos(((x - pointer.x) / 90) * Math.PI * 0.5);
+          wy += pull * 18;
+        }
+        ctx.lineTo(x, wy);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing wave foam crest
+      ctx.strokeStyle = "#bae6fd";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 24) {
+        let wy = surfY + Math.sin(x * 0.025 + tSec * 3.2) * 4.5;
+        if (pointer.down && Math.abs(x - pointer.x) < 90 && pointer.y >= surfY - 45) {
+          wy += Math.cos(((x - pointer.x) / 90) * Math.PI * 0.5) * 18;
+        }
+        if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+
+      // Bathysphere Sub & Rift Gate under water
+      if ((state.machines.sub || 0) > 0 && h - 105 - surfY > 35) {
+        const sx = w * 0.45 + Math.sin(tSec * 1.1) * (w * 0.22);
+        const sy = Math.min(h - 115, surfY + 42);
+        ctx.fillStyle = "#eab308";
+        ctx.beginPath(); ctx.ellipse(sx, sy, 18, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#bae6fd";
+        ctx.beginPath(); ctx.arc(sx + 8, sy - 1, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      if ((state.machines.rift || 0) > 0) {
+        const rx = w * 0.5, ry = h - 112;
+        ctx.strokeStyle = "#c084fc";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 18 + Math.sin(tSec * 7) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 7. Stepped Mariana Cliff Walls + Brass Bilge Pipes
+    ctx.fillStyle = "#162033";
+    ctx.beginPath();
+    ctx.moveTo(0, 115); ctx.lineTo(68, 115); ctx.lineTo(94, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(w, 115); ctx.lineTo(w - 68, 115); ctx.lineTo(w - 94, h); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+
+    if ((state.machines.bilge || 0) > 0) {
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(52, 102, 12, Math.max(40, surfY - 96));
+      ctx.fillRect(w - 64, 102, 12, Math.max(40, surfY - 96));
+    }
+
+    // 8. Floating Golden Treasure Chests
+    for (let i = waveChests.length - 1; i >= 0; i--) {
+      const ch = waveChests[i];
+      ch.x += ch.vx * dt;
+      ch.y = surfY + Math.sin(tSec * 4 + i) * 5;
+      if (ch.x < 85 || ch.x > w - 85) ch.vx *= -1;
+      ctx.font = "24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🎁", ch.x, ch.y);
+    }
+
+    // 9. Active Cursor Hydro-Vortex Siphon Beam!
+    const rad = 34 + (state.nozzle.radius || 0) * 10;
+    ctx.save();
+    ctx.strokeStyle = pointer.down ? "rgba(186, 230, 253, 0.9)" : "rgba(56, 189, 248, 0.45)";
+    ctx.lineWidth = pointer.down ? 2.6 : 1.5;
+    ctx.beginPath();
+    ctx.arc(pointer.x, pointer.y, rad, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (pointer.down && pointer.y >= surfY - 40 && state.drained < getBasinCap()) {
+      pointer.fury = Math.min(1, pointer.fury + dt * 0.45);
+      let cDrain = getCursorLps() * dt;
+      let isCrit = false;
+      if ((state.nozzle.crit || 0) > 0 && Math.random() < (state.nozzle.crit * 0.025) * dt * 12) {
+        cDrain *= 5;
+        isCrit = true;
+      }
+      const got = drainWater(cDrain);
+
+      // Swirling vortex rings & droplets sucked upward!
+      for (let r = 0; r < 3; r++) {
+        ctx.strokeStyle = isCrit ? "#fde047" : `rgba(125, 211, 252, ${0.7 - r * 0.2})`;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, rad * (0.35 + r * 0.25), tSec * 10 + r, tSec * 10 + r + 4.2);
+        ctx.stroke();
+      }
+      if (Math.random() < 0.75 && droplets.length < 90) {
+        const a = Math.random() * Math.PI * 2;
+        droplets.push({
+          x: pointer.x + Math.cos(a) * rad,
+          y: Math.max(surfY, pointer.y + Math.sin(a) * rad * 0.6),
+          vx: -Math.cos(a) * 85,
+          vy: -130 - Math.random() * 90,
+          life: 0.45, age: 0,
+          col: isCrit ? "#fde047" : "#bae6fd",
+        });
+      }
+      popAcc += dt;
+      if (popAcc >= 0.24 && got > 0) {
+        popAcc = 0;
+        sfx.blip(isCrit ? 880 : 420 + pointer.fury * 180, 0.05, "sine", 0.045);
+        spawnFloatText(pointer.x + (Math.random() - 0.5) * 24, pointer.y - 18, `${isCrit ? "⚡CRIT " : ""}-${fmt(got / 0.24)} L`, isCrit ? "#fde047" : "#7dd3fc");
+      }
+    } else {
+      pointer.fury = Math.max(0, pointer.fury - dt * 0.8);
+    }
+    ctx.restore();
+
+    // Update Droplets
+    for (let i = droplets.length - 1; i >= 0; i--) {
+      const d = droplets[i];
+      d.age += dt;
+      if (d.age >= d.life) { droplets.splice(i, 1); continue; }
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      ctx.fillStyle = d.col;
+      ctx.globalAlpha = 1 - d.age / d.life;
+      ctx.beginPath(); ctx.arc(d.x, d.y, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function renderSkillTree(tSec) {
+    const w = canvas.width, h = canvas.height;
+    ctx.fillStyle = "#050d1c";
+    ctx.fillRect(0, 0, w, h);
+
+    // Blueprint grid
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+    ctx.lineWidth = 1;
+    const step = 42;
+    for (let gx = (pointer.panX % step); gx < w; gx += step) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = (pointer.panY % step); gy < h; gy += step) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    const cx = w * 0.5 + pointer.panX;
+    const cy = h * 0.52 + pointer.panY;
+
+    // Connecting lines
+    for (const nd of TREE_NODES) {
+      if (!nd.req) continue;
+      const parent = TREE_NODES.find((p) => p.id === nd.req);
+      if (!parent) continue;
+      const owned = !!state.tree[nd.id];
+      const avail = !!state.tree[parent.id];
+      ctx.strokeStyle = owned ? "#22d3ee" : avail ? "rgba(251, 191, 36, 0.55)" : "rgba(148, 163, 184, 0.18)";
+      ctx.lineWidth = owned ? 3.2 : 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + parent.x, cy + parent.y);
+      ctx.lineTo(cx + nd.x, cy + nd.y);
+      ctx.stroke();
+    }
+
+    let hovered = null;
+    for (const nd of TREE_NODES) {
+      const nx = cx + nd.x, ny = cy + nd.y;
+      const owned = !!state.tree[nd.id];
+      const unlockedParent = !nd.req || !!state.tree[nd.req];
+      const canAfford = unlockedParent && !owned && state.gold >= nd.cost;
+      if (Math.hypot(pointer.x - nx, pointer.y - ny) <= 30) hovered = nd;
+
+      ctx.save();
+      ctx.translate(nx, ny);
+      ctx.fillStyle = owned ? "#0e7490" : canAfford ? "#1e3a5f" : "#0f172a";
+      ctx.strokeStyle = owned ? "#67e8f9" : canAfford ? "#fde047" : unlockedParent ? "#64748b" : "#1e293b";
+      ctx.lineWidth = canAfford ? 3 : 2;
+      ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.font = "20px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(nd.icon, 0, -1);
+
+      ctx.font = "800 10.5px 'Outfit', sans-serif";
+      ctx.fillStyle = owned ? "#a5f3fc" : canAfford ? "#fef08a" : "#94a3b8";
+      ctx.fillText(nd.name, 0, 40);
+      if (!owned && unlockedParent) {
+        ctx.font = "700 10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = canAfford ? "#fde047" : "#64748b";
+        ctx.fillText(`$${fmt(nd.cost)}`, 0, 53);
+      }
+      ctx.restore();
+    }
+
+    if (hovered) {
+      const owned = !!state.tree[hovered.id];
+      const boxW = 290, boxH = 74;
+      const bx = Math.min(w - boxW - 16, Math.max(16, pointer.x + 18));
+      const by = Math.min(h - boxH - 86, Math.max(82, pointer.y - 20));
+      ctx.fillStyle = "rgba(7, 15, 30, 0.96)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "800 13px 'Outfit', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${hovered.icon} ${hovered.name} ${owned ? "(OWNED)" : "— $" + fmt(hovered.cost)}`, bx + 12, by + 22);
+      ctx.fillStyle = "#bae6fd";
+      ctx.font = "600 11.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(hovered.desc, bx + 12, by + 46);
+    }
+  }
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.1, (now - lastT) / 1000);
+    lastT = now;
+    const tSec = now * 0.001;
+
+    // Passive Rig Drain
+    const autoLps = getAutoLps();
+    if (autoLps > 0) drainWater(autoLps * dt);
+
+    // Auto-Sell Pipeline Valve or Zero-Point Node
+    if ((state.nozzle.auto || 0) > 0 || state.tree.n_auto3) {
+      autoSellAcc += dt;
+      if (autoSellAcc >= 0.5) {
+        autoSellAcc = 0;
+        sellBrine(true);
+      }
+    }
+
+    // Treasure Dredger Wave Chests
+    if (state.tree.n_gold2 && state.drained < getBasinCap() * 0.98) {
+      chestAcc += dt;
+      if (chestAcc >= 14 && waveChests.length < 3) {
+        chestAcc = 0;
+        waveChests.push({ x: 140 + Math.random() * (canvas.width - 280), y: getWaterSurfaceY(), vx: (Math.random() < 0.5 ? -1 : 1) * 32 });
+      }
+    }
+
+    if (viewMode === "sea") renderSeaScene(tSec, dt);
+    else renderSkillTree(tSec);
+
+    // Floating Popups
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.age += dt;
+      ft.y -= 36 * dt;
+      if (ft.age >= ft.life) { floatTexts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = 1 - ft.age / ft.life;
+      ctx.font = "800 13px 'JetBrains Mono', monospace";
+      ctx.fillStyle = ft.color;
+      ctx.textAlign = "center";
+      ctx.fillText(ft.txt, ft.x, ft.y);
+      ctx.restore();
+    }
+
+    // Update HUD Numbers
+    const cap = getBasinCap();
+    const curD = getCurrentDepthM();
+    const pct = Math.min(100, (state.drained / cap) * 100);
+    const activeCursorRate = (pointer.down && viewMode === "sea" && state.drained < cap) ? getCursorLps() : 0;
+
+    document.getElementById("goldLbl").textContent = "$" + fmt(state.gold);
+    document.getElementById("rateLbl").textContent = fmt(autoLps + activeCursorRate) + " L/s";
+    document.getElementById("depthHudLbl").textContent = `${Math.floor(curD).toLocaleString()} / 4,000m`;
+    document.getElementById("brineLbl").textContent = fmt(state.brine) + " L";
+    document.getElementById("brineValLbl").textContent = "$" + fmt(state.brine * getMultipliers().goldM);
+    document.getElementById("basinNameLbl").textContent = `MARIANA TRENCH ${state.basinTier}`;
+    document.getElementById("remLitersLbl").textContent = fmt(Math.max(0, cap - state.drained)) + " L";
+    document.getElementById("pctLbl").textContent = pct.toFixed(2) + "%";
+    document.getElementById("depthFill").style.width = pct + "%";
+    document.getElementById("multLbl").textContent = "×" + getMultipliers().autoM.toFixed(2);
+
+    if (state.pearls > 0) {
+      document.getElementById("pearlPill").style.display = "";
+      document.getElementById("pearlLbl").textContent = `${state.pearls} 🔮`;
+    }
+    const pBox = document.getElementById("prestigeBox");
+    if (state.drained >= cap * 0.999) {
+      pBox.style.display = "";
+      const gain = 4 + state.basinTier * 2;
+      document.getElementById("prestigeDesc").textContent =
+        `Claim +${gain} Abyssal Pearls (+${gain * 50}% permanent drain speed!)`;
+    } else {
+      pBox.style.display = "none";
+    }
+    refreshShopStates();
+  }
+
+  renderShop();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

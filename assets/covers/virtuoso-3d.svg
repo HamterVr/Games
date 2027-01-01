@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#040713"/>
+      <stop offset="52%" stop-color="#0a132c"/>
+      <stop offset="100%" stop-color="#091827"/>
+    </linearGradient>
+    <radialGradient id="stageAura" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#1ed760" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="78%" stop-color="#c084fc" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#040713" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="highwayDeck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b152b" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#060c1b" stop-opacity="0.99"/>
+    </linearGradient>
+    <linearGradient id="spotG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1ed760" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#1ed760" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spotC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spotV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spotR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Night Stadium Backdrop & Aura -->
+  <rect width="800" height="450" fill="url(#bgSky)"/>
+  <rect width="800" height="450" fill="url(#stageAura)"/>
+
+  <!-- Starfield -->
+  <g fill="#e0f2fe" opacity="0.65">
+    <circle cx="74" cy="48" r="1.6"/><circle cx="152" cy="86" r="1.3"/><circle cx="238" cy="36" r="1.8"/>
+    <circle cx="578" cy="44" r="1.6"/><circle cx="672" cy="78" r="2.0"/><circle cx="742" cy="52" r="1.4"/>
+    <circle cx="96" cy="148" r="1.5"/><circle cx="712" cy="156" r="1.7"/>
+  </g>
+
+  <!-- Volumetric Concert Spotlights -->
+  <polygon points="150,0 70,270 255,270" fill="url(#spotG)"/>
+  <polygon points="315,0 235,260 405,260" fill="url(#spotC)"/>
+  <polygon points="485,0 395,260 565,260" fill="url(#spotV)"/>
+  <polygon points="650,0 545,270 730,270" fill="url(#spotR)"/>
+
+  <!-- Spotify-Style Glowing Sonic Wave Ring Behind Stage -->
+  <g transform="translate(400,118)">
+    <circle r="76" fill="#061510" stroke="#1ed760" stroke-width="3.5" opacity="0.92"/>
+    <circle r="92" fill="none" stroke="#1ed760" stroke-width="1.5" stroke-dasharray="10 8" opacity="0.45"/>
+    <path d="M-42,-16 Q0,-32 42,-12" fill="none" stroke="#1ed760" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M-34,4 Q0,-10 35,8" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-25,22 Q0,11 26,25" fill="none" stroke="#86efac" stroke-width="4.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 3D Equalizer Spectrum Skyline Pillars -->
+  <g opacity="0.88">
+    <rect x="116" y="152" width="12" height="58" rx="3" fill="#1ed760"/>
+    <rect x="134" y="128" width="12" height="82" rx="3" fill="#1ed760"/>
+    <rect x="152" y="142" width="12" height="68" rx="3" fill="#22d3ee"/>
+    <rect x="170" y="112" width="12" height="98" rx="3" fill="#38bdf8"/>
+    <rect x="188" y="136" width="12" height="74" rx="3" fill="#38bdf8"/>
+    <rect x="206" y="158" width="12" height="52" rx="3" fill="#818cf8"/>
+
+    <rect x="582" y="156" width="12" height="54" rx="3" fill="#a855f7"/>
+    <rect x="600" y="130" width="12" height="80" rx="3" fill="#c084fc"/>
+    <rect x="618" y="108" width="12" height="102" rx="3" fill="#e879f9"/>
+    <rect x="636" y="138" width="12" height="72" rx="3" fill="#f472b6"/>
+    <rect x="654" y="122" width="12" height="88" rx="3" fill="#fb7185"/>
+    <rect x="672" y="148" width="12" height="62" rx="3" fill="#fb7185"/>
+  </g>
+
+  <!-- Floating Playable 3D Stage Instruments (Electric Guitar Left, Golden Sax Right) -->
+  <!-- Left: Neon Electric Shred Guitar -->
+  <g transform="translate(242,146) rotate(-26)">
+    <ellipse cx="-18" cy="6" rx="26" ry="20" fill="#e11d48" stroke="#fda4af" stroke-width="2"/>
+    <polygon points="-8,-12 12,-22 4,-2" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+    <rect x="4" y="1" width="64" height="8" rx="2" fill="#78350f" stroke="#fde68a" stroke-width="1.2"/>
+    <polygon points="68,-1 82,-4 78,10 68,9" fill="#e11d48"/>
+    <line x1="-22" y1="3" x2="72" y2="3" stroke="#ffffff" stroke-width="1.1"/>
+    <line x1="-22" y1="7" x2="72" y2="7" stroke="#38bdf8" stroke-width="1.1"/>
+  </g>
+
+  <!-- Right: Golden Jazz Saxophone -->
+  <g transform="translate(556,144) rotate(16)">
+    <path d="M-16,-34 L2,22 Q8,38 22,26 L30,8" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="32" cy="5" rx="13" ry="8" transform="rotate(-24 32 5)" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+    <circle cx="-6" cy="-8" r="3" fill="#38bdf8"/>
+    <circle cx="-2" cy="4" r="3" fill="#c084fc"/>
+    <circle cx="2" cy="16" r="3" fill="#1ed760"/>
+  </g>
+
+  <!-- Center Horizon Piano Keyboard Crown -->
+  <g transform="translate(332,190)">
+    <rect x="0" y="0" width="136" height="22" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+    <g fill="#f8fafc">
+      <rect x="6" y="3" width="14" height="16" rx="2"/><rect x="23" y="3" width="14" height="16" rx="2"/>
+      <rect x="40" y="3" width="14" height="16" rx="2"/><rect x="57" y="3" width="14" height="16" rx="2"/>
+      <rect x="74" y="3" width="14" height="16" rx="2"/><rect x="91" y="3" width="14" height="16" rx="2"/>
+      <rect x="108" y="3" width="14" height="16" rx="2"/>
+    </g>
+    <g fill="#090d16">
+      <rect x="17" y="3" width="8" height="10" rx="1"/><rect x="34" y="3" width="8" height="10" rx="1"/>
+      <rect x="68" y="3" width="8" height="10" rx="1"/><rect x="85" y="3" width="8" height="10" rx="1"/>
+      <rect x="102" y="3" width="8" height="10" rx="1"/>
+    </g>
+  </g>
+
+  <!-- 3D Perspective 4-Lane Rhythm Note Highway -->
+  <polygon points="326,212 474,212 706,450 94,450" fill="url(#highwayDeck)"/>
+  <!-- Outer Glowing Highway Rails -->
+  <line x1="326" y1="212" x2="94" y2="450" stroke="#1ed760" stroke-width="5"/>
+  <line x1="474" y1="212" x2="706" y2="450" stroke="#fb7185" stroke-width="5"/>
+  <!-- 3 Inner Perspective Lane Dividers -->
+  <line x1="363" y1="212" x2="247" y2="450" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+  <line x1="400" y1="212" x2="400" y2="450" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="2"/>
+  <line x1="437" y1="212" x2="553" y2="450" stroke="#c084fc" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- Perspective Beat Grid Cross-Lines -->
+  <g stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1.5">
+    <line x1="306" y1="233" x2="494" y2="233"/>
+    <line x1="276" y1="264" x2="524" y2="264"/>
+    <line x1="236" y1="305" x2="564" y2="305"/>
+    <line x1="184" y1="358" x2="616" y2="358"/>
+  </g>
+
+  <!-- Strike Line Laser Bar -->
+  <line x1="138" y1="405" x2="662" y2="405" stroke="#f8fafc" stroke-width="4" opacity="0.9"/>
+
+  <!-- Sustain Hold Ribbon Beams on Lanes 1 & 3 -->
+  <polygon points="330,242 344,242 232,405 196,405" fill="#1ed760" opacity="0.46"/>
+  <polygon points="424,256 438,256 492,354 464,354" fill="#c084fc" opacity="0.48"/>
+
+  <!-- 3D Falling Note Gems Across the 4 Lanes -->
+  <!-- Lane 1 (Emerald) -->
+  <g transform="translate(268,325)">
+    <ellipse cx="0" cy="4" rx="26" ry="10" fill="#15803d"/>
+    <ellipse cx="0" cy="0" rx="26" ry="10" fill="#1ed760" stroke="#dcfce7" stroke-width="2"/>
+    <ellipse cx="0" cy="0" rx="12" ry="4.5" fill="#ffffff"/>
+  </g>
+  <!-- Lane 2 (Cyan) -->
+  <g transform="translate(352,282)">
+    <ellipse cx="0" cy="3.5" rx="21" ry="8" fill="#0369a1"/>
+    <ellipse cx="0" cy="0" rx="21" ry="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+    <ellipse cx="0" cy="0" rx="10" ry="3.8" fill="#ffffff"/>
+  </g>
+  <!-- Lane 3 (Violet) -->
+  <g transform="translate(476,354)">
+    <ellipse cx="0" cy="4.5" rx="28" ry="10.5" fill="#6b21a8"/>
+    <ellipse cx="0" cy="0" rx="28" ry="10.5" fill="#c084fc" stroke="#f3e8ff" stroke-width="2"/>
+    <ellipse cx="0" cy="0" rx="13" ry="4.8" fill="#ffffff"/>
+  </g>
+  <!-- Lane 4 (Rose Gold Star Note) -->
+  <g transform="translate(534,296)">
+    <ellipse cx="0" cy="3.8" rx="23" ry="8.8" fill="#9f1239"/>
+    <ellipse cx="0" cy="0" rx="23" ry="8.8" fill="#fb7185" stroke="#ffe4e6" stroke-width="2"/>
+    <ellipse cx="0" cy="0" rx="11" ry="4.2" fill="#ffffff"/>
+  </g>
+
+  <!-- 4 Glowing 3D Fret Receptors at Strike Line (Z = 405) + Hit Burst on Lane 1 & 2 -->
+  <!-- Lane 1 Receptor -->
+  <g transform="translate(208,405)">
+    <ellipse cx="0" cy="0" rx="44" ry="15" fill="#062814" stroke="#1ed760" stroke-width="3.5"/>
+    <ellipse cx="0" cy="0" rx="26" ry="9" fill="#1ed760" opacity="0.85"/>
+    <!-- Vertical Hit Flare Column -->
+    <polygon points="-36,0 36,0 20,-125 -20,-125" fill="url(#spotG)" opacity="0.85"/>
+  </g>
+  <!-- Lane 2 Receptor -->
+  <g transform="translate(336,405)">
+    <ellipse cx="0" cy="0" rx="44" ry="15" fill="#082438" stroke="#38bdf8" stroke-width="3.5"/>
+    <ellipse cx="0" cy="0" rx="25" ry="8.5" fill="#38bdf8" opacity="0.65"/>
+  </g>
+  <!-- Lane 3 Receptor -->
+  <g transform="translate(464,405)">
+    <ellipse cx="0" cy="0" rx="44" ry="15" fill="#23103a" stroke="#c084fc" stroke-width="3.5"/>
+    <ellipse cx="0" cy="0" rx="25" ry="8.5" fill="#c084fc" opacity="0.65"/>
+  </g>
+  <!-- Lane 4 Receptor -->
+  <g transform="translate(592,405)">
+    <ellipse cx="0" cy="0" rx="44" ry="15" fill="#330d1d" stroke="#fb7185" stroke-width="3.5"/>
+    <ellipse cx="0" cy="0" rx="25" ry="8.5" fill="#fb7185" opacity="0.72"/>
+  </g>
+
+  <!-- Sparkling Hit Shards -->
+  <g fill="#fef08a">
+    <circle cx="192" cy="364" r="4"/><circle cx="228" cy="348" r="3.2"/><circle cx="204" cy="332" r="2.8"/>
+    <circle cx="488" cy="326" r="3.4"/><circle cx="458" cy="316" r="2.6"/>
+  </g>
+</svg>

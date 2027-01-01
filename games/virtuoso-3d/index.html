@@ -1,0 +1,3438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VIRTUOSO 3D — Spotify &amp; Any-Instrument Rhythm Stage</title>
+<style>
+  :root {
+    --bg: #050814;
+    --panel: rgba(8, 14, 28, 0.86);
+    --panel-strong: rgba(7, 12, 24, 0.95);
+    --border: rgba(56, 189, 248, 0.24);
+    --spotify: #1ed760;
+    --cyan: #38bdf8;
+    --violet: #c084fc;
+    --rose: #fb7185;
+    --gold: #fbbf24;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  input, select, textarea { user-select: text; -webkit-user-select: text; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  #glWrap { position: fixed; inset: 0; z-index: 1; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+  .hidden { display: none !important; }
+
+  /* Top HUD */
+  .top-bar {
+    position: fixed; top: 10px; left: 12px; right: 12px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; pointer-events: none;
+  }
+  .hud-cluster {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  .glass-pill {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(14px); border-radius: 13px;
+    padding: 7px 12px; display: flex; flex-direction: column; gap: 1px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  }
+  .pill-lbl {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.11em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .pill-val {
+    font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+  .pill-val.spotify { color: var(--spotify); }
+  .pill-val.cyan { color: var(--cyan); }
+  .pill-val.gold { color: var(--gold); }
+  .pill-val.violet { color: var(--violet); }
+
+  .hud-btn {
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text); backdrop-filter: blur(12px);
+    padding: 8px 12px; border-radius: 11px; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  }
+  .hud-btn:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.58); background: rgba(15, 25, 48, 0.94); }
+  .hud-btn.btn-spotify {
+    background: linear-gradient(135deg, rgba(30, 215, 96, 0.22), rgba(16, 185, 129, 0.12));
+    border-color: rgba(30, 215, 96, 0.6); color: #bbf7d0;
+  }
+  .hud-btn.btn-spotify:hover { background: rgba(30, 215, 96, 0.32); color: #fff; }
+  .hud-btn.btn-gold {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(245, 158, 11, 0.14));
+    border-color: rgba(251, 191, 36, 0.62); color: #fef08a;
+  }
+  .hud-btn.active {
+    background: rgba(56, 189, 248, 0.24); border-color: var(--cyan); color: #fff;
+  }
+
+  /* Now Playing / Progress Strip */
+  .now-playing-bar {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    z-index: 18; width: min(620px, calc(100vw - 24px));
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(14px); border-radius: 14px;
+    padding: 8px 13px; display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .np-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .np-song-info {
+    display: flex; align-items: center; gap: 9px; min-width: 0;
+  }
+  .np-badge {
+    font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 6px;
+    background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #bae6fd; white-space: nowrap;
+  }
+  .np-badge.spotify-live {
+    background: rgba(30, 215, 96, 0.2); border-color: rgba(30, 215, 96, 0.55); color: #86efac;
+  }
+  .np-title {
+    font-size: 13px; font-weight: 800; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; color: #fff;
+  }
+  .np-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .mini-ctrl {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #e2e8f0; border-radius: 8px; padding: 4px 9px; font-size: 11.5px;
+    font-weight: 800; cursor: pointer; transition: 0.12s;
+  }
+  .mini-ctrl:hover { border-color: var(--cyan); color: #fff; }
+  .mini-ctrl.play-accent {
+    background: rgba(30, 215, 96, 0.22); border-color: rgba(30, 215, 96, 0.55); color: #bbf7d0;
+  }
+  .np-prog-wrap {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .np-time {
+    font-size: 10.5px; font-weight: 800; color: var(--muted);
+    font-variant-numeric: tabular-nums; min-width: 34px;
+  }
+  .np-track {
+    flex: 1; height: 7px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.2);
+    overflow: hidden; position: relative;
+  }
+  .np-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #1ed760, #38bdf8, #c084fc);
+    transition: width 0.1s linear;
+  }
+
+  /* Left Instrument Selector Rail */
+  .inst-dock {
+    position: fixed; left: 12px; top: 136px; bottom: 92px; width: 212px;
+    z-index: 16; background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(14px); border-radius: 15px;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+  .dock-header {
+    padding: 9px 12px; border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .dock-title {
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.1em;
+    color: #bae6fd; text-transform: uppercase;
+  }
+  .inst-list {
+    flex: 1; overflow-y: auto; padding: 7px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .inst-list::-webkit-scrollbar { width: 5px; }
+  .inst-list::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 99px; }
+  .inst-card {
+    background: rgba(13, 22, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 10px; padding: 7px 9px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; transition: 0.12s;
+    text-align: left; color: var(--text);
+  }
+  .inst-card:hover { border-color: rgba(56, 189, 248, 0.48); background: rgba(20, 34, 62, 0.85); }
+  .inst-card.active {
+    background: linear-gradient(135deg, rgba(30, 215, 96, 0.2), rgba(56, 189, 248, 0.18));
+    border-color: var(--spotify);
+    box-shadow: 0 0 16px rgba(30, 215, 96, 0.18);
+  }
+  .inst-emoji { font-size: 18px; line-height: 1; }
+  .inst-meta { flex: 1; min-width: 0; }
+  .inst-name { font-size: 11.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inst-sub { font-size: 9.5px; color: var(--muted); font-weight: 700; }
+  .inst-key-hint {
+    font-size: 9.5px; font-weight: 900; color: #94a3b8;
+    background: rgba(2, 6, 23, 0.65); padding: 2px 5px; border-radius: 5px;
+  }
+
+  /* Custom Synth Forge Drawer inside Left Dock when Custom selected */
+  .forge-box {
+    padding: 8px 10px; border-top: 1px solid rgba(56, 189, 248, 0.2);
+    background: rgba(4, 9, 20, 0.8); display: flex; flex-direction: column; gap: 5px;
+  }
+  .forge-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 10px; font-weight: 800; color: #cbd5e1;
+  }
+  .forge-row input[type="range"] { width: 105px; accent-color: var(--spotify); cursor: pointer; }
+  .forge-row select {
+    background: #0f172a; color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 6px; padding: 2px 5px; font-size: 10px; font-weight: 800;
+  }
+
+  /* Right Floating Spotify Widget + Overdrive Meter */
+  .right-rail {
+    position: fixed; right: 12px; top: 136px; width: 288px; z-index: 16;
+    display: flex; flex-direction: column; gap: 9px; pointer-events: none;
+  }
+  .rail-card {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(14px); border-radius: 14px; padding: 10px 12px;
+    pointer-events: auto; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .overdrive-track {
+    height: 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(251, 191, 36, 0.35); overflow: hidden; margin-top: 6px;
+  }
+  .overdrive-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #fde047, #22d3ee);
+    transition: width 0.12s ease-out;
+  }
+  .spotify-mini-stage {
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  #spotifyEmbedMount {
+    width: 100%; min-height: 80px; border-radius: 12px; overflow: hidden;
+    background: rgba(2, 6, 23, 0.7);
+  }
+  .focus-guard-banner {
+    background: rgba(30, 215, 96, 0.2); border: 1px solid rgba(30, 215, 96, 0.65);
+    color: #dcfce7; border-radius: 9px; padding: 6px 9px; font-size: 11px;
+    font-weight: 800; cursor: pointer; text-align: center;
+    animation: pulseGlow 1.3s infinite alternate;
+  }
+  @keyframes pulseGlow {
+    from { box-shadow: 0 0 6px rgba(30, 215, 96, 0.25); }
+    to { box-shadow: 0 0 18px rgba(30, 215, 96, 0.65); }
+  }
+
+  /* Center Hit Judgement & Combo Popups */
+  .judgement-hud {
+    position: fixed; left: 50%; top: 43%; transform: translate(-50%, -50%);
+    z-index: 15; pointer-events: none; text-align: center;
+  }
+  .judge-text {
+    font-size: 32px; font-weight: 900; letter-spacing: 0.08em;
+    text-shadow: 0 0 24px currentColor, 0 4px 14px rgba(0,0,0,0.85);
+    opacity: 0; transform: scale(0.85);
+    transition: opacity 0.08s, transform 0.08s;
+  }
+  .judge-text.show { opacity: 1; transform: scale(1.06); }
+  .combo-sub {
+    font-size: 15px; font-weight: 900; color: #fef08a;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9); margin-top: 2px;
+  }
+
+  /* Bottom 4-Key Interactive Fret Pads (Clickable + Keyboard A S J K) */
+  .bottom-keys-hud {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 19; display: flex; align-items: center; gap: 10px;
+  }
+  .lane-pad {
+    width: 78px; height: 64px; border-radius: 14px;
+    background: rgba(10, 18, 36, 0.84);
+    border: 2px solid var(--lane-color, #38bdf8);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 0 14px rgba(255, 255, 255, 0.05);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.05s, box-shadow 0.05s, background 0.05s;
+    position: relative;
+  }
+  .lane-pad.pressed {
+    transform: translateY(3px) scale(0.96);
+    background: color-mix(in srgb, var(--lane-color) 36%, #091224);
+    box-shadow: 0 0 26px var(--lane-color), inset 0 0 18px var(--lane-color);
+  }
+  .lane-keycap {
+    font-size: 20px; font-weight: 900; color: #fff; line-height: 1.05;
+    text-transform: uppercase;
+  }
+  .lane-note-lbl {
+    font-size: 9.5px; font-weight: 800; color: #cbd5e1; margin-top: 2px;
+  }
+
+  /* Modals (Spotify Hub, Song Select, Keybind Remapper, Results) */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(2, 6, 18, 0.78); backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-window {
+    width: min(820px, 100%); max-height: calc(100vh - 36px);
+    background: var(--panel-strong); border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+  }
+  .modal-header {
+    padding: 14px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .modal-header h2 { margin: 0; font-size: 18px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .modal-tabs {
+    display: flex; gap: 6px; padding: 8px 18px;
+    background: rgba(2, 6, 20, 0.6); border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    flex-wrap: wrap;
+  }
+  .m-tab {
+    background: transparent; border: 1px solid rgba(148, 163, 184, 0.22);
+    color: var(--muted); border-radius: 10px; padding: 7px 13px;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .m-tab.active {
+    background: rgba(30, 215, 96, 0.2); border-color: var(--spotify); color: #fff;
+  }
+  .modal-body {
+    padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+  }
+  .info-box {
+    background: rgba(15, 25, 48, 0.72); border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 13px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #cbd5e1;
+  }
+  .info-box.spotify-box {
+    background: rgba(12, 36, 24, 0.55); border-color: rgba(30, 215, 96, 0.38);
+  }
+  .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .text-in {
+    flex: 1; min-width: 210px; background: rgba(3, 8, 20, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 10px;
+    padding: 9px 12px; color: #fff; font-size: 12.5px; font-weight: 600; outline: none;
+  }
+  .text-in:focus { border-color: var(--spotify); }
+  .song-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 9px;
+  }
+  .song-card {
+    background: rgba(15, 23, 44, 0.85); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 10px 12px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; cursor: pointer; transition: 0.14s;
+  }
+  .song-card:hover { border-color: var(--spotify); transform: translateY(-1px); background: rgba(20, 33, 60, 0.95); }
+  .song-card.active { border-color: var(--spotify); box-shadow: 0 0 18px rgba(30, 215, 96, 0.22); }
+  .song-art {
+    width: 42px; height: 42px; border-radius: 8px; object-fit: cover;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .song-meta { flex: 1; min-width: 0; }
+  .song-name { font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .song-sub { font-size: 10.5px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Keybind Remap Grid */
+  .key-remap-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .remap-slot {
+    background: rgba(15, 23, 42, 0.88); border: 2px solid var(--slot-col, #38bdf8);
+    border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer;
+  }
+  .remap-slot.listening {
+    animation: pulseGlow 0.65s infinite alternate;
+    background: rgba(30, 215, 96, 0.2);
+  }
+  .remap-big { font-size: 26px; font-weight: 900; color: #fff; margin: 4px 0; text-transform: uppercase; }
+
+  /* Toast */
+  .stage-toast {
+    position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
+    z-index: 60; background: rgba(7, 15, 30, 0.95); border: 1px solid var(--spotify);
+    color: #dcfce7; padding: 8px 16px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    pointer-events: none;
+  }
+
+  @media (max-width: 960px) {
+    .inst-dock { width: 168px; top: 142px; }
+    .right-rail { width: 230px; top: 142px; }
+  }
+  @media (max-width: 720px) {
+    .inst-dock { display: none; }
+    .right-rail { width: 205px; right: 8px; }
+    .lane-pad { width: 66px; height: 58px; }
+  }
+</style>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</head>
+<body>
+  <div id="glWrap"></div>
+
+  <!-- Top Stage HUD -->
+  <header class="top-bar">
+    <div class="hud-cluster">
+      <div class="glass-pill">
+        <span class="pill-lbl">Score</span>
+        <span class="pill-val cyan" id="hudScore">0</span>
+      </div>
+      <div class="glass-pill">
+        <span class="pill-lbl">Streak / Mult</span>
+        <span class="pill-val gold" id="hudCombo">0 • ×1</span>
+      </div>
+      <div class="glass-pill">
+        <span class="pill-lbl">Accuracy</span>
+        <span class="pill-val spotify" id="hudAcc">100%</span>
+      </div>
+      <div class="glass-pill">
+        <span class="pill-lbl">Instrument</span>
+        <span class="pill-val violet" id="hudInstName">🎹 Grand Piano</span>
+      </div>
+    </div>
+
+    <div class="hud-cluster">
+      <button type="button" class="hud-btn btn-spotify" id="btnOpenSpotify">
+        <span>🟢</span><span id="spotifyStatusBtnLbl">Connect Spotify / Songs</span>
+      </button>
+      <button type="button" class="hud-btn" id="btnOpenSongs">
+        <span>🎵</span><span>Song Library</span>
+      </button>
+      <button type="button" class="hud-btn" id="btnToggleMode" title="Switch between 4-Key Rhythm Highway and Freeplay Jam Mode">
+        <span>🎸</span><span id="modeBtnLbl">Mode: Rhythm</span>
+      </button>
+      <button type="button" class="hud-btn" id="btnOpenKeys" title="Customize your 4 keys (Default: A S J K)">
+        <span>⌨</span><span id="keysBtnLbl">Keys: A S J K</span>
+      </button>
+      <button type="button" class="hud-btn" id="btnCameraView" title="Switch 3D Stage Camera [V]">
+        <span>🎥</span><span id="camBtnLbl">Cam 1</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Now Playing & Transport Bar -->
+  <section class="now-playing-bar">
+    <div class="np-top">
+      <div class="np-song-info">
+        <span class="np-badge" id="npSourceBadge">ARCADE SYNTH</span>
+        <span class="np-title" id="npSongTitle">Ode to Neon Joy — 120 BPM</span>
+      </div>
+      <div class="np-controls">
+        <select id="diffSelect" class="mini-ctrl" title="Chart Difficulty">
+          <option value="easy">Easy</option>
+          <option value="normal" selected>Normal</option>
+          <option value="hard">Hard</option>
+          <option value="virtuoso">Virtuoso</option>
+        </select>
+        <button type="button" class="mini-ctrl play-accent" id="btnPlayPause">▶ Play</button>
+        <button type="button" class="mini-ctrl" id="btnRestartSong">↺ Restart</button>
+        <button type="button" class="mini-ctrl" id="btnTapTempo" title="Tap [T] along to any Spotify song to lock exact BPM!">🥁 BPM: <span id="bpmLbl">120</span></button>
+      </div>
+    </div>
+    <div class="np-prog-wrap">
+      <span class="np-time" id="npCurTime">0:00</span>
+      <div class="np-track"><div class="np-fill" id="npProgFill"></div></div>
+      <span class="np-time" id="npDurTime">1:30</span>
+    </div>
+  </section>
+
+  <!-- Left Playable Instruments Dock -->
+  <aside class="inst-dock" aria-label="Playable Instruments">
+    <div class="dock-header">
+      <span class="dock-title">🎻 Any Instrument (13)</span>
+      <span style="font-size:10px;color:#94a3b8;font-weight:800;">[1–9, 0]</span>
+    </div>
+    <div class="inst-list" id="instList"></div>
+    <div class="forge-box hidden" id="customForgeBox">
+      <div style="font-size:10px;font-weight:900;color:#86efac;">🧪 CUSTOM INSTRUMENT FORGE</div>
+      <div class="forge-row">
+        <span>Wave</span>
+        <select id="forgeWave">
+          <option value="sawtooth">Sawtooth</option>
+          <option value="square">Square Pulse</option>
+          <option value="triangle">Triangle</option>
+          <option value="sine">Pure Sine</option>
+        </select>
+      </div>
+      <div class="forge-row"><span>Tone</span><input type="range" id="forgeCutoff" min="350" max="7500" value="2800" /></div>
+      <div class="forge-row"><span>Attack</span><input type="range" id="forgeAttack" min="2" max="240" value="14" /></div>
+      <div class="forge-row"><span>Sustain</span><input type="range" id="forgeRelease" min="80" max="1400" value="420" /></div>
+      <div class="forge-row"><span>Drive</span><input type="range" id="forgeDrive" min="0" max="100" value="25" /></div>
+    </div>
+  </aside>
+
+  <!-- Right Rail: Star Overdrive + Live Spotify Player & Mix -->
+  <aside class="right-rail">
+    <div class="rail-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span style="font-size:10.5px;font-weight:900;letter-spacing:0.09em;color:#fde047;">⚡ STAR OVERDRIVE [SPACE]</span>
+        <button type="button" class="mini-ctrl" id="btnTriggerOverdrive">Activate 2×</button>
+      </div>
+      <div class="overdrive-track"><div class="overdrive-fill" id="overdriveFill"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">
+        <span id="overdriveStatusLbl">Hit glowing gold notes to charge</span>
+        <span id="bestScoreLbl">Best: 0</span>
+      </div>
+    </div>
+
+    <div class="rail-card spotify-mini-stage">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:10.5px;font-weight:900;letter-spacing:0.08em;color:#86efac;">🟢 SPOTIFY LIVE DECK</span>
+        <select id="musicalKeySelect" class="mini-ctrl" style="padding:2px 6px;font-size:10px;" title="Harmonize your 4-key instrument notes to the song's musical key">
+          <option value="0">Key: C Maj / A Min</option>
+          <option value="2">Key: D Maj / B Min</option>
+          <option value="4">Key: E Maj / C# Min</option>
+          <option value="5">Key: F Maj / D Min</option>
+          <option value="7">Key: G Maj / E Min</option>
+          <option value="9">Key: A Maj / F# Min</option>
+          <option value="10">Key: Bb Maj / G Min</option>
+        </select>
+      </div>
+      <div id="focusGuardBanner" class="focus-guard-banner hidden">
+        ⌨ Click Here to Lock Keyboard Back to Stage (A S J K)!
+      </div>
+      <div id="spotifyEmbedMount"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#cbd5e1;font-weight:800;">
+        <span>🎹 Instrument Vol</span>
+        <input type="range" id="instVolSlider" min="0" max="140" value="95" style="width:128px;accent-color:#1ed760;cursor:pointer;" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- Center Hit Judgement -->
+  <div class="judgement-hud">
+    <div class="judge-text" id="judgeText">PERFECT</div>
+    <div class="combo-sub" id="comboSubText"></div>
+  </div>
+
+  <!-- Bottom 4-Key Fret Pads (Default A S J K) -->
+  <div class="bottom-keys-hud" id="bottomKeysHud">
+    <div class="lane-pad" data-lane="0" style="--lane-color:#1ed760;">
+      <span class="lane-keycap" id="padKey0">A</span>
+      <span class="lane-note-lbl" id="padNote0">Lane 1</span>
+    </div>
+    <div class="lane-pad" data-lane="1" style="--lane-color:#38bdf8;">
+      <span class="lane-keycap" id="padKey1">S</span>
+      <span class="lane-note-lbl" id="padNote1">Lane 2</span>
+    </div>
+    <div class="lane-pad" data-lane="2" style="--lane-color:#c084fc;">
+      <span class="lane-keycap" id="padKey2">J</span>
+      <span class="lane-note-lbl" id="padNote2">Lane 3</span>
+    </div>
+    <div class="lane-pad" data-lane="3" style="--lane-color:#fb7185;">
+      <span class="lane-keycap" id="padKey3">K</span>
+      <span class="lane-note-lbl" id="padNote3">Lane 4</span>
+    </div>
+  </div>
+
+  <!-- Main Spotify & Song Hub Modal -->
+  <div class="modal-backdrop hidden" id="hubModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>🟢 Spotify &amp; Song Stage Hub</h2>
+        <button type="button" class="mini-ctrl" id="btnCloseHubModal">✕ Close</button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" class="m-tab active" data-mtab="spotify-instant">⚡ Instant Spotify Link / Playlist</button>
+        <button type="button" class="m-tab" data-mtab="spotify-oauth">🔐 Connect Spotify Account (OAuth)</button>
+        <button type="button" class="m-tab" data-mtab="builtin-songs">🎵 Arcade Songs &amp; Local .MP3</button>
+      </div>
+
+      <!-- TAB 1: Instant Zero-Setup Spotify URL/Playlist Loader -->
+      <div class="modal-body" id="tabSpotifyInstant">
+        <div class="info-box spotify-box">
+          <strong>Zero-Setup Spotify Sync:</strong> Paste <em>any</em> Spotify song, album, or playlist link below! It streams directly through Spotify's official embedded controller in the right deck and synchronizes the <strong>3D 4-Key Highway</strong> in real time while you play along on any of the <strong>13 instruments</strong>. <em>(Tip: Being signed into open.spotify.com in your browser unlocks full-length track streaming!)</em>
+        </div>
+        <div class="input-row">
+          <input type="text" id="spotifyUrlInput" class="text-in" placeholder="Paste Spotify Track or Playlist URL (e.g. https://open.spotify.com/track/...)" />
+          <input type="number" id="spotifyCustomBpm" class="text-in" style="max-width:115px;min-width:95px;" value="124" min="60" max="220" title="Song BPM (or tap T during song)" />
+          <button type="button" class="hud-btn btn-spotify" id="btnLoadSpotifyUrl">▶ Load on 3D Stage</button>
+        </div>
+
+        <div>
+          <div style="font-size:11px;font-weight:900;color:#86efac;letter-spacing:0.08em;margin-bottom:8px;">🔥 QUICK-LAUNCH SPOTIFY TRACKS &amp; YOUR SAVED LINKS</div>
+          <div class="song-grid" id="instantSpotifyGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Full Personal Spotify Account OAuth 2.0 PKCE -->
+      <div class="modal-body hidden" id="tabSpotifyOauth">
+        <div class="info-box spotify-box" id="oauthSetupCard">
+          <div style="font-weight:900;color:#86efac;margin-bottom:6px;">Connect Your Personal Spotify Library (Liked Songs, Playlists, Top Tracks &amp; Search)</div>
+          <ol style="margin:0 0 10px 18px;padding:0;display:flex;flex-direction:column;gap:4px;">
+            <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:800;">developer.spotify.com/dashboard</a> → <strong>Create App</strong> (Web API + Web Playback SDK).</li>
+            <li>Paste this exact <strong>Redirect URI</strong> into your Spotify App settings:
+              <div style="display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap;">
+                <code id="redirectUriCode" style="background:#020617;padding:4px 8px;border-radius:6px;color:#bbf7d0;font-size:11px;word-break:break-all;"></code>
+                <button type="button" class="mini-ctrl" id="btnCopyRedirectUri">📋 Copy URI</button>
+              </div>
+            </li>
+            <li>Paste your app's <strong>Client ID</strong> below and click <strong>Sign In with Spotify</strong> (100% browser PKCE — no client secret needed!).</li>
+          </ol>
+          <div class="input-row">
+            <input type="text" id="spotifyClientIdInput" class="text-in" placeholder="Paste your Spotify Client ID (32-character hex)" />
+            <button type="button" class="hud-btn btn-spotify" id="btnStartSpotifyOauth">🟢 Sign In with Spotify</button>
+            <button type="button" class="mini-ctrl hidden" id="btnDisconnectSpotify">Disconnect</button>
+          </div>
+        </div>
+
+        <div id="oauthLibrarySection" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="font-size:13px;font-weight:900;color:#86efac;" id="spotifyUserGreeting">Connected to Spotify</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="mini-ctrl play-accent" id="btnFetchLiked">❤️ Liked Songs</button>
+              <button type="button" class="mini-ctrl" id="btnFetchTop">🔥 Top Tracks</button>
+              <button type="button" class="mini-ctrl" id="btnFetchPlaylists">📂 My Playlists</button>
+            </div>
+          </div>
+          <div class="input-row">
+            <input type="text" id="spotifySearchInput" class="text-in" placeholder="Search any song or artist on Spotify…" />
+            <button type="button" class="hud-btn btn-spotify" id="btnRunSpotifySearch">🔍 Search Spotify</button>
+          </div>
+          <div class="song-grid" id="oauthTracksGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Built-In Multi-Instrument Songs + Local Audio Upload -->
+      <div class="modal-body hidden" id="tabBuiltinSongs">
+        <div class="info-box">
+          <strong>Instant Offline Multi-Instrument Campaign + Local Audio:</strong> Pick any built-in song below—every note you hit on your 4 keys plays the true lead melody on whichever of the <strong>13 instruments</strong> you choose, backed by a dynamic synth rhythm section! Or load any <code>.mp3 / .wav / .ogg</code> file from your computer for live beat-detected 3D notes.
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:11px;font-weight:900;color:#bae6fd;letter-spacing:0.08em;">🎼 BUILT-IN VIRTUOSO SONGS (8)</span>
+          <div>
+            <button type="button" class="hud-btn" id="btnUploadAudio">📂 Load Local .MP3 / .WAV Song</button>
+            <input type="file" id="localAudioInput" accept="audio/*" class="hidden" />
+          </div>
+        </div>
+        <div class="song-grid" id="builtinSongsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keybind Remap Modal -->
+  <div class="modal-backdrop hidden" id="keysModal">
+    <div class="modal-window" style="max-width:540px;">
+      <div class="modal-header">
+        <h2>⌨ Customize 4 Stage Keys</h2>
+        <button type="button" class="mini-ctrl" id="btnCloseKeysModal">✕ Done</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          Click any lane below and press a key on your keyboard to rebind it, or pick a 1-click preset. Default keys are <strong>A  S  J  K</strong>. You can also click or tap the 4 glowing pads directly!
+        </div>
+        <div class="key-remap-grid" id="keyRemapGrid"></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="mini-ctrl play-accent" data-preset="a,s,j,k">Default: A S J K</button>
+          <button type="button" class="mini-ctrl" data-preset="d,f,j,k">Arcade: D F J K</button>
+          <button type="button" class="mini-ctrl" data-preset="z,x,.,/">Wide: Z X . /</button>
+          <button type="button" class="mini-ctrl" data-preset="arrowleft,arrowdown,arrowup,arrowright">Arrows: ← ↓ ↑ →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Song Complete Results Modal -->
+  <div class="modal-backdrop hidden" id="resultsModal">
+    <div class="modal-window" style="max-width:460px;text-align:center;">
+      <div class="modal-header">
+        <h2>🏆 Stage Performance Complete!</h2>
+        <button type="button" class="mini-ctrl" id="btnCloseResults">✕ Close</button>
+      </div>
+      <div class="modal-body" style="align-items:center;">
+        <div id="resGrade" style="font-size:64px;font-weight:900;color:#1ed760;line-height:1;text-shadow:0 0 30px rgba(30,215,96,0.55);">S</div>
+        <div id="resSongName" style="font-size:15px;font-weight:900;color:#fff;">Song Title</div>
+        <div id="resInstUsed" style="font-size:12px;color:#c084fc;font-weight:800;">Played on Grand Piano</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:4px;">
+          <div class="glass-pill"><span class="pill-lbl">Score</span><span class="pill-val cyan" id="resScore">0</span></div>
+          <div class="glass-pill"><span class="pill-lbl">Max Streak</span><span class="pill-val gold" id="resMaxCombo">0</span></div>
+          <div class="glass-pill"><span class="pill-lbl">Accuracy</span><span class="pill-val spotify" id="resAcc">100%</span></div>
+        </div>
+        <div id="resBreakdown" style="font-size:11.5px;color:#94a3b8;font-weight:700;"></div>
+        <div style="display:flex;gap:10px;margin-top:6px;">
+          <button type="button" class="hud-btn btn-spotify" id="btnReplayResult">↻ Play Again</button>
+          <button type="button" class="hud-btn" id="btnPickAnotherResult">🎵 Pick Song / Spotify</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-toast hidden" id="stageToast"></div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+  <script type="module">
+  import * as THREE from "three";
+
+  // =========================================================================
+  // 0. SPOTIFY PKCE POPUP / REDIRECT CALLBACK HANDLER (RUNS IMMEDIATELY)
+  // =========================================================================
+  const SAVE_KEY = "virtuoso_3d_save_v1";
+  const SPOTIFY_TOKEN_KEY = "virtuoso_3d_spotify_auth_v1";
+  const SPOTIFY_PKCE_KEY = "virtuoso_3d_spotify_pkce_v1";
+
+  async function handleSpotifyOAuthCallbackIfPresent() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const err = params.get("error");
+    if (!code && !err) return false;
+
+    // Clean URL query string so refreshes don't re-exchange code
+    const cleanUrl = window.location.origin + window.location.pathname;
+    window.history.replaceState({}, document.title, cleanUrl);
+
+    if (err) {
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({ type: "VIRTUOSO_SPOTIFY_AUTH_ERR", error: err }, window.location.origin);
+        window.close();
+        return true;
+      }
+      return false;
+    }
+
+    try {
+      const pkceRaw = localStorage.getItem(SPOTIFY_PKCE_KEY);
+      if (!pkceRaw) return false;
+      const { verifier, clientId, redirectUri } = JSON.parse(pkceRaw);
+      const body = new URLSearchParams({
+        client_id: clientId,
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: verifier,
+      });
+      const resp = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+      });
+      const data = await resp.json();
+      if (data.access_token) {
+        const tokenBundle = {
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token || null,
+          clientId,
+          expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000 - 30000,
+        };
+        localStorage.setItem(SPOTIFY_TOKEN_KEY, JSON.stringify(tokenBundle));
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({ type: "VIRTUOSO_SPOTIFY_AUTH_OK" }, window.location.origin);
+          window.close();
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn("Spotify PKCE callback error:", e);
+    }
+    return false;
+  }
+
+  const closedAsPopup = await handleSpotifyOAuthCallbackIfPresent();
+  if (closedAsPopup) {
+    document.body.innerHTML = "<div style='display:grid;place-items:center;height:100vh;color:#86efac;font-weight:800;'>Spotify Connected! Returning to Virtuoso 3D…</div>";
+  }
+
+  // =========================================================================
+  // 1. INSTRUMENTS, SONGS & PERSISTENT STATE
+  // =========================================================================
+  const LANE_COLORS_HEX = [0x1ed760, 0x38bdf8, 0xc084fc, 0xfb7185];
+  const LANE_COLORS_CSS = ["#1ed760", "#38bdf8", "#c084fc", "#fb7185"];
+  const LANE_X = [-3.3, -1.1, 1.1, 3.3];
+
+  const INSTRUMENTS = [
+    { id: "piano",     keyHint: "1", emoji: "🎹", name: "Grand Piano",      sub: "Concert Hammer & Strings", model: "piano" },
+    { id: "eguitar",   keyHint: "2", emoji: "🎸", name: "Electric Guitar",  sub: "Tube Overdrive Shred",     model: "eguitar" },
+    { id: "aguitar",   keyHint: "3", emoji: "🪕", name: "Acoustic Guitar",  sub: "Warm Plucked Bronze",      model: "aguitar" },
+    { id: "violin",    keyHint: "4", emoji: "🎻", name: "Symphonic Violin", sub: "Bowed Vibrato Strings",    model: "violin" },
+    { id: "sax",       keyHint: "5", emoji: "🎷", name: "Tenor Saxophone",  sub: "Soulful Golden Brass Reed", model: "sax" },
+    { id: "trumpet",   keyHint: "6", emoji: "🎺", name: "Concert Trumpet",  sub: "Bright Stadium Fanfare",   model: "trumpet" },
+    { id: "synthwave", keyHint: "7", emoji: "🎛️", name: "Synthwave Lead",   sub: "80s Stereo Supersaw",      model: "keytar" },
+    { id: "bass",      keyHint: "8", emoji: "🎸", name: "Funky Slap Bass",  sub: "Deep Punchy Sub Groove",   model: "bass" },
+    { id: "flute",     keyHint: "9", emoji: "🪈", name: "Crystal Flute",    sub: "Airy Silver Concert Woodwind", model: "flute" },
+    { id: "marimba",   keyHint: "0", emoji: "🪵", name: "Rosewood Marimba", sub: "Percussive Wooden Mallets", model: "marimba" },
+    { id: "chiptune",  keyHint: "-", emoji: "👾", name: "8-Bit Arcade",     sub: "Retro Pulse Chiptune",     model: "arcade" },
+    { id: "steelpan",  keyHint: "=", emoji: "🥁", name: "Island Steel Pan", sub: "Harmonic Bell Drum",       model: "steelpan" },
+    { id: "custom",    keyHint: "C", emoji: "🧪", name: "Custom Synth Forge", sub: "Build Any Sound Live!",  model: "custom" },
+  ];
+
+  // Built-in melodies: arrays of [beatOffset, midiNote, durationBeats, forcedLane?]
+  const BUILTIN_SONGS = [
+    {
+      id: "ode_neon",
+      title: "Ode to Neon Joy",
+      artist: "Beethoven × Virtuoso Stage",
+      bpm: 122,
+      rootMidi: 60, // C4
+      emoji: "🎹",
+      diffLabel: "Easy • Anthem",
+      phrase: [
+        [0,64,1],[1,64,1],[2,65,1],[3,67,1], [4,67,1],[5,65,1],[6,64,1],[7,62,1],
+        [8,60,1],[9,60,1],[10,62,1],[11,64,1], [12,64,1.5],[13.5,62,0.5],[14,62,2],
+        [16,64,1],[17,64,1],[18,65,1],[19,67,1], [20,67,1],[21,65,1],[22,64,1],[23,62,1],
+        [24,60,1],[25,60,1],[26,62,1],[27,64,1], [28,62,1.5],[29.5,60,0.5],[30,60,2],
+        [32,62,1],[33,62,1],[34,64,1],[35,60,1], [36,62,1],[37,64,0.5],[37.5,65,0.5],[38,64,1],[39,60,1],
+        [40,62,1],[41,64,0.5],[41.5,65,0.5],[42,64,1],[43,62,1], [44,60,1],[45,62,1],[46,55,2],
+        [48,64,1],[49,64,1],[50,65,1],[51,67,1], [52,67,1],[53,65,1],[54,64,1],[55,62,1],
+        [56,60,1],[57,60,1],[58,62,1],[59,64,1], [60,62,1.5],[61.5,60,0.5],[62,60,2]
+      ],
+      loops: 2,
+    },
+    {
+      id: "fur_elise_cyber",
+      title: "Für Elise: Cyber Stage",
+      artist: "Beethoven × Synth Remix",
+      bpm: 134,
+      rootMidi: 57, // A3
+      emoji: "🎻",
+      diffLabel: "Normal • Classical",
+      phrase: [
+        [0,76,0.5],[0.5,75,0.5],[1,76,0.5],[1.5,75,0.5],[2,76,0.5],[2.5,71,0.5],[3,74,0.5],[3.5,72,0.5],
+        [4,69,1.5],[5.5,60,0.5],[6,64,0.5],[6.5,69,0.5],[7,71,1.5],
+        [8.5,64,0.5],[9,68,0.5],[9.5,71,0.5],[10,72,1.5],
+        [12,76,0.5],[12.5,75,0.5],[13,76,0.5],[13.5,75,0.5],[14,76,0.5],[14.5,71,0.5],[15,74,0.5],[15.5,72,0.5],
+        [16,69,1.5],[17.5,60,0.5],[18,64,0.5],[18.5,69,0.5],[19,71,1.5],
+        [20.5,64,0.5],[21,72,0.5],[21.5,71,0.5],[22,69,2],
+        [24,71,0.5],[24.5,72,0.5],[25,74,0.5],[25.5,76,1.5],[27,67,0.5],[27.5,77,0.5],[28,76,0.5],[28.5,74,1.5],
+        [30,65,0.5],[30.5,76,0.5],[31,74,0.5],[31.5,72,1.5],[33,64,0.5],[33.5,74,0.5],[34,72,0.5],[34.5,71,1.5]
+      ],
+      loops: 3,
+    },
+    {
+      id: "outrun_1986",
+      title: "Midnight Outrun 1986",
+      artist: "Neon Horizon Drive",
+      bpm: 128,
+      rootMidi: 58,
+      emoji: "🎛️",
+      diffLabel: "Normal • Synthwave",
+      phrase: [
+        [0,62,0.75],[0.75,65,0.75],[1.5,69,1.5],[3,72,1],
+        [4,70,0.75],[4.75,69,0.75],[5.5,65,1.5],[7,67,1],
+        [8,69,0.5],[8.5,70,0.5],[9,72,1],[10,74,1],[11,77,1],
+        [12,76,1.5],[13.5,74,0.5],[14,72,2],
+        [16,62,0.5],[16.5,65,0.5],[17,69,0.5],[17.5,74,1.5],[19,72,1],
+        [20,70,0.5],[20.5,67,0.5],[21,65,1],[22,64,1],[23,67,1],
+        [24,69,0.75],[24.75,72,0.75],[25.5,76,1.5],[27,74,1],
+        [28,74,2.5],[31,69,1]
+      ],
+      loops: 3,
+    },
+    {
+      id: "velvet_sax",
+      title: "Velvet Midnight Sax Club",
+      artist: "Blue Note Quartet",
+      bpm: 114,
+      rootMidi: 60,
+      emoji: "🎷",
+      diffLabel: "Normal • Jazz Groove",
+      phrase: [
+        [0,60,0.75],[0.75,63,0.75],[1.5,65,0.5],[2,66,0.5],[2.5,67,1.5],
+        [4,70,0.75],[4.75,67,0.75],[5.5,65,0.5],[6,63,1.5],
+        [8,60,0.5],[8.5,63,0.5],[9,67,0.75],[9.75,70,0.75],[10.5,72,1.5],
+        [12,75,1],[13,74,0.5],[13.5,72,0.5],[14,70,2],
+        [16,72,0.75],[16.75,70,0.75],[17.5,67,0.5],[18,66,0.5],[18.5,65,1.5],
+        [20,63,0.75],[20.75,65,0.75],[21.5,67,1],[22.5,70,1.5],
+        [24,72,0.5],[24.5,75,0.5],[25,74,0.5],[25.5,72,0.5],[26,70,1],[27,67,1],
+        [28,60,2.5]
+      ],
+      loops: 3,
+    },
+    {
+      id: "starlight_lofi",
+      title: "Starlight Rooftop Rain",
+      artist: "Cozy Tape Beats",
+      bpm: 94,
+      rootMidi: 65,
+      emoji: "🪈",
+      diffLabel: "Easy • Chill Lo-Fi",
+      phrase: [
+        [0,69,1],[1,72,1],[2,76,1.5],[3.5,74,0.5],
+        [4,72,1.5],[5.5,69,0.5],[6,67,2],
+        [8,65,1],[9,69,1],[10,72,1.5],[11.5,74,0.5],
+        [12,76,1.5],[13.5,77,0.5],[14,74,2],
+        [16,76,1],[17,74,1],[18,72,1],[19,69,1],
+        [20,67,1.5],[21.5,69,0.5],[22,72,2]
+      ],
+      loops: 3,
+    },
+    {
+      id: "pirate_tempest",
+      title: "Corsairs of the Storm",
+      artist: "Symphonic Gale",
+      bpm: 150,
+      rootMidi: 62,
+      emoji: "🎺",
+      diffLabel: "Hard • Cinema Epic",
+      phrase: [
+        [0,62,0.5],[0.5,62,0.5],[1,62,0.5],[1.5,64,0.5],[2,65,1],[3,65,0.5],[3.5,67,0.5],
+        [4,64,1],[5,64,0.5],[5.5,62,0.5],[6,60,0.5],[6.5,60,0.5],[7,62,1],
+        [8,62,0.5],[8.5,62,0.5],[9,62,0.5],[9.5,64,0.5],[10,65,1],[11,65,0.5],[11.5,67,0.5],
+        [12,69,1],[13,69,0.5],[13.5,67,0.5],[14,65,0.5],[14.5,64,0.5],[15,62,1],
+        [16,69,1],[17,70,0.5],[17.5,69,0.5],[18,69,0.5],[18.5,67,0.5],[19,65,1],
+        [20,67,1],[21,65,0.5],[21.5,64,0.5],[22,65,1],[23,69,1],
+        [24,74,1],[25,72,0.5],[25.5,70,0.5],[26,69,0.5],[26.5,67,0.5],[27,65,1],
+        [28,64,0.5],[28.5,65,0.5],[29,67,1],[30,62,2]
+      ],
+      loops: 3,
+    },
+    {
+      id: "shinjuku_shred",
+      title: "Shinjuku Thunder Shred",
+      artist: "Overdrive Stadium",
+      bpm: 164,
+      rootMidi: 64,
+      emoji: "🎸",
+      diffLabel: "Hard • Rock Solo",
+      phrase: [
+        [0,64,0.5],[0.5,67,0.5],[1,71,0.5],[1.5,74,0.5],[2,76,1],[3,74,0.5],[3.5,71,0.5],
+        [4,72,0.5],[4.5,71,0.5],[5,67,0.5],[5.5,69,0.5],[6,71,1.5],[7.5,67,0.5],
+        [8,64,0.5],[8.5,67,0.5],[9,71,0.5],[9.5,76,0.5],[10,79,1],[11,78,0.5],[11.5,76,0.5],
+        [12,74,0.5],[12.5,76,0.5],[13,74,0.5],[13.5,71,0.5],[14,69,2],
+        [16,76,0.5],[16.5,74,0.5],[17,71,0.5],[17.5,74,0.5],[18,76,0.5],[18.5,79,0.5],[19,81,1],
+        [20,79,0.5],[20.5,76,0.5],[21,74,0.5],[21.5,71,0.5],[22,76,2]
+      ],
+      loops: 4,
+    },
+    {
+      id: "caprice_boss",
+      title: "Caprice XXIV: Virtuoso Boss",
+      artist: "Paganini × Neon Core",
+      bpm: 180,
+      rootMidi: 57,
+      emoji: "👾",
+      diffLabel: "Virtuoso • Boss Shred",
+      phrase: [
+        [0,69,0.5],[0.5,69,0.25],[0.75,72,0.25],[1,71,0.5],[1.5,68,0.5],[2,69,0.5],[2.5,76,0.5],[3,72,0.5],[3.5,69,0.5],
+        [4,69,0.5],[4.5,69,0.25],[4.75,72,0.25],[5,71,0.5],[5.5,68,0.5],[6,69,1],[7,76,1],
+        [8,77,0.5],[8.5,77,0.25],[8.75,81,0.25],[9,79,0.5],[9.5,76,0.5],[10,77,0.5],[10.5,74,0.5],[11,76,0.5],[11.5,72,0.5],
+        [12,71,0.5],[12.5,74,0.5],[13,72,0.5],[13.5,71,0.5],[14,69,2]
+      ],
+      loops: 5,
+    },
+  ];
+
+  // Starter Spotify tracks/playlists that work immediately via Spotify IFrame API
+  const STARTER_SPOTIFY_ITEMS = [
+    { uri: "spotify:track:0VjIjW4GlUZAMYd2vXMi3b", title: "Blinding Lights", artist: "The Weeknd • 171 BPM", bpm: 171, key: 5 },
+    { uri: "spotify:track:7qiZfU4dY1lWllzX7mPBI3", title: "Shape of You", artist: "Ed Sheeran • 96 BPM", bpm: 96, key: 4 },
+    { uri: "spotify:track:2Fxmhks0bxGSBdJ92vM42m", title: "bad guy", artist: "Billie Eilish • 135 BPM", bpm: 135, key: 7 },
+    { uri: "spotify:track:6habFhsOp2NvshLv26DqMb", title: "Despacito", artist: "Luis Fonsi • 89 BPM", bpm: 89, key: 2 },
+    { uri: "spotify:track:0pqnGHJpmpxLKifKRmU6WP", title: "Believer", artist: "Imagine Dragons • 125 BPM", bpm: 125, key: 10 },
+    { uri: "spotify:track:32OlwWuMpZ6b0aN2RZOeMS", title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars • 115 BPM", bpm: 115, key: 2 },
+    { uri: "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", title: "Today's Top Hits (Playlist)", artist: "Spotify Official Playlist", bpm: 124, key: 0 },
+    { uri: "spotify:playlist:37i9dQZF1DWWQRwui0ExPn", title: "Lofi Beats (Playlist)", artist: "Spotify Chill Playlist", bpm: 88, key: 0 },
+  ];
+
+  function loadSave() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      return {
+        keys: Array.isArray(parsed.keys) && parsed.keys.length === 4 ? parsed.keys : ["a", "s", "j", "k"],
+        instId: parsed.instId || "piano",
+        difficulty: parsed.difficulty || "normal",
+        instVol: typeof parsed.instVol === "number" ? parsed.instVol : 95,
+        musicalKey: typeof parsed.musicalKey === "number" ? parsed.musicalKey : 0,
+        highScores: parsed.highScores && typeof parsed.highScores === "object" ? parsed.highScores : {},
+        savedSpotifyItems: Array.isArray(parsed.savedSpotifyItems) ? parsed.savedSpotifyItems : [],
+        spotifyClientId: parsed.spotifyClientId || "",
+        customSynth: parsed.customSynth || { wave: "sawtooth", cutoff: 2800, attack: 14, release: 420, drive: 25 },
+      };
+    } catch {
+      return {
+        keys: ["a", "s", "j", "k"],
+        instId: "piano",
+        difficulty: "normal",
+        instVol: 95,
+        musicalKey: 0,
+        highScores: {},
+        savedSpotifyItems: [],
+        spotifyClientId: "",
+        customSynth: { wave: "sawtooth", cutoff: 2800, attack: 14, release: 420, drive: 25 },
+      };
+    }
+  }
+
+  const save = loadSave();
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("stageToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 2900);
+  }
+
+  // =========================================================================
+  // 2. MULTI-INSTRUMENT WEB AUDIO SYNTHESIZER & BACKING BAND ENGINE
+  // =========================================================================
+  let audioCtx = null;
+  let masterGain = null;
+  let instBus = null;
+  let backingBus = null;
+  let reverbBus = null;
+  let analyser = null;
+  const freqBins = new Uint8Array(64);
+  let noiseBuffer = null;
+
+  function ensureAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.ratio.value = 4;
+    comp.connect(audioCtx.destination);
+
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.76;
+    comp.connect(analyser);
+
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.85;
+    masterGain.connect(comp);
+
+    instBus = audioCtx.createGain();
+    instBus.gain.value = save.instVol / 100;
+    instBus.connect(masterGain);
+
+    backingBus = audioCtx.createGain();
+    backingBus.gain.value = 0.42;
+    backingBus.connect(masterGain);
+
+    // Algorithmic Stereo Concert Hall Impulse Convolver
+    const conv = audioCtx.createConvolver();
+    const len = Math.floor(audioCtx.sampleRate * 1.45);
+    const imp = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = imp.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7);
+      }
+    }
+    conv.buffer = imp;
+    reverbBus = audioCtx.createGain();
+    reverbBus.gain.value = 0.28;
+    instBus.connect(conv);
+    conv.connect(reverbBus);
+    reverbBus.connect(masterGain);
+
+    // White noise buffer for breath/percussion transients
+    const nLen = Math.floor(audioCtx.sampleRate * 0.5);
+    noiseBuffer = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+    const nd = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+
+    return audioCtx;
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function makeDistortionCurve(amount = 40) {
+    const n = 256;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+    }
+    return curve;
+  }
+
+  // Expressive synthesis for all 13 playable instruments!
+  function playInstrumentNote(midi, durationSec = 0.38, instId = save.instId, velocity = 0.9) {
+    const ctx = ensureAudio();
+    const now = ctx.currentTime;
+    const freq = midiToFreq(midi);
+    const dur = Math.max(0.12, Math.min(2.6, durationSec));
+    const out = ctx.createGain();
+    out.connect(instBus);
+
+    if (instId === "piano") {
+      // Multi-harmonic Concert Grand Piano with hammer filter decay
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(freq * 7.5, now);
+      filt.frequency.exponentialRampToValueAtTime(Math.max(280, freq * 1.8), now + dur + 0.35);
+      filt.connect(out);
+
+      const ratios = [1, 2, 3, 4.01];
+      const amps = [0.55, 0.22, 0.09, 0.04];
+      ratios.forEach((r, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = idx === 0 ? "triangle" : "sine";
+        o.frequency.setValueAtTime(freq * r, now);
+        o.detune.value = (idx - 1.5) * 2.2;
+        g.gain.value = amps[idx] * velocity;
+        o.connect(g);
+        g.connect(filt);
+        o.start(now);
+        o.stop(now + dur + 0.45);
+      });
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.85, now + 0.007);
+      out.gain.exponentialRampToValueAtTime(0.28, now + 0.18);
+      out.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.42);
+    } else if (instId === "eguitar") {
+      // Overdriven Tube Electric Lead Guitar
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = makeDistortionCurve(95);
+      shaper.oversample = "2x";
+      const cab = ctx.createBiquadFilter();
+      cab.type = "lowpass";
+      cab.frequency.value = 3400;
+      cab.Q.value = 2.4;
+
+      [-7, 0, 7].forEach((det, idx) => {
+        const o = ctx.createOscillator();
+        o.type = idx === 1 ? "sawtooth" : "square";
+        o.frequency.setValueAtTime(freq, now);
+        o.detune.value = det;
+        const g = ctx.createGain();
+        g.gain.value = idx === 1 ? 0.34 : 0.16;
+        o.connect(g);
+        g.connect(shaper);
+        o.start(now);
+        o.stop(now + dur + 0.35);
+      });
+      // Vibrato on sustain
+      shaper.connect(cab);
+      cab.connect(out);
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.55 * velocity, now + 0.01);
+      out.gain.setValueAtTime(0.46 * velocity, now + dur * 0.7);
+      out.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.32);
+    } else if (instId === "aguitar") {
+      // Plucked Bronze Acoustic Guitar
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(freq * 9, now);
+      filt.frequency.exponentialRampToValueAtTime(freq * 1.6, now + 0.24);
+      const body = ctx.createBiquadFilter();
+      body.type = "peaking";
+      body.frequency.value = 240;
+      body.gain.value = 5;
+      filt.connect(body);
+      body.connect(out);
+
+      [0, 3.5].forEach((det, i) => {
+        const o = ctx.createOscillator();
+        o.type = i === 0 ? "sawtooth" : "triangle";
+        o.frequency.value = freq;
+        o.detune.value = det;
+        o.connect(filt);
+        o.start(now);
+        o.stop(now + dur + 0.35);
+      });
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.62 * velocity, now + 0.005);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.32);
+    } else if (instId === "violin") {
+      // Bowed Symphonic Violin with 5.6Hz Vibrato
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = 3100;
+      filt.connect(out);
+
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 5.6;
+      lfoG.gain.value = 13; // cents
+      lfo.connect(lfoG);
+      lfo.start(now);
+      lfo.stop(now + dur + 0.4);
+
+      [-6, 6].forEach((det) => {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = freq;
+        o.detune.value = det;
+        lfoG.connect(o.detune);
+        const g = ctx.createGain();
+        g.gain.value = 0.28;
+        o.connect(g);
+        g.connect(filt);
+        o.start(now);
+        o.stop(now + dur + 0.38);
+      });
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.65 * velocity, now + 0.065);
+      out.gain.setValueAtTime(0.55 * velocity, now + dur);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.36);
+    } else if (instId === "sax") {
+      // Soulful Golden Tenor Saxophone (reed formant + breath)
+      const f1 = ctx.createBiquadFilter();
+      f1.type = "bandpass";
+      f1.frequency.value = Math.min(2400, freq * 2.5);
+      f1.Q.value = 1.6;
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = makeDistortionCurve(18);
+      shaper.connect(f1);
+      f1.connect(out);
+
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(freq * 0.985, now);
+      o.frequency.exponentialRampToValueAtTime(freq, now + 0.035);
+
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 5.2;
+      lfoG.gain.value = 16;
+      lfo.connect(lfoG);
+      lfoG.connect(o.detune);
+      lfo.start(now);
+      lfo.stop(now + dur + 0.3);
+
+      o.connect(shaper);
+      o.start(now);
+      o.stop(now + dur + 0.28);
+
+      // Breath chiff
+      if (noiseBuffer) {
+        const ns = ctx.createBufferSource();
+        ns.buffer = noiseBuffer;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.08, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        ns.connect(ng);
+        ng.connect(f1);
+        ns.start(now);
+        ns.stop(now + 0.08);
+      }
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.75 * velocity, now + 0.035);
+      out.gain.setValueAtTime(0.62 * velocity, now + dur * 0.85);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.26);
+    } else if (instId === "trumpet") {
+      // Bright Brass Fanfare Trumpet
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(freq * 1.5, now);
+      filt.frequency.exponentialRampToValueAtTime(Math.min(5800, freq * 8), now + 0.045);
+      filt.frequency.exponentialRampToValueAtTime(freq * 4.2, now + dur + 0.2);
+      filt.Q.value = 2.0;
+      filt.connect(out);
+
+      [0, 4].forEach((det) => {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = freq;
+        o.detune.value = det;
+        const g = ctx.createGain();
+        g.gain.value = 0.32;
+        o.connect(g);
+        g.connect(filt);
+        o.start(now);
+        o.stop(now + dur + 0.24);
+      });
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.68 * velocity, now + 0.022);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.22);
+    } else if (instId === "synthwave") {
+      // 80s Detuned Stereo Supersaw Lead
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(5200, now);
+      filt.frequency.exponentialRampToValueAtTime(1600, now + dur + 0.3);
+      filt.Q.value = 2.8;
+      filt.connect(out);
+
+      [-14, 0, 14].forEach((det) => {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = freq;
+        o.detune.value = det;
+        const g = ctx.createGain();
+        g.gain.value = 0.22;
+        o.connect(g);
+        g.connect(filt);
+        o.start(now);
+        o.stop(now + dur + 0.34);
+      });
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.68 * velocity, now + 0.012);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.32);
+    } else if (instId === "bass") {
+      // Funky FM Slap Sub Bass (shifted down 1 octave for punch!)
+      const bFreq = freq * 0.5;
+      const car = ctx.createOscillator();
+      const mod = ctx.createOscillator();
+      const modG = ctx.createGain();
+      car.type = "triangle";
+      car.frequency.value = bFreq;
+      mod.type = "sine";
+      mod.frequency.value = bFreq * 3;
+      modG.gain.setValueAtTime(bFreq * 4.5, now);
+      modG.gain.exponentialRampToValueAtTime(8, now + 0.09);
+      mod.connect(modG);
+      modG.connect(car.frequency);
+      car.connect(out);
+      car.start(now);
+      mod.start(now);
+      car.stop(now + dur + 0.25);
+      mod.stop(now + dur + 0.25);
+
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.88 * velocity, now + 0.006);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.24);
+    } else if (instId === "flute") {
+      // Airy Silver Concert Flute
+      const o = ctx.createOscillator();
+      o.type = "triangle";
+      o.frequency.value = freq * 2 > 2200 ? freq : freq * 1;
+      const lfo = ctx.createOscillator();
+      const lg = ctx.createGain();
+      lfo.frequency.value = 5.0;
+      lg.gain.value = 9;
+      lfo.connect(lg);
+      lg.connect(o.detune);
+      o.connect(out);
+      o.start(now);
+      lfo.start(now);
+      o.stop(now + dur + 0.3);
+      lfo.stop(now + dur + 0.3);
+
+      if (noiseBuffer) {
+        const ns = ctx.createBufferSource();
+        ns.buffer = noiseBuffer;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = freq * 2;
+        bp.Q.value = 3;
+        const ng = ctx.createGain();
+        ng.gain.value = 0.06;
+        ns.connect(bp);
+        bp.connect(ng);
+        ng.connect(out);
+        ns.start(now);
+        ns.stop(now + dur + 0.15);
+      }
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.64 * velocity, now + 0.045);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.28);
+    } else if (instId === "marimba") {
+      // Rosewood Concert Marimba (1 : 4 harmonic bar overtone)
+      [1, 3.98].forEach((r, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq * r;
+        const d = idx === 0 ? dur + 0.22 : 0.075;
+        g.gain.setValueAtTime(idx === 0 ? 0.72 : 0.36, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + d);
+        o.connect(g);
+        g.connect(out);
+        o.start(now);
+        o.stop(now + d + 0.02);
+      });
+      out.gain.setValueAtTime(0.85 * velocity, now);
+    } else if (instId === "chiptune") {
+      // Retro 8-Bit Arcade Square + 28ms octave grace blip
+      const o = ctx.createOscillator();
+      o.type = "square";
+      o.frequency.setValueAtTime(freq * 2, now);
+      o.frequency.setValueAtTime(freq, now + 0.026);
+      o.connect(out);
+      o.start(now);
+      o.stop(now + dur + 0.12);
+      out.gain.setValueAtTime(0.36 * velocity, now);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.11);
+    } else if (instId === "steelpan") {
+      // Island Harmonic Steel Pan (1 : 2 : 2.96 shimmer)
+      [1, 2, 2.96].forEach((r, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = i === 0 ? "triangle" : "sine";
+        o.frequency.setValueAtTime(freq * r * 0.99, now);
+        o.frequency.exponentialRampToValueAtTime(freq * r, now + 0.02);
+        g.gain.setValueAtTime([0.52, 0.26, 0.15][i], now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.32 - i * 0.07);
+        o.connect(g);
+        g.connect(out);
+        o.start(now);
+        o.stop(now + dur + 0.35);
+      });
+      out.gain.setValueAtTime(0.75 * velocity, now);
+    } else {
+      // Custom Instrument Forge!
+      const cs = save.customSynth;
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = Number(cs.cutoff) || 2800;
+      filt.Q.value = 2.2;
+      let lastNode = filt;
+      if ((Number(cs.drive) || 0) > 4) {
+        const ws = ctx.createWaveShaper();
+        ws.curve = makeDistortionCurve(Number(cs.drive));
+        filt.connect(ws);
+        lastNode = ws;
+      }
+      lastNode.connect(out);
+
+      const o = ctx.createOscillator();
+      o.type = cs.wave || "sawtooth";
+      o.frequency.value = freq;
+      o.connect(filt);
+      const atk = Math.max(0.003, (Number(cs.attack) || 14) / 1000);
+      const rel = Math.max(0.08, (Number(cs.release) || 420) / 1000);
+      o.start(now);
+      o.stop(now + dur + rel + 0.05);
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.62 * velocity, now + atk);
+      out.gain.exponentialRampToValueAtTime(0.001, now + dur + rel);
+    }
+  }
+
+  // Subtle rhythm backing percussion & bass for Built-in Arcade Songs
+  function playBackingBeat(beatIndex, rootMidi) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const step = beatIndex % 4;
+    // Kick on 0 & 2
+    if (step === 0 || step === 2) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(135, now);
+      o.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+      g.gain.setValueAtTime(0.55, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      o.connect(g);
+      g.connect(backingBus);
+      o.start(now);
+      o.stop(now + 0.17);
+    }
+    // Snare/Hat on 1 & 3
+    if ((step === 1 || step === 3) && noiseBuffer) {
+      const ns = audioCtx.createBufferSource();
+      ns.buffer = noiseBuffer;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 1800;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      ns.connect(hp);
+      hp.connect(g);
+      g.connect(backingBus);
+      ns.start(now);
+      ns.stop(now + 0.12);
+    }
+    // Warm root bass pulse
+    const bo = audioCtx.createOscillator();
+    const bg = audioCtx.createGain();
+    const progOffsets = [0, 0, 7, 5, 9, 9, 5, 7];
+    const chordSemi = progOffsets[Math.floor(beatIndex / 4) % progOffsets.length];
+    bo.type = "triangle";
+    bo.frequency.value = midiToFreq(rootMidi - 12 + chordSemi);
+    bg.gain.setValueAtTime(0.26, now);
+    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    bo.connect(bg);
+    bg.connect(backingBus);
+    bo.start(now);
+    bo.stop(now + 0.36);
+  }
+
+  // =========================================================================
+  // 3. THREE.JS 3D STADIUM STAGE, 4-LANE HIGHWAY & 3D INSTRUMENT MODELS
+  // =========================================================================
+  const wrap = document.getElementById("glWrap");
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  wrap.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x040713);
+  scene.fog = new THREE.FogExp2(0x040713, 0.014);
+
+  const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 200);
+  const CAMERA_PRESETS = [
+    { name: "Cam 1: Highway", pos: [0, 7.6, 15.6], look: [0, 1.2, -14] },
+    { name: "Cam 2: Hero Low", pos: [0, 4.7, 13.8], look: [0, 1.8, -18] },
+    { name: "Cam 3: Arcade Top", pos: [0, 13.2, 13.2], look: [0, 0, -9] },
+    { name: "Cam 4: Stage Side", pos: [6.8, 7.2, 14.8], look: [-0.6, 1.4, -13] },
+  ];
+  let camIdx = 0;
+  function applyCameraPreset() {
+    const p = CAMERA_PRESETS[camIdx];
+    camera.position.set(p.pos[0], p.pos[1], p.pos[2]);
+    camera.lookAt(p.look[0], p.look[1], p.look[2]);
+    document.getElementById("camBtnLbl").textContent = `Cam ${camIdx + 1}`;
+  }
+  applyCameraPreset();
+
+  // Lighting
+  const ambLight = new THREE.AmbientLight(0x94a3b8, 0.85);
+  scene.add(ambLight);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+  keyLight.position.set(6, 18, 12);
+  scene.add(keyLight);
+  const stageGlowLight = new THREE.PointLight(0x1ed760, 4.5, 42);
+  stageGlowLight.position.set(0, 5.5, -16);
+  scene.add(stageGlowLight);
+
+  // Starfield Backdrop
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 650;
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    starPos[i * 3] = (Math.random() - 0.5) * 130;
+    starPos[i * 3 + 1] = Math.random() * 52 + 2;
+    starPos[i * 3 + 2] = -Math.random() * 105 - 8;
+  }
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.24, transparent: true, opacity: 0.78 });
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  // 3D 4-Lane Note Highway Deck (Z from -56 to +9.5, Strike line at Z = +7.2)
+  const STRIKE_Z = 7.2;
+  const SPAWN_Z = -54;
+  const NOTE_SPEED = 27; // world units per second
+
+  const highwayGroup = new THREE.Group();
+  scene.add(highwayGroup);
+
+  const deckGeo = new THREE.BoxGeometry(9.6, 0.24, 66);
+  const deckMat = new THREE.MeshStandardMaterial({
+    color: 0x091124,
+    roughness: 0.24,
+    metalness: 0.75,
+  });
+  const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+  deckMesh.position.set(0, -0.14, -22);
+  highwayGroup.add(deckMesh);
+
+  // Glowing side rails & lane dividers
+  const railMatLeft = new THREE.MeshBasicMaterial({ color: 0x1ed760 });
+  const railMatRight = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
+  const sideRailGeo = new THREE.BoxGeometry(0.16, 0.34, 66);
+  const leftRail = new THREE.Mesh(sideRailGeo, railMatLeft);
+  leftRail.position.set(-4.82, 0.05, -22);
+  const rightRail = new THREE.Mesh(sideRailGeo, railMatRight);
+  rightRail.position.set(4.82, 0.05, -22);
+  highwayGroup.add(leftRail, rightRail);
+
+  const divGeo = new THREE.BoxGeometry(0.05, 0.04, 66);
+  const divMat = new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.7 });
+  [-2.2, 0, 2.2].forEach((x) => {
+    const d = new THREE.Mesh(divGeo, divMat);
+    d.position.set(x, 0.01, -22);
+    highwayGroup.add(d);
+  });
+
+  // Scrolling 3D Beat Lines
+  const beatLines = [];
+  const beatLineGeo = new THREE.BoxGeometry(9.3, 0.025, 0.09);
+  const beatLineMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.26 });
+  for (let i = 0; i < 16; i++) {
+    const bl = new THREE.Mesh(beatLineGeo, beatLineMat);
+    bl.position.set(0, 0.012, SPAWN_Z + i * 4.1);
+    highwayGroup.add(bl);
+    beatLines.push(bl);
+  }
+
+  // Strike Line Laser Bar + 4 3D Receptor Pads
+  const strikeBar = new THREE.Mesh(
+    new THREE.BoxGeometry(9.5, 0.07, 0.22),
+    new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
+  );
+  strikeBar.position.set(0, 0.03, STRIKE_Z);
+  highwayGroup.add(strikeBar);
+
+  const receptors = [];
+  const laneFlashBeams = [];
+  for (let i = 0; i < 4; i++) {
+    const col = LANE_COLORS_HEX[i];
+    const padGroup = new THREE.Group();
+    padGroup.position.set(LANE_X[i], 0.06, STRIKE_Z);
+
+    const ring = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.86, 0.92, 0.14, 24),
+      new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        emissive: col,
+        emissiveIntensity: 0.45,
+        metalness: 0.6,
+        roughness: 0.25,
+      })
+    );
+    const core = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.58, 0.58, 0.2, 24),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 })
+    );
+    padGroup.add(ring, core);
+    padGroup.userData = { lane: i, ring, core };
+    highwayGroup.add(padGroup);
+    receptors.push(padGroup);
+
+    // Vertical laser column flare on press
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.72, 0.85, 7.5, 16, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    beam.position.set(LANE_X[i], 3.75, STRIKE_Z);
+    highwayGroup.add(beam);
+    laneFlashBeams.push(beam);
+  }
+
+  // 3D Concert Stage Platform, Visualizer Towers & Spotlights at Horizon (Z = -19)
+  const stageGroup = new THREE.Group();
+  stageGroup.position.set(0, 0, -21);
+  scene.add(stageGroup);
+
+  // Equalizer Spectrum Pillars Semicircle
+  const eqBars = [];
+  const eqCount = 28;
+  for (let i = 0; i < eqCount; i++) {
+    const t = i / (eqCount - 1);
+    const ang = (t - 0.5) * Math.PI * 0.92;
+    const rad = 16.5;
+    const hueCol = new THREE.Color().setHSL(0.36 + t * 0.48, 0.88, 0.56);
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.68, 1, 0.68),
+      new THREE.MeshBasicMaterial({ color: hueCol })
+    );
+    bar.position.set(Math.sin(ang) * rad, 0.5, -Math.cos(ang) * rad * 0.55 - 4);
+    stageGroup.add(bar);
+    eqBars.push(bar);
+  }
+
+  // Volumetric Stage Spotlights
+  const spotlights = [];
+  [-11, -5, 5, 11].forEach((x, idx) => {
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(3.8, 22, 18, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: LANE_COLORS_HEX[idx],
+        transparent: true,
+        opacity: 0.09,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    );
+    cone.position.set(x, 10, -7);
+    stageGroup.add(cone);
+    spotlights.push(cone);
+  });
+
+  // =========================================================================
+  // 3B. DYNAMIC 3D INSTRUMENT SHOWCASE MESH BUILDER (SWITCHES WITH INSTRUMENT!)
+  // =========================================================================
+  const instShowcaseRoot = new THREE.Group();
+  instShowcaseRoot.position.set(0, 3.6, -12.5);
+  scene.add(instShowcaseRoot);
+  let instAnimatedParts = [];
+  let instRecoil = 0;
+
+  function build3DInstrumentModel(modelType) {
+    while (instShowcaseRoot.children.length) {
+      instShowcaseRoot.remove(instShowcaseRoot.children[0]);
+    }
+    instAnimatedParts = [];
+
+    const g = new THREE.Group();
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.18 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.55, roughness: 0.25 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x78350f, emissiveIntensity: 0.35, metalness: 0.88, roughness: 0.2 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.42, metalness: 0.15 });
+    const neonMat = new THREE.MeshStandardMaterial({ color: 0x1ed760, emissive: 0x1ed760, emissiveIntensity: 0.6, roughness: 0.2 });
+
+    if (modelType === "piano") {
+      // 3D Concert Grand Piano with 4 glowing lane keys that bounce!
+      const body = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.7, 3.2), darkMat);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.12, 3.0), darkMat);
+      lid.position.set(0, 1.35, -0.3);
+      lid.rotation.x = 0.42;
+      g.add(body, lid);
+      for (let i = 0; i < 12; i++) {
+        const wk = new THREE.Mesh(
+          new THREE.BoxGeometry(0.36, 0.18, 1.15),
+          new THREE.MeshStandardMaterial({
+            color: 0xf8fafc,
+            emissive: LANE_COLORS_HEX[Math.floor(i / 3)],
+            emissiveIntensity: 0.28,
+          })
+        );
+        wk.position.set(-2.2 + i * 0.4, 0.42, 1.2);
+        g.add(wk);
+        instAnimatedParts.push(wk);
+      }
+    } else if (modelType === "eguitar" || modelType === "bass") {
+      // 3D Electric Shred Guitar / Slap Bass
+      const bodyCol = modelType === "bass" ? 0x38bdf8 : 0xf43f5e;
+      const gMat = new THREE.MeshStandardMaterial({ color: bodyCol, emissive: bodyCol, emissiveIntensity: 0.35, metalness: 0.5, roughness: 0.22 });
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.36, 24), gMat);
+      lower.rotation.x = Math.PI / 2;
+      lower.position.set(-0.9, 0, 0);
+      const horn1 = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.5, 12), gMat);
+      horn1.rotation.z = -Math.PI / 3;
+      horn1.position.set(0.1, 0.85, 0);
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.34, 0.2), woodMat);
+      neck.position.set(1.6, 0, 0.05);
+      g.add(lower, horn1, neck);
+      for (let s = 0; s < 4; s++) {
+        const str = new THREE.Mesh(
+          new THREE.BoxGeometry(5.2, 0.035, 0.035),
+          new THREE.MeshBasicMaterial({ color: LANE_COLORS_HEX[s] })
+        );
+        str.position.set(1.0, -0.11 + s * 0.075, 0.22);
+        g.add(str);
+        instAnimatedParts.push(str);
+      }
+      g.rotation.z = 0.28;
+    } else if (modelType === "aguitar" || modelType === "violin") {
+      // 3D Acoustic Guitar / Symphonic Violin + Animated Bow
+      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.42, 24), woodMat);
+      b1.rotation.x = Math.PI / 2;
+      b1.position.set(-1.0, 0, 0);
+      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.42, 24), woodMat);
+      b2.rotation.x = Math.PI / 2;
+      b2.position.set(0.35, 0, 0);
+      const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.45, 20), darkMat);
+      hole.rotation.x = Math.PI / 2;
+      hole.position.set(-0.2, 0, 0.02);
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.32, 0.22), darkMat);
+      neck.position.set(2.1, 0, 0.06);
+      g.add(b1, b2, hole, neck);
+      if (modelType === "violin") {
+        const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.8, 8), chromeMat);
+        bow.position.set(-0.1, 0.2, 0.42);
+        g.add(bow);
+        instAnimatedParts.push(bow);
+      }
+      g.rotation.z = 0.24;
+    } else if (modelType === "sax" || modelType === "trumpet") {
+      // 3D Golden Tenor Saxophone / Stadium Trumpet
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 3.6, 18), goldMat);
+      const bell = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.5, 24, 1, true), goldMat);
+      if (modelType === "sax") {
+        tube.rotation.z = -0.25;
+        bell.position.set(0.85, -0.7, 0);
+        bell.rotation.z = 2.75;
+      } else {
+        tube.rotation.z = Math.PI / 2;
+        bell.position.set(2.1, 0, 0);
+        bell.rotation.z = -Math.PI / 2;
+      }
+      g.add(tube, bell);
+      for (let v = 0; v < 4; v++) {
+        const valve = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.14, 0.5, 12),
+          new THREE.MeshBasicMaterial({ color: LANE_COLORS_HEX[v] })
+        );
+        valve.position.set(-0.6 + v * 0.42, 0.38, 0.2);
+        g.add(valve);
+        instAnimatedParts.push(valve);
+      }
+    } else if (modelType === "flute") {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 5.4, 20), chromeMat);
+      pipe.rotation.z = Math.PI / 2;
+      g.add(pipe);
+      for (let k = 0; k < 4; k++) {
+        const key = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.2, 0.2, 0.25, 14),
+          new THREE.MeshBasicMaterial({ color: LANE_COLORS_HEX[k] })
+        );
+        key.position.set(-1.3 + k * 0.85, 0.24, 0);
+        g.add(key);
+        instAnimatedParts.push(key);
+      }
+    } else if (modelType === "marimba") {
+      for (let b = 0; b < 8; b++) {
+        const bar = new THREE.Mesh(
+          new THREE.BoxGeometry(0.46, 0.16, 2.5 - b * 0.16),
+          new THREE.MeshStandardMaterial({
+            color: 0x92400e,
+            emissive: LANE_COLORS_HEX[b % 4],
+            emissiveIntensity: 0.35,
+          })
+        );
+        bar.position.set(-1.95 + b * 0.56, 0.2, 0);
+        g.add(bar);
+        instAnimatedParts.push(bar);
+      }
+    } else if (modelType === "steelpan") {
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.65, 0.85, 28), chromeMat);
+      bowl.rotation.x = 0.45;
+      g.add(bowl);
+      for (let p = 0; p < 4; p++) {
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.44, 0.44, 0.15, 16),
+          new THREE.MeshBasicMaterial({ color: LANE_COLORS_HEX[p] })
+        );
+        const a = (p / 4) * Math.PI * 2;
+        pad.position.set(Math.cos(a) * 0.95, 0.45, Math.sin(a) * 0.7);
+        g.add(pad);
+        instAnimatedParts.push(pad);
+      }
+    } else {
+      // Synthwave Keytar / 8-Bit Arcade / Custom Synth Core
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.1, 1.5), neonMat);
+      g.add(chassis);
+      for (let k = 0; k < 4; k++) {
+        const orb = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.45, 0),
+          new THREE.MeshBasicMaterial({ color: LANE_COLORS_HEX[k] })
+        );
+        orb.position.set(-1.65 + k * 1.1, 0.95, 0.35);
+        g.add(orb);
+        instAnimatedParts.push(orb);
+      }
+    }
+
+    instShowcaseRoot.add(g);
+  }
+
+  // =========================================================================
+  // 4. 3D HIT PARTICLES & FALLING NOTE GEM POOL
+  // =========================================================================
+  const particles = [];
+  const partGeo = new THREE.OctahedronGeometry(0.14, 0);
+
+  function spawnHitBurst(lane, isGold = false) {
+    const col = isGold ? 0xfde047 : LANE_COLORS_HEX[lane];
+    for (let i = 0; i < 12; i++) {
+      const m = new THREE.Mesh(
+        partGeo,
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 1 })
+      );
+      m.position.set(LANE_X[lane], 0.35, STRIKE_Z);
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2.5 + Math.random() * 6.5;
+      scene.add(m);
+      particles.push({
+        mesh: m,
+        vx: Math.cos(ang) * spd * 0.65,
+        vy: 3.5 + Math.random() * 6.5,
+        vz: Math.sin(ang) * spd * 0.65 - 2,
+        life: 0.48,
+        maxLife: 0.48,
+      });
+    }
+  }
+
+  // Active Song Chart & Runtime Gameplay State
+  const activeNotesGroup = new THREE.Group();
+  scene.add(activeNotesGroup);
+
+  let gameMode = "rhythm"; // "rhythm" | "jam"
+  let audioSourceType = "builtin"; // "builtin" | "spotify_embed" | "spotify_sdk" | "local_audio"
+  let currentBuiltinSong = BUILTIN_SONGS[0];
+  let currentBpm = 122;
+  let songDurationSec = 90;
+  let songTimeSec = 0;
+  let isPlaying = false;
+  let lastBeatPlayed = -1;
+
+  let chartNotes = []; // { id, timeSec, endTimeSec, lane, midi, star, hit, missed, holding, completedHold, mesh, tailMesh }
+  let score = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let hitsPerfect = 0;
+  let hitsGreat = 0;
+  let hitsGood = 0;
+  let hitsMiss = 0;
+  let overdriveCharge = 0; // 0..100
+  let overdriveActiveSec = 0;
+  const laneHeld = [false, false, false, false];
+
+  // Local Audio Element + Beat Flux Analyzer
+  let localAudioEl = null;
+  let localMediaNode = null;
+
+  // Deterministic musical note chart builder
+  function clearChartMeshes() {
+    while (activeNotesGroup.children.length) {
+      activeNotesGroup.remove(activeNotesGroup.children[0]);
+    }
+    chartNotes = [];
+  }
+
+  const gemGeo = new THREE.CylinderGeometry(0.66, 0.76, 0.34, 20);
+  const coreGemGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.4, 16);
+
+  function createNoteMeshes(note) {
+    const col = note.star ? 0xfde047 : LANE_COLORS_HEX[note.lane];
+    const grp = new THREE.Group();
+    const outer = new THREE.Mesh(
+      gemGeo,
+      new THREE.MeshStandardMaterial({
+        color: col,
+        emissive: col,
+        emissiveIntensity: note.star ? 0.95 : 0.58,
+        roughness: 0.2,
+        metalness: 0.45,
+      })
+    );
+    const inner = new THREE.Mesh(coreGemGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    grp.add(outer, inner);
+
+    const holdDur = Math.max(0, note.endTimeSec - note.timeSec);
+    let tailMesh = null;
+    if (holdDur >= 0.28) {
+      const len = holdDur * NOTE_SPEED;
+      tailMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.14, len),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.62 })
+      );
+      tailMesh.position.set(0, 0.05, -len / 2);
+      grp.add(tailMesh);
+    }
+
+    grp.visible = false;
+    activeNotesGroup.add(grp);
+    note.mesh = grp;
+    note.tailMesh = tailMesh;
+  }
+
+  function resetStats() {
+    score = 0;
+    combo = 0;
+    maxCombo = 0;
+    hitsPerfect = 0;
+    hitsGreat = 0;
+    hitsGood = 0;
+    hitsMiss = 0;
+    overdriveCharge = 0;
+    overdriveActiveSec = 0;
+    updateScoreHud();
+  }
+
+  // Build chart for a Built-in Arcade Song
+  function buildBuiltinChart(song) {
+    clearChartMeshes();
+    resetStats();
+    currentBpm = song.bpm;
+    document.getElementById("bpmLbl").textContent = String(currentBpm);
+    const secPerBeat = 60 / song.bpm;
+    const diff = save.difficulty;
+
+    // Determine phrase length in beats
+    let maxPhraseBeat = 16;
+    for (const n of song.phrase) {
+      maxPhraseBeat = Math.max(maxPhraseBeat, n[0] + (n[2] || 1));
+    }
+    maxPhraseBeat = Math.ceil(maxPhraseBeat / 4) * 4;
+
+    const leadInSec = 2.0;
+    let idx = 0;
+    for (let lp = 0; lp < (song.loops || 2); lp++) {
+      const baseBeat = lp * maxPhraseBeat;
+      for (let i = 0; i < song.phrase.length; i++) {
+        const [bOff, midi, durBeats] = song.phrase[i];
+        // Filter density for Easy, or add harmony double-notes for Virtuoso
+        if (diff === "easy" && (bOff % 1 !== 0)) continue;
+        if (diff === "normal" && (bOff % 0.5 !== 0)) continue;
+
+        const absBeat = baseBeat + bOff;
+        const tSec = leadInSec + absBeat * secPerBeat;
+        const durSec = durBeats >= 1.4 ? durBeats * secPerBeat * 0.82 : 0;
+
+        // Map pitch contour cleanly across the 4 lanes (0..3)
+        const rel = ((midi - song.rootMidi) % 12 + 12) % 12;
+        const lane = rel <= 2 ? 0 : rel <= 5 ? 1 : rel <= 8 ? 2 : 3;
+
+        const noteObj = {
+          id: idx++,
+          timeSec: tSec,
+          endTimeSec: tSec + durSec,
+          lane,
+          midi,
+          star: idx % 14 === 0,
+          hit: false,
+          missed: false,
+          holding: false,
+          completedHold: false,
+        };
+        createNoteMeshes(noteObj);
+        chartNotes.push(noteObj);
+
+        if (diff === "virtuoso" && idx % 6 === 0) {
+          const chordLane = (lane + 2) % 4;
+          const cNote = {
+            id: idx++,
+            timeSec: tSec,
+            endTimeSec: tSec,
+            lane: chordLane,
+            midi: midi + 7,
+            star: false,
+            hit: false,
+            missed: false,
+            holding: false,
+            completedHold: false,
+          };
+          createNoteMeshes(cNote);
+          chartNotes.push(cNote);
+        }
+      }
+    }
+    songDurationSec = leadInSec + (song.loops || 2) * maxPhraseBeat * secPerBeat + 2.2;
+    songTimeSec = 0;
+    lastBeatPlayed = -1;
+    updateTransportUi();
+  }
+
+  // Deterministic Rhythm Chart Generator for ANY Spotify Track URI + Duration + BPM!
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  // Harmonious pentatonic scale intervals so every 4-key hit sounds amazing over Spotify songs!
+  const SCALE_OFFSETS = [0, 2, 4, 7, 9, 12, 14, 16];
+
+  function buildProceduralSpotifyChart(seedStr, durationSec, bpm) {
+    clearChartMeshes();
+    resetStats();
+    currentBpm = Math.max(60, Math.min(220, Math.round(bpm || 124)));
+    document.getElementById("bpmLbl").textContent = String(currentBpm);
+    songDurationSec = Math.max(25, durationSec || 180);
+
+    const secPerBeat = 60 / currentBpm;
+    const diff = save.difficulty;
+    const stepBeats = diff === "easy" ? 1.0 : diff === "normal" ? 0.5 : 0.5;
+    const hitProb = diff === "easy" ? 0.78 : diff === "normal" ? 0.68 : diff === "hard" ? 0.84 : 0.94;
+
+    let rng = hashSeed(seedStr + "_" + diff);
+    const nextRand = () => {
+      rng = (Math.imul(1664525, rng) + 1013904223) >>> 0;
+      return rng / 4294967296;
+    };
+
+    const totalBeats = Math.floor((songDurationSec - 2.2) / secPerBeat);
+    let prevLane = 1;
+    let idx = 0;
+    for (let b = 3; b < totalBeats; b += stepBeats) {
+      const isDownbeat = b % 1 === 0;
+      if (!isDownbeat && nextRand() > hitProb * 0.65) continue;
+      if (isDownbeat && nextRand() > hitProb) continue;
+
+      let lane = Math.floor(nextRand() * 4);
+      if (lane === prevLane && nextRand() < 0.65) lane = (lane + 1 + Math.floor(nextRand() * 3)) % 4;
+      prevLane = lane;
+
+      const tSec = b * secPerBeat;
+      const isHold = isDownbeat && nextRand() < 0.16;
+      const holdSec = isHold ? secPerBeat * 1.5 : 0;
+      const scaleNote = 60 + save.musicalKey + SCALE_OFFSETS[lane * 2 + (isDownbeat ? 0 : 1)];
+
+      const noteObj = {
+        id: idx++,
+        timeSec: tSec,
+        endTimeSec: tSec + holdSec,
+        lane,
+        midi: scaleNote,
+        star: idx % 15 === 0,
+        hit: false,
+        missed: false,
+        holding: false,
+        completedHold: false,
+      };
+      createNoteMeshes(noteObj);
+      chartNotes.push(noteObj);
+
+      if ((diff === "hard" || diff === "virtuoso") && isDownbeat && nextRand() < (diff === "virtuoso" ? 0.34 : 0.16)) {
+        const lane2 = (lane + 2) % 4;
+        const cNote = {
+          id: idx++,
+          timeSec: tSec,
+          endTimeSec: tSec,
+          lane: lane2,
+          midi: scaleNote + 7,
+          star: false,
+          hit: false,
+          missed: false,
+          holding: false,
+          completedHold: false,
+        };
+        createNoteMeshes(cNote);
+        chartNotes.push(cNote);
+      }
+      if (isHold) b += 1.0;
+    }
+    updateTransportUi();
+  }
+
+  // =========================================================================
+  // 5. SPOTIFY IFRAME API + SPOTIFY OAUTH PKCE + WEB PLAYBACK SDK
+  // =========================================================================
+  let spotifyEmbedCtrl = null;
+  let spotifyIframeApiRef = null;
+  let pendingSpotifyUri = STARTER_SPOTIFY_ITEMS[0].uri;
+  let activeSpotifyUri = "";
+  let embedLastPosSec = 0;
+  let embedLastSyncPerf = 0;
+  let embedIsPaused = true;
+
+  function normalizeSpotifyUri(input) {
+    const raw = (input || "").trim();
+    if (!raw) return null;
+    if (raw.startsWith("spotify:")) return raw;
+    const m = raw.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|playlist|album)\/([A-Za-z0-9]+)/i);
+    if (m) return `spotify:${m[1].toLowerCase()}:${m[2]}`;
+    return null;
+  }
+
+  function mountSpotifyEmbedController(initialUri) {
+    if (!spotifyIframeApiRef) {
+      pendingSpotifyUri = initialUri;
+      return;
+    }
+    const mount = document.getElementById("spotifyEmbedMount");
+    if (spotifyEmbedCtrl) {
+      if (typeof spotifyEmbedCtrl.loadUri === "function") spotifyEmbedCtrl.loadUri(initialUri);
+      return;
+    }
+    spotifyIframeApiRef.createController(
+      mount,
+      { uri: initialUri, width: "100%", height: 152, theme: "dark" },
+      (ctrl) => {
+        spotifyEmbedCtrl = ctrl;
+        ctrl.addListener("playback_update", (e) => {
+          if (!e || !e.data) return;
+          const { position, duration, isPaused, playingURI } = e.data;
+          const posSec = (Number(position) || 0) / 1000;
+          const durSec = (Number(duration) || 0) / 1000;
+
+          if (playingURI && playingURI !== activeSpotifyUri) {
+            activeSpotifyUri = playingURI;
+            if (audioSourceType === "spotify_embed" && durSec > 5) {
+              buildProceduralSpotifyChart(playingURI, durSec, currentBpm);
+            }
+          }
+
+          if (audioSourceType === "spotify_embed") {
+            if (durSec > 5 && Math.abs(durSec - songDurationSec) > 3) {
+              buildProceduralSpotifyChart(activeSpotifyUri || initialUri, durSec, currentBpm);
+            }
+            embedLastPosSec = posSec;
+            embedLastSyncPerf = performance.now();
+            embedIsPaused = !!isPaused;
+            isPlaying = !isPaused;
+            document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+
+            // Ensure keyboard focus returns cleanly if user clicked play inside Spotify iframe!
+            if (isPlaying && document.activeElement && document.activeElement.tagName === "IFRAME") {
+              document.getElementById("focusGuardBanner").classList.remove("hidden");
+            }
+          }
+        });
+      }
+    );
+  }
+
+  window.onSpotifyIframeApiReady = (IFrameAPI) => {
+    spotifyIframeApiRef = IFrameAPI;
+    mountSpotifyEmbedController(pendingSpotifyUri);
+  };
+
+  async function launchSpotifyTrackOnStage({ uri, title, artist, bpm = 124, key = 0, trySdkFirst = false }) {
+    ensureAudio();
+    stopLocalAudio();
+
+    const normUri = normalizeSpotifyUri(uri);
+    if (!normUri) {
+      showToast("⚠️ Paste a valid Spotify Track or Playlist URL / URI!");
+      return;
+    }
+
+    currentBpm = Number(bpm) || 124;
+    save.musicalKey = Number(key) || 0;
+    document.getElementById("musicalKeySelect").value = String(save.musicalKey);
+
+    // Fetch real title from public Spotify oEmbed if title wasn't provided
+    let finalTitle = title || "Spotify Track";
+    let finalArtist = artist || "";
+    if (!title && normUri.includes(":")) {
+      const [, kind, id] = normUri.split(":");
+      try {
+        const oe = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${kind}/${id}`)}`);
+        if (oe.ok) {
+          const d = await oe.json();
+          if (d.title) finalTitle = d.title;
+        }
+      } catch {}
+    }
+
+    // Save custom pasted links into user's personal crate
+    if (!STARTER_SPOTIFY_ITEMS.some((x) => x.uri === normUri) && !save.savedSpotifyItems.some((x) => x.uri === normUri)) {
+      save.savedSpotifyItems.unshift({ uri: normUri, title: finalTitle, artist: finalArtist || `${currentBpm} BPM`, bpm: currentBpm, key: save.musicalKey });
+      save.savedSpotifyItems = save.savedSpotifyItems.slice(0, 16);
+      persistSave();
+      renderInstantSpotifyGrid();
+    }
+
+    document.getElementById("npSourceBadge").textContent = "🟢 SPOTIFY LIVE";
+    document.getElementById("npSourceBadge").classList.add("spotify-live");
+    document.getElementById("npSongTitle").textContent = `${finalTitle}${finalArtist ? " — " + finalArtist : ""}`;
+    document.getElementById("hubModal").classList.add("hidden");
+
+    // Try Web Playback SDK first if signed in via OAuth & Premium device is ready
+    if (trySdkFirst && sdkDeviceId && normUri.startsWith("spotify:track:")) {
+      const token = await getValidSpotifyAccessToken();
+      if (token) {
+        try {
+          const playRes = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(sdkDeviceId)}`, {
+            method: "PUT",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ uris: [normUri] }),
+          });
+          if (playRes.ok || playRes.status === 204) {
+            audioSourceType = "spotify_sdk";
+            activeSpotifyUri = normUri;
+            buildProceduralSpotifyChart(normUri, 200, currentBpm);
+            isPlaying = true;
+            document.getElementById("btnPlayPause").textContent = "⏸ Pause";
+            showToast(`🟢 Streaming "${finalTitle}" via Spotify Web Playback SDK!`);
+            renderer.domElement.focus();
+            return;
+          }
+        } catch {}
+      }
+    }
+
+    // Universal Spotify IFrame API Controller (works with ZERO API keys & Free/Premium!)
+    audioSourceType = "spotify_embed";
+    activeSpotifyUri = normUri;
+    embedLastPosSec = 0;
+    embedLastSyncPerf = performance.now();
+    buildProceduralSpotifyChart(normUri, 180, currentBpm);
+
+    if (spotifyEmbedCtrl) {
+      spotifyEmbedCtrl.loadUri(normUri);
+      setTimeout(() => {
+        try { spotifyEmbedCtrl.play(); } catch {}
+      }, 380);
+    } else {
+      mountSpotifyEmbedController(normUri);
+    }
+
+    showToast(`🟢 Loaded "${finalTitle}" on 3D Stage! Press Play or tap ${save.keys.join(" ").toUpperCase()}!`);
+  }
+
+  // ---- OAuth 2.0 PKCE Flow & Spotify Web API Library Browser ----
+  function getCleanRedirectUri() {
+    return window.location.origin + window.location.pathname;
+  }
+
+  function randomVerifier(len = 64) {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+    const arr = new Uint8Array(len);
+    crypto.getRandomValues(arr);
+    return Array.from(arr, (b) => chars[b % chars.length]).join("");
+  }
+
+  async function pkceChallengeS256(verifier) {
+    const data = new TextEncoder().encode(verifier);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return btoa(String.fromCharCode(...new Uint8Array(digest)))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+  }
+
+  async function startSpotifyPkceLogin() {
+    const clientId = document.getElementById("spotifyClientIdInput").value.trim();
+    if (!clientId || clientId.length < 16) {
+      showToast("⚠️ Paste your Spotify App Client ID first!");
+      return;
+    }
+    save.spotifyClientId = clientId;
+    persistSave();
+
+    const verifier = randomVerifier(64);
+    const challenge = await pkceChallengeS256(verifier);
+    const redirectUri = getCleanRedirectUri();
+    localStorage.setItem(SPOTIFY_PKCE_KEY, JSON.stringify({ verifier, clientId, redirectUri }));
+
+    const scopes = [
+      "streaming",
+      "user-read-email",
+      "user-read-private",
+      "user-library-read",
+      "playlist-read-private",
+      "playlist-read-collaborative",
+      "user-top-read",
+      "user-read-playback-state",
+      "user-modify-playback-state",
+    ].join(" ");
+
+    const authUrl = "https://accounts.spotify.com/authorize?" + new URLSearchParams({
+      response_type: "code",
+      client_id: clientId,
+      scope: scopes,
+      code_challenge_method: "S256",
+      code_challenge: challenge,
+      redirect_uri: redirectUri,
+    }).toString();
+
+    // Open popup so OAuth succeeds smoothly even when running inside Game Vault's iframe!
+    const pop = window.open(authUrl, "VirtuosoSpotifyAuth", "width=520,height=720");
+    if (!pop) {
+      window.top === window ? (window.location.href = authUrl) : window.open(authUrl, "_blank");
+    }
+  }
+
+  async function getValidSpotifyAccessToken() {
+    try {
+      const raw = localStorage.getItem(SPOTIFY_TOKEN_KEY);
+      if (!raw) return null;
+      const bundle = JSON.parse(raw);
+      if (Date.now() < bundle.expiresAt && bundle.accessToken) return bundle.accessToken;
+
+      if (bundle.refreshToken && bundle.clientId) {
+        const resp = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "refresh_token",
+            refresh_token: bundle.refreshToken,
+            client_id: bundle.clientId,
+          }),
+        });
+        const d = await resp.json();
+        if (d.access_token) {
+          bundle.accessToken = d.access_token;
+          if (d.refresh_token) bundle.refreshToken = d.refresh_token;
+          bundle.expiresAt = Date.now() + (Number(d.expires_in) || 3600) * 1000 - 30000;
+          localStorage.setItem(SPOTIFY_TOKEN_KEY, JSON.stringify(bundle));
+          return bundle.accessToken;
+        }
+      }
+    } catch {}
+    return null;
+  }
+
+  // Optional Spotify Web Playback SDK (for Premium accounts signed in via OAuth)
+  let sdkPlayer = null;
+  let sdkDeviceId = null;
+  let sdkScriptLoaded = false;
+
+  function initSpotifyWebPlaybackSdkIfAuthorized() {
+    if (sdkPlayer || sdkScriptLoaded) return;
+    sdkScriptLoaded = true;
+    window.onSpotifyWebPlaybackSDKReady = () => {
+      sdkPlayer = new window.Spotify.Player({
+        name: "Virtuoso 3D Stage",
+        getOAuthToken: async (cb) => {
+          const tok = await getValidSpotifyAccessToken();
+          if (tok) cb(tok);
+        },
+        volume: 0.85,
+      });
+      sdkPlayer.addListener("ready", ({ device_id }) => {
+        sdkDeviceId = device_id;
+      });
+      sdkPlayer.addListener("player_state_changed", (st) => {
+        if (!st || audioSourceType !== "spotify_sdk") return;
+        const durSec = (st.duration || 180000) / 1000;
+        if (Math.abs(durSec - songDurationSec) > 3) {
+          buildProceduralSpotifyChart(activeSpotifyUri || "sdk", durSec, currentBpm);
+        }
+        embedLastPosSec = (st.position || 0) / 1000;
+        embedLastSyncPerf = performance.now();
+        isPlaying = !st.paused;
+        document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+      });
+      sdkPlayer.connect();
+    };
+    const s = document.createElement("script");
+    s.src = "https://sdk.scdn.co/spotify-player.js";
+    s.async = true;
+    document.head.appendChild(s);
+  }
+
+  async function refreshSpotifyAccountUi() {
+    const token = await getValidSpotifyAccessToken();
+    const libSec = document.getElementById("oauthLibrarySection");
+    const discBtn = document.getElementById("btnDisconnectSpotify");
+    const statusLbl = document.getElementById("spotifyStatusBtnLbl");
+
+    if (!token) {
+      libSec.classList.add("hidden");
+      discBtn.classList.add("hidden");
+      statusLbl.textContent = "Connect Spotify / Songs";
+      return;
+    }
+
+    try {
+      const meRes = await fetch("https://api.spotify.com/v1/me", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!meRes.ok) throw new Error("Auth expired");
+      const me = await meRes.json();
+      libSec.classList.remove("hidden");
+      discBtn.classList.remove("hidden");
+      const name = me.display_name || me.id || "Spotify Player";
+      document.getElementById("spotifyUserGreeting").textContent = `🟢 Signed in as ${name} (${me.product || "spotify"})`;
+      statusLbl.textContent = `Spotify: ${name}`;
+      initSpotifyWebPlaybackSdkIfAuthorized();
+      fetchSpotifyLibraryList("liked");
+    } catch {
+      libSec.classList.add("hidden");
+    }
+  }
+
+  window.addEventListener("message", (ev) => {
+    if (ev.origin !== window.location.origin) return;
+    if (ev.data && ev.data.type === "VIRTUOSO_SPOTIFY_AUTH_OK") {
+      showToast("🟢 Spotify Account Connected! Loading your Liked Songs…");
+      refreshSpotifyAccountUi();
+    }
+  });
+
+  function renderOauthTrackCards(items, isPlaylistList = false) {
+    const grid = document.getElementById("oauthTracksGrid");
+    if (!items.length) {
+      grid.innerHTML = `<div style="color:#94a3b8;font-size:12px;">No items returned. Try searching above!</div>`;
+      return;
+    }
+    grid.innerHTML = items
+      .map((it, idx) => {
+        const img = it.img ? `<img class="song-art" src="${it.img}" alt="" />` : `<div class="song-art">🎵</div>`;
+        return `
+          <div class="song-card" data-oidx="${idx}">
+            ${img}
+            <div class="song-meta">
+              <div class="song-name">${escapeHtml(it.title)}</div>
+              <div class="song-sub">${escapeHtml(it.sub)}</div>
+            </div>
+            <span style="font-size:12px;color:#1ed760;font-weight:900;">${isPlaylistList ? "📂" : "▶"}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-oidx]").forEach((el) => {
+      el.addEventListener("click", async () => {
+        const chosen = items[Number(el.dataset.oidx)];
+        if (!chosen) return;
+        if (isPlaylistList && chosen.playlistId) {
+          fetchPlaylistTracks(chosen.playlistId);
+          return;
+        }
+        // Opportunistically check audio-features if allowed; gracefully fallback to 124 BPM if 403
+        let bpm = 124;
+        let key = 0;
+        const tok = await getValidSpotifyAccessToken();
+        if (tok && chosen.trackId) {
+          try {
+            const af = await fetch(`https://api.spotify.com/v1/audio-features/${chosen.trackId}`, {
+              headers: { Authorization: `Bearer ${tok}` },
+            });
+            if (af.ok) {
+              const afd = await af.json();
+              if (afd.tempo) bpm = Math.round(afd.tempo);
+              if (typeof afd.key === "number" && afd.key >= 0) key = afd.key;
+            }
+          } catch {}
+        }
+        launchSpotifyTrackOnStage({
+          uri: chosen.uri,
+          title: chosen.title,
+          artist: chosen.sub,
+          bpm,
+          key,
+          trySdkFirst: true,
+        });
+      });
+    });
+  }
+
+  async function fetchSpotifyLibraryList(kind) {
+    const tok = await getValidSpotifyAccessToken();
+    if (!tok) return;
+    const url =
+      kind === "liked"
+        ? "https://api.spotify.com/v1/me/tracks?limit=24"
+        : kind === "top"
+        ? "https://api.spotify.com/v1/me/top/tracks?limit=24"
+        : "https://api.spotify.com/v1/me/playlists?limit=24";
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${tok}` } });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (kind === "playlists") {
+      const list = (data.items || []).map((p) => ({
+        playlistId: p.id,
+        uri: p.uri,
+        title: p.name,
+        sub: `${p.tracks?.total ?? 0} tracks • Click to browse`,
+        img: p.images?.[0]?.url || "",
+      }));
+      renderOauthTrackCards(list, true);
+    } else {
+      const tracks = (data.items || []).map((row) => {
+        const t = row.track || row;
+        return {
+          trackId: t.id,
+          uri: t.uri,
+          title: t.name,
+          sub: (t.artists || []).map((a) => a.name).join(", "),
+          img: t.album?.images?.[2]?.url || t.album?.images?.[0]?.url || "",
+        };
+      });
+      renderOauthTrackCards(tracks, false);
+    }
+  }
+
+  async function fetchPlaylistTracks(playlistId) {
+    const tok = await getValidSpotifyAccessToken();
+    if (!tok) return;
+    const res = await fetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/tracks?limit=30`, {
+      headers: { Authorization: `Bearer ${tok}` },
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const tracks = (data.items || [])
+      .map((r) => r.track)
+      .filter((t) => t && t.uri)
+      .map((t) => ({
+        trackId: t.id,
+        uri: t.uri,
+        title: t.name,
+        sub: (t.artists || []).map((a) => a.name).join(", "),
+        img: t.album?.images?.[2]?.url || t.album?.images?.[0]?.url || "",
+      }));
+    renderOauthTrackCards(tracks, false);
+  }
+
+  async function searchSpotifyCatalog() {
+    const q = document.getElementById("spotifySearchInput").value.trim();
+    const tok = await getValidSpotifyAccessToken();
+    if (!q || !tok) return;
+    const res = await fetch(`https://api.spotify.com/v1/search?type=track&limit=24&q=${encodeURIComponent(q)}`, {
+      headers: { Authorization: `Bearer ${tok}` },
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const tracks = (data.tracks?.items || []).map((t) => ({
+      trackId: t.id,
+      uri: t.uri,
+      title: t.name,
+      sub: (t.artists || []).map((a) => a.name).join(", "),
+      img: t.album?.images?.[2]?.url || t.album?.images?.[0]?.url || "",
+    }));
+    renderOauthTrackCards(tracks, false);
+  }
+
+  // =========================================================================
+  // 6. LOCAL .MP3 / .WAV UPLOAD + BUILT-IN SONG LOADER
+  // =========================================================================
+  function stopLocalAudio() {
+    if (localAudioEl) {
+      localAudioEl.pause();
+      localAudioEl.currentTime = 0;
+    }
+  }
+
+  function pauseSpotifyStreams() {
+    if (spotifyEmbedCtrl && audioSourceType === "spotify_embed") {
+      try { spotifyEmbedCtrl.pause(); } catch {}
+    }
+    if (sdkPlayer && audioSourceType === "spotify_sdk") {
+      try { sdkPlayer.pause(); } catch {}
+    }
+  }
+
+  function loadBuiltinSong(song, autoPlay = false) {
+    pauseSpotifyStreams();
+    stopLocalAudio();
+    audioSourceType = "builtin";
+    currentBuiltinSong = song;
+    document.getElementById("npSourceBadge").textContent = "ARCADE SYNTH";
+    document.getElementById("npSourceBadge").classList.remove("spotify-live");
+    document.getElementById("npSongTitle").textContent = `${song.title} — ${song.bpm} BPM`;
+    buildBuiltinChart(song);
+    isPlaying = autoPlay;
+    document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+    renderBuiltinSongsGrid();
+    updateScoreHud();
+  }
+
+  document.getElementById("localAudioInput").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    ensureAudio();
+    pauseSpotifyStreams();
+    stopLocalAudio();
+
+    const url = URL.createObjectURL(file);
+    localAudioEl = new Audio(url);
+    localAudioEl.crossOrigin = "anonymous";
+    localAudioEl.addEventListener("loadedmetadata", () => {
+      audioSourceType = "local_audio";
+      const dur = localAudioEl.duration || 150;
+      const cleanName = file.name.replace(/\.[^.]+$/, "");
+      document.getElementById("npSourceBadge").textContent = "📂 LOCAL AUDIO";
+      document.getElementById("npSourceBadge").classList.remove("spotify-live");
+      document.getElementById("npSongTitle").textContent = cleanName;
+      buildProceduralSpotifyChart(cleanName, dur, currentBpm);
+
+      try {
+        localMediaNode = audioCtx.createMediaElementSource(localAudioEl);
+        localMediaNode.connect(masterGain);
+      } catch {}
+
+      document.getElementById("hubModal").classList.add("hidden");
+      localAudioEl.play();
+      isPlaying = true;
+      document.getElementById("btnPlayPause").textContent = "⏸ Pause";
+      showToast(`📂 Playing "${cleanName}" on the 3D Highway!`);
+    });
+  });
+
+  // =========================================================================
+  // 7. 4-KEY INPUT, TIMING JUDGEMENTS, OVERDRIVE & FREEPLAY JAM
+  // =========================================================================
+  let judgeHideTimer = null;
+  function showJudgement(label, color, sub = "") {
+    const el = document.getElementById("judgeText");
+    const subEl = document.getElementById("comboSubText");
+    el.textContent = label;
+    el.style.color = color;
+    el.classList.add("show");
+    subEl.textContent = sub;
+    clearTimeout(judgeHideTimer);
+    judgeHideTimer = setTimeout(() => el.classList.remove("show"), 360);
+  }
+
+  function getMultiplier() {
+    const base = Math.min(4, 1 + Math.floor(combo / 10));
+    return overdriveActiveSec > 0 ? base * 2 : base;
+  }
+
+  function getSongScoreKey() {
+    return audioSourceType === "builtin" ? `builtin_${currentBuiltinSong.id}` : `sp_${activeSpotifyUri || "custom"}`;
+  }
+
+  function updateScoreHud() {
+    document.getElementById("hudScore").textContent = score.toLocaleString();
+    document.getElementById("hudCombo").textContent = `${combo} • ×${getMultiplier()}`;
+    const total = hitsPerfect + hitsGreat + hitsGood + hitsMiss;
+    const weighted = hitsPerfect + hitsGreat * 0.78 + hitsGood * 0.45;
+    const acc = total > 0 ? Math.round((weighted / total) * 100) : 100;
+    document.getElementById("hudAcc").textContent = `${acc}%`;
+
+    const odFill = document.getElementById("overdriveFill");
+    odFill.style.width = `${Math.min(100, overdriveCharge)}%`;
+    const odLbl = document.getElementById("overdriveStatusLbl");
+    if (overdriveActiveSec > 0) {
+      odLbl.textContent = `🔥 2× OVERDRIVE ACTIVE (${overdriveActiveSec.toFixed(1)}s)`;
+    } else if (overdriveCharge >= 50) {
+      odLbl.textContent = "⚡ READY! Press [SPACE] for 2× Score!";
+    } else {
+      odLbl.textContent = "Hit glowing gold notes to charge";
+    }
+
+    const sk = getSongScoreKey();
+    if (score > (save.highScores[sk] || 0)) {
+      save.highScores[sk] = score;
+      persistSave();
+    }
+    document.getElementById("bestScoreLbl").textContent = `Best: ${(save.highScores[sk] || 0).toLocaleString()}`;
+  }
+
+  function activateOverdrive() {
+    if (overdriveActiveSec > 0 || overdriveCharge < 50) return;
+    overdriveActiveSec = 7.5;
+    overdriveCharge = 0;
+    stageGlowLight.color.setHex(0xfde047);
+    showJudgement("⚡ 2× OVERDRIVE!", "#fde047", "DOUBLE MULTIPLIER UNLEASHED");
+    updateScoreHud();
+  }
+
+  function triggerLanePress(lane) {
+    if (lane < 0 || lane > 3) return;
+    ensureAudio();
+    laneHeld[lane] = true;
+
+    // Visual 3D pad press + HUD pad press + 3D instrument recoil
+    const padEl = document.querySelector(`.lane-pad[data-lane="${lane}"]`);
+    if (padEl) padEl.classList.add("pressed");
+    receptors[lane].position.y = -0.04;
+    laneFlashBeams[lane].material.opacity = 0.42;
+    instRecoil = 1.0;
+
+    // Default harmonized scale pitch for this lane
+    const jamMidi = 60 + save.musicalKey + [0, 4, 7, 12][lane];
+
+    if (gameMode === "jam" || !isPlaying) {
+      playInstrumentNote(jamMidi, 0.42, save.instId, 0.92);
+      spawnHitBurst(lane, false);
+      return;
+    }
+
+    // Rhythm Highway Note Hit Detection (windows: Perfect ±68ms, Great ±128ms, Good ±190ms)
+    let bestNote = null;
+    let bestDelta = 999;
+    for (let i = 0; i < chartNotes.length; i++) {
+      const n = chartNotes[i];
+      if (n.hit || n.missed || n.lane !== lane) continue;
+      const d = Math.abs(n.timeSec - songTimeSec);
+      if (d <= 0.195 && d < bestDelta) {
+        bestDelta = d;
+        bestNote = n;
+      }
+    }
+
+    if (bestNote) {
+      bestNote.hit = true;
+      if (bestNote.endTimeSec - bestNote.timeSec >= 0.28) {
+        bestNote.holding = true;
+      } else if (bestNote.mesh) {
+        bestNote.mesh.visible = false;
+      }
+
+      const holdDur = Math.max(0.32, bestNote.endTimeSec - bestNote.timeSec + 0.15);
+      playInstrumentNote(bestNote.midi, holdDur, save.instId, 0.95);
+      spawnHitBurst(lane, bestNote.star || overdriveActiveSec > 0);
+
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      if (bestNote.star) overdriveCharge = Math.min(100, overdriveCharge + 26);
+      else overdriveCharge = Math.min(100, overdriveCharge + 4);
+
+      const mult = getMultiplier();
+      if (bestDelta <= 0.068) {
+        hitsPerfect++;
+        score += 300 * mult;
+        showJudgement("PERFECT!", "#1ed760", `${combo} STREAK`);
+      } else if (bestDelta <= 0.128) {
+        hitsGreat++;
+        score += 200 * mult;
+        showJudgement("GREAT", "#38bdf8", `${combo} STREAK`);
+      } else {
+        hitsGood++;
+        score += 100 * mult;
+        showJudgement("GOOD", "#fbbf24", `${combo} STREAK`);
+      }
+      updateScoreHud();
+    } else {
+      // Ghost tap: play quiet harmonized note so the instrument always feels alive!
+      playInstrumentNote(jamMidi, 0.2, save.instId, 0.42);
+    }
+  }
+
+  function triggerLaneRelease(lane) {
+    if (lane < 0 || lane > 3) return;
+    laneHeld[lane] = false;
+    const padEl = document.querySelector(`.lane-pad[data-lane="${lane}"]`);
+    if (padEl) padEl.classList.remove("pressed");
+    receptors[lane].position.y = 0.06;
+
+    for (const n of chartNotes) {
+      if (n.holding && n.lane === lane) {
+        n.holding = false;
+        n.completedHold = true;
+        if (n.mesh) n.mesh.visible = false;
+      }
+    }
+  }
+
+  // =========================================================================
+  // 8. KEYBOARD, MOUSE, TOUCH & CUSTOM KEY REMAPPER
+  // =========================================================================
+  let listeningSlot = -1;
+
+  function formatKeyDisplay(k) {
+    if (k === " ") return "SPC";
+    if (k.startsWith("arrow")) return { arrowleft: "←", arrowdown: "↓", arrowup: "↑", arrowright: "→" }[k] || k;
+    return k.toUpperCase();
+  }
+
+  function refreshKeyUi() {
+    const disp = save.keys.map(formatKeyDisplay);
+    document.getElementById("keysBtnLbl").textContent = `Keys: ${disp.join(" ")}`;
+    const scaleNames = ["Root", "3rd", "5th", "Octave"];
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`padKey${i}`).textContent = disp[i];
+      document.getElementById(`padNote${i}`).textContent = scaleNames[i];
+    }
+
+    const grid = document.getElementById("keyRemapGrid");
+    grid.innerHTML = save.keys
+      .map(
+        (k, idx) => `
+        <div class="remap-slot ${listeningSlot === idx ? "listening" : ""}" data-rslot="${idx}" style="--slot-col:${LANE_COLORS_CSS[idx]};">
+          <div style="font-size:10px;color:#94a3b8;font-weight:800;">LANE ${idx + 1}</div>
+          <div class="remap-big">${listeningSlot === idx ? "…" : escapeHtml(formatKeyDisplay(k))}</div>
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">${listeningSlot === idx ? "Press Key" : "Click to Set"}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    grid.querySelectorAll("[data-rslot]").forEach((el) => {
+      el.addEventListener("click", () => {
+        listeningSlot = Number(el.dataset.rslot);
+        refreshKeyUi();
+      });
+    });
+  }
+
+  window.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    const k = e.key.toLowerCase();
+
+    // Keybind remap listener
+    if (listeningSlot >= 0) {
+      e.preventDefault();
+      if (k !== "escape") {
+        save.keys[listeningSlot] = k;
+        persistSave();
+      }
+      listeningSlot = -1;
+      refreshKeyUi();
+      return;
+    }
+
+    if (e.repeat) return;
+
+    const laneIdx = save.keys.indexOf(k);
+    if (laneIdx !== -1) {
+      e.preventDefault();
+      triggerLanePress(laneIdx);
+      return;
+    }
+
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (!isPlaying && gameMode === "rhythm") togglePlayPause();
+      else activateOverdrive();
+      return;
+    }
+
+    if (k === "v") {
+      camIdx = (camIdx + 1) % CAMERA_PRESETS.length;
+      applyCameraPreset();
+      return;
+    }
+
+    if (k === "t") {
+      handleTapTempo();
+      return;
+    }
+
+    // Instant Instrument hotkeys 1-9, 0, -, =, c
+    const instMatch = INSTRUMENTS.find((ins) => ins.keyHint.toLowerCase() === k);
+    if (instMatch) {
+      selectInstrument(instMatch.id);
+    }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    const k = e.key.toLowerCase();
+    const laneIdx = save.keys.indexOf(k);
+    if (laneIdx !== -1) triggerLaneRelease(laneIdx);
+  });
+
+  // Pointer / Touch on Bottom 4-Key HUD Pads
+  document.querySelectorAll(".lane-pad").forEach((pad) => {
+    const lane = Number(pad.dataset.lane);
+    pad.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      triggerLanePress(lane);
+    });
+    pad.addEventListener("pointerup", () => triggerLaneRelease(lane));
+    pad.addEventListener("pointerleave", () => {
+      if (laneHeld[lane]) triggerLaneRelease(lane);
+    });
+  });
+
+  // Raycast clicking directly on the 3D Stage Receptor Pads!
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown", (e) => {
+    document.getElementById("focusGuardBanner").classList.add("hidden");
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    for (let i = 0; i < 4; i++) {
+      const hits = raycaster.intersectObjects(receptors[i].children, false);
+      if (hits.length > 0) {
+        triggerLanePress(i);
+        setTimeout(() => triggerLaneRelease(i), 140);
+        break;
+      }
+    }
+  });
+
+  // Focus Guard Banner for embedded Spotify Iframe clicks
+  window.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (document.activeElement && document.activeElement.tagName === "IFRAME") {
+        document.getElementById("focusGuardBanner").classList.remove("hidden");
+      }
+    }, 80);
+  });
+  document.getElementById("focusGuardBanner").addEventListener("click", () => {
+    document.getElementById("focusGuardBanner").classList.add("hidden");
+    window.focus();
+  });
+
+  // =========================================================================
+  // 9. UI WIRING: INSTRUMENTS, MODALS, TRANSPORT & TAP TEMPO
+  // =========================================================================
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function selectInstrument(id) {
+    const inst = INSTRUMENTS.find((x) => x.id === id) || INSTRUMENTS[0];
+    save.instId = inst.id;
+    persistSave();
+    document.getElementById("hudInstName").textContent = `${inst.emoji} ${inst.name}`;
+    document.getElementById("customForgeBox").classList.toggle("hidden", inst.id !== "custom");
+    build3DInstrumentModel(inst.model);
+    renderInstrumentDock();
+
+    // Audition preview note when clicking an instrument!
+    if (audioCtx) {
+      playInstrumentNote(60 + save.musicalKey + 7, 0.32, inst.id, 0.78);
+    }
+  }
+
+  function renderInstrumentDock() {
+    const list = document.getElementById("instList");
+    list.innerHTML = INSTRUMENTS.map(
+      (ins) => `
+        <button type="button" class="inst-card ${save.instId === ins.id ? "active" : ""}" data-inst="${ins.id}">
+          <span class="inst-emoji">${ins.emoji}</span>
+          <div class="inst-meta">
+            <div class="inst-name">${escapeHtml(ins.name)}</div>
+            <div class="inst-sub">${escapeHtml(ins.sub)}</div>
+          </div>
+          <span class="inst-key-hint">${ins.keyHint}</span>
+        </button>
+      `
+    ).join("");
+
+    list.querySelectorAll("[data-inst]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ensureAudio();
+        selectInstrument(btn.dataset.inst);
+      });
+    });
+  }
+
+  // Custom Synth Forge sliders
+  const forgeWave = document.getElementById("forgeWave");
+  const forgeCutoff = document.getElementById("forgeCutoff");
+  const forgeAttack = document.getElementById("forgeAttack");
+  const forgeRelease = document.getElementById("forgeRelease");
+  const forgeDrive = document.getElementById("forgeDrive");
+  forgeWave.value = save.customSynth.wave;
+  forgeCutoff.value = save.customSynth.cutoff;
+  forgeAttack.value = save.customSynth.attack;
+  forgeRelease.value = save.customSynth.release;
+  forgeDrive.value = save.customSynth.drive;
+  [forgeWave, forgeCutoff, forgeAttack, forgeRelease, forgeDrive].forEach((el) => {
+    el.addEventListener("input", () => {
+      save.customSynth = {
+        wave: forgeWave.value,
+        cutoff: Number(forgeCutoff.value),
+        attack: Number(forgeAttack.value),
+        release: Number(forgeRelease.value),
+        drive: Number(forgeDrive.value),
+      };
+      persistSave();
+    });
+  });
+
+  function renderInstantSpotifyGrid() {
+    const combined = [...save.savedSpotifyItems, ...STARTER_SPOTIFY_ITEMS];
+    const grid = document.getElementById("instantSpotifyGrid");
+    grid.innerHTML = combined
+      .map(
+        (item, idx) => `
+        <div class="song-card ${activeSpotifyUri === item.uri ? "active" : ""}" data-spidx="${idx}">
+          <div class="song-art" style="background:rgba(30,215,96,0.16);color:#1ed760;">🟢</div>
+          <div class="song-meta">
+            <div class="song-name">${escapeHtml(item.title)}</div>
+            <div class="song-sub">${escapeHtml(item.artist || `${item.bpm} BPM`)}</div>
+          </div>
+          <span style="color:#1ed760;font-weight:900;">▶</span>
+        </div>
+      `
+      )
+      .join("");
+
+    grid.querySelectorAll("[data-spidx]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const it = combined[Number(el.dataset.spidx)];
+        if (it) launchSpotifyTrackOnStage(it);
+      });
+    });
+  }
+
+  function renderBuiltinSongsGrid() {
+    const grid = document.getElementById("builtinSongsGrid");
+    grid.innerHTML = BUILTIN_SONGS.map(
+      (s) => `
+        <div class="song-card ${audioSourceType === "builtin" && currentBuiltinSong.id === s.id ? "active" : ""}" data-bsong="${s.id}">
+          <div class="song-art">${s.emoji}</div>
+          <div class="song-meta">
+            <div class="song-name">${escapeHtml(s.title)}</div>
+            <div class="song-sub">${s.bpm} BPM • ${escapeHtml(s.diffLabel)}</div>
+          </div>
+          <span style="color:#38bdf8;font-weight:900;">▶</span>
+        </div>
+      `
+    ).join("");
+
+    grid.querySelectorAll("[data-bsong]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const s = BUILTIN_SONGS.find((x) => x.id === el.dataset.bsong);
+        if (s) {
+          ensureAudio();
+          document.getElementById("hubModal").classList.add("hidden");
+          loadBuiltinSong(s, true);
+        }
+      });
+    });
+  }
+
+  function formatSec(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function updateTransportUi() {
+    document.getElementById("npCurTime").textContent = formatSec(songTimeSec);
+    document.getElementById("npDurTime").textContent = formatSec(songDurationSec);
+    const pct = songDurationSec > 0 ? Math.min(100, (songTimeSec / songDurationSec) * 100) : 0;
+    document.getElementById("npProgFill").style.width = `${pct}%`;
+  }
+
+  function togglePlayPause() {
+    ensureAudio();
+    if (audioSourceType === "spotify_embed" && spotifyEmbedCtrl) {
+      spotifyEmbedCtrl.togglePlay();
+      return;
+    }
+    if (audioSourceType === "spotify_sdk" && sdkPlayer) {
+      sdkPlayer.togglePlay();
+      return;
+    }
+    if (audioSourceType === "local_audio" && localAudioEl) {
+      if (localAudioEl.paused) {
+        localAudioEl.play();
+        isPlaying = true;
+      } else {
+        localAudioEl.pause();
+        isPlaying = false;
+      }
+      document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+      return;
+    }
+
+    isPlaying = !isPlaying;
+    document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+  }
+
+  function restartCurrentSong() {
+    ensureAudio();
+    if (audioSourceType === "builtin") {
+      buildBuiltinChart(currentBuiltinSong);
+      isPlaying = true;
+      document.getElementById("btnPlayPause").textContent = "⏸ Pause";
+    } else if (audioSourceType === "spotify_embed" && spotifyEmbedCtrl) {
+      buildProceduralSpotifyChart(activeSpotifyUri || "spotify", songDurationSec, currentBpm);
+      try { spotifyEmbedCtrl.restart(); } catch { spotifyEmbedCtrl.play(); }
+    } else if (audioSourceType === "spotify_sdk" && sdkPlayer) {
+      buildProceduralSpotifyChart(activeSpotifyUri || "sdk", songDurationSec, currentBpm);
+      sdkPlayer.seek(0);
+      sdkPlayer.resume();
+    } else if (audioSourceType === "local_audio" && localAudioEl) {
+      buildProceduralSpotifyChart("local", localAudioEl.duration || 150, currentBpm);
+      localAudioEl.currentTime = 0;
+      localAudioEl.play();
+      isPlaying = true;
+    }
+  }
+
+  // Tap Tempo [T] to sync exact BPM to any live Spotify song!
+  const tapTimes = [];
+  function handleTapTempo() {
+    const now = performance.now();
+    if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2500) tapTimes.length = 0;
+    tapTimes.push(now);
+    if (tapTimes.length > 6) tapTimes.shift();
+    if (tapTimes.length >= 3) {
+      let sum = 0;
+      for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+      const avgMs = sum / (tapTimes.length - 1);
+      const tappedBpm = Math.max(60, Math.min(220, Math.round(60000 / avgMs)));
+      currentBpm = tappedBpm;
+      document.getElementById("bpmLbl").textContent = String(currentBpm);
+      document.getElementById("spotifyCustomBpm").value = String(currentBpm);
+      if (audioSourceType !== "builtin") {
+        // Rebuild remaining upcoming notes at the tapped BPM!
+        const curT = songTimeSec;
+        buildProceduralSpotifyChart((activeSpotifyUri || "tap") + "_" + currentBpm, songDurationSec, currentBpm);
+        for (const n of chartNotes) {
+          if (n.timeSec < curT + 0.4) n.hit = true;
+        }
+        songTimeSec = curT;
+      }
+      showToast(`🥁 Locked Stage Highway to ${currentBpm} BPM!`);
+    } else {
+      showToast("🥁 Keep tapping [T] to the beat (3+ taps)…");
+    }
+  }
+
+  function showResultsScreen() {
+    isPlaying = false;
+    document.getElementById("btnPlayPause").textContent = "▶ Play";
+    const total = hitsPerfect + hitsGreat + hitsGood + hitsMiss;
+    const weighted = hitsPerfect + hitsGreat * 0.78 + hitsGood * 0.45;
+    const acc = total > 0 ? Math.round((weighted / total) * 100) : 100;
+    const grade = acc >= 97 && hitsMiss === 0 ? "SSS" : acc >= 92 ? "S" : acc >= 84 ? "A" : acc >= 72 ? "B" : "C";
+    const inst = INSTRUMENTS.find((x) => x.id === save.instId) || INSTRUMENTS[0];
+
+    document.getElementById("resGrade").textContent = grade;
+    document.getElementById("resSongName").textContent = document.getElementById("npSongTitle").textContent;
+    document.getElementById("resInstUsed").textContent = `Performed on ${inst.emoji} ${inst.name}`;
+    document.getElementById("resScore").textContent = score.toLocaleString();
+    document.getElementById("resMaxCombo").textContent = String(maxCombo);
+    document.getElementById("resAcc").textContent = `${acc}%`;
+    document.getElementById("resBreakdown").textContent =
+      `Perfect: ${hitsPerfect}  •  Great: ${hitsGreat}  •  Good: ${hitsGood}  •  Missed: ${hitsMiss}`;
+    document.getElementById("resultsModal").classList.remove("hidden");
+  }
+
+  // Button Events
+  document.getElementById("btnPlayPause").addEventListener("click", togglePlayPause);
+  document.getElementById("btnRestartSong").addEventListener("click", restartCurrentSong);
+  document.getElementById("btnTapTempo").addEventListener("click", handleTapTempo);
+  document.getElementById("btnTriggerOverdrive").addEventListener("click", activateOverdrive);
+
+  document.getElementById("diffSelect").value = save.difficulty;
+  document.getElementById("diffSelect").addEventListener("change", (e) => {
+    save.difficulty = e.target.value;
+    persistSave();
+    if (audioSourceType === "builtin") buildBuiltinChart(currentBuiltinSong);
+    else buildProceduralSpotifyChart(activeSpotifyUri || "sp", songDurationSec, currentBpm);
+  });
+
+  document.getElementById("instVolSlider").value = String(save.instVol);
+  document.getElementById("instVolSlider").addEventListener("input", (e) => {
+    save.instVol = Number(e.target.value);
+    if (instBus) instBus.gain.value = save.instVol / 100;
+    persistSave();
+  });
+
+  document.getElementById("musicalKeySelect").value = String(save.musicalKey);
+  document.getElementById("musicalKeySelect").addEventListener("change", (e) => {
+    save.musicalKey = Number(e.target.value) || 0;
+    persistSave();
+    showToast("🎼 Harmonized 4-Key Instrument Scale to selected Musical Key!");
+  });
+
+  document.getElementById("btnToggleMode").addEventListener("click", () => {
+    gameMode = gameMode === "rhythm" ? "jam" : "rhythm";
+    const btn = document.getElementById("btnToggleMode");
+    btn.classList.toggle("active", gameMode === "jam");
+    document.getElementById("modeBtnLbl").textContent = gameMode === "jam" ? "Mode: Freeplay Jam" : "Mode: Rhythm";
+    showToast(
+      gameMode === "jam"
+        ? `🎸 Freeplay Jam Mode! Improvise freely on ${save.keys.join(" ").toUpperCase()} over any song!`
+        : "🎯 4-Key Rhythm Highway Mode active!"
+    );
+  });
+
+  document.getElementById("btnCameraView").addEventListener("click", () => {
+    camIdx = (camIdx + 1) % CAMERA_PRESETS.length;
+    applyCameraPreset();
+  });
+
+  // Modals open/close & tabs
+  function openHubModalTab(tabName) {
+    document.getElementById("hubModal").classList.remove("hidden");
+    document.querySelectorAll(".m-tab").forEach((b) => b.classList.toggle("active", b.dataset.mtab === tabName));
+    document.getElementById("tabSpotifyInstant").classList.toggle("hidden", tabName !== "spotify-instant");
+    document.getElementById("tabSpotifyOauth").classList.toggle("hidden", tabName !== "spotify-oauth");
+    document.getElementById("tabBuiltinSongs").classList.toggle("hidden", tabName !== "builtin-songs");
+  }
+
+  document.getElementById("btnOpenSpotify").addEventListener("click", () => openHubModalTab("spotify-instant"));
+  document.getElementById("btnOpenSongs").addEventListener("click", () => openHubModalTab("builtin-songs"));
+  document.getElementById("btnCloseHubModal").addEventListener("click", () => document.getElementById("hubModal").classList.add("hidden"));
+  document.querySelectorAll(".m-tab").forEach((btn) => {
+    btn.addEventListener("click", () => openHubModalTab(btn.dataset.mtab));
+  });
+
+  document.getElementById("btnLoadSpotifyUrl").addEventListener("click", () => {
+    const rawUrl = document.getElementById("spotifyUrlInput").value.trim();
+    const bpmVal = Number(document.getElementById("spotifyCustomBpm").value) || 124;
+    launchSpotifyTrackOnStage({ uri: rawUrl, bpm: bpmVal, key: save.musicalKey });
+  });
+
+  document.getElementById("redirectUriCode").textContent = getCleanRedirectUri();
+  document.getElementById("spotifyClientIdInput").value = save.spotifyClientId || "";
+  document.getElementById("btnCopyRedirectUri").addEventListener("click", () => {
+    navigator.clipboard?.writeText(getCleanRedirectUri());
+    showToast("📋 Copied exact Spotify Redirect URI to clipboard!");
+  });
+  document.getElementById("btnStartSpotifyOauth").addEventListener("click", startSpotifyPkceLogin);
+  document.getElementById("btnDisconnectSpotify").addEventListener("click", () => {
+    localStorage.removeItem(SPOTIFY_TOKEN_KEY);
+    refreshSpotifyAccountUi();
+    showToast("Disconnected Spotify OAuth session.");
+  });
+  document.getElementById("btnFetchLiked").addEventListener("click", () => fetchSpotifyLibraryList("liked"));
+  document.getElementById("btnFetchTop").addEventListener("click", () => fetchSpotifyLibraryList("top"));
+  document.getElementById("btnFetchPlaylists").addEventListener("click", () => fetchSpotifyLibraryList("playlists"));
+  document.getElementById("btnRunSpotifySearch").addEventListener("click", searchSpotifyCatalog);
+  document.getElementById("spotifySearchInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") searchSpotifyCatalog();
+  });
+
+  document.getElementById("btnUploadAudio").addEventListener("click", () => document.getElementById("localAudioInput").click());
+
+  document.getElementById("btnOpenKeys").addEventListener("click", () => {
+    listeningSlot = -1;
+    refreshKeyUi();
+    document.getElementById("keysModal").classList.remove("hidden");
+  });
+  document.getElementById("btnCloseKeysModal").addEventListener("click", () => {
+    listeningSlot = -1;
+    document.getElementById("keysModal").classList.add("hidden");
+  });
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      save.keys = btn.dataset.preset.split(",");
+      listeningSlot = -1;
+      persistSave();
+      refreshKeyUi();
+      showToast(`⌨ Keys updated to ${save.keys.map(formatKeyDisplay).join(" ")}!`);
+    });
+  });
+
+  document.getElementById("btnCloseResults").addEventListener("click", () => document.getElementById("resultsModal").classList.add("hidden"));
+  document.getElementById("btnReplayResult").addEventListener("click", () => {
+    document.getElementById("resultsModal").classList.add("hidden");
+    restartCurrentSong();
+  });
+  document.getElementById("btnPickAnotherResult").addEventListener("click", () => {
+    document.getElementById("resultsModal").classList.add("hidden");
+    openHubModalTab("spotify-instant");
+  });
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // =========================================================================
+  // 10. MAIN 60FPS 3D STAGE & RHYTHM RENDER LOOP
+  // =========================================================================
+  selectInstrument(save.instId);
+  refreshKeyUi();
+  renderInstantSpotifyGrid();
+  renderBuiltinSongsGrid();
+  loadBuiltinSong(BUILTIN_SONGS[0], false);
+  refreshSpotifyAccountUi();
+
+  let prevTime = performance.now();
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+
+    // 1. Advance Song Clock according to active audio source
+    if (isPlaying) {
+      if (audioSourceType === "builtin") {
+        songTimeSec += dt;
+        const beatFloat = (songTimeSec - 2.0) * (currentBpm / 60);
+        const curBeat = Math.floor(beatFloat);
+        if (beatFloat >= 0 && curBeat > lastBeatPlayed) {
+          lastBeatPlayed = curBeat;
+          playBackingBeat(curBeat, currentBuiltinSong.rootMidi);
+        }
+        if (songTimeSec >= songDurationSec) {
+          showResultsScreen();
+        }
+      } else if (audioSourceType === "spotify_embed" || audioSourceType === "spotify_sdk") {
+        // Smooth 60fps interpolation between Spotify's playback_update ticks!
+        const elapsedSinceSync = (now - embedLastSyncPerf) / 1000;
+        songTimeSec = embedLastPosSec + Math.min(1.2, elapsedSinceSync);
+        if (songDurationSec > 10 && songTimeSec >= songDurationSec - 0.35 && chartNotes.length > 0 && hitsPerfect + hitsGreat + hitsGood > 4) {
+          showResultsScreen();
+        }
+      } else if (audioSourceType === "local_audio" && localAudioEl) {
+        songTimeSec = localAudioEl.currentTime || 0;
+        if (localAudioEl.ended) showResultsScreen();
+      }
+      updateTransportUi();
+    }
+
+    // 2. Overdrive countdown
+    if (overdriveActiveSec > 0) {
+      overdriveActiveSec = Math.max(0, overdriveActiveSec - dt);
+      if (overdriveActiveSec === 0) stageGlowLight.color.setHex(0x1ed760);
+      updateScoreHud();
+    }
+
+    // 3. Scroll 3D Highway Beat Lines
+    const scrollSpd = isPlaying ? NOTE_SPEED : 3.5;
+    for (const bl of beatLines) {
+      bl.position.z += scrollSpd * dt;
+      if (bl.position.z > STRIKE_Z + 2.2) bl.position.z -= 16 * 4.1;
+    }
+
+    // 4. Update 3D Falling Note Gems, Sustain Trails & Miss Checks
+    const showHighwayNotes = gameMode === "rhythm";
+    for (let i = 0; i < chartNotes.length; i++) {
+      const n = chartNotes[i];
+      if (!n.mesh) continue;
+      if (!showHighwayNotes || n.completedHold || (n.hit && !n.holding)) {
+        n.mesh.visible = false;
+        continue;
+      }
+
+      const timeDiff = n.timeSec - songTimeSec; // positive = approaching
+      const zPos = STRIKE_Z - timeDiff * NOTE_SPEED;
+
+      if (n.holding) {
+        // Pin gem at strike line while shrinking tail!
+        n.mesh.visible = true;
+        n.mesh.position.set(LANE_X[n.lane], 0.24, STRIKE_Z);
+        const remSec = n.endTimeSec - songTimeSec;
+        if (remSec <= 0) {
+          n.holding = false;
+          n.completedHold = true;
+          n.mesh.visible = false;
+          spawnHitBurst(n.lane, true);
+        } else {
+          score += Math.round(220 * dt * getMultiplier());
+          if (n.tailMesh) {
+            const remLen = remSec * NOTE_SPEED;
+            n.tailMesh.scale.z = remLen / Math.max(0.01, (n.endTimeSec - n.timeSec) * NOTE_SPEED);
+            n.tailMesh.position.z = -remLen / 2;
+          }
+        }
+        continue;
+      }
+
+      if (zPos < SPAWN_Z || zPos > STRIKE_Z + 4.5) {
+        n.mesh.visible = false;
+      } else {
+        n.mesh.visible = true;
+        n.mesh.position.set(LANE_X[n.lane], 0.24, zPos);
+        n.mesh.rotation.y = now * 0.0025;
+      }
+
+      // Miss detection
+      if (isPlaying && !n.hit && !n.missed && timeDiff < -0.205) {
+        n.missed = true;
+        n.mesh.visible = false;
+        hitsMiss++;
+        combo = 0;
+        showJudgement("MISS", "#fb7185", "");
+        updateScoreHud();
+      }
+    }
+
+    // 5. Decay lane laser beams & animate 3D Stage Instrument + Spectrum Bars
+    for (let i = 0; i < 4; i++) {
+      if (!laneHeld[i] && laneFlashBeams[i].material.opacity > 0.005) {
+        laneFlashBeams[i].material.opacity *= 0.82;
+      }
+    }
+
+    instRecoil *= 0.86;
+    instShowcaseRoot.rotation.y = Math.sin(now * 0.0009) * 0.38;
+    instShowcaseRoot.position.y = 3.6 + Math.sin(now * 0.0022) * 0.22 + instRecoil * 0.28;
+    const sc = 1 + instRecoil * 0.11;
+    instShowcaseRoot.scale.set(sc, sc, sc);
+    instAnimatedParts.forEach((p, idx) => {
+      p.rotation.y = Math.sin(now * 0.004 + idx) * 0.25 * (0.2 + instRecoil);
+    });
+
+    // Live Spectrum Bars (Web Audio Analyser + Spotify beat pulse)
+    if (analyser) analyser.getByteFrequencyData(freqBins);
+    const beatPulse = isPlaying ? Math.pow(0.5 + 0.5 * Math.cos(songTimeSec * (currentBpm / 60) * Math.PI * 2), 3) : 0.12;
+    for (let i = 0; i < eqBars.length; i++) {
+      const bin = analyser ? freqBins[(i * 2) % 32] / 255 : 0;
+      const h = 0.8 + bin * 8.5 + beatPulse * (2.6 + (i % 3) * 0.9);
+      eqBars[i].scale.y = THREE.MathUtils.lerp(eqBars[i].scale.y, h, 0.28);
+      eqBars[i].position.y = eqBars[i].scale.y * 0.5;
+    }
+
+    spotlights.forEach((sp, i) => {
+      sp.rotation.z = Math.sin(now * 0.0012 + i * 1.6) * 0.28;
+      sp.material.opacity = overdriveActiveSec > 0 ? 0.19 : 0.08 + beatPulse * 0.06;
+    });
+
+    // 6. Update 3D Hit Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        scene.remove(p.mesh);
+        particles.splice(i, 1);
+        continue;
+      }
+      p.vy -= 14 * dt;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.material.opacity = p.life / p.maxLife;
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

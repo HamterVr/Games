@@ -2126,6 +2126,8 @@
   let activeSpotifyUri = "";
   let pllTargetPosSec = 0;
   let pllLastPacketPerf = 0;
+  let spotifyKnownDurationSec = 0;
+  let embedLaunchGraceUntil = 0;
 
   function normalizeSpotifyUri(input) {
     const raw = (input || "").trim();
@@ -2171,10 +2173,11 @@
           // Handle playlist advancing to a new track URI
           if (playingURI && playingURI !== activeSpotifyUri) {
             activeSpotifyUri = playingURI;
+            spotifyKnownDurationSec = durSec > 5 ? durSec : 0;
             songTimeSec = posSec;
             buildBeatMatchedChart({
               seedStr: playingURI,
-              durationSec: durSec > 5 ? durSec : 180,
+              durationSec: durSec > 5 ? durSec : 240,
               bpm: currentBpm,
               firstBeatSec: beatPhaseOffsetSec,
               exactBeats: detectedBeatTimestamps,
@@ -2205,21 +2208,37 @@
                 }
               } catch {}
             }
-          } else if (durSec > 5 && Math.abs(durSec - songDurationSec) > 3) {
-            // Update duration WITHOUT resetting score or causing false misses!
-            buildBeatMatchedChart({
-              seedStr: activeSpotifyUri || initialUri,
-              durationSec: durSec,
-              bpm: currentBpm,
-              firstBeatSec: beatPhaseOffsetSec,
-              exactBeats: detectedBeatTimestamps,
-              preserveProgress: true,
-            });
+          } else if (durSec > 5) {
+            spotifyKnownDurationSec = durSec;
+            if (Math.abs(durSec - songDurationSec) > 3) {
+              // Update duration WITHOUT resetting score or causing false misses!
+              buildBeatMatchedChart({
+                seedStr: activeSpotifyUri || initialUri,
+                durationSec: durSec,
+                bpm: currentBpm,
+                firstBeatSec: beatPhaseOffsetSec,
+                exactBeats: detectedBeatTimestamps,
+                preserveProgress: true,
+              });
+            }
+          }
+
+          const nowPerf = performance.now();
+          // Ignore stale initial paused=true packets during the 1.2s right after launching a new track
+          if (isPaused && nowPerf < embedLaunchGraceUntil && posSec < 0.5) {
+            return;
           }
 
           pllTargetPosSec = posSec;
-          pllLastPacketPerf = performance.now();
-          if (Math.abs(posSec - songTimeSec) > 0.45) songTimeSec = posSec; // Snap on user scrub/seek
+          pllLastPacketPerf = nowPerf;
+          if (Math.abs(posSec - songTimeSec) > 0.65) songTimeSec = posSec; // Snap on user scrub/seek
+
+          // Check if track genuinely reached the end
+          if (isPaused && spotifyKnownDurationSec > 10 && songTimeSec >= spotifyKnownDurationSec - 1.2 && hitsPerfect + hitsGreat + hitsGood > 2) {
+            showResultsScreen();
+            return;
+          }
+
           isPlaying = !isPaused;
           document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
 
@@ -2329,12 +2348,13 @@
         if (playRes.ok || playRes.status === 204) {
           audioSourceType = "spotify_sdk";
           activeSpotifyUri = normUri;
+          spotifyKnownDurationSec = 0;
           songTimeSec = 0;
           pllTargetPosSec = 0;
           pllLastPacketPerf = performance.now();
           document.getElementById("previewTipBanner").classList.add("hidden");
           document.getElementById("deckHeaderLbl").textContent = "🟢 SPOTIFY SDK (FULL SONG)";
-          buildBeatMatchedChart({ seedStr: normUri, durationSec: 200, bpm, firstBeatSec, exactBeats, preserveProgress: false });
+          buildBeatMatchedChart({ seedStr: normUri, durationSec: 240, bpm, firstBeatSec, exactBeats, preserveProgress: false });
           isPlaying = true;
           document.getElementById("btnPlayPause").textContent = "⏸ Pause";
           showToast(`🟢 Playing Full Track "${finalTitle}" (${bpm} BPM)!`);
@@ -2346,13 +2366,17 @@
     // Spotify Embed IFrame Controller
     audioSourceType = "spotify_embed";
     activeSpotifyUri = normUri;
+    spotifyKnownDurationSec = 0;
     songTimeSec = 0;
     pllTargetPosSec = 0;
-    pllLastPacketPerf = performance.now();
-    buildBeatMatchedChart({ seedStr: normUri, durationSec: 180, bpm, firstBeatSec, exactBeats, preserveProgress: false });
+    pllLastPacketPerf = 0;
+    embedLaunchGraceUntil = performance.now() + 1400;
+    buildBeatMatchedChart({ seedStr: normUri, durationSec: 240, bpm, firstBeatSec, exactBeats, preserveProgress: false });
 
     if (spotifyEmbedCtrl) {
       spotifyEmbedCtrl.loadUri(normUri);
+      isPlaying = true;
+      document.getElementById("btnPlayPause").textContent = "⏸ Pause";
       setTimeout(() => {
         try { spotifyEmbedCtrl.play(); } catch {}
       }, 360);
@@ -2455,6 +2479,31 @@
     return null;
   }
 
+  function syncFromSdkState(st) {
+    const durSec = (st.duration || 200000) / 1000;
+    const posSec = (st.position || 0) / 1000;
+    spotifyKnownDurationSec = durSec;
+    if (Math.abs(durSec - songDurationSec) > 3) {
+      buildBeatMatchedChart({
+        seedStr: activeSpotifyUri || "sdk",
+        durationSec: durSec,
+        bpm: currentBpm,
+        firstBeatSec: beatPhaseOffsetSec,
+        exactBeats: detectedBeatTimestamps,
+        preserveProgress: true,
+      });
+    }
+    pllTargetPosSec = posSec;
+    pllLastPacketPerf = performance.now();
+    if (Math.abs(posSec - songTimeSec) > 0.65) songTimeSec = posSec;
+    if (st.paused && posSec === 0 && songTimeSec > 12 && hitsPerfect + hitsGreat + hitsGood > 2) {
+      showResultsScreen();
+      return;
+    }
+    isPlaying = !st.paused;
+    document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+  }
+
   let sdkPlayer = null;
   let sdkDeviceId = null;
   let sdkScriptLoaded = false;
@@ -2476,25 +2525,18 @@
       });
       sdkPlayer.addListener("player_state_changed", (st) => {
         if (!st || audioSourceType !== "spotify_sdk") return;
-        const durSec = (st.duration || 180000) / 1000;
-        const posSec = (st.position || 0) / 1000;
-        if (Math.abs(durSec - songDurationSec) > 3) {
-          buildBeatMatchedChart({
-            seedStr: activeSpotifyUri || "sdk",
-            durationSec: durSec,
-            bpm: currentBpm,
-            firstBeatSec: beatPhaseOffsetSec,
-            exactBeats: detectedBeatTimestamps,
-            preserveProgress: true,
-          });
-        }
-        pllTargetPosSec = posSec;
-        pllLastPacketPerf = performance.now();
-        if (Math.abs(posSec - songTimeSec) > 0.45) songTimeSec = posSec;
-        isPlaying = !st.paused;
-        document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+        syncFromSdkState(st);
       });
       sdkPlayer.connect();
+
+      // Poll getCurrentState() every 500ms because Web Playback SDK only emits player_state_changed on transitions!
+      setInterval(async () => {
+        if (!sdkPlayer || audioSourceType !== "spotify_sdk") return;
+        try {
+          const st = await sdkPlayer.getCurrentState();
+          if (st) syncFromSdkState(st);
+        } catch {}
+      }, 500);
     };
     const s = document.createElement("script");
     s.src = "https://sdk.scdn.co/spotify-player.js";
@@ -3190,11 +3232,16 @@
   function togglePlayPause() {
     ensureAudio();
     if (audioSourceType === "spotify_embed" && spotifyEmbedCtrl) {
-      spotifyEmbedCtrl.togglePlay();
+      isPlaying = !isPlaying;
+      if (isPlaying) embedLaunchGraceUntil = performance.now() + 1000;
+      document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+      try { spotifyEmbedCtrl.togglePlay(); } catch {}
       return;
     }
     if (audioSourceType === "spotify_sdk" && sdkPlayer) {
-      sdkPlayer.togglePlay();
+      isPlaying = !isPlaying;
+      document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+      try { sdkPlayer.togglePlay(); } catch {}
       return;
     }
     if (audioSourceType === "local_audio" && localAudioEl) {
@@ -3457,13 +3504,27 @@
         }
         if (songTimeSec >= songDurationSec) showResultsScreen();
       } else if (audioSourceType === "spotify_embed" || audioSourceType === "spotify_sdk") {
+        // Always advance smoothly at real-time speed; only nudge toward Spotify position when a fresh packet just arrived!
         songTimeSec += dt;
-        const expected = pllTargetPosSec + Math.min(1.2, (now - pllLastPacketPerf) / 1000);
-        const drift = expected - songTimeSec;
-        if (Math.abs(drift) > 0.4) songTimeSec = expected;
-        else songTimeSec += drift * Math.min(1, dt * 6.5);
+        const packetAgeSec = pllLastPacketPerf > 0 ? (now - pllLastPacketPerf) / 1000 : 999;
+        if (packetAgeSec < 0.45) {
+          const expected = pllTargetPosSec + packetAgeSec;
+          const drift = expected - songTimeSec;
+          if (Math.abs(drift) > 0.65) songTimeSec = expected;
+          else songTimeSec += drift * Math.min(1, dt * 5.0);
+        }
 
-        if (songDurationSec > 12 && songTimeSec >= songDurationSec - 0.3 && hitsPerfect + hitsGreat + hitsGood > 4) {
+        // If a long song or continuous stream plays past estimated chart duration, seamlessly extend notes so they never stop!
+        if (spotifyKnownDurationSec === 0 && songTimeSec > songDurationSec - 10) {
+          buildBeatMatchedChart({
+            seedStr: activeSpotifyUri || "ext",
+            durationSec: songDurationSec + 180,
+            bpm: currentBpm,
+            firstBeatSec: beatPhaseOffsetSec,
+            exactBeats: detectedBeatTimestamps,
+            preserveProgress: true,
+          });
+        } else if (spotifyKnownDurationSec > 12 && songTimeSec >= spotifyKnownDurationSec - 0.25 && hitsPerfect + hitsGreat + hitsGood > 2) {
           showResultsScreen();
         }
       } else if (audioSourceType === "local_audio" && localAudioEl) {
